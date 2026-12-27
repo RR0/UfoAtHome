@@ -63,6 +63,32 @@ describe("PointLayerPass", () => {
     expect(layer.inView(camera)).toBe(false)
   })
 
+  it("crops coverage to all point centres in source pixels and resets it for a dense sky", () => {
+    const layer = new PointLayerPass(1000, 500)
+    const camera = new PerspectiveCamera(90, 2, 1, 100)
+    const source = stars(2)
+    const position = source.geometry.getAttribute("position")
+    position.setXYZ(0, 10, 5, -10)
+    position.setXYZ(1, -10, -5, -10)
+    const target = new WebGLRenderTarget(501, 251)
+    const masks = layer as unknown as { cropMask(target: WebGLRenderTarget): void }
+    layer.take(hostOf(source))
+    expect(layer.inView(camera)).toBe(true)
+    masks.cropMask(target)
+    expect(target.scissorTest).toBe(true)
+    expect(target.scissor.toArray()).toEqual([123, 60, 255, 131])
+    expect(target.viewport.toArray()).toEqual([0, 0, 501, 251])
+    layer.restore()
+    layer.take(hostOf(source, stars(5000)))
+    expect(layer.inView(camera)).toBe(true)
+    masks.cropMask(target)
+    expect(target.scissorTest).toBe(false)
+    expect(target.scissor.toArray()).toEqual([0, 0, 501, 251])
+    layer.restore()
+    layer.dispose()
+    target.dispose()
+  })
+
   it("tests the current camera pose before the scene has rendered", () => {
     const layer = new PointLayerPass(64, 36), camera = new PerspectiveCamera(60, 1, 0.1, 100)
     const source = stars(1)

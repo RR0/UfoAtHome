@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial } from "three"
 import type { Vector3 } from "three"
-import type { AerialPerspective } from "../../../engine/atmosphere/AerialPerspective.js"
+import type { AerialPerspective, Rgb } from "../../../engine/atmosphere/AerialPerspective.js"
 import type { SkyEventFrame, SkyEventPickContext, SkyEventSimulation } from "../SkyEventKind.js"
 import { SkyDetection } from "../../../render3d/SkyDetection.js"
 import { Photometry } from "../../../render3d/Photometry.js"
@@ -23,6 +23,18 @@ export interface BeamPlaced {
   haze: number
 }
 type Placed = BeamPlaced
+
+/** What both stretches meeting here see through the same air. The angle of scattering
+ * and the direction across the ribbon still belong to each stretch (a mirror can turn it). */
+interface BeamEnd {
+  point: Placed
+  toEye: { x: number, y: number, z: number }
+  distance: number
+  through: Rgb
+  minimum: number
+  haloWidth: number
+  haloShare: number
+}
 
 /**
  * What a beam's light is, as the air turns it towards the eye: per channel, the lumens a metre of it sends there per steradian for each unit
@@ -158,9 +170,13 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
     for (const line of lines) {
       const placed = line.points
       this.drawn.push({ id: line.id, points: placed })
-      for (let i = 0; i + 1 < placed.length; i++) {
+      if (placed.length < 2) continue
+      let start = this.endAt(placed[0], frame)
+      for (let i = 1; i < placed.length; i++) {
         if (this.segments >= BeamSystem.MAX_SEGMENTS) break
-        const next = this.pushSegment(vertex, placed[i], placed[i + 1], line, frame)
+        const finish = this.endAt(placed[i], frame)
+        const next = this.pushSegment(vertex, start, finish, line, frame)
+        start = finish
         if (next > vertex) this.segments++
         vertex = next
       }
@@ -215,7 +231,20 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
   private static readonly SMOOTH_RATIO = 1.08
   private static readonly MAX_HALVINGS = 6
 
-  private pushSegment(vertex: number, a: Placed, b: Placed, line: BeamLine, frame: BeamFrame, halvings = 0): number {
+  private endAt(point: Placed, frame: BeamFrame): BeamEnd {
+    const toEye = { x: frame.eye.x - point.x, y: frame.eye.y - point.y, z: frame.eye.z - point.z }
+    const distance = Math.hypot(toEye.x, toEye.y, toEye.z)
+    const minimum = BeamSystem.MIN_PIXELS * frame.pixelRad * distance
+    const haloWidth = Math.max(point.widthM, BeamSystem.HALO_RAD * distance)
+    // The halo takes its share gradually, from as wide as the line to twice as wide.
+    const grown = Math.min(1, Math.max(0, haloWidth / minimum - 1))
+    const haloShare = BeamSystem.HALO_SHARE * grown * grown * (3 - 2 * grown)
+    const through = frame.transmittanceTo(point.x, point.y, point.z)
+    return { point, toEye, distance: distance || 1e-3, through, minimum, haloWidth, haloShare }
+  }
+
+  private pushSegment(vertex: number, start: BeamEnd, finish: BeamEnd, line: BeamLine, frame: BeamFrame, halvings = 0): number {
+    const a = start.point, b = finish.point
     const along = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }
     const length = Math.hypot(along.x, along.y, along.z)
     if (length < 1e-6) return vertex
@@ -223,15 +252,12 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
     if (Math.hypot((a.x + b.x) / 2 - frame.eye.x, (a.y + b.y) / 2 - frame.eye.y, (a.z + b.z) / 2 - frame.eye.z) < 1e-3) return vertex
     // What the air at each end scatters of the beam towards the eye, and what of that reaches the eye: worked out at the ends and not at the
     // middle, so that the next stretch starts from the same light and a beam brightens and fades along its length smoothly, not stretch by stretch.
-    const lightAt = (point: Placed) => {
-      const toEye = { x: frame.eye.x - point.x, y: frame.eye.y - point.y, z: frame.eye.z - point.z }
-      const distance = Math.hypot(toEye.x, toEye.y, toEye.z) || 1e-3
+    const lightAt = ({ point, toEye, distance, through }: BeamEnd) => {
       // The angle the light has to turn by, from the way the beam goes to the way to the eye.
       const cosTurn = (direction.x * toEye.x + direction.y * toEye.y + direction.z * toEye.z) / distance
       const sinTurn = Math.sqrt(Math.max(0, 1 - cosTurn * cosTurn))
       // The haze's share as uneven as the haze is there (see LaserBeamSighting.patchAt); the air's own, even.
       const scattered = line.spectrum.scatteredAt(frame.air, point.altitudeM, point.haze, cosTurn)
-      const through = frame.transmittanceTo(point.x, point.y, point.z)
       const detection = line.detection
       let visibility = 1
       if (detection?.visual) {
@@ -243,48 +269,42 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
         const altitude = Math.asin(-toEye.y / distance) * 180 / Math.PI
         visibility = SkyDetection.visibility(luminance, detection.trainLimitCdM2(altitude, width ** 2))
       }
-      return { sinTurn, scattered, through, visibility }
+      const across = this.normalise(this.cross(direction, toEye))
+      return { sinTurn, scattered, across, visibility }
     }
-    const minShownAt = (point: Placed): number => BeamSystem.MIN_PIXELS * frame.pixelRad * Math.hypot(point.x - frame.eye.x, point.y - frame.eye.y, point.z - frame.eye.z)
-    const distanceTo = (point: Placed): number => Math.hypot(point.x - frame.eye.x, point.y - frame.eye.y, point.z - frame.eye.z)
-    const haloWidth = (point: Placed): number => Math.max(point.widthM, BeamSystem.HALO_RAD * distanceTo(point))
-    // The halo, as it gets wider than the line: on a picture so coarse that it is not, its light is the line's. It takes its share
-    // gradually, from as wide as the line to twice as wide, so that where it starts to show along a beam is not a step in its light.
-    const haloShare = (point: Placed): number => {
-      const ratio = haloWidth(point) / minShownAt(point)
-      const grown = Math.min(1, Math.max(0, ratio - 1))
-      return BeamSystem.HALO_SHARE * grown * grown * (3 - 2 * grown)
-    }
-    const startLight = lightAt(a), endLight = lightAt(b)
+    const startLight = lightAt(start), endLight = lightAt(finish)
     if (!startLight.visibility && !endLight.visibility) return vertex
-    const endOf = (point: Placed, widthM: number, share: number) => {
-      const shown = Math.max(widthM, minShownAt(point))
-      const { sinTurn, scattered, through, visibility } = point === a ? startLight : endLight
+    const endOf = (end: BeamEnd, light: typeof startLight, widthM: number, share: number) => {
+      const { point, through } = end
+      const shown = Math.max(widthM, end.minimum)
+      const { sinTurn, scattered, visibility, across } = light
       // A ribbon that fades from its middle to nothing at its edges carries half the light of a flat one as wide: its middle is twice as bright.
       // Its luminance, cd/m²: its light per metre and per steradian towards the eye over the area a metre of it covers (see LaserBeamSighting.luminanceCdM2).
       const luminance = (2 * share * visibility * point.powerW) / (shown * Math.max(sinTurn, 1e-3))
-      const level = scattered.map((channel, c) => Math.min(BeamSystem.BRIGHTEST_RELATIVE, luminance * channel * frame.relativeScale * through[c])) as [number, number, number]
-      const toPoint = { x: frame.eye.x - point.x, y: frame.eye.y - point.y, z: frame.eye.z - point.z }
-      const across = this.normalise(this.cross(direction, toPoint))
+      const level: Rgb = [
+        Math.min(BeamSystem.BRIGHTEST_RELATIVE, luminance * scattered[0] * frame.relativeScale * through[0]),
+        Math.min(BeamSystem.BRIGHTEST_RELATIVE, luminance * scattered[1] * frame.relativeScale * through[1]),
+        Math.min(BeamSystem.BRIGHTEST_RELATIVE, luminance * scattered[2] * frame.relativeScale * through[2])
+      ]
       return { point, half: shown / 2, level, across }
     }
-    const ribbons = [
-      [endOf(a, a.widthM, 1 - haloShare(a)), endOf(b, b.widthM, 1 - haloShare(b))],
-      [endOf(a, haloWidth(a), haloShare(a)), endOf(b, haloWidth(b), haloShare(b))]
-    ]
-    const [lineA, lineB] = ribbons[0].map(end => Math.max(...end.level))
+    const front = endOf(start, startLight, a.widthM, 1 - start.haloShare)
+    const back = endOf(finish, endLight, b.widthM, 1 - finish.haloShare)
+    const lineA = Math.max(...front.level), lineB = Math.max(...back.level)
     if (halvings < BeamSystem.MAX_HALVINGS && Math.max(lineA, lineB) > BeamSystem.SMOOTH_RATIO * Math.max(Math.min(lineA, lineB), 1e-12)) {
       const middle: Placed = {
         x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, altitudeM: (a.altitudeM + b.altitudeM) / 2,
         widthM: (a.widthM + b.widthM) / 2, powerW: Math.sqrt(a.powerW * b.powerW), haze: (a.haze + b.haze) / 2
       }
-      return this.pushSegment(this.pushSegment(vertex, a, middle, line, frame, halvings + 1), middle, b, line, frame, halvings + 1)
+      const mid = this.endAt(middle, frame)
+      vertex = this.pushSegment(vertex, start, mid, line, frame, halvings + 1)
+      return this.pushSegment(vertex, mid, finish, line, frame, halvings + 1)
     }
     // Nothing past what the buffers hold, however finely the stretches near the eye were cut.
     if ((vertex + BeamSystem.VERTICES_PER_SEGMENT) * 3 > this.positions.length) return vertex
-    for (const ends of ribbons) {
-      if (ends.every(end => Math.max(...end.level) <= 0)) continue
-      const corner = (end: (typeof ends)[number], edge: number): void => {
+    const ribbon = (from: typeof front, to: typeof front): void => {
+      if (Math.max(...from.level) <= 0 && Math.max(...to.level) <= 0) return
+      const corner = (end: typeof front, edge: number): void => {
         const i = vertex * 3
         this.positions[i] = end.point.x + end.across.x * end.half * edge
         this.positions[i + 1] = end.point.y + end.across.y * end.half * edge
@@ -295,15 +315,18 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
         this.colors[i + 2] = end.level[2] * lit
         vertex++
       }
-      const [start, finish] = ends
       for (const outer of [-1, 1] as const) {
-        corner(start, outer)
-        corner(start, 0)
-        corner(finish, outer)
-        corner(start, 0)
-        corner(finish, 0)
-        corner(finish, outer)
+        corner(from, outer)
+        corner(from, 0)
+        corner(to, outer)
+        corner(from, 0)
+        corner(to, 0)
+        corner(to, outer)
       }
+    }
+    ribbon(front, back)
+    if (start.haloShare !== 0 || finish.haloShare !== 0) {
+      ribbon(endOf(start, startLight, start.haloWidth, start.haloShare), endOf(finish, endLight, finish.haloWidth, finish.haloShare))
     }
     return vertex
   }

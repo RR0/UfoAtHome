@@ -72,9 +72,12 @@ export class Player {
     }
     this.state = "playing"
     this.lastWallTime = performance.now()
-    const tick = () => {
+    const tick = (frameTime: number) => {
       if (this.state !== "playing") return
-      const now = performance.now()
+      // Use the display clock. Work earlier in the same frame can delay
+      // this callback by several milliseconds without delaying the refresh.
+      // The first timestamp can predate play(), e.g. after another callback.
+      const now = Math.max(this.lastWallTime, frameTime)
       this.currentT += (now - this.lastWallTime) * this.playbackRate
       this.lastWallTime = now
       if (this.currentT >= this.seekableDuration) {

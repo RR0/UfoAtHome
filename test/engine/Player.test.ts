@@ -113,6 +113,19 @@ describe("Player", () => {
       vi.restoreAllMocks()
     })
 
+    it("follows display timestamps even when the callbacks run late", () => {
+      const player = new Player(buildTimeline(), vi.fn())
+      player.play()
+      frame?.(995)
+      expect(player.time).toBe(0)
+      now = 1028
+      frame?.(1016)
+      expect(player.time).toBe(16)
+      now = 1033
+      frame?.(1032)
+      expect(player.time).toBe(32)
+    })
+
     it("playbackRate scales how fast currentT advances relative to wall-clock time", () => {
       const timeline = buildTimeline() // duration 100
       const player = new Player(timeline, vi.fn())

@@ -106,6 +106,7 @@ import { NearRelief } from "./terrain/NearRelief.js"
 import { RollingTerrain } from "./terrain/RollingTerrain.js"
 import { terraceY, type TerraceGround } from "./terrain/TerraceGround.js"
 import { GrassTufts } from "./terrain/GrassTufts.js"
+import { canopySample } from "./terrain/RidgeCanopy.js"
 import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
@@ -6762,7 +6763,8 @@ export class SceneRenderer {
    * shadow maps. No warm-up picture enters a probe or the finished frame. */
   private prepareViewChanges(): void {
     const stalk = this.observerRoute?.length ? this.cropSystem?.sampleStalk() : undefined
-    if (!stalk && !this.bodySystem.any) return
+    const canopies = [canopySample(this.terrainMesh), canopySample(this.farRing?.mesh)].filter(sample => sample !== undefined)
+    if (!stalk && !canopies.length && !this.bodySystem.any) return
     const scene = new Scene()
     scene.matrixWorldAutoUpdate = false
     scene.fog = this.scene.fog
@@ -6791,12 +6793,13 @@ export class SceneRenderer {
         draw(FinishPass.SAMPLES)
         scene.children.length -= parts.children.length
       })
-      if (stalk) {
-        scene.children.push(stalk)
+      if (canopies.length || stalk) {
+        scene.children.push(...canopies)
+        if (stalk) scene.children.push(stalk)
         draw(0)
         draw(FinishPass.SAMPLES)
         const foreground = this.equidistantPass?.occluder
-        if (foreground) {
+        if (stalk && foreground) {
           scene.children = [stalk]
           scene.overrideMaterial = foreground
           renderer.setRenderTarget(this.compileTarget)
@@ -6804,6 +6807,7 @@ export class SceneRenderer {
         }
       }
     } finally {
+      for (const sample of canopies) sample.geometry.dispose()
       stalk?.dispose()
       renderer.setRenderTarget(previous)
       renderer.shadowMap.autoUpdate = autoUpdate
@@ -7057,7 +7061,7 @@ export class SceneRenderer {
     if (playback && this.framesDriven && !this.skyHoldUntilMs && !this.contextReleased && !this.suspended) {
       queue = this.playbackQueue ??= new PlaybackQueue(this.renderer.getContext() as WebGL2RenderingContext)
       // Keep the frame dirty. The next tick uses the latest pose and the full elapsed time.
-      if (queue.full()) return
+      if (queue.full(timeMs)) return
     }
     if (this.animationsRunning) {
       const intervalMs = this.lastFrameTimeMs === undefined ? 0 : timeMs - this.lastFrameTimeMs
@@ -7073,7 +7077,7 @@ export class SceneRenderer {
     }
     const drawn = this.drawn
     this.drawIfDirty()
-    if (this.drawn !== drawn) queue?.submitted()
+    if (this.drawn !== drawn) queue?.submitted(timeMs)
   }
 
   /** The most device pixels per CSS pixel the scene is drawn at when nothing holds it: the display's own, at most 2. See AdaptiveResolution. */
@@ -7555,8 +7559,9 @@ export class SceneRenderer {
   }
 
   private applyPixelRatio(ratio: number): void {
-    this.renderer.setPixelRatio(ratio)
-    this.renderer.setSize(this.cssSize.width, this.cssSize.height, false)
+    // setPixelRatio also resizes the canvas. Reset its large backing
+    // buffer just once when the display or the playback ratio changes.
+    this.renderer.setDrawingBufferSize(this.cssSize.width, this.cssSize.height, ratio)
     // Whatever draws into a target of its own (the passes, the film) sizes it from the drawing
     // buffer as it draws, so a new ratio reaches them with the next frame.
     this.frameDirty = true
@@ -10332,7 +10337,9 @@ export class SceneRenderer {
   /** Stands (or removes) the veiling glare round a body in the eye — see Veil. `illuminance` is
    * what arrives of its light, relative; `sourceDeg` its disc's own angular radius. */
   private setGlare(key: string, x: number, y: number, z: number, illuminance: readonly [number, number, number], sourceDeg: number, innerDeg = 0): void {
-    if (Veil.radiusDeg(Veil.K * Math.max(...illuminance)) <= Math.max(sourceDeg, innerDeg)) {
+    // Keep the Moon's veil with its disc even when clouds hide its glare.
+    // Veil.shine hides the mesh, so its program can link before a break in the clouds.
+    if (key !== "moon" && Veil.radiusDeg(Veil.K * Math.max(...illuminance)) <= Math.max(sourceDeg, innerDeg)) {
       this.disposeGlare(key)
       return
     }

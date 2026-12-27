@@ -10,7 +10,7 @@ function setup(value = "64") {
   const build = vi.fn(() => trees)
   const grid = { lat: 0, lng: 0, cellM: 100, year: 2025, source: "survey", rows: Array(8).fill(value.repeat(8)) }
   patch.position.z = -5000
-  registerCanopy(patch, grid, 0, 0, 20000, 100, build)
+  registerCanopy(patch, grid, 0, 0, 20000, 100, () => build)
   const draw = (height = 560) => updateCanopy(patch, camera, height)
   return { patch, camera, build, trees, draw }
 }

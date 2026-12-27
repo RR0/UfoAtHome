@@ -330,6 +330,21 @@ it("shows the compass while the pointer is over the scene, or when forced", asyn
   element.remove()
 })
 
+it("uses the current sway for both camera rotation and movement on a seek", () => {
+  const element = mount()
+  const scene = element as unknown as {
+    applySceneAt(t: number): void
+    sceneRenderer: { setGait(): void, setObserverPose(): void, updateDecorAnchoring(): void }
+  }
+  const sway = vi.spyOn(scene.sceneRenderer, "setGait")
+  const pose = vi.spyOn(scene.sceneRenderer, "setObserverPose")
+  const position = vi.spyOn(scene.sceneRenderer, "updateDecorAnchoring")
+  scene.applySceneAt(750)
+  expect(sway).toHaveBeenCalledBefore(pose)
+  expect(sway).toHaveBeenCalledBefore(position)
+  element.remove()
+})
+
 it("does not rebuild astronomy for centimetres of observer motion, but follows a significant move", () => {
   const element = mount()
   element.sightingData = {

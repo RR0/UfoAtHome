@@ -1,7 +1,7 @@
 import { DepthBuffer } from "./DepthBuffer.js"
 import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderTarget } from "three"
-import type { Camera, WebGLRenderer } from "three"
+import type { Camera, Object3D, WebGLRenderer } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
 import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/CloudLayer.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
@@ -783,6 +783,9 @@ export class CloudPicture {
   private readonly scene = new Scene()
   private readonly marcher: Mesh<SphereGeometry, ShaderMaterial>
   private target?: WebGLRenderTarget
+  // Reflection probes visit six small faces between full-size views. Never
+  // resize the main HDR and depth attachments just to produce those faces.
+  private cubeTarget?: WebGLRenderTarget
   /** What the picture was last drawn of (see stateOf), and what it is asked for now. */
   private drawn = new Float32Array(0)
   private drawnCount = -1
@@ -807,6 +810,16 @@ export class CloudPicture {
     }
   }
 
+  /** Finish the march before the multisampled scene starts. Switching
+   * targets inside that pass can spill and reload all its colour and depth
+   * samples. The regular shell callback still checks the exact input state. */
+  prepare(renderer: WebGLRenderer, camera: Camera): void {
+    if (!this.shell.layers.test(camera.layers) || !this.shell.material.visible) return
+    for (let at: Object3D | null = this.shell; at; at = at.parent) if (!at.visible) return
+    this.shell.updateWorldMatrix(true, false)
+    this.draw(renderer, camera)
+  }
+
   private draw(renderer: WebGLRenderer, camera: Camera): void {
     const drawing = renderer.getRenderTarget()
     renderer.getCurrentViewport(this.view)
@@ -816,19 +829,25 @@ export class CloudPicture {
     const width = Math.max(1, Math.ceil(this.view.z * CloudPicture.scale)), height = Math.max(1, Math.ceil(this.view.w * CloudPicture.scale))
     const uniforms = this.shell.material.uniforms
     uniforms.pictureView.value.copy(this.view)
-    const count = this.stateOf(camera, scissored)
-    const target = this.target
-    if (target && target.width >= width && target.height >= height && count === this.drawnCount && CloudPicture.same(this.asked, this.drawn, count)) return
-    if (!target) {
-      this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: true })
-      this.target.depthTexture = new DepthTexture(width, height)
-      this.target.depthTexture.minFilter = this.target.depthTexture.magFilter = NearestFilter
-      uniforms.cloudPicture.value = this.target.texture
-      uniforms.cloudDepth.value = this.target.depthTexture
-    } else if (target.width !== width || target.height !== height) target.setSize(width, height)
-    DepthBuffer.target(this.target!, renderer.capabilities.reversedDepthBuffer, true)
-    uniforms.cloudDepth.value = this.target!.depthTexture
-    const picture = this.target!
+    const cube = drawing && "isWebGLCubeRenderTarget" in drawing
+    let picture = cube ? this.cubeTarget : this.target
+    // A point-source mask requests a crop of the view just drawn. The complete picture already covers
+    // it at the same or finer pixel spacing. A previous crop still has to match the requested crop.
+    const reuseFull = scissored && picture && !picture.scissorTest
+    let count = this.stateOf(camera, scissored && !reuseFull)
+    if (picture && uniforms.cloudPicture.value === picture.texture && picture.width >= width && picture.height >= height
+      && count === this.drawnCount && CloudPicture.same(this.asked, this.drawn, count)) return
+    if (reuseFull) count = this.stateOf(camera, true)
+    if (!picture) {
+      picture = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: true })
+      picture.depthTexture = new DepthTexture(width, height)
+      picture.depthTexture.minFilter = picture.depthTexture.magFilter = NearestFilter
+      if (cube) this.cubeTarget = picture
+      else this.target = picture
+    } else if (picture.width !== width || picture.height !== height) picture.setSize(width, height)
+    DepthBuffer.target(picture, renderer.capabilities.reversedDepthBuffer, true)
+    uniforms.cloudPicture.value = picture.texture
+    uniforms.cloudDepth.value = picture.depthTexture
     picture.scissorTest = scissored
     if (scissored) {
       // The part of the view that is asked for, and a pixel round it for what is read between two.
@@ -909,6 +928,9 @@ export class CloudPicture {
     this.target?.depthTexture?.dispose()
     this.target?.dispose()
     this.target = undefined
+    this.cubeTarget?.depthTexture?.dispose()
+    this.cubeTarget?.dispose()
+    this.cubeTarget = undefined
   }
 
   dispose(): void {

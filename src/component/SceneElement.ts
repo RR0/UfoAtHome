@@ -1458,7 +1458,10 @@ export class SceneElement extends HTMLElement {
     // the renderer's own one-shot frame request instead, so that a drag's many seeks per frame
     // still cost one drawing.
     if (this.ufoElement.playbackState === "playing") {
-      this.sceneRenderer.frame(performance.now(), true)
+      // Use the display timestamp even if preparing this particular
+      // instant took longer than the previous one.
+      const refresh = this.ownerDocument.timeline?.currentTime
+      this.sceneRenderer.frame(typeof refresh === "number" ? refresh : performance.now(), true)
       // Track moving ghosts and re-entry trails under a still pointer. A pick can read the picture back, so throttle it.
       const now = performance.now()
       if (this.lastHover && now - this.lastPlayingHoverMs >= SceneElement.PLAYING_HOVER_MS) {
@@ -2926,6 +2929,9 @@ export class SceneElement extends HTMLElement {
     // is where it is then, the way it looks is the instant's.
     const view = instant?.viewAt !== undefined ? resolveObserverPoseAt(sighting, instant.viewAt) : undefined
     const looking = pose && view ? { ...pose, headingDeg: view.headingDeg, pitchDeg: view.pitchDeg, rollDeg: view.rollDeg, fovDeg: view.fovDeg } : pose
+    // Both the camera angles and the decor offset need this instant's
+    // sway, including after a dropped frame or a seek.
+    this.sceneRenderer.setGait(Gait.bodyAt(sighting, t, this.ufoElement.steadyBody))
     this.sceneRenderer.setObserverPose(looking ? { ...looking, pitchDeg: looking.pitchDeg + this.roadGradeAt(sighting, instant?.viewAt ?? t) } : DEFAULT_OBSERVER_POSE)
     this.sceneRenderer.setLensOptics(this.lensOpticsAt(t))
     // What that instrument could actually have RECORDED, which is a second thing entirely from how
@@ -2952,12 +2958,6 @@ export class SceneElement extends HTMLElement {
       this.glassWettingOf(sighting).stateAt(t / 1000), t))
     // And how the observer's own vision bends what an eye receives of it (see ObserverProvider).
     this.sceneRenderer.setPerception(ObserverProviders.perceptionOf(sighting.account?.observerPerception))
-    // What the observer's own legs are doing to their eye between two recorded positions — nothing
-    // for a observer who stood still — the slow sway of a living body, see Stance — and a couple of
-    // centimetres of rise and sway for one who walked. Rebuilt each tick rather than cached: the
-    // editor moves keyframes under this element without the recording ever changing identity (see
-    // Gait.of).
-    this.sceneRenderer.setGait(Gait.bodyAt(sighting, t, this.ufoElement.steadyBody))
     // Keeps decor anchored to its own real-world spot rather than sliding along with a moving
     // observer — see SceneRenderer.updateDecorAnchoring's own doc comment. The reference pose is
     // always the recording's own t=0, regardless of what t is being rendered right now.

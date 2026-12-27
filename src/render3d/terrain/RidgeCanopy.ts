@@ -1,5 +1,6 @@
+import { RailwayCuttings } from "../RailwayCuttings.js"
 import { AerialFog } from "../AerialFog.js"
-import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Mesh, MeshLambertMaterial } from "three"
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshLambertMaterial, PlaneGeometry, Texture } from "three"
 
 // Eight cutout variants with overlapping clumps of conifers. Shared by all bearings.
 function atlas(random: () => number) {
@@ -33,7 +34,7 @@ function atlas(random: () => number) {
       }
     }
   }
-  return new CanvasTexture(canvas)
+  return canvas
 }
 
 // Ground-anchored variation shared by neighbouring cards, including the
@@ -58,12 +59,79 @@ interface DistantFootprint {
   texelM: number
 }
 
+/** Three compiles hidden meshes with the rest of the terrain. A texture slot
+ * selects the program without allocating the atlas or building any cards. */
+export function prepareRidgeCanopy(patch: Mesh<BufferGeometry, MeshLambertMaterial>, texelM?: number) {
+  const material = new MeshLambertMaterial({ alphaTest: .39, side: DoubleSide, transparent: true })
+  material.forceSinglePass = true
+  const crowns = new Texture()
+  if (texelM !== undefined) {
+    material.map = patch.material.map
+    material.alphaMap = crowns
+    material.alphaMap.channel = 1
+    material.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <alphamap_fragment>", `
+        vec4 crown = texture2D(alphaMap, vAlphaMapUv);
+        diffuseColor.a *= crown.a;
+        diffuseColor.rgb *= vec3(0.52, 0.63, 0.47) * (0.65 + 0.48 * crown.g);
+      `)
+    }
+    material.customProgramCacheKey = () => "distant-woodland"
+    AerialFog.ground(material, texelM)
+  } else {
+    material.map = crowns
+    material.color.setHex(0x455536)
+  }
+  const fade = { value: 1 }
+  // Three selects flat shading for an absent normal and a different vertex
+  // program for an absent position. Keep the final layout even at zero vertices.
+  const geometry = new BufferGeometry()
+  geometry.setAttribute("position", new Float32BufferAttribute([], 3))
+  geometry.setAttribute("normal", new Float32BufferAttribute([], 3))
+  const trees = new Mesh(geometry, material)
+  trees.visible = false
+  trees.userData.canopyFade = fade
+  trees.renderOrder = 1.1
+  trees.raycast = () => {}
+  trees.onBeforeRender = () => {
+    // Scale the discard threshold along with opacity. This keeps the cutout
+    // fixed through the fade and reuses the normal terrain shader program.
+    material.opacity = patch.material.opacity * fade.value
+    material.alphaTest = .39 * Math.max(fade.value, 1e-6)
+  }
+  patch.add(trees)
+  patch.material.addEventListener("dispose", () => {
+    trees.removeFromParent()
+    trees.geometry.dispose()
+    crowns.dispose()
+    material.dispose()
+  })
+  return trees
+}
+
+/** Exercise the eventual vertex layout on the first private draw. Borrow
+ * only the material. The real forest stays empty and out of the picture. */
+export function canopySample(patch?: Mesh) {
+  const trees = patch?.children.find(child => child.userData.canopyFade && !child.visible)
+  if (!(trees instanceof Mesh) || trees.geometry.attributes.position.count) return
+  const geometry = new PlaneGeometry()
+  if (trees.material.alphaMap) geometry.setAttribute("uv1", geometry.attributes.uv.clone())
+  const sample = new Mesh(geometry, trees.material)
+  sample.frustumCulled = false
+  return sample
+}
+
 /** For distant terrain sample only the mapped footprint, in ground coordinates.
  * For a static near patch, find the highest angular terrain sample along each
  * bearing, then batch the vertical cutouts into one visual-only mesh. */
-export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMaterial>, radius: number, confirmedWoodland?: (east: number, south: number, radius: number) => boolean, slopes = false, distant?: DistantFootprint) {
+export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMaterial>, radius: number,
+  confirmedWoodland?: (east: number, south: number, radius: number) => boolean, slopes = false,
+  distant?: DistantFootprint, prepared?: Mesh<BufferGeometry, MeshLambertMaterial>) {
   if (!confirmedWoodland || typeof document === "undefined" || radius < 200 || (!distant && radius > 1500)) return
-  const p = patch.geometry.attributes.position
+  // Railway cuttings can append vertices between registration and the first pan.
+  // Interpolation needs the original square lattice throughout the build.
+  const source = RailwayCuttings.sourceGeometry(patch).attributes
+  const p = source.position
   const side = Math.sqrt(p.count)
   const last = side - 1
   const sx = last / (p.getX(last) - p.getX(0))
@@ -126,7 +194,7 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
   // Keep the ridge atlas and its random sequence identical in both modes.
   const ridgeSeed = seed
   if (slopes) {
-    const { normal } = patch.geometry.attributes
+    const { normal } = source
     const range = distant?.half ?? radius * .76
     const cell = distant ? Math.max(35, range / 220) : Math.max(12, range / 60)
     const cx = distant?.x ?? 0, cz = distant?.z ?? 0
@@ -162,9 +230,10 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
   seed = ridgeSeed
   if (!ranges.length) return
   yield
-  const map = atlas(random)
-  if (!map) return
-  const geometry = new BufferGeometry()
+  const canvas = atlas(random)
+  if (!canvas) return
+  const trees = prepared ?? prepareRidgeCanopy(patch, distant?.texelM)
+  const { geometry, material } = trees
   geometry.setAttribute("position", new Float32BufferAttribute(xyz, 3))
   // Three sorts transparent meshes, not the cards in this single draw. A near
   // needle blending with the sky would write depth and mask a farther tree.
@@ -176,11 +245,9 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
     indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3)
   }
   geometry.setIndex(indices)
-  const material = new MeshLambertMaterial({ alphaTest: .39, side: DoubleSide, transparent: true })
   if (distant) {
     // At long range crowns share the slope's illumination and atmospheric
     // scattering. Applying sky fog to each cutout leaves blue holes on hills.
-    const source = patch.geometry.attributes
     const coords: number[] = [], normals: number[] = []
     for (let k = 0; k < xyz.length; k += 3) {
       if (k % 6144 === 0) yield
@@ -198,44 +265,15 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
     geometry.setAttribute("uv", new Float32BufferAttribute(coords, 2))
     geometry.setAttribute("uv1", new Float32BufferAttribute(uv, 2))
     geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3))
-    material.map = patch.material.map
-    material.alphaMap = map
-    map.channel = 1
-    material.onBeforeCompile = shader => {
-      shader.fragmentShader = shader.fragmentShader.replace("#include <alphamap_fragment>", `
-        vec4 crown = texture2D(alphaMap, vAlphaMapUv);
-        diffuseColor.a *= crown.a;
-        diffuseColor.rgb *= vec3(0.52, 0.63, 0.47) * (0.65 + 0.48 * crown.g);
-      `)
-    }
-    material.customProgramCacheKey = () => "distant-woodland"
-    AerialFog.ground(material, distant.texelM)
   } else {
     geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2))
+    geometry.deleteAttribute("normal")
     geometry.computeVertexNormals()
-    material.map = map
-    material.color.setHex(0x455536)
   }
-  const fade = { value: 1 }
-  material.forceSinglePass = true
-  const trees = new Mesh(geometry, material)
-  // Blend partially covered needles over the terrain, never over the sky behind it.
-  trees.userData.canopyFade = fade
-  trees.renderOrder = 1.1
-  trees.raycast = () => {}
-  trees.onBeforeRender = () => {
-    // Scale the discard threshold along with opacity. This keeps the cutout
-    // fixed through the fade and reuses the normal terrain shader program.
-    material.opacity = patch.material.opacity * fade.value
-    material.alphaTest = .39 * Math.max(fade.value, 1e-6)
-  }
-  patch.add(trees)
-  patch.material.addEventListener("dispose", () => {
-    trees.removeFromParent()
-    geometry.dispose()
-    material.dispose()
-    map.dispose()
-  })
+  const crowns = distant ? material.alphaMap! : material.map!
+  crowns.image = canvas
+  crowns.needsUpdate = true
+  trees.visible = true
   return trees
 }
 

@@ -1,6 +1,6 @@
 import { bufferChecksum } from "./bufferChecksum.js"
 import { beforeAll, afterAll, describe, expect, it } from "vitest"
-import { Group, Vector3, WebGLRenderTarget } from "three"
+import { Group, PerspectiveCamera, Vector3, type Vector4, WebGLCubeRenderTarget, type WebGLRenderer, WebGLRenderTarget } from "three"
 import { CLOUD_EARTH_RADIUS_M as R, cloudRayInterval, cloudSeed, cloudTransmissionShader, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
 import type { CloudLight, CloudPicture } from "../../src/render3d/VolumetricClouds.js"
 import { LayeredCloudSystem } from "../../src/render3d/LayeredCloudSystem.js"
@@ -30,6 +30,60 @@ describe("curved cloud shell", () => {
     expect(picture).toMatchObject({ target: undefined, drawnCount: -1 })
     deck.dispose()
     expect(releases).toBe(1)
+  })
+
+  it("reuses a full march for a cropped visibility mask and keeps the main target across cube faces", () => {
+    const deck = new VolumetricCloudLayer(texture, 10000)
+    const picture = deck.mesh.userData.cloudPicture as CloudPicture
+    const camera = new PerspectiveCamera()
+    const main = new WebGLRenderTarget(800, 600)
+    const mask = new WebGLRenderTarget(400, 300)
+    mask.scissorTest = true
+    mask.scissor.set(10, 10, 30, 30)
+    const probe = new WebGLCubeRenderTarget(128)
+    let target: WebGLRenderTarget = main
+    const draws: WebGLRenderTarget[] = []
+    const renderer = {
+      capabilities: { reversedDepthBuffer: true }, shadowMap: { autoUpdate: true },
+      getRenderTarget: () => target, setRenderTarget: (next: WebGLRenderTarget) => { target = next },
+      getCurrentViewport: (out: Vector4) => out.copy(target.viewport),
+      getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
+      getClearAlpha: () => 1, getClearColor() {}, setClearColor() {}, clear() {},
+      render: () => draws.push(target)
+    } as unknown as WebGLRenderer
+    picture.prepare(renderer, camera)
+    expect(target).toBe(main)
+    expect(draws).toHaveLength(1)
+    expect(draws[0].width).toBe(400)
+    const full = draws[0]
+    let releases = 0
+    full.addEventListener("dispose", () => releases++)
+    target = mask
+    picture.prepare(renderer, camera)
+    expect(draws).toHaveLength(1)
+    target = probe
+    picture.prepare(renderer, camera)
+    const cube = draws[1]
+    expect(cube.width).toBe(64)
+    expect(cube).not.toBe(full)
+    cube.addEventListener("dispose", () => releases++)
+    target = main
+    picture.prepare(renderer, camera)
+    expect(draws[2]).toBe(full)
+    expect(deck.mesh.material.uniforms.cloudPicture.value).toBe(full.texture)
+    expect(deck.mesh.material.uniforms.cloudDepth.value).toBe(full.depthTexture)
+    expect(releases).toBe(0)
+    main.scissorTest = true
+    main.scissor.set(10, 10, 30, 30)
+    deck.uniforms.evolution.value += 1
+    picture.prepare(renderer, camera)
+    expect(draws).toHaveLength(4)
+    expect(draws[3].scissorTest).toBe(true)
+    deck.dispose()
+    expect(releases).toBe(2)
+    main.dispose()
+    probe.dispose()
+    mask.dispose()
   })
 
   it("uses the simpler shader only for decks without holes or individual clouds", () => {

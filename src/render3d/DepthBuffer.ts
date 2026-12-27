@@ -126,7 +126,7 @@ export class DepthBuffer {
   /** Resolve depth during an opaque draw without resolving or discarding its multisampled colour.
    * The caller owns the current 2D target and resumes drawing into it after taking its depth.
    * Unsupported framebuffer layouts keep the existing separate occlusion draw. */
-  static resolveOpaqueDepth(renderer: WebGLRenderer, target: WebGLRenderTarget): boolean {
+  static resolveOpaqueDepth(renderer: WebGLRenderer, target: WebGLRenderTarget, area?: Vector4): boolean {
     if (renderer.getRenderTarget() !== target || target.samples <= 0 || target.stencilBuffer ||
       target.textures.length !== 1 || target.depthTexture?.type !== FloatType) return false
     const properties = renderer.properties.get(target) as {
@@ -140,8 +140,10 @@ export class DepthBuffer {
     try {
       renderer.state.bindFramebuffer(gl.READ_FRAMEBUFFER, multisampled)
       renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolved)
-      gl.blitFramebuffer(0, 0, target.width, target.height, 0, 0, target.width, target.height,
-        gl.DEPTH_BUFFER_BIT, gl.NEAREST)
+      // Multisample resolve requires identical pixel coordinates in both framebuffers.
+      const x = area?.x ?? 0, y = area?.y ?? 0
+      const right = x + (area?.z ?? target.width), top = y + (area?.w ?? target.height)
+      gl.blitFramebuffer(x, y, right, top, x, y, right, top, gl.DEPTH_BUFFER_BIT, gl.NEAREST)
     } finally {
       renderer.state.bindFramebuffer(gl.FRAMEBUFFER, multisampled)
     }

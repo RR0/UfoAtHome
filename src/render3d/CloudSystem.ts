@@ -255,14 +255,25 @@ float cirrusCoverOf(float veil, float coverage) {
   // fibres and thinner ones, and the display follows them, as the deck's own opacity does.
   return present * cirrusThicknessOf(veil, threshold, coverage);
 }
+vec3 warpedPlane(vec3 planePos) {
+  // Domain warp: distorts the position each noise layer below actually samples, using a slower,
+  // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
+  // too-round, near-identical-sized ovals — visually indistinguishable from a UFO's own saucer
+  // silhouette in this app, which is exactly the wrong thing for a cloud layer to look like. Warping
+  // the sample position stretches/bends those cell boundaries into irregular, organic shapes instead.
+  vec3 warpPos = planePos * 0.006;
+  vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
+  return planePos + warp;
+}
+
 float cirrusCoverAt(vec3 dir, float layerHeight, float coverage, vec3 fieldOffset) {
   if (coverage <= 0.0 || dir.y < 0.0) return 0.0;
   vec3 planePos = deckPlace(dir, layerHeight) + fieldOffset;
-  vec3 warpPos = planePos * 0.006;
-  vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
-  vec3 warpedPos = planePos + warp;
   float fibre = 0.5;
-  if (cirrusFrayOf(coverage) > 0.0) fibre = fbm(vec3(warpedPos.x * 0.0016, warpedPos.y * 0.02, warpedPos.z * 0.045)) * 0.5 + 0.5;
+  if (cirrusFrayOf(coverage) > 0.0) {
+    vec3 warpedPos = warpedPlane(planePos);
+    fibre = fbm(vec3(warpedPos.x * 0.0016, warpedPos.y * 0.02, warpedPos.z * 0.045)) * 0.5 + 0.5;
+  }
   return cirrusCoverOf(cirrusVeilOf(cirrusSheetAt(planePos), fibre, coverage), coverage);
 }
 `
@@ -315,17 +326,6 @@ float sheetCover(vec3 p) {
   }
   return cover;
 }
-vec3 warpedPlane(vec3 planePos) {
-  // Domain warp: distorts the position each noise layer below actually samples, using a slower,
-  // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
-  // too-round, near-identical-sized ovals — visually indistinguishable from a UFO's own saucer
-  // silhouette in this app, which is exactly the wrong thing for a cloud layer to look like. Warping
-  // the sample position stretches/bends those cell boundaries into irregular, organic shapes instead.
-  vec3 warpPos = planePos * 0.006;
-  vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
-  return planePos + warp;
-}
-
 // Cellular (Worley) noise — distance to the nearest of 27 randomly-jittered cell points. Unlike
 // fbm's smooth interpolated blobs, this has genuinely sharp valleys between cells, reading as
 // distinct billowy cloud masses with real gaps/shadows between them rather than one soft gradient.
@@ -441,7 +441,11 @@ void main() {
   // infinity: the deck follows the Earth, and is met at the horizon (see deckReach).
   vec3 planePos = deckPlace(dir, layerHeight) + fieldOffset;
 
-  vec3 warpedPos = warpedPlane(planePos);
+  // A continuous ice veil reads the unwarped sheet alone. Water, fibres
+  // and explicit openings still need all three noise fields.
+  float fray = cirrusFrayOf(coverage);
+  vec3 warpedPos = planePos;
+  if (fibrous < 1.0 || fray > 0.0 || gapCount > 0) warpedPos = warpedPlane(planePos);
 
   // The water field is only worked out for a deck that has any water in it. An ice deck mixes it
   // away entirely below (mix at 1 is the second term alone), and it is the dearest part of the
@@ -470,7 +474,6 @@ void main() {
   if (fibrous > 0.0) {
     // The fibres only shape sparse ice (see ICE_FRAY), and are not worked out for a veil. A
     // branch on a uniform, so the derivatives fbmFiltered takes are still defined.
-    float fray = cirrusFrayOf(coverage);
     float fibre = 0.5;
     if (fray > 0.0) {
       vec3 drawnOut = vec3(warpedPos.x * 0.0016, warpedPos.y * 0.02, warpedPos.z * 0.045);

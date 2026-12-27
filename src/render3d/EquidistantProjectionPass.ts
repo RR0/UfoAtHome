@@ -1,3 +1,4 @@
+import type { CloudPicture } from "./VolumetricClouds.js"
 import { DepthBuffer } from "./DepthBuffer.js"
 import { LensSharpness } from "./LensSharpness.js"
 import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
@@ -297,8 +298,17 @@ export class EquidistantProjectionPass {
     const drawnApart = taken && this.pointLayer!.inView(camera)
     const finishCapture = drawnApart ? this.pointLayer!.captureOpaqueBeforeTransparency(renderer, scene, camera, this.target, points!) : undefined
     renderer.setRenderTarget(this.target)
-    try { renderer.render(scene, camera) }
-    finally { finishCapture?.() }
+    try {
+      if (points && !scene.overrideMaterial) {
+        for (const cloud of points.clouds()) {
+          const picture: CloudPicture | undefined = cloud.userData.cloudPicture
+          if (!picture) continue
+          camera.updateMatrixWorld()
+          picture.prepare(renderer, camera)
+        }
+      }
+      renderer.render(scene, camera)
+    } finally { finishCapture?.() }
     // What is laid over the picture — the observer's own phenomena, depth-tested against the decor
     // alone (see SceneRenderer.renderPhenomenaPass) — onto a target of its own, through the same
     // widened camera, so that it is resampled the same way and finished over the eye's response.
