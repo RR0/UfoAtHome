@@ -3,6 +3,9 @@ import type { ReentryKindMessages } from "./ReentryKindMessages.js"
 export const reentryKindMessages_fr: ReentryKindMessages = {
   title: "Rentrées",
   name: "Rentrée atmosphérique",
-  piece: "{name} — mag {mag}, à {height} d'altitude et {distance}",
-  fragment: "{name}, un fragment — mag {mag}, à {height} d'altitude et {distance}"
+  fragment: "Fragment",
+  train: "Traînée lumineuse",
+  dust: "Panache de poussières",
+  headDetail: "{name} — mag {mag}, à {height} d’altitude et à {distance} de distance",
+  trailDetail: "{name}, à {height} d’altitude et à {distance} de distance"
 } satisfies ReentryKindMessages

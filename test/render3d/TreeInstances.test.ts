@@ -164,6 +164,70 @@ describe("TreeInstances", () => {
     })
   })
 
+  it("skips empty reflection batches only when the shadow pass can reuse its maps", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const face = new PerspectiveCamera(90, 1, .1, 100)
+    for (const tree of trees) tree.position.z = 10
+    const shadows = { autoUpdate: false, needsUpdate: false }
+    const renderer = { shadowMap: shadows, getRenderTarget: () => ({ isWebGLCubeRenderTarget: true }) } as unknown as WebGLRenderer
+    batch.draw(scene, trees, () => {
+      const mesh = instance()
+      const renderFace = (yaw: number) => {
+        face.rotation.y = yaw
+        face.updateMatrixWorld()
+        scene.onBeforeRender(renderer, scene, face, geometry, material, trees[0])
+      }
+      const version = mesh.instanceMatrix.version
+      renderFace(0)
+      expect(mesh.visible).toBe(false)
+      expect(mesh.instanceMatrix.version).toBe(version)
+      renderFace(Math.PI)
+      expect(mesh.visible).toBe(true)
+      mesh.onBeforeRender(renderer, scene, face, geometry, material, trees[0])
+      expect(mesh.count).toBe(3)
+      renderFace(0)
+      expect(mesh.visible).toBe(false)
+      shadows.needsUpdate = true
+      renderFace(0)
+      expect(mesh.visible).toBe(true)
+      mesh.onBeforeShadow(renderer, scene, face, new PerspectiveCamera(90, 1, .1, 100), geometry, material, trees[0])
+      expect(mesh.count).toBe(0)
+    })
+  })
+
+  it("clusters offscreen shadow casters without trusting an old light direction", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const eye = new PerspectiveCamera(80, 1, .1, 100)
+    const light = new OrthographicCamera(-12, 12, 12, -12, .1, 100)
+    const renderer = {} as WebGLRenderer
+    trees[0].position.z = -10
+    trees[1].position.z = 10
+    trees[2].position.set(100, 0, 10)
+    const render = (x: number) => {
+      let count = 0
+      light.position.set(x, 0, 30)
+      light.updateMatrixWorld()
+      batch.draw(scene, trees, () => {
+        scene.onBeforeRender(renderer, scene, eye, geometry, material, trees[0])
+        const mesh = instance()
+        mesh.onBeforeShadow(renderer, scene, eye, light, geometry, material, trees[0])
+        count = mesh.count
+        const matrix = new Matrix4()
+        mesh.getMatrixAt(count - 1, matrix)
+        expect(matrix).toEqual(trees[x ? 2 : 1].matrixWorld)
+        mesh.onBeforeRender(renderer, scene, eye, geometry, material, trees[0])
+        expect(mesh.count).toBe(1)
+        mesh.getMatrixAt(0, matrix)
+        expect(matrix).toEqual(trees[0].matrixWorld)
+      })
+      return count
+    }
+    render(0)
+    expect(render(0)).toBe(2)
+    expect(render(100)).toBe(3)
+    expect(render(100)).toBe(2)
+  })
+
   it("clips only unused margins of the eye and keeps depth selection per instance", () => {
     const { scene, trees, batch, instance, geometry, material } = forest()
     const eye = new PerspectiveCamera(60, 1, .1, 200)

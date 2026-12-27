@@ -197,12 +197,13 @@ export class ScatteredSky {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
       `,
-      fragmentShader: `
-        precision highp float;
-        precision highp sampler2D;
-        layout(location = 0) out highp vec4 pc_fragColor;
-        #define gl_FragColor pc_fragColor
-        varying vec3 vDirection;
+      fragmentShader: ScatteredSky.fragment()
+    })
+  }
+
+  /** Shared with a thin cloud when its foreground must be composed before eye adaptation. */
+  static radianceShader(): string {
+    return `
         uniform sampler2D uSunView;
         uniform sampler2D uMoonView;
         uniform vec2 uSunAzimuth;
@@ -313,8 +314,7 @@ export class ScatteredSky {
           return uArtificial * townsFactor(dir) * (1.0 - pow(10.0, -0.4 * EXTINCTION * airMass)) / ARTIFICIAL_ZENITH_FRACTION;
         }
 
-        void main() {
-          vec3 dir = normalize(vDirection);
+        vec4 nativeLight(vec3 dir) {
           vec4 light = uSunScale * fetchView(uSunView, viewUv(dir, uSunAzimuth)) + uMoonScale * fetchView(uMoonView, viewUv(dir, uMoonAzimuth));
           if (uFlareScale > 0.0) light += uFlareScale * fetchView(uFlareView, viewUv(dir, uFlareAzimuth));
           if (dir.y > 0.0 && uUmbraGlow > 0.0) light += skyUmbraRadiance(dir);
@@ -327,12 +327,29 @@ export class ScatteredSky {
             // Times how much more of the towns lies that way (LightPollutionAround), only where there are any.
             if (uArtificial.y > 0.0) light += skyArtificialRadiance(dir, airMass);
           }
+          return light;
+        }
+    `
+  }
+
+  static fragment(shadow = ""): string {
+    return `
+        precision highp float;
+        precision highp sampler2D;
+        layout(location = 0) out highp vec4 pc_fragColor;
+        #define gl_FragColor pc_fragColor
+        varying vec3 vDirection;
+        ${ScatteredSky.radianceShader()}
+        ${shadow}
+        void main() {
+          vec3 dir = normalize(vDirection);
+          vec4 light = nativeLight(dir);
+          ${shadow ? "if (dir.y >= -sin(uHorizonDip)) light -= lossAt(shaftUv(dir));" : ""}
           light *= uExposureScale;
           gl_FragColor = vec4(relativeOf(light.xyz, light.w), 1.0);
           #include <colorspace_fragment>
         }
       `
-    })
   }
 
   /** Opt-in physical source views. Unsupported five-output hardware returns false.

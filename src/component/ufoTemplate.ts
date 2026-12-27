@@ -640,8 +640,15 @@ canvas[data-cursor="rotate"] {
    than the frame stood half under it and half out beside it (McMinnville's, the lens ghosts'). */
 .stage.controls-held .toolbar,
 .stage.controls-held .corner-buttons,
-.stage.controls-held .observer-map-panel {
+.stage.controls-held .observer-map-panel,
+.stage.controls-hidden :is(.auto-hide, .observer-map-panel, .references-menu, .video-options) {
   visibility: hidden;
+}
+/* U hides the bar even while hovered. Give the caption its space immediately,
+   keeping just the same bottom padding as when the bar folds away on idle. */
+.stage.controls-hidden .toolbar {
+  height: 0;
+  overflow: hidden;
 }
 .milestone-caption b {
   font-weight: 700;

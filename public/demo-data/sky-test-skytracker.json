@@ -7,14 +7,15 @@
   "misidentification"
  ],
  "description": {
-  "en": "East of Lyon, 15 November 2025 at half past eleven at night, no Moon, a deck of stratocumulus at 900 m broken only by narrow lanes: a four-headed xenon skytracker 3 km off, over a night club, sends its beams up in a cloverleaf. From here its beams are pale; what stands out are the four patches of light running over the base of the clouds. Place, searchlight and clouds are assumed.",
-  "fr": "À l'est de Lyon, le 15 novembre 2025 à vingt-trois heures trente, sans Lune, un plafond de stratocumulus à 900 m à peine troué de couloirs étroits : un skytracker au xénon à quatre têtes, à 3 km, au-dessus d'une discothèque, envoie ses faisceaux en trèfle. D'ici les faisceaux sont pâles ; ce qui se voit, ce sont les quatre taches de lumière qui courent sur la base des nuages. Le lieu, le projecteur et les nuages sont supposés.",
-  "es": "Al este de Lyon, el 15 de noviembre de 2025 a las once y media de la noche, sin luna, un techo de estratocúmulos a 900 m apenas roto por pasillos estrechos: un skytracker de xenón de cuatro cabezales, a 3 km, sobre una discoteca, envía sus haces en trébol. Desde aquí los haces son pálidos; lo que destaca son las cuatro manchas de luz que corren por la base de las nubes. El lugar, el reflector y las nubes son supuestos.",
-  "it": "A est di Lione, il 15 novembre 2025 alle undici e mezza di sera, senza luna, un tetto di stratocumuli a 900 m appena rotto da stretti corridoi: uno skytracker allo xeno a quattro teste, a 3 km, sopra una discoteca, manda i suoi fasci a quadrifoglio. Da qui i fasci sono pallidi; ciò che si vede sono le quattro macchie di luce che corrono sulla base delle nuvole. Il luogo, il proiettore e le nuvole sono ipotizzati."
+  "en": "East of Lyon, searchlights 3 km away sweep across broken stratocumulus at 900 m. Watch the patches fade in gaps and reappear on cloud edges. Can you see the beams below them? The site, weather and light show are hypothetical.",
+  "fr": "À l’est de Lyon, des projecteurs à 3 km de l’observateur balayent des stratocumulus à 900 m. Suivez les taches lumineuses qui s’estompent dans les trouées et réapparaissent au bord des nuages. Distinguez-vous les faisceaux en dessous ? Le lieu, la météo et le spectacle sont fictifs.",
+  "es": "Al este de Lyon, unos reflectores a 3 km del observador barren los estratocúmulos a 900 m. Las manchas de luz se desvanecen en los claros y reaparecen en los bordes de las nubes. ¿Se distinguen los haces por debajo? El lugar, el tiempo y el espectáculo son hipotéticos.",
+  "it": "A est di Lione, alcuni proiettori a 3 km dall’osservatore illuminano gli stratocumuli a 900 m. Le chiazze di luce svaniscono nei varchi e riappaiono ai bordi delle nuvole. Si distinguono i fasci sotto le nuvole? Il luogo, il tempo e lo spettacolo sono ipotetici."
  },
- "time": "2025-11-15T23:30:00",
+ "time": "2025-11-05T23:30:00",
  "utcOffsetHours": 1,
- "durationSeconds": 120,
+ "durationSeconds": 144,
+ "summaryTime": 3,
  "place": {
   "name": "East of Lyon (assumed)",
   "locations": [
@@ -25,38 +26,39 @@
   ]
  },
  "instrument": "eye",
- "lightPollution": 19.5,
+ "lightPollution": 20.25,
  "weatherTrack": {
   "keyframes": [
    {
     "t": 0,
     "weather": {
      "cloudCover": {
-      "value": 0.88,
+      "value": 0.77,
       "basis": "assumed",
       "rationale": "Assumed for the demo."
      },
      "cloudDarkness": 0.3,
      "cloudBaseM": 900,
-     "lowerCloudCover": 0.88,
+     "lowerCloudCover": 0.77,
      "highCloudCover": 0,
      "precipitationType": "none",
      "precipitationIntensity": 0,
      "windDirectionDeg": 200,
-     "windSpeed": 3,
+     "windSpeed": 6,
      "storm": false,
      "cloudLayers": [
       {
        "id": "low",
        "type": "stratocumulus",
        "baseM": 900,
-       "thicknessM": 800,
-       "coverage": 0.88,
-       "sizeM": 1200,
+       "thicknessM": 590,
+       "coverage": 0.77,
+       "sizeM": 640,
        "density": 2,
        "darkness": 0.3
       }
-     ]
+     ],
+     "visibilityKm": 110
     }
    }
   ]
@@ -80,8 +82,41 @@
      "lng": 4.98,
      "elevationM": 0,
      "headingDeg": 315,
-     "pitchDeg": 22,
-     "fovDeg": 70
+     "pitchDeg": 15,
+     "fovDeg": 45
+    }
+   },
+   {
+    "t": 118000,
+    "pose": {
+     "lat": 45.73,
+     "lng": 4.98,
+     "elevationM": 0,
+     "headingDeg": 315,
+     "pitchDeg": 15,
+     "fovDeg": 45
+    }
+   },
+   {
+    "t": 122000,
+    "pose": {
+     "lat": 45.73,
+     "lng": 4.98,
+     "elevationM": 0,
+     "headingDeg": 315,
+     "pitchDeg": 69,
+     "fovDeg": 80
+    }
+   },
+   {
+    "t": 144000,
+    "pose": {
+     "lat": 45.73,
+     "lng": 4.98,
+     "elevationM": 0,
+     "headingDeg": 315,
+     "pitchDeg": 69,
+     "fovDeg": 80
     }
    }
   ]
@@ -92,22 +127,182 @@
  "skyEvents": {
   "searchlights": [
    {
-    "id": "skytracker",
+    "id": "ring",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 8,
+    "intensityCd": 34000000,
+    "divergenceDeg": 1.5,
+    "colourTemperatureK": 6800,
+    "motion": "rotate",
+    "tiltDeg": 38,
+    "periodS": 19,
+    "azimuthDeg": 12,
+    "fromT": 0,
+    "untilT": 23999,
     "title": {
-     "en": "Skytracker over a night club (assumed)",
-     "fr": "Skytracker au-dessus d'une discothèque (supposé)",
-     "es": "Skytracker sobre una discoteca (supuesto)",
-     "it": "Skytracker sopra una discoteca (ipotizzato)"
-    },
+     "en": "Eight lights in a ring",
+     "fr": "Couronne de huit lumières",
+     "es": "Anillo de ocho luces",
+     "it": "Anello di otto luci"
+    }
+   },
+   {
+    "id": "sweep",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 1,
+    "intensityCd": 130000000,
+    "divergenceDeg": 1.4,
+    "colourTemperatureK": 6800,
+    "motion": "sweep",
+    "tiltDeg": 40,
+    "periodS": 8,
+    "azimuthDeg": 315,
+    "spreadDeg": 170,
+    "fromT": 24000,
+    "untilT": 47999,
+    "title": {
+     "en": "Single sweep",
+     "fr": "Balayage simple",
+     "es": "Barrido simple",
+     "it": "Scansione singola"
+    }
+   },
+   {
+    "id": "cross",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 2,
+    "intensityCd": 36000000,
+    "divergenceDeg": 1.2,
+    "colourTemperatureK": 6800,
+    "motion": "sweep",
+    "tiltDeg": 38,
+    "periodS": 10,
+    "azimuthDeg": 135,
+    "spreadDeg": 170,
+    "fromT": 48000,
+    "untilT": 71999,
+    "title": {
+     "en": "Crossing beams",
+     "fr": "Balayage croisé",
+     "es": "Barrido cruzado",
+     "it": "Scansione incrociata"
+    }
+   },
+   {
+    "id": "skytracker",
     "lat": 45.7491,
     "lng": 4.9527,
     "heightM": 6,
     "beams": 4,
-    "intensityCd": 300000000.0,
+    "intensityCd": 300000000,
     "divergenceDeg": 1,
+    "colourTemperatureK": 6800,
     "motion": "cloverleaf",
-    "tiltDeg": 30,
-    "periodS": 12
+    "tiltDeg": 35,
+    "periodS": 24,
+    "azimuthDeg": 17,
+    "fromT": 72000,
+    "untilT": 95999,
+    "title": {
+     "en": "Four-leaf clover",
+     "fr": "Trèfle à quatre feuilles",
+     "es": "Trébol de cuatro hojas",
+     "it": "Quadrifoglio"
+    }
+   },
+   {
+    "id": "wheel",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 6,
+    "intensityCd": 37000000,
+    "divergenceDeg": 1.5,
+    "colourTemperatureK": 6800,
+    "motion": "rotate",
+    "tiltDeg": 39,
+    "periodS": 15,
+    "azimuthDeg": 0,
+    "fromT": 96000,
+    "title": {
+     "en": "Outer ring",
+     "fr": "Couronne extérieure",
+     "es": "Anillo exterior",
+     "it": "Anello esterno"
+    },
+    "untilT": 119999
+   },
+   {
+    "id": "inner",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 3,
+    "intensityCd": 28000000,
+    "divergenceDeg": 1.6,
+    "colourTemperatureK": 6800,
+    "motion": "rotate",
+    "tiltDeg": 17,
+    "periodS": 9,
+    "azimuthDeg": 10,
+    "fromT": 96000,
+    "title": {
+     "en": "Inner ring",
+     "fr": "Couronne intérieure",
+     "es": "Anillo interior",
+     "it": "Anello interno"
+    },
+    "untilT": 119999
+   },
+   {
+    "id": "overhead",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 2,
+    "intensityCd": 220000000,
+    "divergenceDeg": 0.6,
+    "colourTemperatureK": 10000,
+    "motion": "sweep",
+    "tiltDeg": 68,
+    "periodS": 17,
+    "azimuthDeg": 135,
+    "spreadDeg": 38,
+    "fromT": 120000,
+    "title": {
+     "fr": "Près du zénith",
+     "en": "Near the zenith",
+     "es": "Cerca del cenit",
+     "it": "Vicino allo zenit"
+    }
+   },
+   {
+    "id": "overhead-far",
+    "lat": 45.7491,
+    "lng": 4.9527,
+    "heightM": 6,
+    "beams": 2,
+    "intensityCd": 220000000,
+    "divergenceDeg": 0.6,
+    "colourTemperatureK": 10000,
+    "motion": "sweep",
+    "tiltDeg": 73,
+    "periodS": 23,
+    "azimuthDeg": 139,
+    "spreadDeg": 26,
+    "fromT": 120000,
+    "title": {
+     "fr": "Au-delà du zénith",
+     "en": "Beyond the zenith",
+     "es": "Más allá del cenit",
+     "it": "Oltre lo zenit"
+    }
    }
   ]
  },
@@ -134,6 +329,76 @@
    "publication": {
     "publisher": "IGN",
     "time": "2024-08-10"
+   }
+  },
+  {
+   "title": "Projecteurs / Sky-tracker",
+   "url": "https://meprises-du-ciel.fr/sources-artificielles/projecteurs/"
+  },
+  {
+   "title": "Juliette Bn, Lyon, 5 décembre 2023",
+   "url": "https://x.com/BoninBn/status/1732102437643628758/photo/1"
+  }
+ ],
+ "milestones": [
+  {
+   "t": 0,
+   "label": "A",
+   "note": {
+    "en": "Eight beams turn together. How many patches can you see?",
+    "fr": "Huit faisceaux tournent ensemble. Combien de taches voyez-vous ?",
+    "es": "Ocho haces giran juntos. ¿Cuántas manchas se ven?",
+    "it": "Otto fasci ruotano insieme. Quante chiazze si vedono?"
+   }
+  },
+  {
+   "t": 24000,
+   "label": "B",
+   "note": {
+    "en": "One beam sweeps back and forth.",
+    "fr": "Un seul faisceau balaie le ciel dans les deux sens.",
+    "es": "Un solo haz recorre el cielo de ida y vuelta.",
+    "it": "Un solo fascio percorre il cielo avanti e indietro."
+   }
+  },
+  {
+   "t": 48000,
+   "label": "C",
+   "note": {
+    "en": "Two patches cross and move apart.",
+    "fr": "Deux taches se croisent puis s’écartent.",
+    "es": "Dos manchas se cruzan y se separan.",
+    "it": "Due chiazze si incrociano e si separano."
+   }
+  },
+  {
+   "t": 72000,
+   "label": "D",
+   "note": {
+    "en": "Four beams meet overhead and open out again.",
+    "fr": "Quatre faisceaux se rejoignent à la verticale des projecteurs puis s’écartent à nouveau.",
+    "es": "Cuatro haces se juntan en la vertical de los reflectores y vuelven a separarse.",
+    "it": "Quattro fasci si incontrano sulla verticale dei proiettori e si riaprono."
+   }
+  },
+  {
+   "t": 96000,
+   "label": "E",
+   "note": {
+    "en": "The inner ring turns faster than the outer one.",
+    "fr": "La couronne intérieure tourne plus vite que la couronne extérieure.",
+    "es": "El anillo interior gira más deprisa que el exterior.",
+    "it": "L’anello interno ruota più velocemente di quello esterno."
+   }
+  },
+  {
+   "t": 120000,
+   "label": "F",
+   "note": {
+    "fr": "Les faisceaux passent presque au-dessus de vous. Que devient la lumière dans la trouée ?",
+    "en": "The beams now pass almost directly overhead. What happens to the light in the gap?",
+    "es": "Los haces pasan casi sobre tu cabeza. ¿Qué ocurre con la luz en el claro?",
+    "it": "I fasci passano quasi sopra la tua testa. Che cosa succede alla luce nel varco tra le nuvole?"
    }
   }
  ],

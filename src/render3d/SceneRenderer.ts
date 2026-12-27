@@ -1,5 +1,6 @@
+import { SkyDetection, type SkyTracking } from "./SkyDetection.js"
 import { DepthBuffer } from "./DepthBuffer.js"
-import { PictureMapping } from "./PictureMapping.js"
+import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 import { ImpactSurface } from "../audio/ImpactSurface.js"
 import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
 import type { CropStage } from "../engine/model/Crops.js"
@@ -7,6 +8,8 @@ import { RailwayCuttings, type PreparedCut } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
 import { TreeInstances } from "./TreeInstances.js"
+import { layerHeight } from "./SolarField.js"
+import { SolarShafts } from "./SolarShafts.js"
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
 import { Thermal, type ThermalDisplay, type ThermalMedium } from "../engine/instrument/Thermal.js"
@@ -88,7 +91,7 @@ import { ProbeIrradiance } from "./ProbeIrradiance.js"
 import { FrameMeter } from "./FrameMeter.js"
 import { CutoutCoverage } from "./CutoutCoverage.js"
 import { FiniteLight } from "./FiniteLight.js"
-import { RetinalBleaching, type BleachingSource } from "./RetinalBleaching.js"
+import { RetinalBleaching, type BleachingFrame, type BleachingSource } from "./RetinalBleaching.js"
 import { EmitterLights, type FarEmitter, type NearEmitter } from "./EmitterLights.js"
 import type { FacadeWindowSource } from "./FacadeGeometry.js"
 import { PhoneDevelopment } from "../engine/instrument/PhoneDevelopment.js"
@@ -103,6 +106,7 @@ import { NearRelief } from "./terrain/NearRelief.js"
 import { RollingTerrain } from "./terrain/RollingTerrain.js"
 import { terraceY, type TerraceGround } from "./terrain/TerraceGround.js"
 import { GrassTufts } from "./terrain/GrassTufts.js"
+import { canopySample } from "./terrain/RidgeCanopy.js"
 import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
@@ -1153,6 +1157,7 @@ export class SceneRenderer {
   private layeredClouds?: LayeredCloudSystem
   private cloudLayerOffsetsM: Record<string, { x: number; z: number }> = {}
   private cloudAgeS = 0
+  private windHistory?: SkyEventFrame["windHistory"]
   private readonly cloudOffsetM = new Vector3()
   private readonly cloudFieldOffset = new Vector3()
   private cloudMesh?: Mesh
@@ -1234,6 +1239,7 @@ export class SceneRenderer {
    * recording made through a lens, which is most of them once real photographs are in. */
   private equidistantPass?: EquidistantProjectionPass
   private instrument: Instrument = Instruments.default
+  private skyOptics?: { fNumber?: number, fieldDeg?: number, seconds?: number, tracking?: SkyTracking }
   private objective = false
 
   private get witnessVision(): boolean {
@@ -1340,6 +1346,7 @@ export class SceneRenderer {
   private sunThrough?: number
   private moonThrough?: number
   private cloudShadows?: CloudShadows
+  private shafts?: SolarShafts
   private shadowsDirty = true
   private shadowSource?: DiscTransmission
   private readonly clearBeam = new Vector3()
@@ -1374,8 +1381,17 @@ export class SceneRenderer {
     // Scene edges are multisampled in the linear targets. The final canvas displays a
     // fullscreen image, with no geometry edges to resolve a second time.
     DepthBuffer.install()
+    // Acquire the real drawing context before Three installs its error listeners and
+    // retries with different attributes. Reopening the same canvas returns that same
+    // context and keeps Three's opaque clear colour (passing context changes it).
+    if (!canvas.getContext("webgl2", { alpha: true, antialias: false })) {
+      throw new DOMException("Cannot create the scene WebGL 2 context", "WebGLUnavailableError")
+    }
     this.renderer = new WebGLRenderer({ canvas, antialias: false, reversedDepthBuffer: true })
     DepthBuffer.configure(this.renderer)
+    // After Three and DepthBuffer have restored their own state.
+    canvas.addEventListener("webglcontextlost", this.contextLost)
+    canvas.addEventListener("webglcontextrestored", this.contextRestored)
     // The display's own ratio at most, and less while the frames are late — see AdaptiveResolution.
     this.resolution = new AdaptiveResolution(Math.min(window.devicePixelRatio || 1, 2), this.renderer.getContext())
     this.renderer.setPixelRatio(this.resolution.pixelRatio)
@@ -1553,6 +1569,8 @@ export class SceneRenderer {
     if (mode === this.cloudRendering) return
     this.cloudTransmissionMemo.clear()
     this.cloudRendering = mode
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.layeredClouds?.dispose()
     this.layeredClouds = undefined
     this.buildClouds()
@@ -1561,7 +1579,9 @@ export class SceneRenderer {
   }
 
   /** ageS: the seconds since the recording's start, over which the clouds have changed as well as moved (see VolumetricCloudLayer.setAge). */
-  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0): void {
+  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0,
+    windHistory?: SkyEventFrame["windHistory"]): void {
+    this.windHistory = windHistory
     this.shadowsDirty = true
     this.cloudOffsetM.set(offsetM.x, 0, offsetM.z)
     this.cloudLayerOffsetsM = layersM
@@ -3647,7 +3667,7 @@ export class SceneRenderer {
     for (const [key, layer] of this.skyEventLayers) {
       if (!layer.simulation) continue
       frame ??= {
-        observer, date, magnitudeLimit,
+        observer, date, magnitudeLimit, sun: this.lastAstronomy?.sun,
         cloudTransmission: position => this.cloudTransmission(position),
         arrivingIlluminance: (position, magnitude, through) => this.arrivingIlluminance(position, magnitude, through),
         transmittanceFromSpace: position => this.air.transmittanceFromSpace(this.siteElevationM + this.observerElevationM, position.altitudeDeg),
@@ -3657,11 +3677,13 @@ export class SceneRenderer {
         siteElevationM: this.siteElevationM,
         eye: this.camera.position,
         pixelRad: this.contrailPixelRad(),
+        detection: this.skyDetection(magnitudeLimit),
         relativeScale: this.relativeScale,
         air: this.air,
         transmittanceTo: (x, y, z) => this.transmittanceTo(x, y, z),
         groundYAt: (x, z) => this.groundYUnder(x, z),
         clouds: this.skyEventClouds(),
+        windHistory: this.windHistory,
         // Towards where it blows (see Weather.windDirectionDeg).
         wind: {
           eastMS: Math.sin(this.weather.windDirectionDeg * DEG_TO_RAD) * this.weather.windSpeed,
@@ -3685,6 +3707,17 @@ export class SceneRenderer {
       origin: this.bodyOrigin, eye: this.camera.position, pixelRad: this.contrailPixelRad(),
       sun: sun ? horizontalToCartesian(sun.altitudeDeg, sun.azimuthDeg, 1) : undefined
     }, id => this.contrailTint(id))
+  }
+
+  private skyDetection(magnitudeLimit: number): SkyDetection | undefined {
+    const sky = this.scatteredSky?.ambient
+    if (!sky) return undefined
+    const scale = Math.max(this.relativeScale, 1e-30)
+    const zenith = Photometry.luminanceOf(sky.zenith) / scale
+    const horizon = Photometry.luminanceOf(sky.horizon) / scale
+    const optics = this.skyOptics
+    return new SkyDetection(this.instrument, optics?.fieldDeg ?? this.camera.fov, optics?.fNumber, optics?.seconds,
+      magnitudeLimit, altitude => horizon + (zenith - horizon) * Math.sqrt(Math.max(0, Math.sin(altitude * DEG_TO_RAD))), optics?.tracking)
   }
 
   /** The angle of one pixel of the picture, radians: what a trail is never drawn thinner than. */
@@ -5760,8 +5793,36 @@ export class SceneRenderer {
     this.aerialFog().setAir(this.air, this.siteElevationM, this.airlight)
   }
 
+  private prepareSolarShafts(): void {
+    const sky = this.scatteredSky
+    const layers = this.layeredClouds?.solarLayers ?? []
+    if (!this.layeredClouds) {
+      if (this.cloudMaterial && this.cloudUniforms) layers.push({ layer: this.cloudUniforms, material: this.cloudMaterial })
+      if (this.cirrusMaterial && this.cirrusUniforms) layers.push({ layer: this.cirrusUniforms, material: this.cirrusMaterial })
+    }
+    const above = layers.filter(deck => layerHeight(deck) > 0)
+    // An observer embedded in a volume has no common clear path beneath
+    // the stack. Do not light that volume as if only a higher veil existed.
+    const inside = layers.some(({ layer }) => layer instanceof VolumetricCloudLayer
+      && layer.uniforms.baseM.value <= layer.uniforms.eyeM.value
+      && layer.uniforms.baseM.value + layer.uniforms.thicknessM.value > layer.uniforms.eyeM.value)
+    if (!sky?.ready || !sky.tables.ready || !above.length || inside
+      || this.shadowSource !== this.solarTransmission || this.solarTransmission.directions.some(ray => ray.y <= 0)
+      || this.lastAstronomy?.eclipse || !this.renderer.extensions.has("OES_texture_float_linear")) {
+      this.shafts?.dispose()
+      this.shafts = undefined
+      return
+    }
+    if (!this.shafts?.matches(above)) {
+      this.shafts?.dispose()
+      this.shafts = new SolarShafts(sky, above, this.solarTransmission)
+    }
+    this.shafts.update(this.framesDriven)
+  }
+
   /** Share one field between the main view, mirror and reflection probes. */
   private prepareCloudShadows(): void {
+    if (this.shafts || this.shadowSource === this.solarTransmission) this.prepareSolarShafts()
     if (!(this.scene.fog instanceof AerialFog)) return
     const light = this.scene.fog.color
     light.eye.copy(this.camera.position)
@@ -5786,7 +5847,7 @@ export class SceneRenderer {
       || this.renderer.extensions.has("EXT_color_buffer_half_float"))) return
     const { x, y, z } = source.directions[4]
     this.cloudShadows ??= new CloudShadows()
-    light.cloudMap = this.cloudShadows.draw(this.renderer, layers, source)
+    light.cloudMap = this.cloudShadows.draw(this.renderer, layers, source, this.framesDriven && !!this.shafts)
     light.eye.sub(this.cloudShadows.shift)
     light.clearBeam.copy(this.clearBeam)
     light.projection.set(x / y, z / y, height)
@@ -6418,7 +6479,8 @@ export class SceneRenderer {
    * at. Drawing the same star whatever the sighting was made with is the same mistake as rendering
    * every observer through a camera lens, which this class already stopped making.
    */
-  setInstrument(instrument: Instrument, fNumber?: number): void {
+  setInstrument(instrument: Instrument, fNumber?: number, fieldDeg?: number, seconds?: number, tracking?: SkyTracking): void {
+    this.skyOptics = { fNumber, fieldDeg, seconds, tracking }
     this.instrument = instrument
     this.projectionKind = instrument.projection
     this.grain = instrument.detailUm !== undefined && instrument.frame
@@ -6523,7 +6585,7 @@ export class SceneRenderer {
     // A change, which the ambient motions (see animate) are not: see AdaptiveResolution.noteChange.
     this.resolution.noteChange(performance.now())
     // Out of sight, a change is only remembered: resume() draws it.
-    if (this.suspended) return
+    if (this.suspended || this.contextReleased) return
     // What moves on its own may have changed with this (the camera turned to the Sun, or away).
     this.syncAnimationLoop()
     this.flushChange()
@@ -6711,7 +6773,8 @@ export class SceneRenderer {
    * shadow maps. No warm-up picture enters a probe or the finished frame. */
   private prepareViewChanges(): void {
     const stalk = this.observerRoute?.length ? this.cropSystem?.sampleStalk() : undefined
-    if (!stalk && !this.bodySystem.any) return
+    const canopies = [canopySample(this.terrainMesh), canopySample(this.farRing?.mesh)].filter(sample => sample !== undefined)
+    if (!stalk && !canopies.length && !this.bodySystem.any) return
     const scene = new Scene()
     scene.matrixWorldAutoUpdate = false
     scene.fog = this.scene.fog
@@ -6740,12 +6803,13 @@ export class SceneRenderer {
         draw(FinishPass.SAMPLES)
         scene.children.length -= parts.children.length
       })
-      if (stalk) {
-        scene.children.push(stalk)
+      if (canopies.length || stalk) {
+        scene.children.push(...canopies)
+        if (stalk) scene.children.push(stalk)
         draw(0)
         draw(FinishPass.SAMPLES)
         const foreground = this.equidistantPass?.occluder
-        if (foreground) {
+        if (stalk && foreground) {
           scene.children = [stalk]
           scene.overrideMaterial = foreground
           renderer.setRenderTarget(this.compileTarget)
@@ -6753,6 +6817,7 @@ export class SceneRenderer {
         }
       }
     } finally {
+      for (const sample of canopies) sample.geometry.dispose()
       stalk?.dispose()
       renderer.setRenderTarget(previous)
       renderer.shadowMap.autoUpdate = autoUpdate
@@ -6867,6 +6932,33 @@ export class SceneRenderer {
   }
 
   private contextReleased = false
+  private interrupted = false
+  onContextChange?: (lost: boolean) => void
+
+  private readonly contextLost = (event: Event): void => {
+    event.preventDefault()
+    if (this.contextReleased) return // intentional release on disconnect
+    this.interrupted = true
+    this.stopContext()
+    this.onFirstFrameHold?.(true)
+    this.onContextChange?.(true)
+  }
+
+  private readonly contextRestored = (): void => {
+    this.resolution.restoreTimer(this.renderer.getContext())
+    const resume = this.interrupted
+    this.interrupted = false
+    this.contextReleased = false
+    if (resume) this.startHold()
+    // Adopted air tables are CPU-backed and already ready. Even a paused scene
+    // must regenerate the GPU sky views that the ordinary table pump skips.
+    if (this.lastAstronomy) this.scatteredSky?.update(this.scatteredSkyState(this.lastAstronomy))
+    this.pumpScatteredSky()
+    this.compileNextFrameOffThread()
+    this.syncAnimationLoop()
+    this.render()
+    if (resume) this.onContextChange?.(false)
+  }
 
   /**
    * Gives the graphics context back to the browser while this scene is out of the document, and
@@ -6881,6 +6973,32 @@ export class SceneRenderer {
    */
   releaseContext(): void {
     if (this.contextReleased) return
+    this.stopContext()
+    this.renderer.forceContextLoss()
+  }
+
+  private disposeFramePasses(): void {
+    this.depthOfFieldPass?.dispose()
+    this.equidistantPass?.dispose()
+    this.equidistantPass = undefined
+    this.finishPass?.dispose()
+    this.finishPass = undefined
+    this.ghostPass?.dispose()
+    this.ghostPass = undefined
+    this.depthOfFieldPass = undefined
+    this.exposureAccumulation?.dispose()
+    this.exposureAccumulation = undefined
+  }
+
+  private stopContext(): void {
+    // Dispose targets with their owning context. After restoration their old Three
+    // disposal listeners would try to delete foreign framebuffers and textures.
+    this.shafts?.dispose()
+    this.shafts = undefined
+    this.cloudShadows?.dispose()
+    this.cloudShadows = undefined
+    this.shadowsDirty = true
+    this.layeredClouds?.releasePictures()
     this.discardAhead()
     this.playbackQueue?.clear()
     this.railwayWorker?.abort()
@@ -6889,27 +7007,18 @@ export class SceneRenderer {
     this.cancelFlush()
     this.cancelStillSettle()
     this.cancelExposure()
+    this.disposeFramePasses()
     this.compiling = undefined
     this.cancelScatteredSkyPump()
     // Tables half built are given up with the context that held them, and the page's other scenes are no longer told to wait for them
     // (see AtmosphereTables.shared): a case's first player, replaced as the case opens, kept the mark, and the player that took its
     // place never drew its sky views, nor adapted its eye to them.
     this.scatteredSky?.invalidate()
-    this.renderer.forceContextLoss()
   }
 
   restoreContext(): void {
-    if (!this.contextReleased) return
-    this.cloudShadows?.dispose()
-    this.cloudShadows = undefined
-    this.shadowsDirty = true
-    this.contextReleased = false
+    if (!this.contextReleased || this.interrupted) return
     this.renderer.forceContextRestore()
-    this.scatteredSky?.invalidate()
-    this.pumpScatteredSky()
-    this.compileNextFrameOffThread()
-    this.syncAnimationLoop()
-    this.render()
   }
 
   /** Whether the scene is out of sight, and so draws and computes nothing — see suspend. */
@@ -6962,7 +7071,7 @@ export class SceneRenderer {
     if (playback && this.framesDriven && !this.skyHoldUntilMs && !this.contextReleased && !this.suspended) {
       queue = this.playbackQueue ??= new PlaybackQueue(this.renderer.getContext() as WebGL2RenderingContext)
       // Keep the frame dirty. The next tick uses the latest pose and the full elapsed time.
-      if (queue.full()) return
+      if (queue.full(timeMs)) return
     }
     if (this.animationsRunning) {
       const intervalMs = this.lastFrameTimeMs === undefined ? 0 : timeMs - this.lastFrameTimeMs
@@ -6978,7 +7087,7 @@ export class SceneRenderer {
     }
     const drawn = this.drawn
     this.drawIfDirty()
-    if (this.drawn !== drawn) queue?.submitted()
+    if (this.drawn !== drawn) queue?.submitted(timeMs)
   }
 
   /** The most device pixels per CSS pixel the scene is drawn at when nothing holds it: the display's own, at most 2. See AdaptiveResolution. */
@@ -7314,23 +7423,25 @@ export class SceneRenderer {
   private bleachRetina(): void {
     EYE_UNIFORMS.uRetinaOn.value = 0
     if (!this.witnessVision) return
-    const sources: BleachingSource[] = []
-    for (const emitter of this.emitterLights.farEmitters) {
-      const point = this.screenPointOf(emitter.direction)
-      if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
-      sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
-    }
     const size = this.renderer.getDrawingBufferSize(this.retinaSize)
     const aspect = size.x / Math.max(size.y, 1)
     const field = { width: this.camera.fov * aspect, height: this.camera.fov }
-    const last = this.retina?.atMs
-    const jumped = last === undefined || this.recordingTimeMs < last || this.recordingTimeMs - last > RetinalBleaching.JUMP_MS
-    // A jump in the recording (a seek, either way, or a scene opened part way through) is brought to as the recording made it, when the
-    // scene can say what it was (see setRetinaHistory): its past, replayed.
-    if (jumped && this.retinaHistory && this.recordingTimeMs > 0) {
+    if (this.retinaHistory && !this.lookYawDeg && !this.lookPitchDeg) {
+      const projection = [aspect, this.fieldStretch, this.projectionKind, this.instrument.id].join("/")
+      if (this.retinaProjection !== projection) {
+        this.retina?.dispose()
+        this.retina = undefined
+        this.retinaProjection = projection
+      }
       this.retina ??= new RetinalBleaching()
-      this.retina.replay(0, this.recordingTimeMs, at => this.historicBleachingAt(at, aspect), field, this.retinaHistoryOf)
+      this.retina.replay(0, this.recordingTimeMs, at => this.historicBleachingAt(at, aspect), field, this.retinaHistoryOf, this.retinaUntilMs)
     } else {
+      const sources: BleachingSource[] = []
+      for (const emitter of this.emitterLights.farEmitters) {
+        const point = this.screenPointOf(emitter.direction)
+        if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
+        sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
+      }
       if (!this.retina && sources.length === 0) return
       this.retina ??= new RetinalBleaching()
       this.retina.advance(this.recordingTimeMs, sources, field)
@@ -7351,31 +7462,40 @@ export class SceneRenderer {
    * observer's pose then (where they looked, so where on the retina it fell). The meteors of a shower are left out, never bright enough
    * to bleach anything (see EmitterLights.SKY_LIGHTING_MAGNITUDE); a look turned by hand, which the recording does not hold, too.
    */
-  setRetinaHistory(history: typeof this.retinaHistory, of?: unknown): void {
+  setRetinaHistory(history: typeof this.retinaHistory, of?: unknown, untilMs = Infinity): void {
+    if (of !== this.retinaHistoryOf || !!history !== !!this.retinaHistory) {
+      this.retina?.dispose()
+      this.retina = undefined
+    }
+    this.retinaUntilMs = untilMs
     this.retinaHistory = history
     this.retinaHistoryOf = of
   }
 
   /** The recording `retinaHistory` tells the past of: the retinas a replay kept are forgotten when it changes. */
   private retinaHistoryOf?: unknown
+  private retinaProjection?: string
+  private retinaUntilMs = Infinity
 
   /** What bleached the eye at a past instant of the recording, where it fell on the picture as the observer then looked. */
-  private historicBleachingAt(atMs: number, aspect: number): BleachingSource[] {
+  private historicBleachingAt(atMs: number, aspect: number): BleachingFrame | [] {
     const past = this.retinaHistory?.(atMs)
     if (!past || past.views.length === 0) return []
     const pose = past.pose
     const orientation = this.historicQuaternion.setFromEuler(this.historicEuler.set(
-      (pose?.pitchDeg ?? 0) * DEG_TO_RAD, -(pose?.headingDeg ?? 0) * DEG_TO_RAD, (pose?.rollDeg ?? 0) * DEG_TO_RAD, "YXZ")).invert()
+      (pose?.pitchDeg ?? 0) * DEG_TO_RAD, -(pose?.headingDeg ?? 0) * DEG_TO_RAD, (pose?.rollDeg ?? 0) * DEG_TO_RAD, "YXZ"))
     const fovDeg = pose?.fovDeg !== undefined ? this.displayedFovDeg(pose.fovDeg) : this.camera.fov
+    const kind = this.resampledAt(fovDeg) ? this.mappingFor(orientation) : undefined
+    orientation.invert()
     const sources: BleachingSource[] = []
     for (const view of past.views) {
       const emitter = this.farEmitterOf(view.head, view.magnitude)
       if (!emitter) continue
-      const point = this.screenPointIn(this.historicDirection.copy(emitter.direction).applyQuaternion(orientation), fovDeg, aspect)
+      const point = this.screenPointIn(this.historicDirection.copy(emitter.direction).applyQuaternion(orientation), fovDeg, aspect, kind)
       if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
       sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
     }
-    return sources
+    return { sources, fieldDeg: { width: fovDeg * aspect, height: fovDeg } }
   }
 
   private readonly historicQuaternion = new Quaternion()
@@ -7449,8 +7569,9 @@ export class SceneRenderer {
   }
 
   private applyPixelRatio(ratio: number): void {
-    this.renderer.setPixelRatio(ratio)
-    this.renderer.setSize(this.cssSize.width, this.cssSize.height, false)
+    // setPixelRatio also resizes the canvas. Reset its large backing
+    // buffer just once when the display or the playback ratio changes.
+    this.renderer.setDrawingBufferSize(this.cssSize.width, this.cssSize.height, ratio)
     // Whatever draws into a target of its own (the passes, the film) sizes it from the drawing
     // buffer as it draws, so a new ratio reaches them with the next frame.
     this.frameDirty = true
@@ -8229,7 +8350,11 @@ export class SceneRenderer {
 
   /** Whether the eye is drawn through its lens rather than resampled to an equidistant picture: a narrow field. */
   private get eyeAsLens(): boolean {
-    return this.projectionKind === "equidistant" && !this.lensOptics && this.camera.fov <= SceneRenderer.EYE_LENS_MAX_FOV_DEG
+    return this.eyeAsLensAt(this.camera.fov)
+  }
+
+  private eyeAsLensAt(fovDeg: number): boolean {
+    return this.projectionKind === "equidistant" && !this.lensOptics && fovDeg <= SceneRenderer.EYE_LENS_MAX_FOV_DEG
   }
 
   private usableDepthOfFieldPass(): DepthOfFieldPass | undefined {
@@ -8426,14 +8551,22 @@ export class SceneRenderer {
     if (!this.equidistantPass) this.equidistantPass = new EquidistantProjectionPass(size.x, size.y)
     else this.equidistantPass.resize(size.x, size.y)
     this.equidistantPass.sharpness.set(this.instrument, this.lensOptics, size.y)
-    this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : this.instrument?.frame ? "equidistant" : PictureMapping.eye(this.camera.quaternion)
+    this.equidistantPass.kind = this.mappingFor(this.camera.quaternion)
     return this.equidistantPass
   }
 
   /** Whether the picture is resampled from a pinhole render rather than drawn through one: an eye's beyond its lens's field, or a curved
    * screen's (see EquidistantProjectionPass). */
   private get resampled(): boolean {
-    return this.projectionKind === "cylindrical" || (this.projectionKind === "equidistant" && !this.eyeAsLens)
+    return this.resampledAt(this.camera.fov)
+  }
+
+  private resampledAt(fovDeg: number): boolean {
+    return this.projectionKind === "cylindrical" || (this.projectionKind === "equidistant" && !this.eyeAsLensAt(fovDeg))
+  }
+
+  private mappingFor(orientation: Quaternion): ResampledKind {
+    return this.projectionKind === "cylindrical" ? "cylindrical" : this.instrument?.frame ? "equidistant" : PictureMapping.eye(orientation)
   }
 
   /**
@@ -8508,14 +8641,12 @@ export class SceneRenderer {
     const aspect = size.x / Math.max(size.y, 1)
     // An eye's picture can hold what is beside and even behind the axis, once its field is wide
     // enough to be drawn through the cube; only a pinhole's cannot.
-    return this.screenPointIn(local, this.camera.fov, aspect)
+    return this.screenPointIn(local, this.camera.fov, aspect, this.resampled ? this.equidistantPass?.kind : undefined)
   }
 
   /** Where a direction in the camera's own frame lands on the picture, for a vertical field of `fovDeg` (see screenPointOf). */
-  private screenPointIn(local: Vector3, fovDeg: number, aspect: number): { ndcX: number; ndcY: number } | undefined {
-    if (this.resampled && this.equidistantPass) {
-      return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect, this.equidistantPass.kind)
-    }
+  private screenPointIn(local: Vector3, fovDeg: number, aspect: number, kind?: ResampledKind): { ndcX: number; ndcY: number } | undefined {
+    if (kind) return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect, kind)
     if (local.z >= 0) return undefined
     const tanHalf = Math.tan((fovDeg / 2) * DEG_TO_RAD)
     return { ndcX: local.x / -local.z / (aspect * tanHalf), ndcY: local.y / -local.z / tanHalf }
@@ -9504,7 +9635,8 @@ export class SceneRenderer {
    * how far it is there; not one the ground or what stands on it hides.
    */
   pickSkyEventAt(ndcX: number, ndcY: number, which: (kind: SkyEventKind, simulation: SkyEventSimulation) => boolean = () => true): ({ kind: string } & SkyEventHit) | undefined {
-    const simulations = [...this.skyEventLayers.values()].filter(layer => layer.simulation?.pick && layer.simulation.drawnCount > 0 && which(layer.kind, layer.simulation))
+    const simulations = [...this.skyEventLayers.values()].filter(layer => layer.simulation?.pick
+      && (layer.simulation.hasPickTargets ?? layer.simulation.drawnCount > 0) && which(layer.kind, layer.simulation))
     if (simulations.length === 0) return undefined
     this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)
     const ray = this.raycaster.ray
@@ -9565,6 +9697,8 @@ export class SceneRenderer {
     this.cancelScatteredSkyPump()
     // The dome may be wearing the scattered sky's material, which is not the mesh's to dispose.
     if (this.skyMesh && this.skyGradientMaterial) this.skyMesh.material = this.skyGradientMaterial
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.scatteredSky?.dispose()
     this.scatteredSky = undefined
     this.retina?.dispose()
@@ -9601,14 +9735,8 @@ export class SceneRenderer {
     this.rainbow = undefined
     this.skyGlow?.dispose()
     this.skyGlow = undefined
-    this.depthOfFieldPass?.dispose()
-    this.finishPass?.dispose()
-    this.ghostPass?.dispose()
-    this.ghostPass = undefined
-    this.depthOfFieldPass = undefined
     this.cancelExposure()
-    this.exposureAccumulation?.dispose()
-    this.exposureAccumulation = undefined
+    this.disposeFramePasses()
     this.cometTail?.dispose()
     this.cometTail = undefined
     this.satelliteField?.dispose()
@@ -9644,6 +9772,8 @@ export class SceneRenderer {
     }
     if (this.scene.fog instanceof AerialFog) this.scene.fog.dispose()
     this.compileTarget.dispose()
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.contextLost)
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.contextRestored)
     this.renderer.dispose()
   }
 
@@ -9697,6 +9827,7 @@ export class SceneRenderer {
     if (running === this.animationsRunning && drivenNow === this.framesDriven) return
     const wasRunning = this.animationsRunning
     this.animationsRunning = running
+    if (this.framesDriven && !drivenNow && this.shafts) this.shadowsDirty = true
     this.framesDriven = drivenNow
     if (!drivenNow) this.playbackQueue?.clear()
     if (running && !wasRunning) {
@@ -10219,7 +10350,9 @@ export class SceneRenderer {
   /** Stands (or removes) the veiling glare round a body in the eye — see Veil. `illuminance` is
    * what arrives of its light, relative; `sourceDeg` its disc's own angular radius. */
   private setGlare(key: string, x: number, y: number, z: number, illuminance: readonly [number, number, number], sourceDeg: number, innerDeg = 0): void {
-    if (Veil.radiusDeg(Veil.K * Math.max(...illuminance)) <= Math.max(sourceDeg, innerDeg)) {
+    // Keep the Moon's veil with its disc even when clouds hide its glare.
+    // Veil.shine hides the mesh, so its program can link before a break in the clouds.
+    if (key !== "moon" && Veil.radiusDeg(Veil.K * Math.max(...illuminance)) <= Math.max(sourceDeg, innerDeg)) {
       this.disposeGlare(key)
       return
     }
@@ -10885,6 +11018,8 @@ export class SceneRenderer {
   }
 
   private disposeCloudSystem(): void {
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.cloudShadows?.dispose()
     this.cloudShadows = undefined
     this.shadowsDirty = true

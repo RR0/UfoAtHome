@@ -496,6 +496,17 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "crepuscular-rays",
+          src: "/demo-data/sky-test-crepuscular-rays.json",
+          title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
+          blurb: {
+            en: "At 8:48 am over Royan, beams of sunlight fan out in the morning haze. Follow them up to the moving clouds, then back to the horizon in this simulated sky.",
+            fr: "À 8 h 48 au-dessus de Royan, les rayons du Soleil forment un éventail dans la brume du matin. Dans ce ciel simulé, le regard remonte les faisceaux jusqu’aux nuages poussés par le vent, puis revient vers l’horizon.",
+            es: "A las 8:48 en Royan, los rayos del Sol se abren en abanico en la bruma matinal. En este cielo simulado, la mirada sigue los haces hasta las nubes que arrastra el viento y vuelve al horizonte.",
+            it: "Alle 8:48 sopra Royan, i raggi del Sole si aprono a ventaglio nella foschia del mattino. In questo cielo simulato, lo sguardo risale lungo i raggi fino alle nuvole spinte dal vento, poi torna all’orizzonte."
+          }
+        },
+        {
           id: "halos",
           src: "/demo-data/sky-test-halos.json",
           title: { en: "Ice haloes and sundogs", fr: "Halos de glace et parhélies", es: "Halos de hielo y parhelios", it: "Aloni di ghiaccio e pareli" },
@@ -643,12 +654,13 @@ export class DemoCatalogue {
         {
           id: "reentry",
           src: "/demo-data/sky-test-reentry.json",
+          playSrc: "/demo-data/case-reentry.json",
           title: { en: "A re-entry", fr: "Une rentrée atmosphérique", es: "Una reentrada", it: "Un rientro atmosferico" },
           blurb: {
-            en: "Zond 4's launcher breaking up over Kentucky, 3 March 1968 at 21:45: the burning string that 78 reports turned into a formation, a cigar with windows, a silent craft.",
-            fr: "Le lanceur de Zond 4 se désagrégeant au-dessus du Kentucky, 3 mars 1968 à 21 h 45 : la file brûlante dont 78 signalements ont fait une formation, un cigare à fenêtres, un appareil silencieux.",
-            es: "El lanzador de Zond 4 desintegrándose sobre Kentucky, 3 de marzo de 1968 a las 21:45: la fila ardiente que 78 informes convirtieron en una formación, un cigarro con ventanas, una nave silenciosa.",
-            it: "Il lanciatore di Zond 4 che si disintegra sopra il Kentucky, 3 marzo 1968 alle 21:45: la fila ardente che 78 segnalazioni trasformarono in una formazione, un sigaro con finestre, un velivolo silenzioso."
+            en: "A stage of Zond 4’s launcher breaks up over Kentucky on 3 March 1968. Zoom in on the fragments, then compare the same pass with the naked eye, in video and in a half-second photograph. Both camera views simulate a modern phone.",
+            fr: "Le 3 mars 1968, un étage du lanceur de Zond 4 se désagrège au-dessus du Kentucky. Examinez les fragments au zoom, puis comparez le même passage à l’œil nu, en vidéo et sur une photo posée une demi-seconde. Les deux prises de vue simulent un téléphone moderne.",
+            es: "El 3 de marzo de 1968, una etapa del lanzador de Zond 4 se desintegra sobre Kentucky. Amplíe los fragmentos y compare el mismo paso a simple vista, en vídeo y en una foto de medio segundo. Ambas tomas simulan un móvil moderno.",
+            it: "Il 3 marzo 1968 uno stadio del lanciatore di Zond 4 si disintegra sopra il Kentucky. Ingrandite i frammenti, poi confrontate lo stesso passaggio a occhio nudo, in video e in una foto con mezzo secondo di esposizione. Le due riprese simulano uno smartphone moderno."
           }
         },
         {
@@ -835,10 +847,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-skytracker.json",
           title: { en: "A skytracker on the clouds", fr: "Un skytracker sur les nuages", es: "Un skytracker en las nubes", it: "Uno skytracker sulle nuvole" },
           blurb: {
-            en: "East of Lyon on a November night, a deck of stratocumulus at 900 m broken only by narrow lanes: a four-headed xenon skytracker 3 km off sends its beams up in a cloverleaf. The beams are pale from here; what stands out are the four patches of light running over the base of the clouds. Place, searchlight and clouds are assumed.",
-            fr: "À l'est de Lyon une nuit de novembre, un plafond de stratocumulus à 900 m à peine troué de couloirs étroits : un skytracker au xénon à quatre têtes, à 3 km, envoie ses faisceaux en trèfle. D'ici les faisceaux sont pâles ; ce qui se voit, ce sont les quatre taches de lumière qui courent sur la base des nuages. Le lieu, le projecteur et les nuages sont supposés.",
-            es: "Al este de Lyon una noche de noviembre, un techo de estratocúmulos a 900 m apenas roto por pasillos estrechos: un skytracker de xenón de cuatro cabezales, a 3 km, envía sus haces en trébol. Desde aquí los haces son pálidos; lo que destaca son las cuatro manchas de luz que corren por la base de las nubes. El lugar, el reflector y las nubes son supuestos.",
-            it: "A est di Lione una notte di novembre, un tetto di stratocumuli a 900 m appena rotto da stretti corridoi: uno skytracker allo xeno a quattro teste, a 3 km, manda i suoi fasci a quadrifoglio. Da qui i fasci sono pallidi; ciò che si vede sono le quattro macchie di luce che corrono sulla base delle nuvole. Il luogo, il proiettore e le nuvole sono ipotizzati."
+            en: "East of Lyon, searchlights 3 km away sweep across broken stratocumulus at 900 m. Watch the patches fade in gaps and reappear on cloud edges. Can you see the beams below them? The site, weather and light show are hypothetical.",
+            fr: "À l’est de Lyon, des projecteurs à 3 km de l’observateur balayent des stratocumulus à 900 m. Suivez les taches lumineuses qui s’estompent dans les trouées et réapparaissent au bord des nuages. Distinguez-vous les faisceaux en dessous ? Le lieu, la météo et le spectacle sont fictifs.",
+            es: "Al este de Lyon, unos reflectores a 3 km del observador barren los estratocúmulos a 900 m. Las manchas de luz se desvanecen en los claros y reaparecen en los bordes de las nubes. ¿Se distinguen los haces por debajo? El lugar, el tiempo y el espectáculo son hipotéticos.",
+            it: "A est di Lione, alcuni proiettori a 3 km dall’osservatore illuminano gli stratocumuli a 900 m. Le chiazze di luce svaniscono nei varchi e riappaiono ai bordi delle nuvole. Si distinguono i fasci sotto le nuvole? Il luogo, il tempo e lo spettacolo sono ipotetici."
           }
         },
         {

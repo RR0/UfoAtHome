@@ -45,6 +45,13 @@ export function cloudInstanceStands(instance: CloudInstance): boolean {
 export interface CloudLayer {
   /** Stable across keyframes: reordering layers must not regenerate their cloud pattern. */
   id: string
+  /** Legacy thin-sheet geometry for one water layer without individual masses. Solar scattering is automatic in both rendering modes. */
+  lightShafts?: boolean
+  /** Up to eight gaps in a lightShafts sheet. Positions are relative to the initial observer, carried with the wind.
+   * The long axis points along bearingDeg clockwise from north. Both radii are in metres.
+   * @maxItems 8
+   */
+  openings?: { eastM: number; northM: number; bearingDeg: number; radiusM: number; halfWidthM: number }[]
   /** Optional explicit masses, independent of the generated coverage percentage. */
   instances?: CloudInstance[]
   type: "cumulus" | "stratus" | "stratocumulus" | "cirrus" | "unknown"

@@ -128,10 +128,11 @@ export class PointLayerPass {
     const capture = () => {
       if (attempted) return
       attempted = true
-      if (!DepthBuffer.resolveOpaqueDepth(renderer, source)) return
-      this.coverage ??= this.createCoverage()
       this.solidOcclusion ??= new WebGLRenderTarget(source.width, source.height, { format: RedFormat, depthBuffer: false })
       if (this.solidOcclusion.width !== source.width || this.solidOcclusion.height !== source.height) this.solidOcclusion.setSize(source.width, source.height)
+      this.cropMask(this.solidOcclusion)
+      if (!DepthBuffer.resolveOpaqueDepth(renderer, source, this.solidOcclusion.scissor)) return
+      this.coverage ??= this.createCoverage()
       this.coverage.quad.material.uniforms.uDepth.value = source.depthTexture
       const previous = renderer.getRenderTarget(), auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate
       try {
@@ -195,6 +196,7 @@ export class PointLayerPass {
    * says whether there are any. Call `restore` once that render is done.
    */
   take(host: PointLayerHost): boolean {
+    this.maskBounds = undefined
     this.hidden = host.points().filter(points => PointLayerPass.shown(points) && PointLayerPass.holdsPoints(points.geometry))
     // Once a ribbon needs subpixel coverage, keep the multisample buffer even if it
     // leaves and re-enters the view. Never reallocate on each change of visibility.
@@ -212,14 +214,35 @@ export class PointLayerPass {
 
   private readonly modelView = new Matrix4()
   private readonly point = new Vector3()
+  private maskBounds?: { left: number, bottom: number, right: number, top: number }
+
+  /** Each point samples coverage once at its centre in the widened source (PointSources.COVER_GLSL).
+   * Leave the viewport intact and include the linear filter footprint and a margin for float rounding. */
+  private cropMask(target: WebGLRenderTarget): void {
+    const { width, height } = target
+    const bounds = this.maskBounds
+    if (!bounds) {
+      target.scissorTest = false
+      target.scissor.set(0, 0, width, height)
+      return
+    }
+    const left = Math.max(0, Math.floor(bounds.left * width) - 2)
+    const bottom = Math.max(0, Math.floor(bounds.bottom * height) - 2)
+    const right = Math.min(width, Math.ceil(bounds.right * width) + 2)
+    const top = Math.min(height, Math.ceil(bounds.top * height) + 2)
+    target.scissor.set(left, bottom, right - left, top - bottom)
+    target.scissorTest = true
+  }
 
   /** The widened pinhole view contains the entire resampled picture. If even that view
    * misses every point, no foreground or cloud needs drawing for the points. Ignore
    * near/far: the output shader projects directions, not distances. */
   inView(camera: PerspectiveCamera): boolean {
     camera.updateWorldMatrix(true, false)
-    const tanY = Math.tan(camera.fov * Math.PI / 360) * 1.01
+    this.maskBounds = undefined
+    const tanY = Math.tan(camera.fov * Math.PI / 360)
     const tanX = tanY * camera.aspect
+    let left = 1, bottom = 1, right = 0, top = 0
     for (const source of this.hidden) {
       // A ribbon can cross the picture even with both ends outside. Keep dense skies
       // on the GPU rather than walking a star catalogue on every frame.
@@ -230,10 +253,20 @@ export class PointLayerPass {
       this.modelView.multiplyMatrices(camera.matrixWorldInverse, source.matrixWorld)
       for (let i = 0; i < position.count; i++) {
         const p = this.point.fromBufferAttribute(position, i).applyMatrix4(this.modelView)
-        if (Math.abs(p.x) <= -p.z * tanX && Math.abs(p.y) <= -p.z * tanY) return true
+        if (Math.abs(p.x) > -p.z * tanX * 1.01 || Math.abs(p.y) > -p.z * tanY * 1.01) continue
+        if (!(p.z < 0)) return true
+        const u = Math.min(1, Math.max(0, 0.5 - 0.5 * p.x / p.z / tanX))
+        const v = Math.min(1, Math.max(0, 0.5 - 0.5 * p.y / p.z / tanY))
+        left = Math.min(left, u)
+        right = Math.max(right, u)
+        bottom = Math.min(bottom, v)
+        top = Math.max(top, v)
       }
     }
-    return false
+    if (left > right) return false
+    // Output uses the target aspect. Keep the whole mask if a different camera was supplied.
+    if (Math.abs(camera.aspect * this.height - this.width) < 1) this.maskBounds = { left, bottom, right, top }
+    return true
   }
 
   /** Whether it is drawn at all: itself and everything it hangs from. */
@@ -286,8 +319,10 @@ export class PointLayerPass {
     this.separatedOcclusion = captured
     if (captured) {
       this.cloudOcclusion ??= new WebGLRenderTarget(...PointLayerPass.occlusionSize(this.width, this.height), { depthBuffer: false })
-      EquidistantProjectionPass.clearTransparent(renderer, this.cloudOcclusion)
-    } else EquidistantProjectionPass.clearTransparent(renderer, this.occlusion)
+    }
+    const mask = captured ? this.cloudOcclusion! : this.occlusion
+    this.cropMask(mask)
+    EquidistantProjectionPass.clearTransparent(renderer, mask)
     renderer.setRenderTarget(captured ? this.solidOcclusion! : this.occlusion)
     const background = scene.background
     scene.background = null

@@ -172,7 +172,8 @@ describe("opaque depth capture", () => {
     const renderer = { getRenderTarget: () => target, getContext: () => gl,
       properties: { get: () => ({ __webglMultisampledFramebuffer: multisampled, __webglFramebuffer: resolved }) },
       state: { bindFramebuffer } } as unknown as WebGLRenderer
-    expect(() => DepthBuffer.resolveOpaqueDepth(renderer, target)).toThrow("Depth copy failed")
+    expect(() => DepthBuffer.resolveOpaqueDepth(renderer, target, new Vector4(2, 4, 13, 16))).toThrow("Depth copy failed")
+    expect(gl.blitFramebuffer).toHaveBeenCalledWith(2, 4, 15, 20, 2, 4, 15, 20, gl.DEPTH_BUFFER_BIT, gl.NEAREST)
     expect(bindFramebuffer).toHaveBeenLastCalledWith(gl.FRAMEBUFFER, multisampled)
     target.depthTexture.dispose()
     target.dispose()

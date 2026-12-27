@@ -101,6 +101,16 @@ describe("ReentryEditor", () => {
     expect(reentry.track[0].altitudeKm).toBe(95)
   })
 
+  test("the dust parameters belong to the selected fragment and editing preserves earlier recordings", async () => {
+    const event = chelyabinsk()
+    event.fragments[0].ablation = { massKg: 50 }
+    const { sighting } = await build({ reentries: [event] })
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="ablation.massKg"]')!, "120")
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="ablation.sigma"]')!, "0.025")
+    expect(sighting.skyEvents!.reentries![0].fragments[0].ablation).toEqual({ massKg: 120, sigma: 0.025 })
+    expect(event.fragments[0].ablation).toEqual({ massKg: 50 })
+  })
+
   test("the + of the path puts a point at the playhead, where the fireball is then, and shows it", async () => {
     const { sighting } = await build({ reentries: [chelyabinsk()] }, 4000)
     adds()[0].click()
@@ -162,6 +172,9 @@ describe("ReentryEditor", () => {
     const { sighting } = await build({ reentries: [chelyabinsk()] })
     typed(container.querySelector('#reentry-fragment-parameters [data-key="absoluteMagnitude"]')!, "-27")
     expect(sighting.skyEvents!.reentries![0].fragments[0].absoluteMagnitude).toBe(-27)
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="trainRadiusM"]')!, "24")
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="trainLightRatio"]')!, "15")
+    expect(sighting.skyEvents!.reentries![0].fragments[0]).toMatchObject({ trainRadiusM: 24, trainLightRatio: 0.15 })
     expect(container.querySelector<HTMLButtonElement>("#reentry-fragment-delete")!.disabled).toBe(true)
     typed(container.querySelector('#reentry-curve-parameters [data-key="absoluteMagnitude"]')!, "-4")
     expect(sighting.skyEvents!.reentries![0].fragments[0].lightCurve![0].absoluteMagnitude).toBe(-4)

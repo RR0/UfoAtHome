@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { Vector3 } from "three"
 import type { Material } from "three"
+import { Instruments } from "../../../src/engine/instrument/Instrument.js"
+import { SkyDetection } from "../../../src/render3d/SkyDetection.js"
 import { AerialPerspective } from "../../../src/engine/atmosphere/AerialPerspective.js"
 import { SearchlightSystem } from "../../../src/modules/sky-events/searchlights/SearchlightSystem.js"
 import type { SearchlightJson } from "../../../src/modules/sky-events/searchlights/Searchlight.js"
@@ -70,6 +72,23 @@ describe("SearchlightSystem", () => {
     // The beams in the air dimmed by the clouds between the eye and them.
     expect(dimmed).toHaveLength(1)
     expect(system.drawnCount).toBeGreaterThan(0)
+    system.dispose()
+  })
+
+  it("keeps the light reaching the cloud when a shaft falls below visual contrast", () => {
+    const system = new SearchlightSystem()
+    const lit: SkyEventCloudLight[][] = []
+    const view = frame(deck(0.01, []), lit)
+    const lamp = { ...SKYTRACKER, intensityCd: 1e6 }
+    view.detection = new SkyDetection(Instruments.default, 45, undefined, undefined, 3, () => 0.02)
+    system.update([lamp], 0, view)
+    expect(system.drawnCount).toBe(0)
+    expect(lit[0]).toHaveLength(4)
+    expect(lit[0][0].rgb[1]).toBeGreaterThan(0)
+    view.detection = new SkyDetection(Instruments.byId("slr-35mm-50"), 45, undefined, 0.2, 3, () => 0.02)
+    system.update([lamp], 0, view)
+    expect(system.drawnCount).toBeGreaterThan(0)
+    expect(lit[1][0].rgb).toEqual(lit[0][0].rgb)
     system.dispose()
   })
 

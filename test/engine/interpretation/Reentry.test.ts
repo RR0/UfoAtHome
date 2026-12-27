@@ -198,3 +198,47 @@ describe("ReentrySighting", () => {
     expect(peak.magnitude).toBeLessThan(-20)
   })
 })
+
+describe("Fragment dispersion", () => {
+  test("a release is bounded by the parent's life and adjacent pieces can drift to either side", () => {
+    const event = reentry([{ id: "stage", fromT: 5000, untilT: 15000, absoluteMagnitude: -3,
+      sheds: [{ fromT: 0, untilT: 20000, perS: 4, lifeS: 3, magnitudeDrop: 3, dropBack: 0.1, spreadKmS: 0.1 }] }])
+    const pieces = ReentrySighting.piecesOf(event).slice(1)
+    expect(pieces).toHaveLength(40)
+    expect(pieces.every(p => p.fromT >= 5000 && p.untilT <= 15000)).toBe(true)
+    const offsets = pieces.slice(0, 10).map(p => p.acrossKmAt(p.fromT + 1000))
+    expect(Math.min(...offsets)).toBeLessThan(-0.02)
+    expect(Math.max(...offsets)).toBeGreaterThan(0.02)
+  })
+
+  test("a later flash does not relight all previously detached fragments", () => {
+    const event = reentry([{ absoluteMagnitude: -2, lightCurve: [
+      { t: 2000, absoluteMagnitude: -2 }, { t: 3000, absoluteMagnitude: -6 }, { t: 4000, absoluteMagnitude: -2 }
+    ], sheds: [{ untilT: 1000, perS: 1, lifeS: 15, magnitudeDrop: 3, dropBack: 0.1 }] }])
+    const [parent, piece] = ReentrySighting.piecesOf(event)
+    expect(parent.magnitudeAt(3000)).toBeLessThan(parent.magnitudeAt(2000))
+    expect(piece.magnitudeAt(3000)).toBe(piece.magnitudeAt(2000))
+  })
+})
+
+describe("Light deposited on the path", () => {
+  const observer = { lat: 0.1, lng: 1, heightM: 0 }
+
+  test("a flare does not light the previous kilometres, but leaves a brighter trail behind it", () => {
+    const event = reentry([{ absoluteMagnitude: -4, trainS: 2, lightCurve: [
+      { t: 14500, absoluteMagnitude: -4 }, { t: 15000, absoluteMagnitude: -12 }, { t: 15500, absoluteMagnitude: -4 }
+    ] }])
+    const [peak] = ReentrySighting.viewsAt([event], 15000, observer)
+    const [after] = ReentrySighting.viewsAt([event], 15500, observer)
+    expect(peak.trainMagnitudes[0]).toBe(peak.magnitude)
+    expect(peak.trainMagnitudes.at(-1)!).toBeGreaterThan(peak.magnitude + 7)
+    expect(Math.min(...after.trainMagnitudes)).toBeCloseTo(peak.magnitude)
+    expect(after.magnitude).toBeGreaterThan(peak.magnitude + 7)
+  })
+
+  test("even a piece without a luminous trail has measurable motion", () => {
+    const [piece] = ReentrySighting.viewsAt([reentry([{ absoluteMagnitude: -4, trainS: 0 }])], 15000, observer)
+    expect(piece.train).toHaveLength(1)
+    expect(piece.motion!.past.azimuthDeg).not.toBe(piece.head.azimuthDeg)
+  })
+})

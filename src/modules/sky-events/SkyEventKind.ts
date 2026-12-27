@@ -1,3 +1,5 @@
+import type { WeatherKeyframe } from "../../engine/model/WeatherTrack.js"
+import type { SkyDetection } from "../../render3d/SkyDetection.js"
 import type { Material, Object3D, Vector3 } from "three"
 import type { AerialPerspective, Rgb } from "../../engine/atmosphere/AerialPerspective.js"
 import type { Sighting } from "../../engine/model/Sighting.js"
@@ -27,6 +29,8 @@ export interface SkyEventFrame {
   eye: Vector3
   /** The angle of one pixel of the picture, radians: nothing is drawn thinner. */
   pixelRad: number
+  /** Point and extended source thresholds before display magnification. */
+  detection?: SkyDetection
   /** What a candela per square metre is in the scene's own light (see ScatteredSky.relativeScale). */
   relativeScale: number
   air: AerialPerspective
@@ -36,11 +40,14 @@ export interface SkyEventFrame {
   groundYAt: (x: number, z: number) => number
   /** The wind, metres a second towards the east and towards the north. */
   wind?: { eastMS: number, northMS: number }
+  /** Earlier winds to integrate from the instant each parcel was released. */
+  windHistory?: readonly WeatherKeyframe[]
   /** Where the observer really stands now, on the Earth, metres above the sea: what is placed on the Earth (a re-entry 300 km off) is seen
    * from here, not from the scene's origin. */
   observer: { lat: number, lng: number, heightM: number }
   /** The real instant, or undefined when the recording states no date: then nothing lit by the Sun can be lit. */
   date?: Date
+  sun?: HorizontalPosition & { magnitude: number }
   /** The faintest magnitude seen now, by this eye or instrument through this sky. */
   magnitudeLimit: number
   /** The share of a light from a direction of the sky that the clouds let through. */
@@ -126,6 +133,8 @@ export interface SkyEventSimulation<J extends SkyEventJson = SkyEventJson> {
   update(events: readonly J[], t: number, frame: SkyEventFrame): void
   /** How many things it draws now: what tells the scene there is something to pick. */
   readonly drawnCount: number
+  /** When more than the counted objects can be pointed at, e.g. their surviving wakes. */
+  readonly hasPickTargets?: boolean
   /** The event under a ray from the eye (see SkyEventPickContext). */
   pick?(origin: Vector3, direction: Vector3, context: SkyEventPickContext): SkyEventHit | undefined
   dispose(): void

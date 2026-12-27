@@ -9,10 +9,10 @@ export class HomePage implements SitePage {
     slug: "",
     navLabel: { en: "Home", fr: "Accueil", es: "Inicio", it: "Home" },
     title: {
-      en: "Reconstruct what the witness saw",
-      fr: "Reconstituer ce que le témoin a vu",
-      es: "Reconstruir lo que vio el testigo",
-      it: "Ricostruire ciò che ha visto il testimone"
+      en: "Understand what the witness saw",
+      fr: "Comprendre ce que le témoin a vu",
+      es: "Comprender lo que vio el testigo",
+      it: "Comprendere ciò che ha visto il testimone"
     },
     description: {
       en: "UFO@home is a free, open-source tool that replays a UFO sighting as its witness described it — "
@@ -243,7 +243,7 @@ show(0)`
 
   render(language: SiteLanguage): string {
     const choose = { en: "Choose a reconstruction", fr: "Choisir une reconstitution", es: "Elegir una reconstrucción", it: "Scegli una ricostruzione" }[language]
-    const carousel = `
+    const carousel = `${this.actions(language)}
     <div class="carousel" id="hero-carousel">
       <div class="stage">
         <div class="carousel-heading">
@@ -269,12 +269,27 @@ show(0)`
     }
   }
 
-  private hero(language: SiteLanguage): string {
-    const t = {
+  /** Where to go from here: under the horizon, for the head to be as tall as the other sections' (see .hero in style.css). */
+  private actions(language: SiteLanguage): string {
+    const t = this.words(language)
+    return `
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/docs/method/" aria-haspopup="dialog" aria-controls="method-film">${HomePage.PLAY} ${t.watch}</a>
+      <a class="btn" href="/edit/">${t.edit}</a>
+      <a class="more-demos" href="/demos/">${t.demos} <span aria-hidden="true">→</span></a>
+    </div>`
+  }
+
+  private static readonly PLAY = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path fill="currentColor" d="M5 4a1.5 1.5 0 0 1 2.26-1.3l14 8a1.5 1.5 0 0 1 0 2.6l-14 8A1.5 1.5 0 0 1 5 20Z"/>
+    </svg>`
+
+  private words(language: SiteLanguage) {
+    return {
       en: {
         eyebrow: "Free software · embeddable anywhere",
         edit: "Reconstruct a sighting",
-        intro: "First, reconstruct what the witness describes in <strong>2D</strong>. Then test possible explanations in <strong>3D</strong> against the known facts and the original account.",
+        intro: "Reconstruct the sighting in the real world, and compare the attempts to explain it.",
         watch: "Watch the method in action",
         demos: "Explore demos",
         title: "From a 2D sighting to 3D readings",
@@ -287,7 +302,7 @@ show(0)`
       fr: {
         eyebrow: "Logiciel libre · intégrable partout",
         edit: "Reconstituer une observation",
-        intro: "D’abord, reconstituer en <strong>2D</strong> ce que le témoin décrit. Puis tester en <strong>3D</strong> les explications possibles en les confrontant aux faits connus et au témoignage d’origine.",
+        intro: "Reconstituer l'observation dans le monde réel, et comparer ses tentatives d'explications.",
         watch: "Découvrir la méthode en vidéo",
         demos: "Voir les démos",
         title: "De l’observation 2D aux lectures 3D",
@@ -300,7 +315,7 @@ show(0)`
       es: {
         eyebrow: "Software libre · integrable en cualquier sitio",
         edit: "Reconstruye un avistamiento",
-        intro: "Primero, reconstruir en <strong>2D</strong> lo que describe el testigo. Después, probar las posibles explicaciones en <strong>3D</strong> y contrastarlas con los hechos conocidos y el testimonio original.",
+        intro: "Reconstruir la observación en el mundo real y comparar los intentos de explicarla.",
         watch: "Ver el método en vídeo",
         demos: "Ver ejemplos",
         title: "De la observación en 2D a las lecturas en 3D",
@@ -313,7 +328,7 @@ show(0)`
       it: {
         eyebrow: "Software libero · integrabile ovunque",
         edit: "Ricostruisci un avvistamento",
-        intro: "Prima ricostruire in <strong>2D</strong> ciò che descrive il testimone. Poi verificare in <strong>3D</strong> le possibili spiegazioni confrontandole con i fatti noti e la testimonianza originale.",
+        intro: "Ricostruire l'osservazione nel mondo reale e confrontare i tentativi di spiegarla.",
         watch: "Scopri il metodo in video",
         demos: "Guarda gli esempi",
         title: "Dall’osservazione 2D alle letture 3D",
@@ -324,10 +339,11 @@ show(0)`
         duration: "6:04"
       }
     }[language]
+  }
+
+  private hero(language: SiteLanguage): string {
+    const t = this.words(language)
     const film = `/method/method-${language}`
-    const play = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-      <path fill="currentColor" d="M5 4a1.5 1.5 0 0 1 2.26-1.3l14 8a1.5 1.5 0 0 1 0 2.6l-14 8A1.5 1.5 0 0 1 5 20Z"/>
-    </svg>`
     return `
 <section class="band hero">
   <div class="wrap method-layout">
@@ -336,14 +352,9 @@ show(0)`
       <h1>${this.meta.title[language]}.</h1>
       <p class="lede">${t.intro}</p>
     </div>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/docs/method/" aria-haspopup="dialog" aria-controls="method-film">${play} ${t.watch}</a>
-      <a class="btn" href="/edit/">${t.edit}</a>
-      <a class="more-demos" href="/demos/">${t.demos} <span aria-hidden="true">→</span></a>
-    </div>
     <a class="method-still" href="/docs/method/" aria-label="${t.watch}" aria-haspopup="dialog" aria-controls="method-film" tabindex="-1">
       <img src="${film}.jpg" width="960" height="540" alt=""/>
-      <span class="play-icon">${play}</span><span class="duration">${t.duration}</span>
+      <span class="play-icon">${HomePage.PLAY}</span><span class="duration">${t.duration}</span>
     </a>
   </div>
 </section>

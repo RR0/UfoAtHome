@@ -24,11 +24,8 @@ export interface SearchlightHit {
  * (see SkyEventClouds.dim), and losing along its own way what the clouds it crosses take of it, so that a beam stops in the base of an
  * overcast and goes on through a gap.
  *
- * On the clouds, by the decks themselves (see SkyEventFrame.lightClouds, VolumetricClouds' beamsPatch): what the base of a deck sends back
- * of each beam, moving with it. Not a spot as wide as the beam and as bright as a matt surface lit by it, nor a glow going up into the cloud:
- * the beam's light is scattered in the cloud many times and comes back out of the base over the cloud's transport length, a pale, flat patch
- * a few hundred metres across, with nothing of it where the base is a gap. What is seen of a skytracker from far off: the patches, not the
- * beams (a beam is a line of a few arc minutes, a patch some ten times wider, as bright or brighter).
+ * In each cloud volume, the deck traces the incident beam through its own density field and scatters light around the illuminated
+ * region. The view march accounts for intervening cloud, including wisps in front of a bright patch (see VolumetricCloudLayer.setLights).
  */
 export class SearchlightSystem implements SkyEventSimulation<SearchlightJson> {
   /** How wide a beam leaves its lamp, metres: a xenon searchlight's mirror. */
@@ -84,7 +81,7 @@ export class SearchlightSystem implements SkyEventSimulation<SearchlightJson> {
         const axis = { x: axisEnu.east, y: axisEnu.up, z: -axisEnu.north }
         const along = { windAlongMS: wind.eastMS * axisEnu.east + wind.northMS * axisEnu.north, windAcrossMS: wind.eastMS * axisEnu.north - wind.northMS * axisEnu.east }
         const { points, throughBelow } = this.walk({ x, y, z }, axis, fwhm, flux, t, frame, along)
-        lines.push({ id: light.id, points, spectrum })
+        lines.push({ id: light.id, points, spectrum, detection: frame.detection })
         this.lineOwners.push({ id: light.id, beam })
         if (clouds && axis.y > 0.02 && clouds.bottomY > y) {
           // The air between the lamp and the lowest base, per channel: the patches' light, before the clouds' own.

@@ -28,6 +28,30 @@ const frame = (): BeamFrame => ({
 })
 
 describe("BeamSystem", () => {
+  it("reads the air once per point while scattering each side of a bend in its own direction", () => {
+    const system = new BeamSystem()
+    const seen: number[] = []
+    const turns: number[] = []
+    const points = [0, 1, 0].map((x, i) => ({ x, y: 0, z: i, altitudeM: 0, widthM: 1, powerW: 1, haze: 1 }))
+    system.drawLines([{
+      id: "reflected", points,
+      spectrum: { scatteredAt: (_air, _altitude, _haze, cosine) => {
+        turns.push(cosine)
+        return [1, 1, 1]
+      } }
+    }], {
+      ...frame(), eye: new Vector3(100, 0, 1),
+      transmittanceTo: (_x, _y, z) => {
+        seen.push(z)
+        return [1, 1, 1]
+      }
+    })
+    expect(seen).toEqual([0, 1, 2])
+    expect(turns[1]).toBeCloseTo(Math.SQRT1_2)
+    expect(turns[2]).toBeCloseTo(-Math.SQRT1_2)
+    system.dispose()
+  })
+
   it("lights a beam along its length smoothly: two stretches that meet give the point they share the same light", () => {
     const system = new BeamSystem()
     system.update([SHOT], 0, frame())

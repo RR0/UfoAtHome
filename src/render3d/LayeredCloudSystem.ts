@@ -10,6 +10,7 @@ import type { CloudUniforms } from "./CloudSystem.js"
 import { CLOUD_EARTH_RADIUS_M, cloudSeed, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "./VolumetricClouds.js"
 import type { CloudLight } from "./VolumetricClouds.js"
 import { RainbowEffect } from "./RainbowEffect.js"
+import type { SolarLayer } from "./SolarField.js"
 import type { IceHaloEffect } from "./IceHaloEffect.js"
 
 export type CloudRendering = "surface" | "volume"
@@ -50,6 +51,8 @@ export class LayeredCloudSystem {
           density: instance.density, darkness: instance.darkness ?? layer.darkness,
           seed: instance.seed ?? cloudSeed(layer), instances: undefined } }))
     ]})
+    const only = layers.length === 1 ? layers[0].layer : undefined
+    const sheet = only?.lightShafts && only.type !== "cirrus" ? only : undefined
     const wanted = new Set(layers.map(entry => entry.key))
     for (const [id, deck] of this.decks) if (!wanted.has(id)) {
       this.disposeDeck(deck)
@@ -62,7 +65,7 @@ export class LayeredCloudSystem {
       // whatever the mode: a volume set among a surface's flat texture is a thing of another kind
       // (which is exactly how the catalogue page, which never asks for volumes, showed it).
       const volumetric = instance !== undefined
-        || (layer.type !== "cirrus" && (this.mode === "volume" || (layer.instances?.length ?? 0) > 0))
+        || (layer !== sheet && layer.type !== "cirrus" && (this.mode === "volume" || (layer.instances?.length ?? 0) > 0))
       let deck = this.decks.get(key)
       if (deck && !!deck.volume !== volumetric) {
         this.disposeDeck(deck)
@@ -103,6 +106,16 @@ export class LayeredCloudSystem {
         deck.uniforms.layerHeight.value = Math.max(1, Math.abs(layer.baseM - eyeM) * deck.uniforms.fieldScale.value)
         deck.uniforms.fibrous.value = layer.type === "cirrus" ? 1 : 0
         deck.uniforms.uBelowM.value = eyeM - layer.baseM
+        const gaps = layer === sheet ? layer.openings : undefined
+        const u = deck.uniforms
+        u.gapCount.value = Math.min(u.gapCenters.value.length, gaps?.length ?? 0)
+        if (gaps) for (let i = 0; i < u.gapCount.value; i++) {
+          const g = gaps[i], scale = u.fieldScale.value, seed = cloudSeed(layer)
+          const b = g.bearingDeg * Math.PI / 180, x = Math.sin(b), z = -Math.cos(b)
+          const along = Math.max(1, g.radiusM) * scale, across = Math.max(1, g.halfWidthM) * scale
+          u.gapCenters.value[i].set(g.eastM * scale + seed % 97, -g.northM * scale + seed % 37, 0, 0)
+          u.gapAxes.value[i].set(x / along, z / along, -z / across, x / across)
+        }
       }
     })
     // The strongest ice deck may be another one now, or a new one.
@@ -253,14 +266,23 @@ export class LayeredCloudSystem {
     return [...this.decks.values()].flatMap(deck => [deck.volume?.mesh, deck.surface].filter((mesh): mesh is NonNullable<typeof mesh> => mesh !== undefined))
   }
 
-  /** Each visible deck contributes once, including separate local masses. */
-  get shadowLayers(): (VolumetricCloudLayer | CloudUniforms)[] {
-    const layers: (VolumetricCloudLayer | CloudUniforms)[] = []
-    for (const deck of this.decks.values()) {
-      if (deck.volume?.mesh.visible) layers.push(deck.volume)
-      else if (deck.surface?.visible && deck.uniforms) layers.push(deck.uniforms)
+  /** Keep each receiver paired with its actual extinction field, including
+   * individually placed clouds. The thin-sheet option only selects geometry. */
+  get solarLayers(): SolarLayer[] {
+    const layers: SolarLayer[] = []
+    for (const { volume, surface, uniforms } of this.decks.values()) {
+      if (volume?.mesh.visible) layers.push({ layer: volume, material: volume.mesh.material })
+      else if (surface?.visible && uniforms) layers.push({ layer: uniforms, material: surface.material })
     }
     return layers
+  }
+
+  get shadowLayers(): (VolumetricCloudLayer | CloudUniforms)[] {
+    return this.solarLayers.map(({ layer }) => layer)
+  }
+
+  releasePictures(): void {
+    for (const deck of this.decks.values()) deck.volume?.releasePicture()
   }
 
   get volumes(): VolumetricCloudLayer[] {

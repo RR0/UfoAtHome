@@ -9,7 +9,7 @@ import { GrassDetail } from "./GrassDetail.js"
 import { addMicrorelief } from "./TerrainMicrorelief.js"
 import { woodlandAt, type WoodlandGrid } from "./Woodland.js"
 import { registerCanopy } from "./AutomaticCanopy.js"
-import { addRidgeCanopy, buildCanopySteps } from "./RidgeCanopy.js"
+import { addRidgeCanopy, buildCanopySteps, prepareRidgeCanopy } from "./RidgeCanopy.js"
 import { type GroundCover, installGroundCover, installTerrainSurfaceDetail } from "./TerrainSurfaceDetail.js"
 import { AerialFog } from "../AerialFog.js"
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Mesh, MeshLambertMaterial, SRGBColorSpace } from "three"
@@ -349,18 +349,19 @@ export async function buildTerrainMesh(
     if (mode === "0") return
     const slopes = params.get("slopes") !== "0" && (mode !== "1" || params.get("slopes") === "1")
     if (ring && (!grid || !slopes)) return
-    const build = () => {
-      const confirmed = grid ? woodlandAt(grid, observerLat, observerLng) : providers.confirmedWoodland
-      if (!confirmed) return
-      const distant = ring && grid ? {
-        ...geoToLocalMeters(grid.lat, grid.lng, observerLat, observerLng),
-        half: grid.cellM * grid.rows.length / 2, inner: ring.innerM, texelM: Math.abs(imageryWestEast) / IMAGERY_RESOLUTION
-      } : undefined
-      return mode === "1" ? addRidgeCanopy(mesh, radiusM, confirmed, slopes, distant)
-        : buildCanopySteps(mesh, radiusM, confirmed, slopes, distant)
+    const distant = ring && grid ? {
+      ...geoToLocalMeters(grid.lat, grid.lng, observerLat, observerLng),
+      half: grid.cellM * grid.rows.length / 2, inner: ring.innerM, texelM: Math.abs(imageryWestEast) / IMAGERY_RESOLUTION
+    } : undefined
+    const confirmed = () => grid ? woodlandAt(grid, observerLat, observerLng) : providers.confirmedWoodland
+    if (mode === "1") {
+      addRidgeCanopy(mesh, radiusM, confirmed(), slopes, distant)
+    } else if (grid && radiusM >= 200 && (distant || radiusM <= 1500)) {
+      registerCanopy(mesh, grid, observerLat, observerLng, radiusM, ring?.innerM ?? 0, () => {
+        const trees = prepareRidgeCanopy(mesh, distant?.texelM)
+        return () => buildCanopySteps(mesh, radiusM, confirmed(), slopes, distant, trees)
+      })
     }
-    if (mode === "1") build()
-    else if (grid) registerCanopy(mesh, grid, observerLat, observerLng, radiusM, ring?.innerM ?? 0, build)
   }
   if (ring) prepareCanopy()
   if (!curved && Number.isFinite(centreElevation)) {

@@ -694,6 +694,12 @@ export class SceneElement extends HTMLElement {
     // The eye's afterimage, in the eye and not in the world: over whatever is behind it, as a ghost is over the picture.
     if (this.sceneRenderer.pickAfterimageAt(ndcX, ndcY)) {
       const texts = this.naming.names.afterimageTooltip
+      // The retinal image can overlap the bright trail that caused it. Name both while they coincide.
+      const trail = this.skyEventPickAt(ndcX, ndcY, kind => kind.pickKind === "reentry")
+      if (trail) return {
+        ...trail, name: [trail.name, texts.name].join(" · "),
+        detail: () => [trail.detail?.() ?? trail.name, texts.detail.replace("{name}", texts.name)].join(" · ")
+      }
       return { kind: "afterimage", name: texts.name, detail: () => texts.detail.replace("{name}", texts.name) }
     }
     // A lamp, small however near, or its image in the window's glass (see SceneRenderer.pickLampAt): the classic light seen floating outside.
@@ -936,7 +942,9 @@ export class SceneElement extends HTMLElement {
     for (const kind of kinds) {
       if (this.skyEventTexts.has(kind)) continue
       void kind.messages.load(language).then(texts => {
-        if (this.skyEventTextsLanguage === language) this.skyEventTexts.set(kind, texts)
+        if (this.skyEventTextsLanguage !== language || this.skyEventTexts.has(kind)) return
+        this.skyEventTexts.set(kind, texts)
+        if (this.lastHover) this.hoverAt(this.lastHover)
       }, () => undefined)
     }
   }
@@ -952,8 +960,7 @@ export class SceneElement extends HTMLElement {
     const kind = hit ? SKY_EVENT_SOURCES.map(source => SkyEventKinds.of(source)).find(candidate => candidate.key === hit.kind) : undefined
     const event = hit && kind ? SkyEventKinds.eventsOf(skyEvents, kind).find(candidate => candidate.id === hit.id) : undefined
     if (!hit || !kind || !event) return undefined
-    // Its texts are loaded when the recording has an event of the kind (see loadSkyEventTexts): one under the pointer before they came is
-    // named on the next move.
+    // The first hover may precede the localized labels. Retry it when they arrive.
     const texts = this.skyEventTexts.get(kind)
     if (!texts) {
       this.loadSkyEventTexts([kind])
@@ -1321,6 +1328,13 @@ export class SceneElement extends HTMLElement {
     tooltip.style.top = `${Math.max(margin, top)}px`
   }
 
+  /** A stationary pointer sends no pointermove when Alt alone changes. */
+  private readonly handleHoverAlt = (event: KeyboardEvent) => {
+    if (event.key !== "Alt" || !this.lastHover || this.lastHover.altKey === event.altKey) return
+    this.lastHover.altKey = this.hoverAlt = event.altKey
+    this.hoverAt(this.lastHover)
+  }
+
   private readonly handlePointerLeave = () => {
     this.lastHover = undefined
     this.hoverTooltip.hidden = true
@@ -1444,13 +1458,16 @@ export class SceneElement extends HTMLElement {
     // the renderer's own one-shot frame request instead, so that a drag's many seeks per frame
     // still cost one drawing.
     if (this.ufoElement.playbackState === "playing") {
-      this.sceneRenderer.frame(performance.now(), true)
-      // A ghost's way to its light follows them as they move under a still pointer — only while one is shown: the pick reads the picture
-      // back, which is not free at every frame.
+      // Use the display timestamp even if preparing this particular
+      // instant took longer than the previous one.
+      const refresh = this.ownerDocument.timeline?.currentTime
+      this.sceneRenderer.frame(typeof refresh === "number" ? refresh : performance.now(), true)
+      // Track moving ghosts and re-entry trails under a still pointer. A pick can read the picture back, so throttle it.
       const now = performance.now()
-      if (this.lastHover && !this.ghostPath.hasAttribute("hidden") && now - this.lastPlayingHoverMs >= SceneElement.PLAYING_HOVER_MS) {
+      if (this.lastHover && now - this.lastPlayingHoverMs >= SceneElement.PLAYING_HOVER_MS) {
         this.lastPlayingHoverMs = now
-        if (this.ghostStillUnder(this.lastHover, now)) this.hoverAt(this.lastHover)
+        const ghost = !this.ghostPath.hasAttribute("hidden")
+        if (ghost ? this.ghostStillUnder(this.lastHover, now) : this.skyEventsShown?.reentries?.length) this.hoverAt(this.lastHover)
       }
     }
     this.placeFlightMark()
@@ -1516,6 +1533,9 @@ export class SceneElement extends HTMLElement {
       this.loader.style.animationDelay = !this.poster.up && this.holding ? "0s" : ""
       this.applyHold()
     })
+    this.sceneRenderer.onContextChange = lost => {
+      this.dispatchEvent(new CustomEvent("scenecontextchange", { bubbles: true, composed: true, detail: { lost } }))
+    }
     this.sceneRenderer.onFirstFrameHold = holding => {
       this.holding = holding
       this.applyHold()
@@ -1725,6 +1745,9 @@ export class SceneElement extends HTMLElement {
     // explicitly reacting to fullscreenchange too removes any doubt. Same event UfoElement
     // already listens to for its own button icon sync.
     document.addEventListener("fullscreenchange", this.handleFullscreenChange)
+    document.addEventListener("keydown", this.handleHoverAlt, true)
+    document.addEventListener("keyup", this.handleHoverAlt, true)
+    window.addEventListener("blur", this.handlePointerLeave)
     for (const type of SceneElement.GESTURES) document.addEventListener(type, this.handlePageGesture, true)
 
     const src = this.getAttribute("src")
@@ -1771,6 +1794,9 @@ export class SceneElement extends HTMLElement {
     this.visibilityObserver?.disconnect()
     this.resizeObserver?.disconnect()
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
+    document.removeEventListener("keydown", this.handleHoverAlt, true)
+    document.removeEventListener("keyup", this.handleHoverAlt, true)
+    window.removeEventListener("blur", this.handlePointerLeave)
     for (const type of SceneElement.GESTURES) document.removeEventListener(type, this.handlePageGesture, true)
     // Otherwise the twinkle animation loop (a continuous requestAnimationFrame chain, unlike the
     // one-shot renders before it) keeps running forever into a detached canvas after unmount.
@@ -2751,7 +2777,8 @@ export class SceneElement extends HTMLElement {
     // fiftieth of a second is enough to smear a moving object); the sky needs a pose long enough to
     // move a whole pixel, which is tens of seconds.
     // The pose BEHIND the instant, ending on it — see ExposureSampling.windowEndingAt.
-    const window = ExposureSampling.windowEndingAt(t, this.exposureSeconds())
+    const sighting = this.ufoElement.sighting
+    const window = ExposureSampling.windowEndingAt(t, sighting.exposureAt(t) ?? 0)
     const exposureSeconds = window.seconds
     const degPerPixel = this.degreesPerPixelAt(t)
     // Two demands, and the pose is drawn at the coarser: what the SKY did (SkyDrift) and what the
@@ -2764,8 +2791,13 @@ export class SceneElement extends HTMLElement {
     // standing against it did, and what the observer's own phenomenon did — which used to have its
     // own streak on the overlay and is now drawn in this scene like everything else, so its travel
     // has to be sampled here too (see UfoElement.exposureTimes for how it is counted).
+    const reentries = exposureSeconds > 0 ? this.skyEventsShown?.reentries : undefined
+    const pose = reentries?.length ? resolveObserverPoseAt(sighting, t) : undefined
     const instants = Math.max(
       sky,
+      reentries && pose?.lat !== undefined && pose.lng !== undefined
+        ? ExposureSampling.reentryInstants(reentries, { lat: pose.lat, lng: pose.lng, heightM: this.altitudeOf(pose) }, window.fromMs, t, degPerPixel)
+        : 1,
       this.ufoElement.exposureTimes(t).length,
       ExposureSampling.instants(
         this.decorWithTraffic(this.ufoElement.sighting),
@@ -2813,13 +2845,6 @@ export class SceneElement extends HTMLElement {
     })
   }
 
-  /** How long this recording says the shutter was open — its own setting, or the device's when it
-   * has only one (an Instamatic's ninetieth). Zero for an eye, which has no shutter to leave a
-   * trail with. One value for the whole observation: see Sighting.exposureSeconds. */
-  private exposureSeconds(): number {
-    return this.ufoElement.sighting.exposure ?? 0
-  }
-
   /** The scale of the image, in degrees of sky per pixel — what turns the sky's drift into a length
    * on the picture. Taken from the drawing buffer's own height and the field being rendered, so a
    * narrow lens (where a trail is longest) and a wide eye each get their own answer. */
@@ -2857,7 +2882,13 @@ export class SceneElement extends HTMLElement {
     // to now, which decides whether its blades put a star on the Sun (see Instruments.bladesShowing).
     // The one looked through at `t`: a witness who looked, then photographed, is seen through his eyes and then through the camera.
     const instrument = sighting.instrumentAt(t)
-    this.sceneRenderer.setInstrument(instrument, resolveObserverPoseAt(sighting, t)?.fNumber)
+    const recorded = statedPoseAt(sighting, t)
+    // Estimate tracking from the recording, independently of playback cadence and reader zoom.
+    const earlier = Math.max(0, t - 20)
+    const prior = recorded && earlier < t && this.skyEventsShown?.reentries?.length && instant?.viewAt === undefined
+      && !sighting.observerTrack.turnIsViewOnly(earlier, t) ? statedPoseAt(sighting, earlier) : undefined
+    this.sceneRenderer.setInstrument(instrument, recorded?.fNumber, recorded?.fovDeg, sighting.exposureAt(t),
+      prior && recorded ? { from: prior, to: recorded, seconds: (t - earlier) / 1000 } : undefined)
     if (sighting.changesInstrument && instrument.id !== this.framedInstrumentId) this.applyFrameFormat(t)
     // The towns' glow where the observer is at `t`, if the recording states one (see LightPollutionTrack): the sky it brightens is
     // restated by the setAstronomy below, and the stars with it. Only when the figure changes, which a sample at a time it rarely does.
@@ -2891,13 +2922,17 @@ export class SceneElement extends HTMLElement {
     const layerOffsets = Object.fromEntries(resolveCloudLayers(resolveWeatherAt(sighting, t)).map(layer =>
       [layer.id, cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, layer.id,
         layer.instances?.length ? undefined : preroll)]))
-    this.sceneRenderer.setCloudOffset(cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, undefined, preroll), layerOffsets, Math.max(0, t) / 1000)
+    this.sceneRenderer.setCloudOffset(cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, undefined, preroll), layerOffsets, Math.max(0, t) / 1000,
+      sighting.weatherTrack.allKeyframes)
     // The view is raised by the grade of the road being driven (see RoadGrade): the file says where they looked in the
     // vehicle's frame, and a climb tilts that whole frame.
     // Pointed as at the instant shown, for an instant of a pose whose turn is not part of the picture (see updateAstronomy): where it is
     // is where it is then, the way it looks is the instant's.
     const view = instant?.viewAt !== undefined ? resolveObserverPoseAt(sighting, instant.viewAt) : undefined
     const looking = pose && view ? { ...pose, headingDeg: view.headingDeg, pitchDeg: view.pitchDeg, rollDeg: view.rollDeg, fovDeg: view.fovDeg } : pose
+    // Both the camera angles and the decor offset need this instant's
+    // sway, including after a dropped frame or a seek.
+    this.sceneRenderer.setGait(Gait.bodyAt(sighting, t, this.ufoElement.steadyBody, this.ufoElement.statedLook))
     this.sceneRenderer.setObserverPose(looking ? { ...looking, pitchDeg: looking.pitchDeg + this.roadGradeAt(sighting, instant?.viewAt ?? t) } : DEFAULT_OBSERVER_POSE)
     this.sceneRenderer.setLensOptics(this.lensOpticsAt(t))
     // What that instrument could actually have RECORDED, which is a second thing entirely from how
@@ -2924,12 +2959,6 @@ export class SceneElement extends HTMLElement {
       this.glassWettingOf(sighting).stateAt(t / 1000), t))
     // And how the observer's own vision bends what an eye receives of it (see ObserverProvider).
     this.sceneRenderer.setPerception(ObserverProviders.perceptionOf(sighting.account?.observerPerception))
-    // What the observer's own legs are doing to their eye between two recorded positions — nothing
-    // for a observer who stood still — the slow sway of a living body, see Stance — and a couple of
-    // centimetres of rise and sway for one who walked. Rebuilt each tick rather than cached: the
-    // editor moves keyframes under this element without the recording ever changing identity (see
-    // Gait.of).
-    this.sceneRenderer.setGait(Gait.bodyAt(sighting, t, this.ufoElement.steadyBody, this.ufoElement.statedLook))
     // Keeps decor anchored to its own real-world spot rather than sliding along with a moving
     // observer — see SceneRenderer.updateDecorAnchoring's own doc comment. The reference pose is
     // always the recording's own t=0, regardless of what t is being rendered right now.
@@ -3001,7 +3030,9 @@ export class SceneElement extends HTMLElement {
       const then = resolveObserverPoseAt(sighting, at)
       const place = { lat: then?.lat ?? lat, lng: then?.lng ?? lng, heightM: then ? this.altitudeOf(then) : observer.elevationM }
       return { views: ReentrySighting.viewsAt(dazzling, at, place), pose: then }
-    }, sighting)
+    }, sighting, Math.max(0, ...dazzling.flatMap(event => [
+      event.track.at(-1)?.t ?? 0, ...event.fragments.map(piece => piece.untilT ?? piece.track?.at(-1)?.t ?? 0)
+    ])))
     // The events of the sky drawn by their kinds (see SkyEventKind): the launches, the beams, the re-entries, and any a module brought; placed
     // and lit by the renderer at this instant, which knows where its scene and its observer stand, what its air is and what date it is.
     this.skyEventsStartDate = startDate

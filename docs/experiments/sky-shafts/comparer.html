@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayons crépusculaires · UfoAtHome</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(14px,3vw,42px);max-width:1300px;background:#111a23;color:#f1f5f7;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{margin-bottom:20px}h1{font-size:clamp(22px,3.8vw,40px);margin:0;font-weight:560;letter-spacing:-.03em}
+small{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8d5eb}
+button,select{font:inherit;padding:.45em .75em;background:#1a2938;color:inherit;border:1px solid #6c8499;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{color:#10202a;background:#ffe5b6;border-color:transparent}
+figure{margin:16px 0 0;position:relative;line-height:0;--cut:33%}
+img{width:100%;height:auto}#left{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+figure::after{content:'';position:absolute;left:var(--cut);top:0;bottom:0;border-left:2px solid white;pointer-events:none}
+input{width:100%;height:28px;accent-color:#ffe5b6;margin:0;cursor:ew-resize}
+footer{color:#f9e3be;font-weight:600}p{max-width:85ch;color:#c4d2de}
+</style>
+<header><div><small>UfoAtHome · étude du ciel</small><h1>Rayons crépusculaires</h1></div>
+<select id="scene" aria-label="Scène">
+<option value="lab454">Ciel synthétique · Soleil</option>
+<option value="sky-test-halos">Royan · cirrostratus</option>
+<option value="observer-silly-le-long">Silly-le-Long · Lune</option>
+</select></header>
+<nav><span>Déplacez le curseur pour comparer les rendus.</span>
+<div><button id="clear" aria-pressed="true">Isoler les ombres</button>
+<button id="off" aria-pressed="false">Comparer au moteur actuel</button></div></nav>
+<figure id="view"><img id="right" src="lab454-on.png" alt="Avec ombres dans l’air"><img id="left" src="lab454-clear.png" alt="Témoin"></figure>
+<input id="slide" aria-label="Part du témoin visible" type="range" min="0" max="100" value="33">
+<footer><span id="label">Sans ombres dans l’air</span><span>Avec ombres dans l’air</span></footer>
+<p id="note"></p>
+<script>
+const el=id=>document.getElementById(id)
+let mode='clear'
+function show(){
+  const scene=el('scene').value
+  el('left').src=scene+'-'+mode+'.png'
+  el('right').src=scene+'-on.png'
+  el('label').textContent=mode==='clear'?'Sans ombres dans l’air':'Moteur actuel'
+  for(const key of ['clear','off'])el(key).setAttribute('aria-pressed',String(key===mode))
+  el('note').textContent={
+    'lab454':'Essai favorable sur le décor de Royan. Une couche mince trouée à 3 500 m masque presque tout le Soleil. La visibilité est fixée à 16 km. La météo et le cadrage sont synthétiques.',
+    'sky-test-halos':'Royan, à 1 s. La scène conserve son voile de cirrostratus, son halo et le cadrage du téléphone. Le contraste des ombres est faible.',
+    'observer-silly-le-long':'Silly-le-Long, à 79 s. Les cirrus couvrent 5 % du ciel. La lumière de la Lune produit une correction très faible.'
+  }[scene]
+}
+for(const key of ['clear','off'])el(key).onclick=()=>{mode=key;show()}
+el('scene').onchange=show
+el('slide').oninput=e=>el('view').style.setProperty('--cut',e.target.value+'%')
+show()
+</script>
+</html>

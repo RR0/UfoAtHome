@@ -167,6 +167,19 @@ it("discards pending GPU timings when a new motion starts", () => {
     resolution.beginDrawing()
     resolution.endDrawing()
     expect(resolution.update(1016, 16)).toBe(1.75)
+
+    // Context restoration keeps the resolution policy, but every pending query
+    // and its extension was destroyed with the previous context.
+    resolution.beginDrawing()
+    resolution.endDrawing()
+    const deleted = gl.deleteQuery.mock.calls.length
+    const restored = new Context()
+    resolution.restoreTimer(restored as unknown as WebGL2RenderingContext)
+    resolution.beginDrawing()
+    resolution.endDrawing()
+    resolution.reset()
+    expect(gl.deleteQuery).toHaveBeenCalledTimes(deleted)
+    expect(restored.deleteQuery).toHaveBeenCalledOnce()
   } finally {
     vi.unstubAllGlobals()
   }

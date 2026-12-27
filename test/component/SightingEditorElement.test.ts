@@ -4246,6 +4246,19 @@ describe("SightingEditorElement playback controls", () => {
     expect(play.dataset.icon).toBe("▶")
   })
 
+  it("U affects the editor's picture and the enclosing scene together", async () => {
+    const editor = await mount()
+    const scene = editor.shadowRoot!.querySelector("rr0-scene")!.shadowRoot!.getElementById("stage")!
+    const root = nestedUfo(editor).shadowRoot!
+    const canvas = root.getElementById("canvas")!
+    const press = () => canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "u", bubbles: true, composed: true }))
+    canvas.focus()
+    for (const hidden of [true, false]) {
+      press()
+      for (const layer of [scene, root.getElementById("stage")!]) expect(layer.classList.contains("controls-hidden")).toBe(hidden)
+    }
+  })
+
   it("leaves typing, selection and other forms alone, including nested text editors", async () => {
     const editor = await mount()
     setDuration(editor, "10")
@@ -4254,7 +4267,7 @@ describe("SightingEditorElement playback controls", () => {
     editor.shadowRoot!.appendChild(fields)
     const fullscreen = vi.spyOn(nestedUfo(editor).shadowRoot!.getElementById("fullscreen")!, "click").mockImplementation(() => {})
     for (const field of [...fields.querySelectorAll("*"), document.body]) {
-      for (const key of ["f", "k", "m", " "]) {
+      for (const key of ["f", "k", "m", "u", " "]) {
         const event = new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true })
         field.dispatchEvent(event)
         expect(event.defaultPrevented).toBe(false)

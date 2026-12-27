@@ -1,12 +1,13 @@
 import { DepthBuffer } from "./DepthBuffer.js"
 import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderTarget } from "three"
-import type { Camera, WebGLRenderer } from "three"
+import type { Camera, Object3D, WebGLRenderer } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
 import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/CloudLayer.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 
 export const CLOUD_EARTH_RADIUS_M = 6371000
+export const CLOUD_AIR_LENGTH_M = 55000
 const NOISE_SIZE = 64
 const EXTINCTION_PER_M = 0.03
 const DIRECT_SAMPLES = 48
@@ -300,11 +301,11 @@ float altitude(vec3 p) {
   float delta = 2.0 * R * y + dot(vec3(p.x, y, p.z), vec3(p.x, y, p.z));
   return delta / (sqrt(max(0.0, R * R + delta)) + R);
 }
-vec2 clipLocalFrom(vec3 dir, vec2 interval, vec2 origin) {
+vec2 clipLocalFrom(vec3 dir, vec2 interval, vec3 origin) {
   if (localSize.x <= 0.0) return interval;
   vec3 center = localCenter - offsetM - vec3(0.0, eyeM, 0.0);
   center.y -= dot(center.xz, center.xz) / (2.0 * R);
-  center.xz -= origin;
+  center -= origin;
   float radius = length(localSize) * 0.5 + 25.0;
   float b = dot(dir, center);
   float d = b * b - dot(center, center) + radius * radius;
@@ -312,7 +313,7 @@ vec2 clipLocalFrom(vec3 dir, vec2 interval, vec2 origin) {
   return vec2(max(interval.x, b - sqrt(d)), min(interval.y, b + sqrt(d)));
 }
 vec2 clipLocal(vec3 dir, vec2 interval) {
-  return clipLocalFrom(dir, interval, vec2(0.0));
+  return clipLocalFrom(dir, interval, vec3(0.0));
 }
 // An individual cloud (localSize set) is a piece of its layer's own field — the same noise at the
 // same scale, seed and offset, under the same threshold — told apart from its neighbours by
@@ -489,16 +490,13 @@ float densityAt(vec3 p, float fine) {
 float densityAt(vec3 p) { return densityAt(p, 1.0); }
 // What only the drawn deck needs, not the phenomena's own reading of the field (see cloudTransmissionShader).
 uniform mat4 projectionMatrix;
-// The beams sent up at the deck from the ground (see CloudLight): where each leaves, relative to the eye, its axis, how sharp its profile is
-// (4 ln 2 over its full width at half maximum squared, a Gaussian), and its peak intensity in the scene's light.
-const int MAX_LIGHTS = 16;
+// First scattering in this deck, in eye-relative metres. setLights integrates the
+// incoming path once per beam. The outgoing path is the ordinary cloud march.
+const int MAX_LIGHTS = ${MAX_CLOUD_LIGHTS};
 uniform int lightCount;
-uniform vec3 lightOrigin[MAX_LIGHTS];
-uniform vec3 lightAxis[MAX_LIGHTS];
-uniform float lightSharpness[MAX_LIGHTS];
-uniform vec3 lightIntensity[MAX_LIGHTS];
-// A cloud's droplets throw what they scatter forward (g of 0.85 for drops of ten micrometres).
-const float CLOUD_ASYMMETRY = 0.85;
+uniform vec3 lightCenter[MAX_LIGHTS];
+uniform vec3 lightSpread[MAX_LIGHTS];
+uniform vec3 lightPeak[MAX_LIGHTS];
 // The light the towns send up at the deck, as the base of a cloud lit by it from below shows it (a luminance in the scene's light, see
 // LayeredCloudSystem.setLightFromBelow): what makes a low overcast over a town an orange grey and not a black, the base the most lit.
 uniform vec3 belowColor;
@@ -527,44 +525,22 @@ float townsUnder(vec3 dir) {
   float r = length(seen.xz);
   return mix(townsColumn(below, r), townsColumn(above, r), fract(at));
 }
-// What the base of the deck sends back of the beams sent up at it, where the eye's ray meets the base: a luminance, as belowColor is.
-// A beam does not light a spot of the cloud as wide as itself, deep in it. Its light goes into the cloud, is scattered there many times,
-// mostly forward, and comes back out of the base round where it went in, over about the cloud's transport length (the mean free path over
-// 1 - g: 100 to 250 m in a stratocumulus, ten times a beam's width at a kilometre): the light of a point let into a deep scattering medium,
-// coming back out of its surface (the dipole of diffusion theory, R(rho) = z0 / 2pi (z0^2 + rho^2)^3/2, all of it over the surface). A flat,
-// pale patch of the base, a few hundred metres across, with no depth and no beam seen going in: what a skytracker shows of itself from
-// kilometres off. What comes back of the beam's flux is the deck's diffuse albedo, from its optical thickness (two streams); the beam's own
-// width is added to the spread.
-vec3 beamsPatch(vec3 dir) {
+// Approximate multiple scattering around the illuminated volume with the
+// diffusion profile (1 + r² / spread²)^(-3/2). Evaluate it at the actual
+// scattering sample, including its depth, before opacity and eye transmission.
+vec3 beamLightAt(vec3 p) {
   vec3 light = vec3(0.0);
-  vec2 base = roots(dir.y, baseM);
-  float toBase = base.x <= base.y ? (base.x > 0.0 ? base.x : base.y) : -1.0;
-  if (toBase <= 0.0) return light;
-  vec3 seen = dir * toBase;
-  float reduced = EXTINCTION * density * (1.0 - CLOUD_ASYMMETRY);
-  if (reduced <= 0.0) return light;
-  float z0 = 1.0 / reduced;
-  float albedo = reduced * thicknessM / (1.3333333 + reduced * thicknessM);
   for (int k = 0; k < MAX_LIGHTS; k++) {
     if (k >= lightCount) break;
-    vec3 a = lightAxis[k];
-    if (a.y < 0.02) continue;
-    vec3 o = lightOrigin[k];
-    // Where the axis meets the base: as on a flat ground, then again for the Earth's curve there.
-    float along = (baseM - altitude(o)) / a.y;
-    if (along <= 0.0) continue;
-    along += (baseM - altitude(o + a * along)) / a.y;
-    vec3 hit = o + a * along;
-    vec3 aside = seen - hit;
-    // The beam's own width there (its Gaussian's variance, both ways), added to the transport length's.
-    float spread2 = z0 * z0 + along * along / lightSharpness[k];
-    float rho2 = dot(aside, aside);
-    float back = sqrt(spread2) / (6.2831853 * pow(spread2 + rho2, 1.5));
-    // The beam's flux, I pi / sharpness for a Gaussian, sent back over the surface, and its luminance as a matt surface (over pi).
-    light += lightIntensity[k] * (albedo * back / lightSharpness[k]);
+    vec3 delta = p - lightCenter[k];
+    vec3 spread = lightSpread[k];
+    vec2 falloff = spread.xy / (spread.xy + dot(delta, delta));
+    vec2 profile = falloff * sqrt(falloff);
+    light += lightPeak[k] * mix(profile.x, profile.y * spread.z, 0.2);
   }
   return light;
 }
+
 // The long strides a ray's way through the deck is cut into, the most steps it takes in all, and the shortest step, metres (a third of
 // what a cloud takes all of a light in: see EXTINCTION).
 const int STRIDES = 40;
@@ -605,7 +581,6 @@ void main() {
   float kept = 0.0;
   vec3 radiance = vec3(0.0);
   float firstM = -1.0;
-  vec3 beamPatch = lightCount > 0 ? beamsPatch(dir) : vec3(0.0);
   vec3 towns = belowColor * (belowColor.r > 0.0 ? townsUnder(dir) : 1.0);
   // Cloud droplets throw most of what they scatter forward: two Henyey-Greenstein lobes (g 0.6
   // forward, -0.3 back, 7:3), relative to an even scattering. Seen against the Sun, a cloud's
@@ -727,14 +702,14 @@ void main() {
     // the sky seen in that direction behind it (the same air, lit the same way, and near the horizon as much of it as the eye can see
     // through). So a far cloud is not painted with a colour of haze, which was one colour all round the horizon and never the sky's
     // there (a cream band under Valensole's clouds, against a blue-grey sky): it lets the sky drawn behind it through, and fades into it.
-    float clearAir = exp(-length(p) / 55000.0);
+    float clearAir = exp(-length(p) / ${CLOUD_AIR_LENGTH_M}.0);
     lit *= mix(1.0, 0.32, darkness);
     // The towns' light, after the deck's darkness, which is how the Sun's light is drawn and would take a fifth of it: what the base
     // shows of the towns is what a cloud's base sends back of them, belowColor itself (see SceneRenderer.TOWNS_UNDER_OVERCAST). Seen from
     // under the deck, the whole of it: what the eye sees first of a cloud from below IS its base, however deep in the march's first sample
     // falls. Seen from above, the light that went through the cloud from below, which the cloud's own depth there takes.
-    // The beams' patches likewise: what the base sends back of them (see beamsPatch).
-    lit += eyeM < baseM ? towns + beamPatch : (towns + beamPatch) * exp(-d * max(0.0, altitude(p) - baseM) * EXTINCTION);
+    lit += eyeM < baseM ? towns : towns * exp(-d * max(0.0, altitude(p) - baseM) * EXTINCTION);
+    if (lightCount > 0) lit += beamLightAt(p);
     float opacity = 1.0 - exp(-d * ds * EXTINCTION);
     radiance += transmission * opacity * clearAir * lit;
     kept += transmission * opacity * clearAir;
@@ -765,7 +740,9 @@ void main() {
 
 /** Lays a deck's small picture (see CloudPicture) over the scene, on the deck's own shell: where it is in the scene's order, hidden by what
  * the cloud is hidden by, using the march's physical depth rather than the shell radius. */
-const PICTURE_FRAGMENT = `precision highp float;
+export const cloudPictureFragment = (foreground = "") => `precision highp float;
+${foreground}
+varying vec3 vCloudDirection;
 uniform sampler2D cloudPicture;
 // The part of the drawing the camera's view fills, in its pixels: where it starts and how wide and high it is.
 uniform vec4 pictureView;
@@ -774,12 +751,21 @@ void main() {
   vec2 uv = (gl_FragCoord.xy - pictureView.xy) / pictureView.zw;
   vec4 cloud = texture2D(cloudPicture, uv);
   if (cloud.a < 0.002) discard;
-  gl_FragColor = vec4(cloud.rgb / cloud.a, cloud.a);
+  vec3 color = cloud.rgb / cloud.a;
+  ${foreground ? `
+  // The march fades each sample by exp(-distance/55 km). Factor out only the
+  // common path below the lowest cloud, now integrated by the spectral pass.
+  vec3 dir = normalize(vCloudDirection);
+  if (dir.y >= -sin(uHorizonDip)) {
+    cloud.a = min(1., cloud.a * textureLod(uThrough, shaftUv(dir), 0.).a);
+    color = withForeground(dir, color, cloud.a);
+  }` : ""}
+  gl_FragColor = vec4(color, cloud.a);
   gl_FragDepth = texture2D(cloudDepth, uv).r;
 }`
 
 /**
- * A deck's march, drawn apart into a small picture of the camera's view, which the deck then lays over the scene (PICTURE_FRAGMENT).
+ * A deck's march, drawn apart into a small picture of the camera's view, which the deck then lays over the scene (cloudPictureFragment).
  *
  * WHY. The march is what a frame costs: at every pixel of the sky, some fifty readings of the field and three more towards the Sun for each
  * that found cloud (183 of the 194 ms of the clouds' test sky at 2.7 million pixels). A cloud has nothing as fine as a pixel to show: what
@@ -797,6 +783,9 @@ export class CloudPicture {
   private readonly scene = new Scene()
   private readonly marcher: Mesh<SphereGeometry, ShaderMaterial>
   private target?: WebGLRenderTarget
+  // Reflection probes visit six small faces between full-size views. Never
+  // resize the main HDR and depth attachments just to produce those faces.
+  private cubeTarget?: WebGLRenderTarget
   /** What the picture was last drawn of (see stateOf), and what it is asked for now. */
   private drawn = new Float32Array(0)
   private drawnCount = -1
@@ -821,6 +810,16 @@ export class CloudPicture {
     }
   }
 
+  /** Finish the march before the multisampled scene starts. Switching
+   * targets inside that pass can spill and reload all its colour and depth
+   * samples. The regular shell callback still checks the exact input state. */
+  prepare(renderer: WebGLRenderer, camera: Camera): void {
+    if (!this.shell.layers.test(camera.layers) || !this.shell.material.visible) return
+    for (let at: Object3D | null = this.shell; at; at = at.parent) if (!at.visible) return
+    this.shell.updateWorldMatrix(true, false)
+    this.draw(renderer, camera)
+  }
+
   private draw(renderer: WebGLRenderer, camera: Camera): void {
     const drawing = renderer.getRenderTarget()
     renderer.getCurrentViewport(this.view)
@@ -830,19 +829,25 @@ export class CloudPicture {
     const width = Math.max(1, Math.ceil(this.view.z * CloudPicture.scale)), height = Math.max(1, Math.ceil(this.view.w * CloudPicture.scale))
     const uniforms = this.shell.material.uniforms
     uniforms.pictureView.value.copy(this.view)
-    const count = this.stateOf(camera, scissored)
-    const target = this.target
-    if (target && target.width >= width && target.height >= height && count === this.drawnCount && CloudPicture.same(this.asked, this.drawn, count)) return
-    if (!target) {
-      this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: true })
-      this.target.depthTexture = new DepthTexture(width, height)
-      this.target.depthTexture.minFilter = this.target.depthTexture.magFilter = NearestFilter
-      uniforms.cloudPicture.value = this.target.texture
-      uniforms.cloudDepth.value = this.target.depthTexture
-    } else if (target.width !== width || target.height !== height) target.setSize(width, height)
-    DepthBuffer.target(this.target!, renderer.capabilities.reversedDepthBuffer, true)
-    uniforms.cloudDepth.value = this.target!.depthTexture
-    const picture = this.target!
+    const cube = drawing && "isWebGLCubeRenderTarget" in drawing
+    let picture = cube ? this.cubeTarget : this.target
+    // A point-source mask requests a crop of the view just drawn. The complete picture already covers
+    // it at the same or finer pixel spacing. A previous crop still has to match the requested crop.
+    const reuseFull = scissored && picture && !picture.scissorTest
+    let count = this.stateOf(camera, scissored && !reuseFull)
+    if (picture && uniforms.cloudPicture.value === picture.texture && picture.width >= width && picture.height >= height
+      && count === this.drawnCount && CloudPicture.same(this.asked, this.drawn, count)) return
+    if (reuseFull) count = this.stateOf(camera, true)
+    if (!picture) {
+      picture = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: true })
+      picture.depthTexture = new DepthTexture(width, height)
+      picture.depthTexture.minFilter = picture.depthTexture.magFilter = NearestFilter
+      if (cube) this.cubeTarget = picture
+      else this.target = picture
+    } else if (picture.width !== width || picture.height !== height) picture.setSize(width, height)
+    DepthBuffer.target(picture, renderer.capabilities.reversedDepthBuffer, true)
+    uniforms.cloudPicture.value = picture.texture
+    uniforms.cloudDepth.value = picture.depthTexture
     picture.scissorTest = scissored
     if (scissored) {
       // The part of the view that is asked for, and a pixel round it for what is read between two.
@@ -918,9 +923,18 @@ export class CloudPicture {
     return true
   }
 
-  dispose(): void {
+  release(): void {
+    this.forget()
     this.target?.depthTexture?.dispose()
     this.target?.dispose()
+    this.target = undefined
+    this.cubeTarget?.depthTexture?.dispose()
+    this.cubeTarget?.dispose()
+    this.cubeTarget = undefined
+  }
+
+  dispose(): void {
+    this.release()
     this.march.dispose()
   }
 }
@@ -932,6 +946,18 @@ export function cloudTransmissionShader(prefix: string): string {
   const definitions = FRAGMENT.slice(0, FRAGMENT.indexOf("// What only the drawn deck needs"))
     .replace("varying vec3 vCloudDirection;", "")
   const body = `
+float integrateCloud(vec3 origin, vec3 dir, float start, float end) {
+  vec2 localInterval = clipLocalFrom(dir, vec2(start, end), origin);
+  start = localInterval.x; end = localInterval.y;
+  if (end <= start) return 1.0;
+  float ds = (end - start) / ${DIRECT_SAMPLES}.0;
+  float tau = 0.0;
+  for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
+    tau += densityAt(origin + dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
+    if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
+  }
+  return exp(-tau);
+}
 float transmissionFrom(vec2 origin, vec3 dir, float distanceM) {
   float along = dot(origin, dir.xz);
   float r2 = dot(origin, origin);
@@ -945,22 +971,12 @@ float transmissionFrom(vec2 origin, vec3 dir, float distanceM) {
   }
   vec2 ground = rootsFrom(dir.y, seaM, along, r2);
   if (ground.x <= ground.y && ground.x >= 0.0) end = min(end, ground.x);
-  vec2 localInterval = clipLocalFrom(dir, vec2(start, end), origin);
-  start = localInterval.x; end = localInterval.y;
-  end = min(end, distanceM);
-  if (end <= start) return 1.0;
-  float ds = (end - start) / ${DIRECT_SAMPLES}.0;
-  float tau = 0.0;
-  for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
-    tau += densityAt(vec3(origin.x, 0.0, origin.y) + dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
-    if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
-  }
-  return exp(-tau);
+  return integrateCloud(vec3(origin.x, 0., origin.y), dir, start, min(end, distanceM));
 }
 float transmissionAt(vec3 dir, float distanceM) {
   return transmissionFrom(vec2(0.0), dir, distanceM);
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|rootsFrom|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocalFrom|clipLocal|densityAt|transmissionFrom|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|rootsFrom|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocalFrom|clipLocal|densityAt|integrateCloud|transmissionFrom|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -968,7 +984,7 @@ float transmissionAt(vec3 dir, float distanceM) {
  * The proxy is only a rasterization surface: ray/shell intersections set the cloud distance.
  */
 export class VolumetricCloudLayer {
-  /** The shader's EXTINCTION, LENS_DENSITY and CLOUD_ASYMMETRY. */
+  /** The shader's EXTINCTION and LENS_DENSITY. */
   static readonly EXTINCTION = EXTINCTION_PER_M
   static readonly LENS_DENSITY = 0.2
   static readonly DETAIL_MEAN = 0.485
@@ -1004,17 +1020,16 @@ export class VolumetricCloudLayer {
       belowColor: { value: new Color(0, 0, 0) },
       townsRatio: { value: new Float32Array(LightPollutionAround.AZIMUTHS * LightPollutionAround.RADII_M.length).fill(1) },
       lightCount: { value: 0 },
-      lightOrigin: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) },
-      lightAxis: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3(0, 1, 0)) },
-      lightSharpness: { value: new Array<number>(MAX_CLOUD_LIGHTS).fill(1) },
-      lightIntensity: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) }
+      lightCenter: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) },
+      lightSpread: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) },
+      lightPeak: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) }
     }
     // The march is drawn apart, into a small picture the shell lays over the scene (see CloudPicture).
     const march = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
       blending: NoBlending, depthWrite: true, depthTest: true, depthFunc: AlwaysDepth, side: BackSide })
     const material = new ShaderMaterial({
       uniforms: { cloudPicture: { value: null }, cloudDepth: { value: null }, pictureView: { value: new Vector4(0, 0, 1, 1) } },
-      vertexShader: VERTEX, fragmentShader: PICTURE_FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: BackSide })
+      vertexShader: VERTEX, fragmentShader: cloudPictureFragment(), transparent: true, depthWrite: false, depthTest: true, side: BackSide })
     this.mesh = new Mesh(new SphereGeometry(radius, 32, 16), material)
     this.mesh.frustumCulled = false
     this.picture = new CloudPicture(this.mesh, march)
@@ -1117,68 +1132,65 @@ export class VolumetricCloudLayer {
   private readonly holeStands = new Array<boolean>(MAX_HOLES).fill(false)
 
   /**
-   * Lights the deck from below with `lights` (see CloudLight), seen from `eye`: the first MAX_CLOUD_LIGHTS, each as bright as what the
-   * clouds under this deck's base let through of it. None turns the lighting off, which costs nothing then.
+   * Trace each incident beam through this deck's moving density field. Reduce
+   * the first scattering events to their flux-weighted centre so the cost of
+   * sampling the incident path is independent of the number of screen pixels.
    */
   setLights(lights: readonly CloudLight[], eye: { x: number, y: number, z: number }): void {
     const u = this.uniforms
-    const shown = lights.slice(0, MAX_CLOUD_LIGHTS)
-    u.lightCount.value = shown.length
-    shown.forEach((light, i) => {
-      u.lightOrigin.value[i].set(light.x - eye.x, light.y - eye.y, light.z - eye.z)
-      u.lightAxis.value[i].set(light.axis.x, light.axis.y, light.axis.z).normalize()
-      u.lightSharpness.value[i] = 4 * Math.LN2 / Math.max(1e-6, light.fwhmRad) ** 2
+    u.lightCount.value = 0
+    const reduced = EXTINCTION_PER_M * u.density.value * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY)
+    if (!lights.length || reduced <= 0) return
+    const transport = 1 / reduced
+    const origin = new Vector3(), axis = new Vector3(), point = new Vector3()
+    for (const light of lights) {
+      if (u.lightCount.value === MAX_CLOUD_LIGHTS) break
+      axis.copy(light.axis).normalize()
+      if (axis.y < 0.02) continue
       const through = light.throughCloudsBelow?.(u.baseM.value) ?? 1
-      u.lightIntensity.value[i].set(light.rgb[0] * through, light.rgb[1] * through, light.rgb[2] * through)
-    })
-  }
-
-  /**
-   * The CPU twin of beamsPatch in the shader, for the tests: what the base of the deck sends back of `lights` towards the eye along
-   * `direction` (a unit vector from the eye), a luminance per channel in the scene's light.
-   */
-  beamsPatchAt(direction: { x: number, y: number, z: number }): [number, number, number] {
-    const u = this.uniforms
-    const R = CLOUD_EARTH_RADIUS_M, eyeM = u.eyeM.value, baseM = u.baseM.value
-    const altitude = (p: { x: number, y: number, z: number }) => {
-      const y = eyeM + p.y
-      const delta = 2 * R * y + p.x ** 2 + y ** 2 + p.z ** 2
-      return delta / (Math.sqrt(R * R + delta) + R)
+      if (through <= 0) continue
+      origin.set(light.x - eye.x, light.y - eye.y, light.z - eye.z)
+      // Positive intersection with a spherical altitude shell, from below.
+      const radius = CLOUD_EARTH_RADIUS_M + u.eyeM.value
+      const b = origin.dot(axis) + radius * axis.y
+      const crossing = (altitude: number) => {
+        const c = origin.lengthSq() + 2 * radius * origin.y + (u.eyeM.value - altitude) * (2 * CLOUD_EARTH_RADIUS_M + u.eyeM.value + altitude)
+        return c < 0 ? -c / (b + Math.sqrt(b * b - c)) : 0
+      }
+      const start = crossing(u.baseM.value)
+      const length = crossing(u.baseM.value + u.thicknessM.value) - start
+      if (length <= 0) continue
+      const steps = Math.min(96, Math.max(8, Math.ceil(length / 20)))
+      const ds = length / steps
+      let remaining = 1, moment = 0
+      for (let i = 0; i < steps && remaining > 0.001; i++) {
+        const distance = start + (i + 0.5) * ds
+        point.copy(origin).addScaledVector(axis, distance)
+        const tau = this.densityAt(point) * EXTINCTION_PER_M * ds
+        const scattered = remaining * -Math.expm1(-tau)
+        moment += scattered * distance
+        remaining -= scattered
+      }
+      const intercepted = 1 - remaining
+      if (intercepted <= 0) continue
+      const along = moment / intercepted
+      const k = u.lightCount.value++
+      u.lightCenter.value[k].copy(origin).addScaledVector(axis, along)
+      // Add beam width in quadrature. The diffusion profile integrates to
+      // 2π spread² across its centre. Incident flux is I π / sharpness.
+      const sharpness = 4 * Math.LN2 / Math.max(1e-6, light.fwhmRad) ** 2
+      // Two scales: a broad diffuse halo and a compact return within a
+      // mean free path. The 20% core share is an approximation. Scale its
+      // peak inversely with area to redistribute, not add, luminous flux.
+      const beam2 = along ** 2 / sharpness
+      const spread2 = transport ** 2 + beam2
+      const core2 = (1 / (EXTINCTION_PER_M * u.density.value)) ** 2 + beam2
+      u.lightSpread.value[k].set(spread2, core2, spread2 / core2)
+      const depth = reduced * u.thicknessM.value
+      const albedo = depth / (4 / 3 + depth)
+      const scale = through * intercepted * albedo / (2 * Math.PI * sharpness * spread2)
+      u.lightPeak.value[k].fromArray(light.rgb).multiplyScalar(scale)
     }
-    const light: [number, number, number] = [0, 0, 0]
-    // The ray's crossing of the base, as the shader's roots finds it.
-    const b = (R + eyeM) * direction.y
-    const c = (eyeM - baseM) * (2 * R + eyeM + baseM)
-    const discriminant = b * b - c
-    if (discriminant < 0) return light
-    const q = -b - (b >= 0 ? 1 : -1) * Math.sqrt(discriminant)
-    const other = Math.abs(q) < 0.0001 ? 0 : c / q
-    const near = Math.min(q, other), far = Math.max(q, other)
-    const toBase = near > 0 ? near : far
-    if (toBase <= 0) return light
-    const seen = { x: direction.x * toBase, y: direction.y * toBase, z: direction.z * toBase }
-    const reduced = VolumetricCloudLayer.EXTINCTION * u.density.value * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY)
-    if (reduced <= 0) return light
-    const z0 = 1 / reduced
-    const albedo = reduced * u.thicknessM.value / (4 / 3 + reduced * u.thicknessM.value)
-    for (let k = 0; k < u.lightCount.value; k++) {
-      const a = u.lightAxis.value[k], o = u.lightOrigin.value[k]
-      if (a.y < 0.02) continue
-      const at = (s: number) => ({ x: o.x + a.x * s, y: o.y + a.y * s, z: o.z + a.z * s })
-      let along = (baseM - altitude(o)) / a.y
-      if (along <= 0) continue
-      along += (baseM - altitude(at(along))) / a.y
-      const hit = at(along)
-      const spread2 = z0 * z0 + along * along / u.lightSharpness.value[k]
-      const rho2 = (seen.x - hit.x) ** 2 + (seen.y - hit.y) ** 2 + (seen.z - hit.z) ** 2
-      const back = Math.sqrt(spread2) / (2 * Math.PI * (spread2 + rho2) ** 1.5)
-      const factor = albedo * back / u.lightSharpness.value[k]
-      const intensity = u.lightIntensity.value[k]
-      light[0] += intensity.x * factor
-      light[1] += intensity.y * factor
-      light[2] += intensity.z * factor
-    }
-    return light
   }
 
   /** The shader's own coverageThreshold. */
@@ -1336,6 +1348,11 @@ export class VolumetricCloudLayer {
       if (tau >= DIRECT_DEPTH_LIMIT) return 0
     }
     return Math.exp(-tau)
+  }
+
+  /** A restored context has neither the previous depth nor the cached march. */
+  releasePicture(): void {
+    this.picture.release()
   }
 
   dispose(): void {

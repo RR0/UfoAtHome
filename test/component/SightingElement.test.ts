@@ -416,6 +416,29 @@ describe("SightingElement", () => {
     expect(fetchMock.mock.calls.length).toBe(callsAfterLoad) // no new fetch on selection
   })
 
+  it("keeps the instant only across views of the same timed interval", async () => {
+    const interval = {
+      time: "1968-03-03T21:45:35", utcOffsetHours: -5, durationSeconds: 145,
+      timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 145000, shapes: [] }] }
+    }
+    stubFetch({
+      "eye.json": { ...johnSighting, ...interval },
+      "video.json": { ...janeSighting, ...interval, instrument: "phone-landscape" },
+      "later.json": { ...johnSighting, ...interval, time: "1968-03-03T21:46:35" }
+    })
+    const element = mount()
+    element.observerUrls = ["eye.json", "video.json", "later.json"]
+    const select = element.shadowRoot!.getElementById("observer") as HTMLSelectElement
+    await waitFor(() => select.options.length === 3)
+    element.seekTo(30.25)
+    select.value = "video.json"
+    select.dispatchEvent(new Event("change"))
+    expect(element.playedSeconds).toBe(30.25)
+    select.value = "later.json"
+    select.dispatchEvent(new Event("change"))
+    expect(element.playedSeconds).toBe(0)
+  })
+
   it("preserves the current selection when the observer list is refreshed, instead of resetting to the first", async () => {
     stubFetch({ "john.json": johnSighting, "jane.json": janeSighting })
     const element = mount()

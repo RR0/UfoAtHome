@@ -1,3 +1,4 @@
+import { ReentryDust } from "./ReentryDust.js"
 import type { Group, Vector3 } from "three"
 import type { SkyEventFrame, SkyEventHit, SkyEventPickContext, SkyEventSimulation } from "../SkyEventKind.js"
 import { ReentrySighting } from "./Reentry.js"
@@ -24,18 +25,23 @@ export class ReentrySimulation implements SkyEventSimulation<ReentryJson> {
 
   update(reentries: readonly ReentryJson[], t: number, frame: SkyEventFrame): void {
     const views = reentries.length === 0 ? [] : ReentrySighting.viewsAt(reentries, t, frame.observer)
-    if (views.length === 0 && this.pieces.count === 0) return
+    const dust = reentries.flatMap(event => ReentryDust.columns(event, t, frame))
+    if (views.length === 0 && !dust.length && !this.pieces.hasLight) return
     this.pieces.set(views, frame.magnitudeLimit, position => frame.cloudTransmission(position),
-      (position, magnitude) => frame.arrivingIlluminance(position, magnitude, 1))
+      (position, magnitude) => frame.arrivingIlluminance(position, magnitude, 1), frame.pixelRad, frame.detection, frame.relativeScale, dust)
     frame.lightFrom(views.map(view => ({ position: view.head, magnitude: view.magnitude })))
     // Its dazzle goes out with it (see ReentryFragmentView.fade): the veil of a dazzling piece saturates as its dot does.
     frame.glareFrom(views.map(view => ({ key: `${view.reentryId}:${view.fragmentId}`, position: view.head, magnitude: view.magnitude, fade: view.fade })))
   }
 
-  /** The drawn piece nearest the pointer, as a star is found (see ReentrySystem.nearest). */
+  /** A luminous wake or a drifting dust cloud can outlast all visible heads. */
+  get hasPickTargets(): boolean {
+    return this.pieces.hasLight
+  }
+
   pick(_origin: Vector3, direction: Vector3, context: SkyEventPickContext): SkyEventHit | undefined {
-    const piece = this.pieces.nearest(direction, context.nearestCos)
-    return piece && { id: piece.view.reentryId, detail: piece }
+    const hit = this.pieces.pick(direction, context.nearestCos, context.toleranceRad)
+    return hit && { id: hit.part === "head" ? hit.view.reentryId : hit.reentryId, detail: hit }
   }
 
   dispose(): void {

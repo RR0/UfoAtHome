@@ -7,6 +7,15 @@ import { Messages } from "../../../../i18n/MessageCatalog.js"
 export interface ReentryParameterTexts {
   name: string
   object: string
+  dustPlume: string
+  initialMass: string
+  dustMassHint: string
+  solidDensity: string
+  ablationCoefficient: string
+  dustScattering: string
+  dustScatteringHint: string
+  ablationStart: string
+  dustStartHint: string
   light: string
   when: string
   fireballOrReEntry: string
@@ -39,6 +48,10 @@ export interface ReentryParameterTexts {
   itsBrightnessSeenFrom100Km: string
   colour: string
   train: string
+  trainRadius: string
+  luminousRadius: string
+  trainLight: string
+  relativeTrainLight: string
   howLongAStretchOfIts: string
   behindTheLead: string
   secondsBehindTheLeadingPointAlong: string

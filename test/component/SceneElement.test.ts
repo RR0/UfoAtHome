@@ -330,6 +330,21 @@ it("shows the compass while the pointer is over the scene, or when forced", asyn
   element.remove()
 })
 
+it("uses the current sway for both camera rotation and movement on a seek", () => {
+  const element = mount()
+  const scene = element as unknown as {
+    applySceneAt(t: number): void
+    sceneRenderer: { setGait(): void, setObserverPose(): void, updateDecorAnchoring(): void }
+  }
+  const sway = vi.spyOn(scene.sceneRenderer, "setGait")
+  const pose = vi.spyOn(scene.sceneRenderer, "setObserverPose")
+  const position = vi.spyOn(scene.sceneRenderer, "updateDecorAnchoring")
+  scene.applySceneAt(750)
+  expect(sway).toHaveBeenCalledBefore(pose)
+  expect(sway).toHaveBeenCalledBefore(position)
+  element.remove()
+})
+
 it("does not rebuild astronomy for centimetres of observer motion, but follows a significant move", () => {
   const element = mount()
   element.sightingData = {
@@ -1107,6 +1122,20 @@ describe("SceneElement air traffic", () => {
     repaint.mockClear()
     element.compareAccount = true
     expect(repaint).toHaveBeenCalled()
+    element.remove()
+  })
+
+  it("switches between a trail name and its measurements without moving the pointer", () => {
+    const { element } = mountAt(AT, stubSource(overhead).source)
+    const name = "Luminous trail"
+    const detail = () => name + " — Zond IV, 60 km up, 500 km away"
+    vi.spyOn(element, "pickAt").mockReturnValue({ kind: "reentry", id: "entry", name, detail })
+    expect(hover(element)).toBe(name)
+    const tooltip = element.shadowRoot!.getElementById("hover-tooltip")!
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true }))
+    expect(tooltip.textContent).toBe(detail())
+    document.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt" }))
+    expect(tooltip.textContent).toBe(name)
     element.remove()
   })
 

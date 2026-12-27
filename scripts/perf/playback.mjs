@@ -1,5 +1,6 @@
 // Run sequentially against Vite. ROOTS can name several source trees served by the same server.
 // Set SIMULATION_ONLY=1 to hide registered photo and video overlays for the whole measurement.
+// FULLSCREEN=1 uses the player's fullscreen and playback buttons. Set SCENE_WIDTH and SCENE_HEIGHT to the screen size.
 // Example: ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 RUNS=3 node scripts/perf/playback.mjs observer-socorro
 import { createRequire } from "node:module"
 import {mkdtempSync,writeFileSync,rmSync} from "node:fs"
@@ -22,7 +23,8 @@ const forcePointMask = process.env.FORCE_POINT_MASK === "1"
 // A unique identifier tests new fog shader sources without changing their calculations.
 const fogShaderNonce = process.env.FOG_SHADER_NONCE || ""
 if (fogShaderNonce && !/^[a-zA-Z0-9_]+$/.test(fogShaderNonce)) throw Error("Invalid fog shader nonce")
-const playButton = process.env.PLAY_BUTTON === "1"
+const fullscreen = process.env.FULLSCREEN === "1"
+const playButton = fullscreen || process.env.PLAY_BUTTON === "1"
 const waitReady = playButton || process.env.WAIT_READY === "1"
 const gpuReadyFence = process.env.GPU_READY_FENCE === "1"
 if (gpuReadyFence && !waitReady) throw Error("GPU_READY_FENCE requires WAIT_READY=1 or PLAY_BUTTON=1")
@@ -38,7 +40,8 @@ try {
   }
   for (let run = 1; run <= runs; run++) {
     for (const demo of demos) for (const root of run % 2 ? roots : [...roots].reverse()) {
-      const page = await browser.newPage({ viewport: { width, height: Math.max(800, height) }, deviceScaleFactor: dpr })
+      const page = await browser.newPage({ viewport: { width, height: fullscreen ? height : Math.max(800, height) },
+        screen: fullscreen ? { width, height } : undefined, deviceScaleFactor: dpr })
       const errors = []
       const surveys = []
       page.on("response", response => {
@@ -324,8 +327,13 @@ try {
           if (!playButton) await page.evaluate(() => window.scene.ufoElement.play())
         }
         if (playButton) {
-          // Keep the controls visible throughout playback, including their backdrop blur.
+          // Include the player controls and their normal inactivity timeout.
           await page.evaluate(() => window.scene.showPoster(undefined))
+          if (fullscreen) {
+            await page.mouse.move(width / 2, height / 2)
+            await page.locator("#fullscreen").click()
+            await page.waitForFunction(() => !!document.fullscreenElement)
+          }
           await page.mouse.move(width / 2, height / 2)
           await page.waitForTimeout(450)
           await page.locator("#play-pause").click({ delay: 90 })
@@ -381,11 +389,12 @@ try {
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
+      if (fullscreen && !await page.evaluate(() => !!document.fullscreenElement)) throw Error("Left fullscreen during playback")
       if (forcePointMask && !result.maskCalls) throw Error("Vacuous forced-mask playback")
       if (fogShaderNonce && (!result.fogShaderAudit?.renamed || result.fogShaderAudit.unrenamed)) {
         throw Error("Fog shader control not applied: " + JSON.stringify(result.fogShaderAudit))
       }
-      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, playButton, surveys, ...result, invalidOperations, errors }))
+      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, playButton, fullscreen, surveys, ...result, invalidOperations, errors }))
       if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
       await page.close()
     }

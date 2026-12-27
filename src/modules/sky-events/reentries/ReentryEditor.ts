@@ -367,7 +367,7 @@ export class ReentryEditor {
         // Not the piece's own colour, a near white for the brightest, which no diamond would show on a light ground.
         id: `fragment-${i}`, label: this.fragmentLabel(fragment, i), color: ReentryEditor.PIECE_COLOR,
         times: curve.map(point => point.t),
-        spans: [{ t: fragment.fromT ?? first, until: fragment.untilT ?? last, label: "" }],
+        spans: [{ t: fragment.fromT ?? fragment.track?.[0]?.t ?? first, until: fragment.untilT ?? fragment.track?.at(-1)?.t ?? last, label: "" }],
         active: this.row === "fragment" && i === this.fragmentIndex,
         selectedTime: this.row === "fragment" && i === this.fragmentIndex ? curve[this.curveIndex]?.t : undefined,
         open: () => this.selectFragment(i),
@@ -520,6 +520,7 @@ export class ReentryEditor {
   private editFragment(apply: (fragment: ReentryFragment) => void, index = this.fragmentIndex): void {
     this.editReentry(reentry => {
       const fragment: ReentryFragment = { ...reentry.fragments[index] }
+      if (fragment.ablation) fragment.ablation = { ...fragment.ablation }
       if (fragment.lightCurve) fragment.lightCurve = [...fragment.lightCurve]
       apply(fragment)
       reentry.fragments = reentry.fragments.map((other, i) => i === index ? fragment : other)

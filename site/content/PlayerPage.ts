@@ -35,6 +35,24 @@ export class PlayerPage implements SitePage {
   script(language: SiteLanguage): string {
     const demoTitles = JSON.stringify(RecordingTitle.demoTitles(language))
     const messages = JSON.stringify({
+      noGraphics: ({
+        en: "The browser could not start WebGL 2. Quit the browser completely, reopen it and try again.",
+        fr: "Le navigateur n’a pas pu démarrer WebGL 2. Quittez complètement le navigateur, rouvrez-le et réessayez.",
+        es: "El navegador no ha podido iniciar WebGL 2. Cierra el navegador por completo, vuelve a abrirlo e inténtalo de nuevo.",
+        it: "Il browser non ha potuto avviare WebGL 2. Chiudi completamente il browser, riaprilo e riprova."
+      })[language],
+      lost: ({
+        en: "WebGL 2 interrupted. Playback will resume when the browser restores graphics.",
+        fr: "WebGL 2 interrompu. La lecture reprendra dès que le navigateur rétablira le rendu.",
+        es: "WebGL 2 se ha interrumpido. La reproducción continuará cuando el navegador restablezca los gráficos.",
+        it: "WebGL 2 interrotto. La riproduzione riprenderà quando il browser ripristinerà la grafica."
+      })[language],
+      playbackError: ({
+        en: "The recording was downloaded but could not be played.",
+        fr: "L’enregistrement a bien été téléchargé, mais le lecteur n’a pas pu le lire.",
+        es: "La grabación se ha descargado, pero no se ha podido reproducir.",
+        it: "La registrazione è stata scaricata, ma non è stato possibile riprodurla."
+      })[language],
       loading: ({ en: "Loading…", fr: "Chargement…", es: "Cargando…", it: "Caricamento…" })[language],
       notFound: ({
         en: "Nothing could be loaded from that link. Check the address, and that you are online.",
@@ -84,7 +102,10 @@ let stage = document.getElementById("player-stage")
 const isCase = json => !!json && typeof json === "object" && Array.isArray(json.events) && !json.timeline
 const asElement = name => {
   if (stage.tagName.toLowerCase() === name) return stage
-  const next = document.createElement(name)
+  // Only allocate a scene once we know the recording needs one. A constructor failure
+  // must reach the caller, not leave an unupgraded element in the document.
+  const Player = customElements.get(name)
+  const next = new Player()
   next.id = stage.id
   for (const { name: attribute, value } of [...stage.attributes]) {
     if (attribute !== "id") next.setAttribute(attribute, value)
@@ -219,7 +240,24 @@ const startPlaying = () => {
   if (playsAtOnce) stage.scene?.ufoElement?.play()
 }
 
+const reportFailure = error => {
+  if (error.name === "WebGLUnavailableError") {
+    say(messages.noGraphics, "error")
+    return
+  }
+  console.error(error)
+  say(messages.playbackError, "error")
+}
+
+// The same scene and its clock survive a temporary loss, including local files.
+stageBox.addEventListener("scenecontextchange", event => {
+  if (event.detail.lost) say(messages.lost, "error")
+  else if (status.textContent === messages.lost) say("")
+})
+
+let opening = 0
 const openUrl = async requested => {
+  const request = ++opening
   say(messages.loading)
   // Always a whole address (https://…): a bare name or a path of this site makes a link that works here only.
   if (!/^https?:[/][/]/i.test(requested)) {
@@ -229,23 +267,41 @@ const openUrl = async requested => {
   const candidates = addressesOf(requested, location)
   let refused = false
   for (const candidate of candidates) {
+    let response, sighting
     try {
-      const response = await fetch(candidate)
-      if (!response.ok) continue
-      const sighting = await response.json() // fail here rather than inside the element
-      await asElement(isCase(sighting) ? "rr0-case" : "rr0-sighting").loadFromSrc(candidate)
-      reveal(new URL(candidate, location.href).href, sighting, requested)
-      say("")
-      startPlaying()
-      const next = new URL(location.href)
-      next.searchParams.delete("sighting")
-      next.searchParams.set("file", requested)
-      history.replaceState(null, "", next)
-      return
+      response = await fetch(candidate)
     } catch {
-      refused = await answeredButUnreadable(candidate)
+      refused ||= await answeredButUnreadable(candidate)
+      continue
     }
+    if (request !== opening) return
+    if (!response.ok) continue
+    try {
+      sighting = await response.json()
+    } catch (error) {
+      if (request === opening) say(messages.badJson + error.message, "error")
+      return
+    }
+    const source = new URL(candidate, location.href).href
+    if (request !== opening) return
+    try {
+      const player = asElement(isCase(sighting) ? "rr0-case" : "rr0-sighting")
+      await player.loadFromSrc(candidate)
+      if (request !== opening) return
+      reveal(source, sighting, requested)
+      if (status.textContent !== messages.lost) say("")
+      startPlaying()
+    } catch (error) {
+      if (request === opening) reportFailure(error)
+      return
+    }
+    const next = new URL(location.href)
+    next.searchParams.delete("sighting")
+    next.searchParams.set("file", requested)
+    history.replaceState(null, "", next)
+    return
   }
+  if (request !== opening) return
   say(refused ? messages.cors : messages.notFound, "error")
 }
 
@@ -276,6 +332,13 @@ const openFiles = async files => {
   } catch (error) {
     return say(messages.badJson + error.message, "error")
   }
+  opening++
+  let player
+  try {
+    player = asElement("rr0-sighting")
+  } catch (error) {
+    return reportFailure(error)
+  }
   localUrls.forEach(url => URL.revokeObjectURL(url))
   localUrls = []
   const byName = new Map(files.filter(file => file !== recording).map(file => [file.name, file]))
@@ -297,7 +360,7 @@ const openFiles = async files => {
     return url
   }
   const played = withLocalFiles(sighting)
-  asElement("rr0-sighting").sightingData = played
+  player.sightingData = played
   reveal(null, sighting, recording.name.replace(/\\.json$/i, ""))
   say(unresolved.size > 0 ? messages.unresolved + [...unresolved].join(", ") : "", unresolved.size > 0 ? "error" : undefined)
   showStage(true)
@@ -367,16 +430,16 @@ if (asked) {
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Player</p>
-    <h1 id="player-heading">Play any reconstruction.</h1>
-    <p class="lede" id="player-lede">Point it at a reconstruction someone published, or open one
-      from your own files. It is replayed in the real sky of the date and place it states.</p>
+    <h1 id="player-heading">Play a reconstruction.</h1>
+    <p class="lede" id="player-lede">A published reconstruction, or one of your own, replayed under
+      the real sky of its date and place.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -408,16 +471,16 @@ ${this.form("en")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Lecteur</p>
-    <h1 id="player-heading">Rejouer n'importe quelle reconstitution.</h1>
-    <p class="lede" id="player-lede">Pointez-le vers une reconstitution publiée par quelqu'un, ou
-      ouvrez-en une depuis vos fichiers. Elle est rejouée sous le ciel réel de la date et du lieu qu'elle énonce.</p>
+    <h1 id="player-heading">Rejouer une reconstitution.</h1>
+    <p class="lede" id="player-lede">Une reconstitution publiée, ou la vôtre, rejouée sous le ciel réel
+      de sa date et de son lieu.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -449,16 +512,16 @@ ${this.form("fr")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Reproductor</p>
-    <h1 id="player-heading">Reproducir cualquier reconstrucción.</h1>
-    <p class="lede" id="player-lede">Apúntalo a una reconstrucción que alguien haya publicado, o abre
-      una desde tus archivos. Se reproduce bajo el cielo real de la fecha y el lugar que indica.</p>
+    <h1 id="player-heading">Reproducir una reconstrucción.</h1>
+    <p class="lede" id="player-lede">Una reconstrucción publicada, o una tuya, reproducida bajo el cielo
+      real de su fecha y su lugar.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -490,16 +553,16 @@ ${this.form("es")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Lettore</p>
-    <h1 id="player-heading">Riprodurre qualsiasi ricostruzione.</h1>
-    <p class="lede" id="player-lede">Puntalo su una ricostruzione pubblicata da qualcuno, oppure
-      aprine una dai tuoi file. Viene riprodotta sotto il cielo reale della data e del luogo che indica.</p>
+    <h1 id="player-heading">Riprodurre una ricostruzione.</h1>
+    <p class="lede" id="player-lede">Una ricostruzione pubblicata, o una tua, riprodotta sotto il cielo
+      reale della sua data e del suo luogo.</p>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>

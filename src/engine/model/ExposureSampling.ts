@@ -1,3 +1,4 @@
+import { ReentrySighting, type GeoPoint, type ReentryJson } from "../../modules/sky-events/reentries/Reentry.js"
 import type { BodyJson } from "../interpretation/Interpretation.js"
 import type { DecorObject } from "./Decor.js"
 import { resolveDecorPlacementAt } from "./Decor.js"
@@ -84,6 +85,30 @@ export class ExposureSampling {
     const asked = Math.ceil(Math.max(travel, flashes))
     if (asked < 2) return 1
     return Math.min(ExposureSampling.MAX_INSTANTS, asked)
+  }
+
+  /** Sample a moving head during the open shutter, independently of how long its gas glows.
+   * Estimate the angular speed on the lead track, including any part inside a longer exposure. */
+  static reentryInstants(events: readonly ReentryJson[], observer: GeoPoint, t0: number, t1: number, degPerPixel: number): number {
+    if (!(t1 > t0) || !(degPerPixel > 0)) return 1
+    let count = 1
+    for (const event of events) {
+      const track = event.track
+      if (track.length < 2) continue
+      const start = Math.max(t0, track[0].t)
+      const end = Math.min(t1, track[track.length - 1].t)
+      if (end <= start) continue
+      const from = ReentrySighting.seenFrom(observer, ReentrySighting.leadAt(event, start)!)
+      const to = ReentrySighting.seenFrom(observer, ReentrySighting.leadAt(event, end)!)
+      if (from.altitudeDeg < 0 && to.altitudeDeg < 0) continue
+      const rad = Math.PI / 180
+      const a = from.altitudeDeg * rad, b = to.altitudeDeg * rad
+      const dot = Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos((from.azimuthDeg - to.azimuthDeg) * rad)
+      const pixels = Math.acos(Math.max(-1, Math.min(1, dot))) / rad / degPerPixel
+      const intervals = Math.max(pixels / ExposureSampling.PIXELS_PER_INSTANT, end - start < t1 - t0 ? 2 : 0)
+      if (intervals > 1) count = Math.max(count, 1 + Math.ceil(intervals * (t1 - t0) / (end - start)))
+    }
+    return Math.min(count, ExposureSampling.MAX_INSTANTS)
   }
 
   /**

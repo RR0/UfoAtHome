@@ -1131,7 +1131,7 @@ export class UfoElement extends HTMLElement {
     document.removeEventListener("pointerup", this.handlePointerRelease, true)
     document.removeEventListener("pointercancel", this.handlePointerRelease, true)
     window.clearTimeout(this.controlsIdleTimer)
-    this.stopFullscreenIdle?.()
+    this.fullscreenIdle?.stop()
     this.observerMapResizeObserver?.disconnect()
     this.chromeResizeObserver?.disconnect()
     this.controlsFitObserver?.disconnect()
@@ -2649,7 +2649,9 @@ export class UfoElement extends HTMLElement {
           const projection = instrument.projection
           const { width, height } = this.displayFrameSizePx()
           const widestDeg = Magnification.widestFieldDeg(projection, width / ApparentSize.CANVAS_HEIGHT_PX, height / ApparentSize.CANVAS_HEIGHT_PX)
-          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg: pose.fovDeg, widestDeg, projection, visual: Instruments.isVisual(instrument) }
+          // The heading the picture is really drawn at, a driver's look ahead of a bend included (see DriverLook).
+          const headingDeg = pose.headingDeg === undefined ? undefined : (pose.headingDeg + this.gaitAt(t).yawDeg + 360) % 360
+          return { headingDeg, pitchDeg: pose.pitchDeg, fovDeg: pose.fovDeg, widestDeg, projection, visual: Instruments.isVisual(instrument) }
         },
         look: () => ({ yawDeg: this.lookYawDeg, pitchDeg: this.lookPitchDeg }),
         get magnification() {
@@ -2783,7 +2785,7 @@ export class UfoElement extends HTMLElement {
     const height = rect?.height || window.innerHeight
     const aspect = fills && height > 0 ? width / height : undefined
     if (aspect === this.screenAspect) return
-    if (!fills) this.stopFullscreenIdle?.()
+    if (!fills) this.fullscreenIdle?.stop()
     else if (this.screenAspect === undefined && !this.hoverless) this.trackFullscreenIdle()
     this.screenAspect = aspect
     if (fills) window.addEventListener("resize", this.handleScreenResize)
@@ -2931,12 +2933,17 @@ export class UfoElement extends HTMLElement {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || this.minified) return
       const key = event.key.toLowerCase()
-      if (key !== "f" && key !== "m" && key !== "k" && key !== " ") return
+      if (key !== "u" && key !== "f" && key !== "m" && key !== "k" && key !== " ") return
       // The target seen outside a shadow root is its host. Check the actual field, including
       // editable descendants and CodeMirror, before interpreting a letter as a command.
       const target = event.composedPath()[0]
       if (!(target instanceof HTMLElement) || target.isContentEditable ||
         target.closest('input:not([type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .cm-editor')) return
+      if (key === "u") {
+        event.preventDefault()
+        if (!event.repeat) this.toggleRenderControls()
+        return
+      }
       // Space activates the focused button, link or disclosure. K works there too.
       if (key === " " && target !== scope && target !== this.canvas && !target.matches('input[type="range"]')) return
       const button = key === "f" ? this.fullscreenButton : key === "m" ? mute : play
@@ -2950,6 +2957,23 @@ export class UfoElement extends HTMLElement {
     }
     scope.addEventListener("keydown", onKey)
     this.unbindPlaybackKeys = () => scope.removeEventListener("keydown", onKey)
+  }
+
+  /** U hides the overlays even while hovered. Leave the map's own open state alone:
+   * changing it would edit the recording and reopen a map the author had closed. */
+  private toggleRenderControls(): void {
+    const stage = this.stageElement
+    const controls = this.toolbar.classList.contains("hidden") ? this.cornerButtons : this.toolbar
+    const visible = this.observerMapOpen || getComputedStyle(controls).pointerEvents !== "none"
+    const hide = !stage.classList.contains("controls-hidden") && visible
+    // Keep the keyboard in the picture when the focused button disappears.
+    this.canvas.focus({ preventScroll: true })
+    stage.classList.toggle("controls-hidden", hide)
+    if (this.fullscreenTarget !== stage) this.fullscreenTarget.classList.toggle("controls-hidden", hide)
+    if (!hide) {
+      this.fullscreenIdle?.reveal()
+      if (this.hoverless) this.revealControls()
+    }
   }
 
   /** Arrow keys on the seek bar move by five seconds instead of the range input's 1 ms step. */
@@ -3043,7 +3067,7 @@ export class UfoElement extends HTMLElement {
   /** Time after the last touch during playback, or the last mouse movement in fullscreen. */
   private static readonly CONTROLS_IDLE_MS = 3000
 
-  private stopFullscreenIdle?: () => void
+  private fullscreenIdle?: { reveal: () => void; stop: () => void }
 
   /** A fullscreen picture stays hovered even with the mouse at rest. Listen on the actual
    * fullscreen target, which may also contain the scene's own controls outside our shadow. */
@@ -3055,7 +3079,9 @@ export class UfoElement extends HTMLElement {
       this.stageElement.classList.toggle("fullscreen-idle", idle)
       if (target !== this.stageElement) target.classList.toggle("fullscreen-idle", idle)
     }
-    const reveal = () => {
+    const reveal = (event?: Event) => {
+      // U needs the state before this capture listener wakes the controls.
+      if (event instanceof KeyboardEvent && event.key.toLowerCase() === "u") return
       window.clearTimeout(timer)
       setIdle(false)
       timer = window.setTimeout(() => {
@@ -3065,12 +3091,13 @@ export class UfoElement extends HTMLElement {
     for (const type of ["pointermove", "pointerdown", "pointerup", "pointercancel", "keydown", "wheel"]) {
       target.addEventListener(type, reveal, { capture: true, passive: true, signal: listeners.signal })
     }
-    this.stopFullscreenIdle = () => {
+    const stop = () => {
       listeners.abort()
       window.clearTimeout(timer)
       setIdle(false)
-      this.stopFullscreenIdle = undefined
+      this.fullscreenIdle = undefined
     }
+    this.fullscreenIdle = { reveal, stop }
     reveal()
   }
 

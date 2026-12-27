@@ -53,7 +53,7 @@ export class AdaptiveResolution {
 
   private ratio: number
   private maxRatio: number
-  private readonly timer?: GpuFrameTimer
+  private timer?: GpuFrameTimer
   /** Smoothed frame interval, ms — see INTERVAL_LATE_MS. */
   private intervalMs?: number
   private lastChangeMs = -Infinity
@@ -63,7 +63,13 @@ export class AdaptiveResolution {
   constructor(maxRatio: number, gl?: WebGLRenderingContext | WebGL2RenderingContext | null) {
     this.maxRatio = AdaptiveResolution.clamp(maxRatio)
     this.ratio = this.maxRatio
-    this.timer = gl ? GpuFrameTimer.create(gl) : undefined
+    if (gl) this.restoreTimer(gl)
+  }
+
+  /** Queries and their extension belong to the previous WebGL context. */
+  restoreTimer(gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+    this.timer = GpuFrameTimer.create(gl)
+    this.reset()
   }
 
   get pixelRatio(): number {

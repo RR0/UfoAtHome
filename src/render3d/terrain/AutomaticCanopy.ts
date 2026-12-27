@@ -25,7 +25,7 @@ const eye = new Vector3(), point = new Vector3(), inverse = new Quaternion()
 /** Keep a small, georeferenced sample of the forest. No atlas, canopy geometry
  * or full-resolution grid decoding until it can contribute to the view. */
 export function registerCanopy(patch: Mesh, grid: WoodlandGrid, lat: number, lng: number,
-  radius: number, inner: number, build: Build): void {
+  radius: number, inner: number, prepare: () => Build): void {
   const { rows, cellM } = grid
   if (!Array.isArray(rows) || !rows.length || rows.length > 1024 || !(cellM > 0) || !Number.isFinite(cellM)) return
   const centre = geoToLocalMeters(grid.lat, grid.lng, lat, lng)
@@ -53,8 +53,9 @@ export function registerCanopy(patch: Mesh, grid: WoodlandGrid, lat: number, lng
       if (Number.isFinite(y)) samples.push({ x, y, z, cover: cover / 100 })
     }
   }
-  if (samples.length) layers.set(patch, {
-    samples, build, height: inner > 0 ? 20 : 15, lastEye: new Vector3(), lastAim: new Quaternion(), focal: 0, aspect: 0
+  if (!samples.length) return
+  layers.set(patch, {
+    samples, build: prepare(), height: inner > 0 ? 20 : 15, lastEye: new Vector3(), lastAim: new Quaternion(), focal: 0, aspect: 0
   })
 }
 

@@ -1,8 +1,9 @@
-import { Box3, type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three"
+import { Box3, type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, OrthographicCamera, Scene } from "three"
 import { RenderLayers } from "./RenderLayers.js"
 
 type Batch = {
   shown: number
+  hiddenByProbe?: boolean
   source: Mesh[]
   mesh?: InstancedMesh
 }
@@ -75,6 +76,8 @@ export class TreeInstances {
   private readonly view = new Matrix4()
   private readonly frustum = new Frustum()
   private readonly bounds = new Box3()
+  private shadowHint?: Frustum
+  private readonly offscreenCasters: Mesh[] = []
 
   /** Three has already uploaded the matrices by the time it supplies the
    * light's camera. Only shorten the draw, never change the buffer. A tree
@@ -87,6 +90,7 @@ export class TreeInstances {
     if (!box || box.isEmpty()) return count
     this.view.multiplyMatrices(light.projectionMatrix, light.matrixWorldInverse)
     this.frustum.setFromProjectionMatrix(this.view, light.coordinateSystem, light.reversedDepth)
+    if (light instanceof OrthographicCamera) (this.shadowHint ??= new Frustum()).copy(this.frustum)
     const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, cz = (box.min.z + box.max.z) / 2
     const hx = (box.max.x - box.min.x) / 2, hy = (box.max.y - box.min.y) / 2, hz = (box.max.z - box.min.z) / 2
     while (count > 0) {
@@ -114,7 +118,7 @@ export class TreeInstances {
   /** Each pass has its own projection (including the widened picture and each face of a cube).
    * Put its visible trees first before three uploads the matrices. The shadow pass still gets
    * the full set: a tree outside the picture can cast a shadow across it. */
-  private select(camera: Camera, halfY: number): void {
+  private select(camera: Camera, halfY: number, probe: boolean): void {
     this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     this.frustum.setFromProjectionMatrix(this.view, camera.coordinateSystem, camera.reversedDepth)
     // SceneRenderer chooses the decor that can hide a phenomenon after the main
@@ -124,14 +128,30 @@ export class TreeInstances {
       const mesh = batch.mesh!
       if (depth) mesh.layers.enable(RenderLayers.decorDepth)
       else if (!camera.layers.test(mesh.layers)) continue
+      // Keep visible instances in their original order. Put offscreen trees
+      // likely to cast a shadow just behind them, so shadowCount can trim a
+      // longer tail. The previous directional light only predicts the order.
+      // Every light still tests the uploaded matrices against its own frustum.
+      const hint = !probe && !depth && mesh.castShadow ? this.shadowHint : undefined
       let front = 0, back = batch.source.length
       for (const part of batch.source) {
         const shown = (!depth || camera.layers.test(part.layers)) && (!part.frustumCulled ||
           (this.frustum.intersectsObject(part) && (!halfY || this.reachesPicture(part, camera, halfY))))
-        mesh.setMatrixAt(shown ? front++ : --back, part.matrixWorld)
+        if (shown) mesh.setMatrixAt(front++, part.matrixWorld)
+        else if (probe) continue
+        else if (hint?.intersectsObject(part)) this.offscreenCasters.push(part)
+        else mesh.setMatrixAt(--back, part.matrixWorld)
       }
+      for (const part of this.offscreenCasters) mesh.setMatrixAt(--back, part.matrixWorld)
+      this.offscreenCasters.length = 0
       batch.shown = front
-      mesh.instanceMatrix.needsUpdate = true
+      // Probe faces reusing existing shadows read only the visible
+      // prefix. Skip empty batches before Three uploads their buffers.
+      if (probe || batch.hiddenByProbe) {
+        batch.hiddenByProbe = probe && front === 0
+        mesh.visible = !batch.hiddenByProbe
+      }
+      if (mesh.visible) mesh.instanceMatrix.needsUpdate = true
     }
   }
 
@@ -171,6 +191,8 @@ export class TreeInstances {
           mesh.onBeforeRender = () => { mesh.count = batch.shown }
         }
         const mesh = batch.mesh
+        batch.hiddenByProbe = false
+        mesh.visible = true
         mesh.layers.mask = first.layers.mask
         mesh.count = batch.shown = source.length
         this.active.push(batch)
@@ -191,7 +213,11 @@ export class TreeInstances {
         scene.matrixWorldAutoUpdate = false
         scene.onBeforeRender = (...args) => {
           before.apply(scene, args)
-          this.select(args[2], args[2] === eye ? halfY : 0)
+          const renderer = args[0]
+          const target = renderer.getRenderTarget?.()
+          const probe = !!target && "isWebGLCubeRenderTarget" in target &&
+            !renderer.shadowMap.autoUpdate && !renderer.shadowMap.needsUpdate
+          this.select(args[2], args[2] === eye ? halfY : 0, probe)
         }
       }
       draw()

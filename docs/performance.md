@@ -6746,3 +6746,103 @@ baseline commit's `src`, `site/assets`, `package.json` and `tsconfig.json` under
 `PROFILE_ORIGIN`, `OUTPUT`, `DELAY_MS` and `SECONDS_PLAYED` select the local
 measurement environment. Run alone, away from builds and tests. The automatic
 atmosphere objective remains paused.
+
+### Fullscreen playback and the opening pan
+
+Use the player's fullscreen button as well as play to exercise the screen aspect
+ratio, the larger buffers and the usual controls. Serve both source trees in Vite
+with matching dependencies and generated schemas, then run them sequentially.
+
+```sh
+ROOTS=/src,/perf-out/before/src RUNS=2 DPR=2 RATIO=1.5 SCENE_WIDTH=1512 SCENE_HEIGHT=982 \
+  FULLSCREEN=1 GPU_READY_FENCE=1 SECONDS_PLAYED=10 node scripts/perf/playback.mjs \
+  sky-test-laser-meudon sky-test-skytracker
+```
+
+The widened camera now produces the volumetric cloud picture before the
+multisampled scene begins. Reflection faces use a separate small target.
+A continuous ice sheet skips domain warping when no fibre, water or opening
+uses it. Small point sets limit the depth copy and masks to the rectangle
+sampled by the points, including a filtering margin. Ribbons and dense
+catalogues keep the full masks. Tree batches group likely offscreen shadow
+casters before the other hidden instances. Every light still checks the
+actual uploaded transforms. Beam segments share the air path to a common
+endpoint, while preserving the scattering angle on each side.
+
+A later pan can reveal woodland and moon glare. Prepare their materials with
+the initial scene, retaining lazy forest geometry and atlas generation.
+Railway cuttings append vertices, so canopy interpolation reads the original
+square grid. The playback clock follows the browser's animation timestamps.
+
+On high-refresh displays, the player checks whether the GPU has finished the
+last picture. When a tick arrives within 9.5 ms of an outstanding submission,
+the player waits for the next tick and uses the full elapsed playback time.
+This leaves room for the six reflection faces without lowering their update
+rate. Each face only uploads batches with visible trees when it can reuse the
+shadow maps. Camera rotation and decor anchoring now share the same instant
+of observer sway.
+
+#### Measurements
+
+Chrome with ANGLE Metal on an M3 Pro kept a 2266 × 1473 drawing buffer,
+4× MSAA, terrain and all effects. The laser scene loaded 401 decor objects.
+These counts measure render starts. Browser composition and display refresh
+can further limit visible frames. The original railway-side canopy geometry
+produced invalid bounds and is intentionally corrected.
+
+In the fullscreen sighting player, two pairs in opposite orders started at
+12.5 s to isolate the effect of pacing and the reflection changes. From
+13 to 30 s, the standard deviation of render intervals fell from 5.93 and
+5.76 ms to 2.93 and 2.78 ms. Gaps over 28 ms fell from 53 to 20 across
+both runs. Throughput went from 68.0 and 67.5 to 58.8 and 59.3 starts/s.
+The longest gap rose from 38.5 to 46.1 ms. Neither version exceeded 50 ms.
+
+One pair from the beginning compared the original player and the final
+version at the same fixed ratio. The loading times were 1298 and 1894 ms,
+with the first render 20 and 12 ms after play.
+
+| Playback window | Render starts/s | 95th percentile (ms) | Maximum (ms) | Gaps over 25 ms |
+| --- | --- | --- | --- | --- |
+| 0–13 s | 43.2 → 52.9 | 36.4 → 31.2 | 43.7 → 52.6 | 184 → 73 |
+| 13–30 s | 47.7 → 60.2 | 34.1 → 22.5 | 40.2 → 28.5 | 142 → 10 |
+| 0–31 s | 45.7 → 57.1 | 34.7 → 24.9 | 43.7 → 52.6 | 339 → 83 |
+
+Two more ten-second runs in opposite orders with the fullscreen command
+above measured GPU readiness for the laser at 1249 → 1235 and 1334 → 1349 ms.
+The first render started 15 → 29 and 8 → 19 ms after play. Throughput rose
+from 39.7 → 52.5 and 39.1 → 51.5 starts/s. The two 95th percentiles fell
+from 39.4 and 39.5 ms to 33.3 ms each. Combined gaps over 25 ms fell from
+390 to 124 and those over 50 ms from one to zero. The slower load in the
+longer run did not recur here.
+
+Skytracker kept 126 decor objects. Its first ten seconds improved from
+23.8 → 25.2 and 23.7 → 25.1 starts/s, with p95 58.3 → 54.7 and 58.8 → 55.7 ms.
+Combined gaps over 50 ms fell from 89 to 49. Gaps over 25 ms rose from
+466 to 498 with more frames drawn. This second recording remains well
+below 60 starts/s. All four pairs ran without shader or WebGL errors.
+
+#### Fidelity checks
+
+Comparing the old and new beam paths across 116 configurations, including
+a bent path and a moving observer, gave identical position and RGB buffers
+for 947,100 vertices. Only the common path to the eye is shared by adjacent
+segments. The incoming angle at each end still determines the scattering.
+
+In the same settled scene, switching the cloud prepass, point-mask crop,
+shadow ordering and reflection batch selection on and off gave identical
+screen pixels and HDR scene and point layers at 0, 3, 10, 13, 16, 19, 21,
+24, 27, 30, 34, 39, 48 and 78 s. The six reflection faces and the filtered
+environment were identical at the first ten instants. At 39 and 78 s,
+two and three filtered half-float components respectively differed by one
+representable step. Repeating the optimized path at 39 s also produced
+one varying component. These comparisons test numerical equivalence at
+sampled instants. They do not validate the underlying atmospheric model.
+
+Independent loads of the original and final player, paused and settled at
+the same poses, produced identical 8-bit RGB pixels at all ten samples up
+to 30 s. Later, the original player reported invalid bounds when railway
+cuttings changed the vertex count. At 48 s, 17,638 pixels differed. Applying
+only the lattice fix to the original player and repeating all 14 comparisons
+left ten pixels differing by one level out of 255 at 39 s and identical
+pixels everywhere else. These stills exclude the timing of the canopy fade,
+the effect of frame pacing during motion and the browser compositor.

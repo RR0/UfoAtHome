@@ -32,8 +32,15 @@ export class SkyRibbons {
   /** The same ribbon material, to be drawn into the picture itself: see PointSources.outputMaterial. */
   static outputMaterial(material: MeshBasicMaterial): MeshBasicMaterial {
     let twin = SkyRibbons.twins.get(material)
-    if (twin) return twin
+    if (twin) {
+      if (twin.map !== material.map) {
+        twin.map = material.map
+        twin.needsUpdate = true
+      }
+      return twin
+    }
     twin = SkyRibbons.material()
+    twin.map = material.map
     twin.depthTest = false
     twin.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, PointSources.output)
