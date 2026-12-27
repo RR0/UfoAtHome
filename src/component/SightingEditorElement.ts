@@ -1947,6 +1947,12 @@ export class SightingEditorElement extends HTMLElement {
       read: text => this.said.read(text) ?? "",
       write: (previous, text) => this.said.write(previous, text, this.writingLanguage),
       ground: () => this.ufoElement.observerMapGround,
+      // The step to undo is written once the pointer is released (see scheduleHistoryRecord): a hand that pauses makes no other.
+      moving: () => {
+        this.touch()
+        this.ufoElement.refresh()
+        this.scheduleFileSync()
+      },
       place: id => { this.ufoElement.placedMapPicture = id },
       choose: source => this.chooseMapBackdrop(source && new StatedMaps([source]).of(source.id)),
       problem: src => {

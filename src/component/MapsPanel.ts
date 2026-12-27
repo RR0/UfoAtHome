@@ -15,6 +15,8 @@ export interface MapsHost extends ValuePanelHost {
   write(previous: SaidText | undefined, text: string): SaidText | undefined
   /** The middle of the ground the witness's map shows, and its width: undefined while the recording says of no place. */
   ground(): { lat: number, lng: number, widthM: number } | undefined
+  /** The recording changed under a hand that has not let go: shown, but no step to undo of its own. */
+  moving(): void
   /** Has the image of this id placed by hand on the map, or none. */
   place(id: string | undefined): void
   /** Has the map open on this source, or on today's photograph, and keeps it: false when its service did not answer. */
@@ -312,7 +314,9 @@ export class MapsPanel {
   placed(image: ObserverMapImage): void {
     const index = this.maps.images?.findIndex(each => each.id === image.id) ?? -1
     if (index < 0) return
-    this.write({ images: this.maps.images!.map(each => each.id === image.id ? image : each) })
+    this.host.editing()
+    this.host.sighting().maps = { ...this.maps, images: this.maps.images!.map(each => each.id === image.id ? image : each) }
+    this.host.moving()
     // Only its figures: the panel drawn again at every step of the drag would be slow, for nothing else that changes.
     for (const key of ["lat", "lng", "widthM", "headingDeg"] as const) {
       const input = this.imageBody.querySelector<HTMLInputElement>(`[data-path="maps.images.${index}.${key}"]`)

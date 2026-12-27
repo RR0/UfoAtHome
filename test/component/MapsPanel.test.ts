@@ -25,7 +25,7 @@ describe("MapsPanel", () => {
     host = {
       sighting: vi.fn(() => sighting), editing: vi.fn(), changed: vi.fn(), valueSources: vi.fn(() => []),
       read: vi.fn(text => text ?? ""), write: vi.fn((_previous, text) => text || undefined), ground: vi.fn(() => ({ lat: 43.8, lng: 5.9, widthM: 400 })),
-      place: vi.fn(), choose: vi.fn(async () => true), problem: vi.fn(), embedded: vi.fn()
+      moving: vi.fn(), place: vi.fn(), choose: vi.fn(async () => true), problem: vi.fn(), embedded: vi.fn()
     }
     panel = new MapsPanel(document.getElementById("sources")!, document.getElementById("images")!, host as unknown as MapsHost)
     panel.localize(messages, sightingEditorMessages_en)
@@ -67,7 +67,11 @@ describe("MapsPanel", () => {
     panel.render()
     click("map-image-place")
     expect(host.place).toHaveBeenLastCalledWith("image-1")
+    host.changed.mockClear()
     panel.placed({ ...sighting.maps!.images![0], lat: 43.9, widthM: 150, headingDeg: 20 })
+    // No step to undo of its own: the hand has not let go.
+    expect(host.moving).toHaveBeenCalledOnce()
+    expect(host.changed).not.toHaveBeenCalled()
     expect(sighting.maps!.images![0]).toMatchObject({ lat: 43.9, widthM: 150, headingDeg: 20 })
     expect(field("maps.images.0.widthM").value).toBe("150")
     click("map-image-place")
