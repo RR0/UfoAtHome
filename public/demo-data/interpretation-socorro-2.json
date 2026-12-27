@@ -98,7 +98,7 @@
      "lat": 34.044291,
      "lng": -106.894378,
      "elevationM": 0,
-     "headingDeg": 213,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -109,7 +109,7 @@
      "lat": 34.044281,
      "lng": -106.894389,
      "elevationM": 0,
-     "headingDeg": 208,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -120,7 +120,7 @@
      "lat": 34.044278,
      "lng": -106.894386,
      "elevationM": 0,
-     "headingDeg": 214,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -131,7 +131,7 @@
      "lat": 34.044278,
      "lng": -106.894388,
      "elevationM": 0,
-     "headingDeg": 212,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -186,7 +186,7 @@
      "lat": 34.044264,
      "lng": -106.894401,
      "elevationM": 0,
-     "headingDeg": 208,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -197,7 +197,7 @@
      "lat": 34.044252,
      "lng": -106.894405,
      "elevationM": 0,
-     "headingDeg": 214,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -208,7 +208,7 @@
      "lat": 34.044253,
      "lng": -106.894409,
      "elevationM": 0,
-     "headingDeg": 208,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -219,7 +219,7 @@
      "lat": 34.044252,
      "lng": -106.894408,
      "elevationM": 0,
-     "headingDeg": 210,
+     "headingDeg": 211,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -274,7 +274,7 @@
      "lat": 34.044228,
      "lng": -106.894423,
      "elevationM": 0,
-     "headingDeg": 213,
+     "headingDeg": 212,
      "pitchDeg": -5,
      "fovDeg": 60
     }
@@ -873,32 +873,158 @@
      "headingDeg": 211
     },
     {
-     "t": 14000,
-     "eastM": -88.79,
-     "northM": -181.8,
+     "t": 13700,
+     "eastM": -88.25,
+     "northM": -180.57,
      "altitudeM": 0,
-     "headingDeg": 216
+     "headingDeg": 212.0
+    },
+    {
+     "t": 13800,
+     "eastM": -88.27,
+     "northM": -180.72,
+     "altitudeM": 0,
+     "headingDeg": 214.0
+    },
+    {
+     "t": 13900,
+     "eastM": -88.31,
+     "northM": -180.86,
+     "altitudeM": 0,
+     "headingDeg": 215.4
+    },
+    {
+     "t": 14000,
+     "eastM": -88.39,
+     "northM": -180.97,
+     "altitudeM": 0,
+     "headingDeg": 215.2
+    },
+    {
+     "t": 14100,
+     "eastM": -88.51,
+     "northM": -181.05,
+     "altitudeM": 0,
+     "headingDeg": 212.8
+    },
+    {
+     "t": 14200,
+     "eastM": -88.66,
+     "northM": -181.1,
+     "altitudeM": 0,
+     "headingDeg": 209.0
+    },
+    {
+     "t": 14300,
+     "eastM": -88.82,
+     "northM": -181.15,
+     "altitudeM": 0,
+     "headingDeg": 205.1
     },
     {
      "t": 14400,
-     "eastM": -89.97,
-     "northM": -182.95,
+     "eastM": -88.94,
+     "northM": -181.23,
      "altitudeM": 0,
-     "headingDeg": 205
+     "headingDeg": 202.7
+    },
+    {
+     "t": 14500,
+     "eastM": -88.99,
+     "northM": -181.32,
+     "altitudeM": 0,
+     "headingDeg": 203.1
+    },
+    {
+     "t": 14600,
+     "eastM": -88.96,
+     "northM": -181.44,
+     "altitudeM": 0,
+     "headingDeg": 206.2
+    },
+    {
+     "t": 14700,
+     "eastM": -88.89,
+     "northM": -181.58,
+     "altitudeM": 0,
+     "headingDeg": 211.0
     },
     {
      "t": 14800,
-     "eastM": -89.57,
-     "northM": -183.25,
+     "eastM": -88.82,
+     "northM": -181.73,
      "altitudeM": 0,
-     "headingDeg": 218
+     "headingDeg": 215.8
+    },
+    {
+     "t": 14900,
+     "eastM": -88.79,
+     "northM": -181.84,
+     "altitudeM": 0,
+     "headingDeg": 218.9
+    },
+    {
+     "t": 15000,
+     "eastM": -88.81,
+     "northM": -181.9,
+     "altitudeM": 0,
+     "headingDeg": 219.3
+    },
+    {
+     "t": 15100,
+     "eastM": -88.89,
+     "northM": -181.91,
+     "altitudeM": 0,
+     "headingDeg": 216.9
     },
     {
      "t": 15200,
-     "eastM": -89.83,
-     "northM": -183.3,
+     "eastM": -88.99,
+     "northM": -181.87,
      "altitudeM": 0,
-     "headingDeg": 213
+     "headingDeg": 213.0
+    },
+    {
+     "t": 15300,
+     "eastM": -89.06,
+     "northM": -181.78,
+     "altitudeM": 0,
+     "headingDeg": 209.2
+    },
+    {
+     "t": 15400,
+     "eastM": -89.06,
+     "northM": -181.66,
+     "altitudeM": 0,
+     "headingDeg": 206.8
+    },
+    {
+     "t": 15500,
+     "eastM": -88.97,
+     "northM": -181.49,
+     "altitudeM": 0,
+     "headingDeg": 206.6
+    },
+    {
+     "t": 15600,
+     "eastM": -88.79,
+     "northM": -181.3,
+     "altitudeM": 0,
+     "headingDeg": 208.0
+    },
+    {
+     "t": 15700,
+     "eastM": -88.58,
+     "northM": -181.05,
+     "altitudeM": 0,
+     "headingDeg": 210.0
+    },
+    {
+     "t": 15800,
+     "eastM": -88.35,
+     "northM": -180.74,
+     "altitudeM": 0,
+     "headingDeg": 211.0
     },
     {
      "t": 16200,
@@ -929,32 +1055,158 @@
      "headingDeg": 211
     },
     {
-     "t": 21600,
-     "eastM": -91.13,
-     "northM": -184.88,
+     "t": 21300,
+     "eastM": -90.3,
+     "northM": -184.01,
      "altitudeM": 0,
-     "headingDeg": 205
+     "headingDeg": 212.2
+    },
+    {
+     "t": 21400,
+     "eastM": -90.32,
+     "northM": -184.16,
+     "altitudeM": 0,
+     "headingDeg": 214.6
+    },
+    {
+     "t": 21500,
+     "eastM": -90.35,
+     "northM": -184.31,
+     "altitudeM": 0,
+     "headingDeg": 216.4
+    },
+    {
+     "t": 21600,
+     "eastM": -90.42,
+     "northM": -184.42,
+     "altitudeM": 0,
+     "headingDeg": 216.1
+    },
+    {
+     "t": 21700,
+     "eastM": -90.56,
+     "northM": -184.48,
+     "altitudeM": 0,
+     "headingDeg": 213.2
+    },
+    {
+     "t": 21800,
+     "eastM": -90.73,
+     "northM": -184.52,
+     "altitudeM": 0,
+     "headingDeg": 208.5
+    },
+    {
+     "t": 21900,
+     "eastM": -90.92,
+     "northM": -184.57,
+     "altitudeM": 0,
+     "headingDeg": 203.8
     },
     {
      "t": 22000,
-     "eastM": -91.3,
-     "northM": -186.13,
+     "eastM": -91.05,
+     "northM": -184.64,
      "altitudeM": 0,
-     "headingDeg": 218
+     "headingDeg": 200.9
+    },
+    {
+     "t": 22100,
+     "eastM": -91.09,
+     "northM": -184.73,
+     "altitudeM": 0,
+     "headingDeg": 201.3
+    },
+    {
+     "t": 22200,
+     "eastM": -91.05,
+     "northM": -184.86,
+     "altitudeM": 0,
+     "headingDeg": 205.1
+    },
+    {
+     "t": 22300,
+     "eastM": -90.95,
+     "northM": -185.01,
+     "altitudeM": 0,
+     "headingDeg": 211.0
     },
     {
      "t": 22400,
-     "eastM": -91.79,
-     "northM": -186.06,
+     "eastM": -90.85,
+     "northM": -185.18,
      "altitudeM": 0,
-     "headingDeg": 206
+     "headingDeg": 216.9
+    },
+    {
+     "t": 22500,
+     "eastM": -90.81,
+     "northM": -185.3,
+     "altitudeM": 0,
+     "headingDeg": 220.7
+    },
+    {
+     "t": 22600,
+     "eastM": -90.83,
+     "northM": -185.37,
+     "altitudeM": 0,
+     "headingDeg": 221.1
     },
     {
      "t": 22700,
-     "eastM": -91.72,
-     "northM": -186.17,
+     "eastM": -90.92,
+     "northM": -185.36,
      "altitudeM": 0,
-     "headingDeg": 209
+     "headingDeg": 218.2
+    },
+    {
+     "t": 22800,
+     "eastM": -91.04,
+     "northM": -185.3,
+     "altitudeM": 0,
+     "headingDeg": 213.5
+    },
+    {
+     "t": 22900,
+     "eastM": -91.09,
+     "northM": -185.14,
+     "altitudeM": 0,
+     "headingDeg": 208.8
+    },
+    {
+     "t": 23000,
+     "eastM": -91.04,
+     "northM": -184.89,
+     "altitudeM": 0,
+     "headingDeg": 205.9
+    },
+    {
+     "t": 23100,
+     "eastM": -90.85,
+     "northM": -184.56,
+     "altitudeM": 0,
+     "headingDeg": 205.6
+    },
+    {
+     "t": 23200,
+     "eastM": -90.55,
+     "northM": -184.14,
+     "altitudeM": 0,
+     "headingDeg": 207.4
+    },
+    {
+     "t": 23300,
+     "eastM": -90.17,
+     "northM": -183.62,
+     "altitudeM": 0,
+     "headingDeg": 209.8
+    },
+    {
+     "t": 23400,
+     "eastM": -89.75,
+     "northM": -182.98,
+     "altitudeM": 0,
+     "headingDeg": 211.0
     },
     {
      "t": 23700,
@@ -989,14 +1241,14 @@
      "eastM": -93.03,
      "northM": -188.8,
      "altitudeM": 0,
-     "headingDeg": 215
+     "headingDeg": 212
     },
     {
      "t": 31200,
      "eastM": -94.6,
      "northM": -190.96,
      "altitudeM": 0,
-     "headingDeg": 214
+     "headingDeg": 216
     },
     {
      "t": 31800,
