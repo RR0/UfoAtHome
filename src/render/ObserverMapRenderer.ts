@@ -1,7 +1,8 @@
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { ImageryTexture } from "../render3d/terrain/ImageryProvider.js"
 import { fractionWithinBounds } from "../render3d/terrain/TileMath.js"
-import { geoToLocalMeters } from "../render3d/terrain/GeoProjection.js"
+import type { ObserverMapImage } from "../engine/model/ObserverMaps.js"
+import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import type { ObserverPath } from "../engine/place/ObserverPath.js"
 import { DEFAULT_TRACE_COLOR } from "../engine/model/Trace.js"
 
@@ -52,6 +53,23 @@ export interface ObserverMapDecor {
   headingDeg?: number
 }
 
+/** A picture laid over the ground (see ObserverMapImage), its file read. */
+export interface ObserverMapPicture {
+  image: ObserverMapImage
+  source: CanvasImageSource
+  /** Its width over its height. */
+  aspect: number
+}
+
+/** Where a picture stands on the map, in the page's pixels: its centre, its size, and how far it is turned, in radians. */
+interface PicturePlace {
+  x: number
+  y: number
+  width: number
+  height: number
+  angle: number
+}
+
 /** Everything the map shows at one instant of the recording. Assembled by the component, so this
  * renderer never reaches into a Sighting and can be exercised on any canvas. */
 export interface ObserverMapFrame {
@@ -61,6 +79,10 @@ export interface ObserverMapFrame {
    * them rather than stretched to fit (see ImageryTexture.bounds). Absent when the tiles could not
    * be fetched, which the map survives: the path is the point, the photograph is the context. */
   imagery?: ImageryTexture
+  /** The pictures the recording lays over it, the first under the others. */
+  pictures?: ReadonlyArray<ObserverMapPicture>
+  /** The id of the one being placed by hand, outlined with the corner it is sized and turned by. */
+  placedPicture?: string
   path: ObserverPath
   /** Where the observer is at the playhead — absent only for a recording whose track has coordinates
    * at some times and not at this one. */
@@ -203,6 +225,7 @@ export class ObserverMapRenderer {
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     this.paintGround(frame)
+    this.paintPictures(frame)
     this.paintNight(frame.nightFraction)
     this.paintPath(frame)
     this.paintTraces(frame)
@@ -219,6 +242,7 @@ export class ObserverMapRenderer {
       this.paintDecor(frame)
       this.paintMarkers(frame)
     }
+    this.paintPictureOutline(frame)
     this.paintNorth()
     this.paintFooter(frame.bounds, frame.attribution)
     ctx.restore()
@@ -243,6 +267,80 @@ export class ObserverMapRenderer {
     const topLeft = this.toCanvas(frame.bounds, imagery.bounds.north, imagery.bounds.west)
     const bottomRight = this.toCanvas(frame.bounds, imagery.bounds.south, imagery.bounds.east)
     ctx.drawImage(imagery.source, topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y)
+  }
+
+  /** Radius of the corner a picture is sized and turned by, and how near a press has to be. */
+  private static readonly HANDLE_PX = 6
+  private static readonly HANDLE_REACH_PX = 14
+
+  /** The pictures as last painted, for a pointer to be told which it is over. */
+  private pictures: Array<{ picture: ObserverMapPicture, place: PicturePlace }> = []
+
+  private placeOf(bounds: GeoBounds, { image, aspect }: ObserverMapPicture): PicturePlace {
+    const centre = this.toCanvas(bounds, image.lat, image.lng)
+    const east = localMetersToGeo(image.widthM, 0, image.lat, image.lng)
+    const width = this.toCanvas(bounds, east.lat, east.lng).x - centre.x
+    return { x: centre.x, y: centre.y, width, height: width / aspect, angle: ((image.headingDeg ?? 0) * Math.PI) / 180 }
+  }
+
+  /** Over the ground and, as it is, under the wash of the night and all that the recording states. */
+  private paintPictures(frame: ObserverMapFrame): void {
+    this.pictures = (frame.pictures ?? []).map(picture => ({ picture, place: this.placeOf(frame.bounds, picture) }))
+    const { ctx } = this
+    for (const { picture, place } of this.pictures) {
+      ctx.save()
+      ctx.globalAlpha = Math.min(1, Math.max(0, picture.image.opacity ?? 1))
+      ctx.translate(place.x, place.y)
+      ctx.rotate(place.angle)
+      ctx.drawImage(picture.source, -place.width / 2, -place.height / 2, place.width, place.height)
+      ctx.restore()
+    }
+  }
+
+  private paintPictureOutline(frame: ObserverMapFrame): void {
+    const placed = this.pictures.find(({ picture }) => picture.image.id === frame.placedPicture)
+    if (!placed) return
+    const { ctx } = this
+    const { x, y, width, height, angle } = placed.place
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(angle)
+    for (const [style, line] of [["rgba(0, 0, 0, 0.7)", 3], ["#ffd34d", 1.5]] as const) {
+      ctx.beginPath()
+      ctx.rect(-width / 2, -height / 2, width, height)
+      ctx.strokeStyle = style
+      ctx.lineWidth = line
+      ctx.stroke()
+    }
+    ctx.beginPath()
+    ctx.arc(width / 2, -height / 2, ObserverMapRenderer.HANDLE_PX, 0, Math.PI * 2)
+    ctx.fillStyle = "#ffd34d"
+    ctx.fill()
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.7)"
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  /** The topmost picture under a point of the canvas, in its own pixels. */
+  pictureAt(canvasX: number, canvasY: number): ObserverMapImage | undefined {
+    const x = canvasX / this.pixelRatio
+    const y = canvasY / this.pixelRatio
+    return [...this.pictures].reverse().find(({ place }) => {
+      const across = (x - place.x) * Math.cos(place.angle) + (y - place.y) * Math.sin(place.angle)
+      const down = (y - place.y) * Math.cos(place.angle) - (x - place.x) * Math.sin(place.angle)
+      return Math.abs(across) <= place.width / 2 && Math.abs(down) <= place.height / 2
+    })?.picture.image
+  }
+
+  /** Whether a point of the canvas is on the corner the picture `id` is sized and turned by. */
+  onPictureCorner(id: string, canvasX: number, canvasY: number): boolean {
+    const place = this.pictures.find(({ picture }) => picture.image.id === id)?.place
+    if (!place) return false
+    const cos = Math.cos(place.angle)
+    const sin = Math.sin(place.angle)
+    const cornerX = place.x + (place.width * cos + place.height * sin) / 2
+    const cornerY = place.y + (place.width * sin - place.height * cos) / 2
+    return Math.hypot(canvasX / this.pixelRatio - cornerX, canvasY / this.pixelRatio - cornerY) <= ObserverMapRenderer.HANDLE_REACH_PX
   }
 
   /**

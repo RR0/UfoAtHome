@@ -36,9 +36,14 @@ import { UFO_MESSAGES, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
 import type { UfoLanguage } from "./messages/index.js"
 import { ObserverPath } from "../engine/place/ObserverPath.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
-import { localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
+import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
+import { fractionWithinBounds } from "../render3d/terrain/TileMath.js"
 import { ObserverMapRenderer } from "../render/ObserverMapRenderer.js"
 import type { MapBackdrop, MapBackdropSource } from "../render/MapBackdrop.js"
+import { ObserverMapPictures } from "../render/ObserverMapPictures.js"
+import { StatedMaps, type StatedMap } from "../modules/providers/terrain/StatedMap.js"
+import type { ObserverMapImage } from "../engine/model/ObserverMaps.js"
+import type { PictureFailure } from "../engine/reference/PictureFetch.js"
 import { ObserverMapView } from "../render/ObserverMapView.js"
 import type { ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
 import { defaultImageryProvider } from "../render3d/terrain/defaultTerrainProviders.js"
@@ -654,9 +659,15 @@ export class UfoElement extends HTMLElement {
     if (this.dragObserverMap(event)) return
     const target = this.observerMapTargetFrom(event)
     if (!target) {
-      if (!this.observerPlacing) {
-        this.tooltip.hidden = true
-        this.observerMapCanvas.style.cursor = "grab"
+      if (!this.clickPlacesObserver) {
+        const { x, y } = this.observerMapPixel(event)
+        const picture = this.observerMapRenderer.pictureAt(x, y)
+        const title = picture && this.said.read(picture.title)
+        if (title) this.showObserverMapTooltip(event, title)
+        else this.tooltip.hidden = true
+        const placed = this.placedPicture
+        this.observerMapCanvas.style.cursor = placed === undefined ? "grab"
+          : this.observerMapRenderer.onPictureCorner(placed, x, y) ? "nesw-resize" : picture?.id === placed ? "move" : "grab"
         return
       }
       this.observerMapCanvas.style.cursor = "crosshair"
@@ -686,7 +697,7 @@ export class UfoElement extends HTMLElement {
     }
     const target = this.observerMapTargetFrom(event)
     if (!target) {
-      if (this.observerPlacing) this.placeObserverFrom(event)
+      if (this.clickPlacesObserver) this.placeObserverFrom(event)
       return
     }
     if (target.kind === "milestone" && target.t !== undefined) {
@@ -696,6 +707,11 @@ export class UfoElement extends HTMLElement {
     this.dispatchEvent(
       new CustomEvent("lookat", { detail: { lat: target.lat, lng: target.lng, kind: target.kind }, bubbles: true, composed: true })
     )
+  }
+
+  /** Not while a picture is being placed: a press that barely moves would send the witness there. */
+  private get clickPlacesObserver(): boolean {
+    return this.observerPlacing && this.placedPicture === undefined
   }
 
   /** Which drawn mark the pointer is over, in the canvas's own pixels — the panel is displayed at
@@ -719,12 +735,14 @@ export class UfoElement extends HTMLElement {
     this.observerMapDrag = {
       pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false
     }
+    this.grabMapPicture(event)
   }
 
   private readonly handleObserverMapPointerUp = (event: PointerEvent): void => {
     const drag = this.observerMapDrag
     if (!drag || drag.pointerId !== event.pointerId) return
     this.observerMapDrag = undefined
+    this.pictureDrag = undefined
     this.observerMapCanvas.classList.remove("dragging")
     if (!drag.moved) return
     this.suppressObserverMapClick = true
@@ -746,7 +764,8 @@ export class UfoElement extends HTMLElement {
       this.observerMapCanvas.setPointerCapture?.(event.pointerId)
     }
     const rect = this.observerMapCanvas.getBoundingClientRect()
-    if (rect.width > 0 && rect.height > 0) {
+    if (this.pictureDrag) this.dragMapPicture(event)
+    else if (rect.width > 0 && rect.height > 0) {
       this.observerMapView.panBy((event.clientX - drag.lastX) / rect.width, (event.clientY - drag.lastY) / rect.height)
       this.observerMapViewChanged()
     }
@@ -3447,8 +3466,130 @@ export class UfoElement extends HTMLElement {
 
   /** The ones there is a choice of now: an author's at any time, a reader's while inspecting. */
   private get choosableMapBackdrops(): ReadonlyArray<MapBackdrop | MapBackdropSource> {
-    if (this.mapBackdrops.length > 0) return this.mapBackdrops
-    return this.inspecting && this.inspectionMapBackdrops || UfoElement.NO_MAP_BACKDROPS
+    if (this.mapBackdrops.length === 0 && !this.inspecting) return UfoElement.NO_MAP_BACKDROPS
+    const known = this.mapBackdrops.length > 0 ? this.mapBackdrops : this.inspectionMapBackdrops ?? UfoElement.NO_MAP_BACKDROPS
+    if (this.choosable?.known !== known || this.choosable.stated !== this.statedMaps) {
+      this.choosable = { known, stated: this.statedMaps, all: [...known, this.statedMaps] }
+    }
+    return this.choosable.all
+  }
+
+  /** The list last made of those known here and those the recording states: the same one as long as neither changes. */
+  private choosable?: { known: ReadonlyArray<MapBackdrop | MapBackdropSource>, stated: StatedMaps, all: ReadonlyArray<MapBackdrop | MapBackdropSource> }
+
+  /** The maps the recording itself describes (see ObserverMaps.sources). */
+  private statedMaps = new StatedMaps(undefined)
+  private statedMapsKey = ""
+
+  /** Reads them again from the recording, when what it says of them has changed: whether it has. */
+  private readStatedMaps(): boolean {
+    const maps = this.currentSighting.maps
+    const key = maps ? JSON.stringify([maps.sources, maps.shown]) : ""
+    if (key === this.statedMapsKey) return false
+    this.statedMapsKey = key
+    this.statedMaps = new StatedMaps(maps?.sources)
+    // What was chosen by hand is now what the recording says, or was a map it no longer describes as it did.
+    this.mapBackdropChoice = undefined
+    this.forgetObserverMapImagery()
+    this.offerMapBackdropsAgain()
+    return true
+  }
+
+  /** The map the recording says to open on, asked live: unless what it keeps is that very one, which then asks nobody. */
+  private get statedMapShown(): StatedMap | undefined {
+    const map = this.statedMaps.of(this.currentSighting.maps?.shown)
+    return map && this.observerMapSnapshotImagery?.source === map.id ? undefined : map
+  }
+
+  /** The period of the map as recorded: undefined for today's photograph. */
+  private get recordedMapPeriod(): string | undefined {
+    return (this.statedMapShown ?? this.observerMapSnapshotImagery)?.period
+  }
+
+  /** Reads an address the recording states relative to its own file, set by the scene that knows where that is. */
+  addressOf: (src: string) => string = src => src
+
+  private readonly mapPictures = new ObserverMapPictures(() => {
+    this.paintObserverMap(this.currentTime)
+    this.dispatchEvent(new CustomEvent("mappicturesettled"))
+  })
+
+  /** Why a picture laid over the map could not be read, once it was asked for. */
+  mapPictureFailure(src: string): PictureFailure | undefined {
+    return this.mapPictures.failureOf(this.addressOf(src))
+  }
+
+  /**
+   * The picture of the map being placed by hand, by its id: a drag then moves it, and its corner sizes and turns it, each step told by a
+   * `mappictureplace` event whose detail is the picture as it would stand. Whoever holds the recording writes it.
+   */
+  set placedMapPicture(id: string | undefined) {
+    if (id === this.placedPicture) return
+    this.placedPicture = id
+    this.pictureDrag = undefined
+    if (id !== undefined && this.observerPath) {
+      this.observerMapAsked = true
+      this.setObserverMapOpen(true)
+      this.keepObserverMapClear()
+    } else this.paintObserverMap(this.currentTime)
+  }
+
+  get placedMapPicture(): string | undefined {
+    return this.placedPicture
+  }
+
+  private placedPicture?: string
+  /** The gesture on it: what it was when pressed, and where. */
+  private pictureDrag?: { from: ObserverMapImage, corner: boolean, startX: number, startY: number }
+
+  /** The middle of the ground the map shows, and how wide that is in metres: where a picture just added goes. Undefined without a place. */
+  get observerMapGround(): { lat: number, lng: number, widthM: number } | undefined {
+    const bounds = this.observerMapViewBounds
+    if (!bounds) return undefined
+    const { lat, lng } = ObserverMapView.pointAt(bounds, 0.5, 0.5)
+    return { lat, lng, widthM: geoToLocalMeters(lat, bounds.east, lat, bounds.west).x }
+  }
+
+  /** Whether the press takes hold of the picture being placed: elsewhere, it moves the map as ever. */
+  private grabMapPicture(event: PointerEvent): void {
+    this.pictureDrag = undefined
+    const from = this.currentSighting.maps?.images?.find(image => image.id === this.placedPicture)
+    if (!from) return
+    const { x, y } = this.observerMapPixel(event)
+    const corner = this.observerMapRenderer.onPictureCorner(from.id, x, y)
+    if (!corner && this.observerMapRenderer.pictureAt(x, y)?.id !== from.id) return
+    this.pictureDrag = { from, corner, startX: event.clientX, startY: event.clientY }
+  }
+
+  private dragMapPicture(event: PointerEvent): void {
+    const bounds = this.observerMapViewBounds
+    const rect = this.observerMapCanvas.getBoundingClientRect()
+    const drag = this.pictureDrag
+    if (!bounds || !drag || rect.width === 0 || rect.height === 0) return
+    const { from, corner, startX, startY } = drag
+    const centre = fractionWithinBounds(bounds, from.lng, from.lat)
+    let placed: ObserverMapImage
+    if (corner) {
+      const seen = (clientX: number, clientY: number) => [clientX - rect.left - centre.x * rect.width, clientY - rect.top - centre.y * rect.height] as const
+      const before = seen(startX, startY)
+      const now = seen(event.clientX, event.clientY)
+      const turned = (Math.atan2(now[1], now[0]) - Math.atan2(before[1], before[0])) * 180 / Math.PI
+      const widthM = from.widthM * Math.hypot(...now) / Math.max(1, Math.hypot(...before))
+      placed = { ...from, widthM: Math.max(1, Math.round(widthM * 10) / 10), headingDeg: Math.round((((from.headingDeg ?? 0) + turned) % 360 + 360) % 360 * 10) / 10 }
+    } else {
+      const at = ObserverMapView.pointAt(bounds, centre.x + (event.clientX - startX) / rect.width, centre.y + (event.clientY - startY) / rect.height)
+      placed = { ...from, lat: Number(at.lat.toFixed(7)), lng: Number(at.lng.toFixed(7)) }
+    }
+    this.dispatchEvent(new CustomEvent<ObserverMapImage>("mappictureplace", { detail: placed }))
+  }
+
+  /** Where the pointer is on the map, in the canvas's own pixels. */
+  private observerMapPixel(event: MouseEvent): { x: number, y: number } {
+    const rect = this.observerMapCanvas.getBoundingClientRect()
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * this.observerMapCanvas.width,
+      y: ((event.clientY - rect.top) / rect.height) * this.observerMapCanvas.height
+    }
   }
 
   /** Whether there is a choice, or what of, has changed. */
@@ -3469,7 +3610,7 @@ export class UfoElement extends HTMLElement {
 
   /** The period of what the map is laid over: undefined for today's photograph. */
   private get mapBackdropPeriod(): string | undefined {
-    return this.mapBackdropChoice ? this.mapBackdropChoice.backdrop?.period : this.observerMapSnapshotImagery?.period
+    return this.mapBackdropChoice ? this.mapBackdropChoice.backdrop?.period : this.recordedMapPeriod
   }
 
   /** Finds which photographs of other times there are of this ground: once per ground, and only for a map that is open, as its imagery is. */
@@ -3510,7 +3651,7 @@ export class UfoElement extends HTMLElement {
   /** The choice made by hand: today's photograph (""), what the recording keeps, or another. */
   private pickMapBackdrop(period: string): void {
     const backdrop = this.offeredMapBackdrops.find(each => each.period === period)
-    this.chooseMapBackdrop(period === (this.observerMapSnapshotImagery?.period ?? "") ? undefined : { backdrop })
+    this.chooseMapBackdrop(period === (this.recordedMapPeriod ?? "") ? undefined : { backdrop })
     if (this.mapBackdrops.length > 0) this.dispatchEvent(new CustomEvent<MapBackdrop | undefined>("mapbackdropchange", { detail: backdrop }))
   }
 
@@ -3546,6 +3687,8 @@ export class UfoElement extends HTMLElement {
    */
   private updateObserverMap(): void {
     const hadPath = this.observerPath !== undefined
+    // Before the map may open: it would ask for today's photograph first.
+    const mapsChanged = this.readStatedMaps()
     this.observerPath = ObserverPath.of(this.currentSighting)
     this.observerMapButton.hidden = this.observerPath === undefined
     // A recording that has just BECOME mappable is the editor's ordinary case: an author types the
@@ -3568,7 +3711,7 @@ export class UfoElement extends HTMLElement {
       this.observerMapBounds = bounds
       this.forgetObserverMapImagery()
       if (!this.observerMapPanel.hidden) void this.loadObserverMapImagery()
-    }
+    } else if (mapsChanged) void this.loadObserverMapImagery()
   }
 
   /** Whether two boxes are the same piece of country for a reader's purposes — within a twentieth
@@ -3600,7 +3743,8 @@ export class UfoElement extends HTMLElement {
     if (!view || this.observerMapPanel.hidden || this.observerMapImageryLoading) return
     // A frozen photograph is the one there is: asked for once, whatever the reader does with the map since.
     const choice = this.mapBackdropChoice
-    const snapshots = choice ? undefined : this.observerMapSnapshotImagery
+    const stated = choice ? undefined : this.statedMapShown
+    const snapshots = choice || stated ? undefined : this.observerMapSnapshotImagery
     if (snapshots ? this.observerMapImageryBounds !== undefined : !this.observerMapImageryNeededFor(view)) return
     // Zoomed, the map moves — the reader drags it, and it follows the observer — so it is asked for
     // with half a view of ground on every side, at twice the pixels to keep the same sharpness:
@@ -3612,7 +3756,7 @@ export class UfoElement extends HTMLElement {
     this.observerMapImageryBounds = bounds
     this.observerMapImageryViewWidth = view.east - view.west
     this.observerMapImageryLoading = true
-    const provider = snapshots ? undefined : choice?.backdrop?.imagery ?? defaultImageryProvider()
+    const provider = snapshots ? undefined : (stated ?? choice?.backdrop)?.imagery ?? defaultImageryProvider()
     // Another ground or another time may have been asked for while this was in flight.
     const superseded = () => this.observerMapImageryBounds !== bounds || this.mapBackdropChoice !== choice
     try {
@@ -3830,6 +3974,8 @@ export class UfoElement extends HTMLElement {
     this.observerMapRenderer.paint({
       bounds: this.observerMapViewBounds!,
       imagery: this.observerMapImagery,
+      pictures: this.mapPictures.drawn(this.currentSighting.maps?.images ?? [], this.addressOf),
+      placedPicture: this.placedPicture,
       path: this.observerPath,
       position: pose?.lat !== undefined && pose.lng !== undefined ? { lat: pose.lat, lng: pose.lng } : undefined,
       // Where the VIEW points, not merely where the record says he faced — see ObserverMapFrame.

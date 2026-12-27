@@ -1,3 +1,4 @@
+import { ObserverMapsStated, type ObserverMaps } from "../model/ObserverMaps.js"
 import type { MeteringMode } from "../instrument/Instrument.js"
 import { DecorRoads } from "../model/DecorRoads.js"
 import { AroundRoads } from "./AroundRoads.js"
@@ -170,6 +171,8 @@ export interface SightingRecordingJson {
   crops?: Crops
   /** Whether the map of where the observer stood starts open — see Sighting.observerMap. Absent says nothing: the player decides. */
   observerMap?: boolean
+  /** The maps and the pictures its witness's map is drawn on, beside those of UFO@home. Absent means none. */
+  maps?: ObserverMaps
   /** The named moments of the account — see Milestone. Absent/omitted means none, which is what
    * every recording made before this field existed says. */
   milestones?: Milestone[]
@@ -283,6 +286,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     around: Arounds.says(sighting.around) ? sighting.around : undefined,
     crops: sighting.crops,
     observerMap: sighting.observerMap,
+    maps: ObserverMapsStated.written(sighting.maps),
     [sighting.hasWitnessReading ? "witnessReading" : "interpretation"]: expanded ? SightingPositions.restatedInterpretation(sighting) : RecordingEvents.writtenInterpretation(sighting, SightingPositions.restatedInterpretation(sighting)),
     variants: sighting.variants.length > 0 ? sighting.variants : undefined,
     skyEvents: SkyEvents.written(sighting.skyEvents),
@@ -390,6 +394,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.around = Arounds.read(json.around)
   sighting.crops = CropStages.read(json.crops)
   sighting.observerMap = json.observerMap
+  sighting.maps = json.maps
   // Whom each event is about, by an id: the observer's when it says none (see RecordingActors).
   sighting.events = json.events?.map(event => event.who === undefined ? { ...event, who: observerIdOf(json) } : event)
   // The events of the sky were written in the interpretation before they had a place of their own: read from there too, and moved out.

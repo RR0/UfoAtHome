@@ -812,6 +812,15 @@ export const html = `
       <label><span id="label-trace-source"></span> <input id="traceSource" class="trace-field" type="text"/></label>
     </div>
     </div>
+    <!-- What the witness's map is drawn on, beside the maps known here (see MapsPanel): maps of other services, and images laid over them. -->
+    <div class="form-section" id="map-sources-section" data-fold="all">
+    <h3 class="section-title"></h3>
+    <div class="maps-body"></div>
+    </div>
+    <div class="form-section" id="map-images-section" data-fold="all">
+    <h3 class="section-title"></h3>
+    <div class="maps-body"></div>
+    </div>
   </div>
 </section>
 <section class="group-panel" id="group-shape" aria-labelledby="label-shape-group" hidden>
@@ -2142,7 +2151,7 @@ ${SightingHypotheses.CSS}
   opacity: 0.4;
 }
 /* An armed "+" (Add a landmark): pressed until its clicks on the canvas are given. */
-.element-list-add[aria-pressed="true"] {
+.element-list-add[aria-pressed="true"], #map-image-place[aria-pressed="true"] {
   outline: 2px solid #39f;
 }
 /* The pointer lands on the button, never on its glyph: over a DISABLED button the browser shows

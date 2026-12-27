@@ -10,6 +10,7 @@ import "../../src/modules/providers/narrative/narrativeSources.js"
 import "../../src/modules/providers/place/placeSources.js"
 import "../../src/modules/providers/terrain/surroundingsSources.js"
 import "../../src/modules/providers/terrain/terrainSources.js"
+import "../../src/modules/providers/terrain/mapSources.js"
 import "../../src/modules/providers/time-zone/timeZoneSources.js"
 import "../../src/modules/providers/traffic/aircraftSources.js"
 import "../../src/modules/providers/traffic/upperAirSources.js"
@@ -25,7 +26,7 @@ import type { ExtensionPointId, ModuleContributions } from "../../src/modules/Mo
 
 const POINTS: Record<ExtensionPointId, true> = {
   weather: true, place: true, timeZone: true, narrative: true, assessment: true, lightPollution: true, aircraft: true, upperAir: true,
-  elevation: true, imagery: true, surroundings: true, placeMesh: true, decorModels: true, skyEvents: true, interpretations: true, perception: true,
+  elevation: true, imagery: true, maps: true, surroundings: true, placeMesh: true, decorModels: true, skyEvents: true, interpretations: true, perception: true,
   transcription: true, reentryTypes: true, orientation: true, sealed: true
 }
 

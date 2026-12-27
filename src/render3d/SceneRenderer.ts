@@ -3914,7 +3914,7 @@ export class SceneRenderer {
 
   /** An address a recording states, read relative to the recording itself (see documentUrl) — a
    * model's `url`, a picture's `src`. A `data:` URL or an absolute address comes back unchanged. */
-  private documentRelative(address: string): string {
+  documentRelative(address: string): string {
     if (address.startsWith("data:")) return address
     const base = this.documentUrl ?? (typeof location === "undefined" ? undefined : location.href)
     return base ? new URL(address, base).href : address

@@ -9,6 +9,7 @@ import type { UpperAirProvider } from "../engine/traffic/UpperAirProvider.js"
 import type { WeatherProvider } from "../engine/weather/WeatherProvider.js"
 import type { DecorModelProvider } from "../render3d/decor/DecorModelProvider.js"
 import type { ElevationProvider } from "../render3d/terrain/ElevationProvider.js"
+import type { MapProvider } from "../render/MapBackdrop.js"
 import type { ImageryProvider } from "../render3d/terrain/ImageryProvider.js"
 import type { SurroundingsProvider } from "../render3d/terrain/SurroundingsProvider.js"
 import type { PlaceMeshProvider } from "../render3d/terrain/PlaceMeshProvider.js"
@@ -49,6 +50,8 @@ export interface ExtensionPointTypes {
   elevation: ElevationProvider
   /** What aerial imagery the relief is draped with (see ImageryProvider). */
   imagery: ImageryProvider
+  /** What the witness's map can be drawn on beside today's photograph: old maps, photographs of other times (see MapProvider). */
+  maps: MapProvider
   /** Which survey the trees, buildings and lines round a place are taken from (see SurroundingsProvider). */
   surroundings: SurroundingsProvider
   /** Which mesh of the place, streamed, is drawn instead of the relief and its imagery (see PlaceMeshProvider): Google's photogrammetry. */

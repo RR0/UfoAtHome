@@ -175,6 +175,11 @@ export class SnapshotMapImagery {
     return this.backdrop?.period
   }
 
+  /** Which backdrop it is of (see MapBackdrop.id), when it is not today's photograph. */
+  get source(): string | undefined {
+    return this.backdrop?.source
+  }
+
   get attribution(): string {
     return this.attributionRead ?? this.attributionStated
   }

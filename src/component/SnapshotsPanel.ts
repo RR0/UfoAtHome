@@ -590,23 +590,25 @@ export class SnapshotsPanel {
    * Keeps the photograph or map of another time the author laid the observer map over: a reader is shown that one, asked of nobody. Each has
    * its own annex, so that undoing the choice finds the previous one again. Back to today's photograph (undefined), it is kept if the rest
    * of the ground is, and asked live otherwise, as a recording is by default.
+   * False when its source did not answer, and nothing was kept.
    */
-  async chooseMapBackdrop(backdrop: MapBackdrop | undefined): Promise<void> {
+  async chooseMapBackdrop(backdrop: MapBackdrop | undefined): Promise<boolean> {
     const choice = ++this.mapChoice
     const sighting = this.host.sighting()
     const map = sighting.snapshots?.map
-    const snapshots: Snapshots = { map: backdrop && { backdrop: { source: backdrop.id, period: backdrop.period } } }
+    const snapshots: Snapshots = { map: backdrop && { backdrop: { source: backdrop.id, period: backdrop.period, ...(backdrop.stated ? { stated: backdrop.stated } : {}) } } }
     if (backdrop || SnapshotGroups.TERRAIN.some(name => SnapshotGroups.held(sighting.snapshots, name))) {
       const base = backdrop ? `${this.host.base()}.${backdrop.id.replaceAll(":", "-")}` : this.host.base()
       const inline = map?.src !== undefined && SnapshotsPanel.isInline(map.src) ? map.src : undefined
       const taken = await this.takeMap(snapshots, this.host.sources(), base, inline)
-      if (choice !== this.mapChoice || sighting !== this.host.sighting()) return
+      if (choice !== this.mapChoice || sighting !== this.host.sighting()) return true
       if (!taken) {
         MessageStyle.show(this.note, this.messages.snapshotFailed.replaceAll("{group}", this.groupName("map")), "warning")
-        return
+        return false
       }
     }
     this.setSnapshots({ ...SnapshotsPanel.eachOwn({ ...(sighting.snapshots ?? {}) }), map: snapshots.map })
+    return true
   }
 
   /** Whether the map's annex was taken of the ground the map is fitted to now: a moved observer or trace is another box. */

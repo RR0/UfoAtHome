@@ -1,11 +1,13 @@
 import type { DataSource } from "../engine/source/DataSource.js"
 import type { DecorModelEntry } from "../render3d/decor/DecorModelProvider.js"
 import type { ElevationProvider } from "../render3d/terrain/ElevationProvider.js"
+import type { MapProvider } from "../render/MapBackdrop.js"
 import type { ImageryProvider } from "../render3d/terrain/ImageryProvider.js"
 import type { ModuleContributions, UfoAtHomeModule } from "./ModuleRegistry.js"
 import type { ModuleThree } from "./sky-events/ModuleThree.js"
 import { ManifestModelCatalogue } from "./models/ManifestModelCatalogue.js"
 import { AwsTerrariumElevationProvider } from "./providers/terrain/AwsTerrariumElevationProvider.js"
+import { StatedMaps } from "./providers/terrain/StatedMap.js"
 import { XyzImageryProvider } from "./providers/terrain/XyzImageryProvider.js"
 
 /** A source of tiles a manifest names: an address and the credit its licence asks for. */
@@ -17,8 +19,14 @@ export interface TileSourceJson {
   creditUrl: string
   /** The address of one tile, with `{z}`, `{x}` and `{y}`: "https://tiles.example.org/ortho/{z}/{x}/{y}.jpg". */
   tiles: string
-  /** Relief only: the finest zoom its tiles exist at, when finer than AWS's 15 (see AwsTerrariumElevationProvider). */
+  /** Relief and maps only: the finest zoom its tiles exist at, when it is not AWS's 15 (relief, see AwsTerrariumElevationProvider) or 19 (maps). */
   maxZoom?: number
+}
+
+/** A map a manifest offers under the witness's map. Its address may also hold `{-y}` or `{bbox-epsg-3857}` (see ObserverMapSource.tiles). */
+export interface MapSourceJson extends TileSourceJson {
+  /** The years it dates from ("1950-1965"), written on the map after its name. */
+  period?: string
 }
 
 /** A model a manifest lists: an entry of UFO@home's own index (public/models/index.json), its `file` relative to the manifest. */
@@ -44,6 +52,8 @@ export interface ModuleManifestJson {
     imagery?: TileSourceJson[]
     /** Relief as Terrarium-encoded PNG tiles (height = R × 256 + G + B / 256 − 32768 metres), the encoding AWS's terrain tiles use. */
     elevation?: TileSourceJson[]
+    /** Maps and photographs of other times, offered under the witness's map beside those of UFO@home. */
+    maps?: MapSourceJson[]
     models?: ManifestModelJson[]
   }
   /**
@@ -89,7 +99,7 @@ export class ModuleManifest {
     if (typeof manifest.name !== "string" || manifest.name.trim() === "") fail("no \"name\"")
     if (manifest.script !== undefined && typeof manifest.script !== "string") fail("\"script\" must be an address")
     const contributes = manifest.contributes ?? {}
-    for (const point of ["imagery", "elevation"] as const) {
+    for (const point of ["imagery", "elevation", "maps"] as const) {
       const sources = contributes[point]
       if (sources === undefined) continue
       if (!Array.isArray(sources)) fail(`"contributes.${point}" must be a list`)
@@ -97,7 +107,9 @@ export class ModuleManifest {
         for (const field of ["id", "name", "credit", "creditUrl", "tiles"] as const) {
           if (typeof source?.[field] !== "string" || source[field] === "") fail(`"contributes.${point}[${i}].${field}" is missing`)
         }
-        if (!["{z}", "{x}", "{y}"].every(part => source.tiles.includes(part))) fail(`"contributes.${point}[${i}].tiles" must hold {z}, {x} and {y}`)
+        if (point === "maps") {
+          if (!XyzImageryProvider.isTemplate(ModuleManifest.absoluteTemplate(source.tiles, url))) fail(`"contributes.maps[${i}].tiles" must hold {z}, {x} and {y}, or {bbox-epsg-3857}`)
+        } else if (!["{z}", "{x}", "{y}"].every(part => source.tiles.includes(part))) fail(`"contributes.${point}[${i}].tiles" must hold {z}, {x} and {y}`)
       })
     }
     const models = contributes.models
@@ -130,6 +142,12 @@ export class ModuleManifest {
         create: fetchImpl => new AwsTerrariumElevationProvider({ tileUrlTemplate: ModuleManifest.absoluteTemplate(source.tiles, url), maxZoom: source.maxZoom, fetchImpl })
       }))
     }
+    if (stated.maps?.length) {
+      contributions.maps = stated.maps.map((source): DataSource<MapProvider> => ({
+        id: source.id, name: source.name, credit: source.credit, creditUrl: source.creditUrl,
+        create: fetchImpl => new StatedMaps([{ ...source, tiles: ModuleManifest.absoluteTemplate(source.tiles, url) }], source.id, fetchImpl)
+      }))
+    }
     if (stated.models?.length) {
       const entries = stated.models.map(({ file, ...entry }) => ({ ...entry, url: new URL(file, url).href }))
       const credit = manifest.credit ?? manifest.name
@@ -153,7 +171,8 @@ export class ModuleManifest {
 
   /** A tile address made absolute from the manifest's, its placeholders kept (URL would escape their braces). */
   private static absoluteTemplate(template: string, url: string): string {
-    const marked = template.replaceAll("{z}", "__Z__").replaceAll("{x}", "__X__").replaceAll("{y}", "__Y__")
-    return new URL(marked, url).href.replaceAll("__Z__", "{z}").replaceAll("__X__", "{x}").replaceAll("__Y__", "{y}")
+    const placeholders: string[] = []
+    const marked = template.replace(/\{[^{}]+\}/g, placeholder => `__T${placeholders.push(placeholder) - 1}__`)
+    return new URL(marked, url).href.replace(/__T(\d+)__/g, (_, index) => placeholders[Number(index)])
   }
 }

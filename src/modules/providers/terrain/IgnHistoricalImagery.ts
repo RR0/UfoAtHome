@@ -1,6 +1,7 @@
 import type { GeoBounds } from "../../../render3d/terrain/GeoBounds.js"
 import type { ImageryProvider, ImageryTexture } from "../../../render3d/terrain/ImageryProvider.js"
-import type { MapBackdrop } from "../../../render/MapBackdrop.js"
+import type { SnapshotBackdrop } from "../../../engine/model/Snapshots.js"
+import type { MapBackdrop, MapProvider } from "../../../render/MapBackdrop.js"
 import { lngLatToTile, type TileCoord } from "../../../render3d/terrain/TileMath.js"
 import { IgnGeoplatform } from "./IgnGeoplatform.js"
 import { fetchImageryRaster } from "./xyzImageryRaster.js"
@@ -34,10 +35,6 @@ export class IgnHistoricalImagery implements MapBackdrop, ImageryProvider {
     this.fetchImpl = fetchImpl ?? fetch.bind(globalThis)
   }
 
-  static all(fetchImpl?: typeof fetch): IgnHistoricalImagery[] {
-    return IgnHistoricalImagery.PERIODS.map(period => new IgnHistoricalImagery(period, fetchImpl))
-  }
-
   async covers(lat: number, lng: number): Promise<boolean> {
     if (!IgnGeoplatform.covers(lat, lng)) return false
     try {
@@ -54,5 +51,21 @@ export class IgnHistoricalImagery implements MapBackdrop, ImageryProvider {
   private tileUrl(tile: TileCoord): string {
     return `${IgnHistoricalImagery.WMTS}?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS.${this.period}` +
       `&STYLE=BDORTHOHISTORIQUE&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX=${tile.z}&TILEROW=${tile.y}&TILECOL=${tile.x}`
+  }
+}
+
+/** Its spans, as a source of maps. */
+export class IgnHistoricalMaps implements MapProvider {
+  constructor(private readonly fetchImpl?: typeof fetch) {
+  }
+
+  async at(lat: number, lng: number): Promise<MapBackdrop[]> {
+    const spans = IgnHistoricalImagery.PERIODS.map(period => new IgnHistoricalImagery(period, this.fetchImpl))
+    const covered = await Promise.all(spans.map(span => span.covers(lat, lng)))
+    return spans.filter((_, i) => covered[i])
+  }
+
+  kept({ source }: SnapshotBackdrop): ImageryProvider {
+    return new IgnHistoricalImagery(source.slice(IgnHistoricalImagery.ID.length + 1), this.fetchImpl)
   }
 }

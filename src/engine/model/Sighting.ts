@@ -1,3 +1,4 @@
+import type { ObserverMaps } from "./ObserverMaps.js"
 import type { Around } from "./Around.js"
 import type { Crops } from "./Crops.js"
 import { RecordingActors } from "../events/RecordingActors.js"
@@ -513,6 +514,9 @@ export class Sighting {
    * of 1965 under it are not. Absent hides none. Objects placed by hand (no origin) are never hidden by it.
    */
   placeMeshHides?: Record<string, string[]>
+
+  /** The maps and the pictures the witness's map is drawn on, beside those known here (see ObserverMaps). Absent is none. */
+  maps?: ObserverMaps
 
   /**
    * The data its scene would otherwise ask third parties for as it plays (the relief, the photograph of the ground, the roads…), kept in

@@ -80,6 +80,16 @@ export class PrivacyPage implements SitePage {
       }
     },
     {
+      name: "USGS Historical Topographic Maps (Esri)", host: "historical1.arcgis.com",
+      where: { en: "United States", fr: "États-Unis", es: "Estados Unidos", it: "Stati Uniti" },
+      why: {
+        en: "Old maps under the witness's map, for a place in the United States, in the editor or when you inspect a scene.",
+        fr: "Cartes anciennes sous la carte du témoin, pour un lieu des États-Unis, dans l'éditeur ou quand vous inspectez une scène.",
+        es: "Mapas antiguos bajo el mapa del testigo, para un lugar de Estados Unidos, en el editor o cuando inspecciona una escena.",
+        it: "Carte antiche sotto la mappa del testimone, per un luogo degli Stati Uniti, nell'editor o quando si ispeziona una scena."
+      }
+    },
+    {
       name: "EOX Sentinel-2 cloudless", host: "tiles.maps.eox.at",
       where: { en: "Austria", fr: "Autriche", es: "Austria", it: "Austria" },
       why: {
@@ -254,6 +264,8 @@ export class PrivacyPage implements SitePage {
     <p>If you choose Flightradar24 as the source of air traffic, you are asked for your own key in the same way, and it is kept the same way: never stored, in the page's memory until you reload it, and sent only to Flightradar24. What it answers stays in that memory too.</p>
     <p>A module you add is read from the address you gave, and one a recording names from the address the recording gives: that
       server sees the request (address, page, time), as any site does. A module with code runs only if you added it yourself. Its <strong>Check</strong> button, when you press it, asks that module's services with the place and date of the open recording.</p>
+    <p>A recording may also name maps of its own and pictures laid over the witness's map, by their address: when the map is opened, the server
+      at that address sees the request, which says which ground is shown.</p>
     <p>The site can also keep a copy of its pages on your device so that it works without a network.
       That copy is a cache of this site's own files and holds nothing about you.</p>
 
@@ -335,6 +347,8 @@ export class PrivacyPage implements SitePage {
     <p>Si vous choisissez Flightradar24 comme source du trafic aérien, votre propre clé vous est demandée de la même façon, et gardée de la même façon : jamais enregistrée, dans la mémoire de la page jusqu'à ce que vous la rechargiez, et envoyée seulement à Flightradar24. Ce qu'elle répond reste aussi dans cette mémoire.</p>
     <p>Un module que vous ajoutez est lu à l'adresse que vous avez donnée, et un module qu'un enregistrement nomme à l'adresse que l'enregistrement
       donne : ce serveur voit la requête (adresse, page, heure), comme tout site. Un module qui contient du code ne s'exécute que si vous l'avez ajouté vous-même. Son bouton <strong>Vérifier</strong>, quand vous l'actionnez, interroge les services de ce module avec le lieu et la date de l'enregistrement ouvert.</p>
+    <p>Un enregistrement peut aussi nommer ses propres cartes et des images posées sur la carte du témoin, par leur adresse : à l'ouverture de la
+      carte, le serveur de cette adresse voit la requête, qui dit quel terrain est affiché.</p>
     <p>Le site peut aussi garder une copie de ses pages sur votre appareil pour fonctionner sans réseau.
       Cette copie est un cache des fichiers du site et ne contient rien sur vous.</p>
 
@@ -418,6 +432,8 @@ export class PrivacyPage implements SitePage {
     <p>Si eliges Flightradar24 como fuente del tráfico aéreo, se te pide tu propia clave del mismo modo, y se conserva del mismo modo: nunca se guarda, permanece en la memoria de la página hasta que la recargas y solo se envía a Flightradar24. Lo que responde también se queda en esa memoria.</p>
     <p>Un módulo que añades se lee en la dirección que diste, y uno que cita una grabación en la dirección que da la grabación: ese
       servidor ve la petición (dirección, página, hora), como cualquier sitio. Un módulo con código solo se ejecuta si lo añadiste tú. Su botón <strong>Comprobar</strong>, cuando lo pulsas, consulta los servicios de ese módulo con el lugar y la fecha de la grabación abierta.</p>
+    <p>Una grabación también puede nombrar sus propios mapas e imágenes puestas sobre el mapa del testigo, por su dirección: al abrir el mapa, el
+      servidor de esa dirección ve la petición, que dice qué terreno se muestra.</p>
     <p>El sitio también puede guardar una copia de sus páginas en tu dispositivo para funcionar sin red.
       Esa copia es una caché de los archivos del propio sitio y no contiene nada sobre ti.</p>
 
@@ -499,6 +515,8 @@ export class PrivacyPage implements SitePage {
     <p>Se scegli Flightradar24 come fonte del traffico aereo, ti viene chiesta la tua chiave allo stesso modo, ed è conservata allo stesso modo: mai salvata, nella memoria della pagina finché non la ricarichi, e inviata solo a Flightradar24. Anche ciò che risponde resta in quella memoria.</p>
     <p>Un modulo che aggiungi viene letto all'indirizzo che hai dato, e uno che una registrazione cita all'indirizzo che la registrazione
       dà: quel server vede la richiesta (indirizzo, pagina, ora), come qualsiasi sito. Un modulo con codice viene eseguito solo se l'hai aggiunto tu. Il suo pulsante <strong>Verifica</strong>, quando lo premi, interroga i servizi di quel modulo con il luogo e la data della registrazione aperta.</p>
+    <p>Una registrazione può anche nominare mappe proprie e immagini poste sulla mappa del testimone, con il loro indirizzo: all'apertura della
+      mappa, il server di quell'indirizzo vede la richiesta, che dice quale terreno è mostrato.</p>
     <p>Il sito può anche conservare una copia delle sue pagine sul tuo dispositivo per funzionare senza rete.
       Quella copia è una cache dei file del sito stesso e non contiene nulla su di te.</p>
 

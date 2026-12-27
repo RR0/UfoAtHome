@@ -10,7 +10,7 @@ Every implementation UFO@home can be given a choice of lives here, one folder pe
 | `providers/narrative/` | `narrative` | `engine/narrative/NarrativeProvider.ts` |
 | `providers/light-pollution/` | `lightPollution` | `engine/atmosphere/LightPollutionProvider.ts` |
 | `providers/traffic/` | `aircraft`, `upperAir` | `engine/traffic/AircraftProvider.ts`, `UpperAirProvider.ts` |
-| `providers/terrain/` | `elevation`, `imagery`, `surroundings`, `placeMesh` (and the roads, railways, water and crops the surveys use) | `render3d/terrain/*Provider.ts` |
+| `providers/terrain/` | `elevation`, `imagery`, `maps`, `surroundings`, `placeMesh` (and the roads, railways, water and crops the surveys use) | `render3d/terrain/*Provider.ts`, `render/MapBackdrop.ts` (`MapProvider`) |
 | `assessors/` | `assessment` | `engine/assessment/Assessor.ts` |
 | `models/` | `decorModels` | `render3d/decor/DecorModelProvider.ts` |
 | `sky-events/<kind>/` | `skyEvents` | `sky-events/SkyEventKind.ts` |
@@ -69,6 +69,8 @@ A module published elsewhere is a manifest, `ufoathome-module.json` (see `Module
 (`contributes.imagery`) or relief (`contributes.elevation`, Terrarium PNG), models (`contributes.models`, entries of the same
 shape as `public/models/index.json`) and, for what needs code, a `script` whose default export returns more contributions.
 
+Tiles of maps go under `contributes.maps`, with a `period` (see "Maps under the witness's map").
+
 - `ModuleLoader` fetches and checks a manifest, and imports its script only when asked to.
 - `ModuleSession.shared` is the page's set of modules: those the person added (kept by `ModuleConfig` in localStorage,
   exported and imported as a file) and those a recording names (`SightingRecordingJson.modules`). A script runs only for a
@@ -79,6 +81,14 @@ shape as `public/models/index.json`) and, for what needs code, a `script` whose 
   comes from (`SightingEditorElement.nameModulesOfModels`, addresses written by `ModuleAddress`), never on mere opening.
 - In the editor: the **Modules** item of the Files group (`component/ModulesPanelElement.ts`). On the site:
   `/docs/modules/` (`site/content/DocsModulesPage.ts`).
+
+## Maps under the witness's map
+
+What the witness's map is drawn on is today's photograph (`defaultImageryProvider`) unless another map is chosen. The others come from the
+providers of the `maps` point (`providers/terrain/mapSources.ts`): the IGN's old photographs, the USGS's old maps, and those of the modules. A
+`MapProvider` says which maps it has of a place (`at`) and reads again one a recording keeps (`kept`), whose id starts with that of the
+provider's entry. The maps a recording describes itself (`maps.sources`, see `engine/model/ObserverMaps.ts`) are given by the same interface
+(`StatedMaps`), without being registered: they are that recording's own. `MapBackdrops` is what the editor, the player and the snapshots ask.
 
 ## Case templates
 

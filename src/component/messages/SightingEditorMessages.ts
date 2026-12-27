@@ -5,6 +5,7 @@ import type { WitnessErrorMessages } from "./WitnessErrorMessages.js"
 import type { EventsMessages } from "./EventsMessages.js"
 import type { AroundMessages } from "./AroundMessages.js"
 import type { CropsMessages } from "./CropsMessages.js"
+import type { MapsMessages } from "./MapsMessages.js"
 import type { TimelineTracksMessages } from "../TimelineTracks.js"
 import type { SectionFoldMessages } from "../SectionFolds.js"
 import type { InputFileMessages } from "../InputFileElement.js"
@@ -463,6 +464,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   around: AroundMessages
   /** The words of the state of the fields (see CropsPanel). */
   crops: CropsMessages
+  /** The maps and images the recording brings to the witness's map (see MapsPanel). */
+  maps: MapsMessages
   /** The button that lays the tracks out under the scene, and folds them back. */
   expandTracks: string
   /** The grip under the scene: what dragging it does. */

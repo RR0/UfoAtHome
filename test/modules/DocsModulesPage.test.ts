@@ -19,7 +19,7 @@ describe("the excerpts of the guide to modules", () => {
   it("states manifests that are read as such", () => {
     expect(ModuleManifest.check(JSON.parse(DocsModulesPage.WEATHER_MANIFEST), context.manifestUrl).script).toBe("module.js")
     const noCode = ModuleManifest.check(JSON.parse(DocsModulesPage.NO_CODE_MANIFEST), context.manifestUrl)
-    expect(Object.keys(ModuleManifest.contributions(noCode, context.manifestUrl)).sort()).toEqual(["decorModels", "elevation", "imagery"])
+    expect(Object.keys(ModuleManifest.contributions(noCode, context.manifestUrl)).sort()).toEqual(["decorModels", "elevation", "imagery", "maps"])
   })
 
   it("translates a weather service's answers into what a recording holds, one sample per point", async () => {
@@ -97,7 +97,7 @@ describe("the excerpts of the guide to modules", () => {
   it("lists every extension point, each with an interface that exists", () => {
     const points: Record<ExtensionPointId, true> = {
       weather: true, place: true, timeZone: true, narrative: true, assessment: true, lightPollution: true, aircraft: true, upperAir: true,
-      elevation: true, imagery: true, surroundings: true, placeMesh: true, decorModels: true, skyEvents: true, interpretations: true, perception: true,
+      elevation: true, imagery: true, maps: true, surroundings: true, placeMesh: true, decorModels: true, skyEvents: true, interpretations: true, perception: true,
       transcription: true, reentryTypes: true, orientation: true, sealed: true
     }
     expect(DocsModulesPage.POINTS.map(row => row.point).sort()).toEqual(Object.keys(points).sort())

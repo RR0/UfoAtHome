@@ -68,7 +68,7 @@ export const modulesPanelMessages_en: ModulesPanelMessages = {
   },
   points: {
     weather: "weather", place: "places", timeZone: "time zones", narrative: "drafting", assessment: "assessments",
-    lightPollution: "light pollution", aircraft: "air traffic", upperAir: "air aloft", elevation: "relief", imagery: "imagery",
+    lightPollution: "light pollution", aircraft: "air traffic", upperAir: "air aloft", elevation: "relief", imagery: "imagery", maps: "maps",
     surroundings: "surroundings", perception: "perception", interpretations: "interpretations", skyEvents: "sky events", decorModels: "3D models"
   }
 }

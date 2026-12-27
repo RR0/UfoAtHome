@@ -199,6 +199,17 @@ export default { title: "Ball lightning", name: "Ball lightning" }`
         "tiles": "relief/{z}/{x}/{y}.png"
       }
     ],
+    "maps": [
+      {
+        "id": "acme-1920",
+        "name": "ACME plan",
+        "period": "1920",
+        "credit": "© ACME",
+        "creditUrl": "https://acme.example/licence",
+        "tiles": "plan-1920/{z}/{x}/{y}.png",
+        "maxZoom": 17
+      }
+    ],
     "models": [
       {
         "id": "acme-weather-balloon",
@@ -235,6 +246,7 @@ export default { title: "Ball lightning", name: "Ball lightning" }`
     { point: "upperAir", interfacePath: "src/engine/traffic/UpperAirProvider.ts", what: { en: "The profile of the air aloft, for contrails", fr: "Le profil de l'air en altitude, pour les traînées", es: "El perfil del aire en altura, para las estelas", it: "Il profilo dell'aria in quota, per le scie" } },
     { point: "elevation", interfacePath: "src/render3d/terrain/ElevationProvider.ts", what: { en: "The relief of the ground", fr: "Le relief du sol", es: "El relieve del suelo", it: "Il rilievo del suolo" } },
     { point: "imagery", interfacePath: "src/render3d/terrain/ImageryProvider.ts", what: { en: "The aerial imagery over the relief", fr: "L'imagerie aérienne posée sur le relief", es: "Las imágenes aéreas sobre el relieve", it: "Le immagini aeree sul rilievo" } },
+    { point: "maps", interfacePath: "src/render/MapBackdrop.ts", what: { en: "What the witness's map can be drawn on: old maps, photographs of other times", fr: "Ce sur quoi la carte du témoin peut être dessinée : cartes anciennes, photographies d'autres époques", es: "Aquello sobre lo que puede dibujarse el mapa del testigo: mapas antiguos, fotografías de otras épocas", it: "Ciò su cui può essere disegnata la mappa del testimone: carte antiche, fotografie di altre epoche" } },
     { point: "surroundings", interfacePath: "src/render3d/terrain/SurroundingsProvider.ts", what: { en: "The trees, buildings and lines round a place", fr: "Les arbres, bâtiments et lignes autour d'un lieu", es: "Los árboles, edificios y líneas alrededor de un lugar", it: "Gli alberi, gli edifici e le linee intorno a un luogo" } },
     { point: "placeMesh", interfacePath: "src/render3d/terrain/PlaceMeshProvider.ts", what: { en: "A mesh of the place streamed instead of its relief and imagery", fr: "Un maillage du lieu chargé au fil du regard à la place du relief et de l'imagerie", es: "Una malla del lugar cargada a medida que se mira, en lugar del relieve y las imágenes", it: "Una mesh del luogo caricata man mano che si guarda, al posto del rilievo e delle immagini" } },
     { point: "decorModels", interfacePath: "src/render3d/decor/DecorModelProvider.ts", what: { en: "A catalogue of 3D models", fr: "Un catalogue de modèles 3D", es: "Un catálogo de modelos 3D", it: "Un catalogo di modelli 3D" } },
@@ -397,11 +409,12 @@ ${DocsModulesPage.POINTS.map(row => `        <tr><td><code>${row.point}</code></
         "<code>inSky</code> on the simulation: drawn on the sky's shell round the eye, like the stars, rather than in the scene's metres."
       ],
       reading: "All of it is in <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/sky-events/SkyEventKind.ts\"><code>SkyEventKind.ts</code></a>, and the beams, launches and fireballs of UFO@home are written this way: <a href=\"https://github.com/RR0/UfoAtHome/tree/master/src/modules/sky-events/beams\"><code>sky-events/beams</code></a> makes a good model. If what you are drawing is not a fact but what somebody claims the witness saw (sky lanterns let go from a garden, flares dropped by an aircraft), it is rather a reading: see <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/interpretations/InterpretationKind.ts\"><code>InterpretationKind.ts</code></a>, stated under <code>interpretation.&lt;key&gt;</code>, whose <code>compute()</code> loads, the first time one is shown, the code that computes the bodies to show from a few parameters.",
-      noCodeHeading: "Without code: imagery, relief, 3D models",
+      noCodeHeading: "Without code: imagery, relief, maps, 3D models",
       noCode: "Tiles and models need nothing more than the manifest, under <code>contributes</code>. Its addresses can be relative to the manifest's own. The manifest below knows its format: put the caret inside an object and press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> on a Mac) to list every key that could go there, with what each means.",
       noCodeFields: [
         "<code>imagery</code>: tiles of ordinary images. The address holds <code>{z}</code>, <code>{x}</code> and <code>{y}</code>, in the order the service has them.",
         "<code>elevation</code>: tiles of relief as Terrarium PNG (height = R × 256 + G + B / 256 − 32768 m).",
+        "<code>maps</code>: tiles of an old map or of a photograph of another time, offered under the witness's map with their <code>period</code>. The address may also hold <code>{-y}</code> (rows counted from the south) or <code>{bbox-epsg-3857}</code> (a WMS service). A recording that shows one says where it comes from, so its readers see it without the module. A map given by a script instead is seen only by those who have the module.",
         "<code>models</code>: glTF or GLB files, each with its type (<code>vehicle</code>, <code>aircraft</code>, <code>building</code>, <code>entity</code>…), its size and its credit.",
         "An <code>id</code> that UFO@home or another module already gives at the same place is refused, for the whole module: give yours a prefix of your own."
       ],
@@ -490,11 +503,12 @@ ${DocsModulesPage.POINTS.map(row => `        <tr><td><code>${row.point}</code></
         "<code>inSky</code> sur la simulation : dessiné sur la sphère du ciel autour de l'œil, comme les étoiles, plutôt que dans les mètres de la scène."
       ],
       reading: "Tout est dans <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/sky-events/SkyEventKind.ts\"><code>SkyEventKind.ts</code></a>, et les faisceaux, les lancements et les bolides d'UFO@home sont écrits ainsi : <a href=\"https://github.com/RR0/UfoAtHome/tree/master/src/modules/sky-events/beams\"><code>sky-events/beams</code></a> fait un bon modèle. Si ce que vous dessinez n'est pas un fait mais ce que quelqu'un affirme que le témoin a vu (des lanternes célestes lâchées d'un jardin, des leurres largués par un avion), c'est plutôt une lecture : voir <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/interpretations/InterpretationKind.ts\"><code>InterpretationKind.ts</code></a>. Elle s'énonce sous <code>interpretation.&lt;clé&gt;</code>, et sa méthode <code>compute()</code> charge, la première fois qu'il en faut un, le code qui calcule d'après quelques paramètres les corps à montrer.",
-      noCodeHeading: "Sans code : imagerie, relief, modèles 3D",
+      noCodeHeading: "Sans code : imagerie, relief, cartes, modèles 3D",
       noCode: "Les tuiles et les modèles ne demandent rien de plus que le manifeste, sous <code>contributes</code>. Les adresses qu'il contient peuvent être relatives à la sienne. L'extrait ci-dessous connaît le format du manifeste : placez le curseur dans un objet et faites <kbd>Ctrl</kbd>+<kbd>Espace</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> sur Mac) pour lister toutes les clés qui pourraient y figurer, avec ce que chacune veut dire.",
       noCodeFields: [
         "<code>imagery</code> : des tuiles d'images ordinaires. L'adresse contient <code>{z}</code>, <code>{x}</code> et <code>{y}</code>, dans l'ordre que le service leur donne.",
         "<code>elevation</code> : des tuiles de relief en PNG Terrarium (hauteur = R × 256 + G + B / 256 − 32768 m).",
+        "<code>maps</code> : des tuiles d'une carte ancienne ou d'une photographie d'une autre époque, proposées sous la carte du témoin avec leur <code>period</code>. L'adresse peut aussi contenir <code>{-y}</code> (lignes comptées depuis le sud) ou <code>{bbox-epsg-3857}</code> (service WMS). Un enregistrement qui en montre une dit d'où elle vient : ses lecteurs la voient sans le module. Une carte donnée par un script n'est vue, elle, que de ceux qui ont le module.",
         "<code>models</code> : des fichiers glTF ou GLB, chacun avec son type (<code>vehicle</code>, <code>aircraft</code>, <code>building</code>, <code>entity</code>…), sa taille et son crédit.",
         "Si un <code>id</code> est déjà utilisé au même endroit par UFO@home ou par un autre module, c'est tout le module qui est refusé : donnez à vos ids un préfixe à vous."
       ],
@@ -583,11 +597,12 @@ ${DocsModulesPage.POINTS.map(row => `        <tr><td><code>${row.point}</code></
         "<code>inSky</code> en la simulación: dibujado en la esfera del cielo alrededor del ojo, como las estrellas, en lugar de en los metros de la escena."
       ],
       reading: "Todo está en <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/sky-events/SkyEventKind.ts\"><code>SkyEventKind.ts</code></a>, y los haces, los lanzamientos y los bólidos de UFO@home están escritos así: <a href=\"https://github.com/RR0/UfoAtHome/tree/master/src/modules/sky-events/beams\"><code>sky-events/beams</code></a> es un buen modelo. Si lo que dibuja no es un hecho sino lo que alguien afirma que vio el testigo (farolillos soltados desde un jardín, señuelos lanzados por un avión), es más bien una interpretación: vea <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/interpretations/InterpretationKind.ts\"><code>InterpretationKind.ts</code></a>, declarada en <code>interpretation.&lt;clave&gt;</code>, cuyo <code>compute()</code> carga, la primera vez que se muestra una, el código que calcula los cuerpos que mostrar a partir de unos pocos parámetros.",
-      noCodeHeading: "Sin código: imágenes, relieve, modelos 3D",
+      noCodeHeading: "Sin código: imágenes, relieve, mapas, modelos 3D",
       noCode: "Las teselas y los modelos no piden más que el manifiesto, en <code>contributes</code>. Sus direcciones pueden ser relativas a la suya. El manifiesto de abajo conoce su formato: ponga el cursor dentro de un objeto y pulse <kbd>Ctrl</kbd>+<kbd>Espacio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> en Mac) para listar todas las claves que podrían ir ahí, con lo que significa cada una.",
       noCodeFields: [
         "<code>imagery</code>: teselas de imágenes corrientes. La dirección contiene <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, en el orden que el servicio les da.",
         "<code>elevation</code>: teselas de relieve en PNG Terrarium (altura = R × 256 + G + B / 256 − 32768 m).",
+        "<code>maps</code>: teselas de un mapa antiguo o de una fotografía de otra época, ofrecidas bajo el mapa del testigo con su <code>period</code>. La dirección también puede contener <code>{-y}</code> (filas contadas desde el sur) o <code>{bbox-epsg-3857}</code> (servicio WMS). Una grabación que muestra uno dice de dónde viene: sus lectores lo ven sin el módulo. Un mapa dado por un script solo lo ven quienes tienen el módulo.",
         "<code>models</code>: archivos glTF o GLB, cada uno con su tipo (<code>vehicle</code>, <code>aircraft</code>, <code>building</code>, <code>entity</code>…), su tamaño y su crédito.",
         "Un <code>id</code> que UFO@home u otro módulo ya da en el mismo lugar se rechaza, para todo el módulo: dé a los suyos un prefijo propio."
       ],
@@ -676,11 +691,12 @@ ${DocsModulesPage.POINTS.map(row => `        <tr><td><code>${row.point}</code></
         "<code>inSky</code> sulla simulazione: disegnato sulla sfera del cielo intorno all'occhio, come le stelle, invece che nei metri della scena."
       ],
       reading: "Tutto è in <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/sky-events/SkyEventKind.ts\"><code>SkyEventKind.ts</code></a>, e i fasci, i lanci e i bolidi di UFO@home sono scritti così: <a href=\"https://github.com/RR0/UfoAtHome/tree/master/src/modules/sky-events/beams\"><code>sky-events/beams</code></a> è un buon modello. Se ciò che disegni non è un fatto ma ciò che qualcuno afferma che il testimone abbia visto (lanterne volanti lasciate da un giardino, esche sganciate da un aereo), è piuttosto un'interpretazione: vedi <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/modules/interpretations/InterpretationKind.ts\"><code>InterpretationKind.ts</code></a>, dichiarata sotto <code>interpretation.&lt;chiave&gt;</code>, il cui <code>compute()</code> carica, la prima volta che ne serve una, il codice che calcola i corpi da mostrare da pochi parametri.",
-      noCodeHeading: "Senza codice: immagini, rilievo, modelli 3D",
+      noCodeHeading: "Senza codice: immagini, rilievo, mappe, modelli 3D",
       noCode: "I tasselli e i modelli non chiedono altro che il manifesto, sotto <code>contributes</code>. I suoi indirizzi possono essere relativi al suo. Il manifesto qui sotto conosce il suo formato: metti il cursore dentro un oggetto e premi <kbd>Ctrl</kbd>+<kbd>Spazio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> su Mac) per elencare tutte le chiavi che potrebbero andarci, con ciò che significa ciascuna.",
       noCodeFields: [
         "<code>imagery</code>: tasselli di immagini comuni. L'indirizzo contiene <code>{z}</code>, <code>{x}</code> e <code>{y}</code>, nell'ordine che il servizio dà loro.",
         "<code>elevation</code>: tasselli di rilievo in PNG Terrarium (altezza = R × 256 + G + B / 256 − 32768 m).",
+        "<code>maps</code>: tasselli di una carta antica o di una fotografia di un'altra epoca, offerti sotto la mappa del testimone con il loro <code>period</code>. L'indirizzo può contenere anche <code>{-y}</code> (righe contate da sud) o <code>{bbox-epsg-3857}</code> (servizio WMS). Una registrazione che ne mostra una dice da dove viene: i suoi lettori la vedono senza il modulo. Una mappa data da uno script è vista solo da chi ha il modulo.",
         "<code>models</code>: file glTF o GLB, ognuno con il suo tipo (<code>vehicle</code>, <code>aircraft</code>, <code>building</code>, <code>entity</code>…), la sua misura e il suo credito.",
         "Un <code>id</code> che UFO@home o un altro modulo dà già nello stesso punto è rifiutato, per tutto il modulo: dai ai tuoi un prefisso tuo."
       ],

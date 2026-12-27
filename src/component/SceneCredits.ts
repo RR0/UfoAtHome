@@ -45,7 +45,12 @@ export class SceneCredits {
     // carries those words: the ground patch and the map are normally drawn from the same provider,
     // and a credits list that says one thing twice reads as a bug rather than as diligence.
     const mapCredit = scene.ufoElement.observerMapCredit
-    if (mapCredit && !terrainAttribution?.includes(mapCredit)) add(SceneCredits.text(mapCredit))
+    if (mapCredit && !terrainAttribution?.includes(mapCredit)) {
+      const url = scene.ufoElement.sighting.maps?.sources?.find(source => source.credit === mapCredit)?.creditUrl
+      const item = document.createElement("li")
+      item.append(url ? SceneCredits.link(url, mapCredit) : mapCredit)
+      add(item)
+    }
     // Every 3D model currently standing in the decor, each named with its author and licence — the
     // condition on which they are shown at all (see DecorModelRef.credit, and DataSource's own doc
     // comment on why a credit that isn't displayed isn't a licence).
@@ -63,6 +68,13 @@ export class SceneCredits {
       const item = document.createElement("li")
       if (reference.creditUrl) item.appendChild(SceneCredits.link(reference.creditUrl, reference.credit))
       else item.textContent = reference.credit
+      add(item)
+    }
+    // The pictures laid over the witness's map, on the terms they were given on.
+    for (const image of scene.ufoElement.sighting.maps?.images ?? []) {
+      if (!image.credit) continue
+      const item = document.createElement("li")
+      item.append(image.creditUrl ? SceneCredits.link(image.creditUrl, image.credit) : image.credit)
       add(item)
     }
     // Whose each investigator's line is, once each: a trace nobody can trace back to somebody is an

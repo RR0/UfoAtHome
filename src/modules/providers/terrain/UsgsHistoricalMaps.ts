@@ -1,6 +1,7 @@
 import type { GeoBounds } from "../../../render3d/terrain/GeoBounds.js"
 import type { ImageryProvider, ImageryTexture } from "../../../render3d/terrain/ImageryProvider.js"
-import type { MapBackdrop, MapBackdropSource } from "../../../render/MapBackdrop.js"
+import type { SnapshotBackdrop } from "../../../engine/model/Snapshots.js"
+import type { MapBackdrop, MapProvider } from "../../../render/MapBackdrop.js"
 
 /** What the catalogue says of a sheet: the year it was surveyed in, and the one its content was last brought up to. */
 interface SheetAttributes {
@@ -63,7 +64,7 @@ export class UsgsSheet implements MapBackdrop, ImageryProvider {
  * hosts of the survey's collection. What has no aerial photograph of its day in the United States may have a sheet, which names and draws the
  * roads, the tracks and the houses there were.
  */
-export class UsgsHistoricalMaps implements MapBackdropSource {
+export class UsgsHistoricalMaps implements MapProvider {
   static readonly SERVICE = "https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topographic_Maps/ImageServer"
   /** The coarsest sheets offered: past it, a road is wider than the field beside it on a map of a few hundred metres. */
   private static readonly COARSEST_SCALE = 62500
@@ -97,6 +98,10 @@ export class UsgsHistoricalMaps implements MapBackdropSource {
     } catch {
       return []
     }
+  }
+
+  kept({ source, period }: SnapshotBackdrop): ImageryProvider {
+    return new UsgsSheet(Number(source.slice(UsgsSheet.ID.length + 1)), period, this.fetchImpl)
   }
 
   /** The sheets, the latest first and the finest first within a year; of one printed several times unchanged, its first printing. */

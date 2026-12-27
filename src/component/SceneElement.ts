@@ -1533,6 +1533,7 @@ export class SceneElement extends HTMLElement {
     // The phenomena stand in the scene below, not on the overlay — see UfoElement.paintsShapes.
     this.ufoElement.paintsShapes = false
     this.ufoElement.observerMapSnapshotSource = snapshots => this.snapshotMapOf(snapshots)
+    this.ufoElement.addressOf = src => this.sceneRenderer.documentRelative(src)
     // Attributes set before this element upgraded are already on it — attributeChangedCallback has
     // not fired for them, since the nested player did not exist yet.
     this.forwardPlayerAttributes()

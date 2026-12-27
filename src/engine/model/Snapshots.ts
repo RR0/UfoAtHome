@@ -1,5 +1,6 @@
 import type { DecorObject } from "./Decor.js"
 import { DecorEdits } from "./DecorEdits.js"
+import type { ObserverMapSource } from "./ObserverMaps.js"
 
 /** North-up, centred on lat/lng. Each pair of hex digits is one percentage.
  * A historical woodland polygon is binary (100 means mapped, not crown density). */
@@ -36,6 +37,8 @@ export interface SnapshotBackdrop {
   source: string
   /** The years it dates from, as the map writes them ("USGS 1959, 1:24000"). */
   period: string
+  /** For one the recording itself describes (`maps.sources`), what it said of it when it was kept: what the annex holds is read by it. */
+  stated?: ObserverMapSource
 }
 
 /** One group's snapshot: where its annex is, and when and from whom it was taken. Or a group asked of its source at every play, of which no snapshot is taken. */

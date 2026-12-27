@@ -30,6 +30,9 @@ import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
 import type { TimelineSpan, TimelineTrack } from "./TimelineTracks.js"
 import { AroundPanel } from "./AroundPanel.js"
 import { CropsPanel } from "./CropsPanel.js"
+import { MapsPanel } from "./MapsPanel.js"
+import type { ObserverMapImage } from "../engine/model/ObserverMaps.js"
+import { StatedMaps } from "../modules/providers/terrain/StatedMap.js"
 import type { ValuePanelHost } from "./ValueBasis.js"
 import { EventsPanel } from "./EventsPanel.js"
 import { RecordingEvents } from "../engine/events/RecordingEvents.js"
@@ -612,6 +615,8 @@ export class SightingEditorElement extends HTMLElement {
   private readonly aroundPanel: AroundPanel
   /** What state the fields were in (see CropsPanel). */
   private readonly cropsPanel: CropsPanel
+  /** The maps and images the recording brings to the witness's map (see MapsPanel). */
+  private readonly mapsPanel: MapsPanel
   private readonly phenomenonEventsPanel: EventsPanel
   private readonly bodiesEventsPanel: EventsPanel
   /** The Files group's picker: the recording, then each annex (see refreshFileItems). */
@@ -1490,7 +1495,9 @@ export class SightingEditorElement extends HTMLElement {
     this.sceneElement.editing = true
     this.ufoElement = this.sceneElement.ufoElement
     this.ufoElement.observerMapBackdrops = MapBackdrops.all()
-    this.ufoElement.addEventListener("mapbackdropchange", event => void this.snapshotsPanel.chooseMapBackdrop((event as CustomEvent<MapBackdrop | undefined>).detail))
+    this.ufoElement.addEventListener("mapbackdropchange", event => void this.chooseMapBackdrop((event as CustomEvent<MapBackdrop | undefined>).detail))
+    this.ufoElement.addEventListener("mappictureplace", event => this.mapsPanel.placed((event as CustomEvent<ObserverMapImage>).detail))
+    this.ufoElement.addEventListener("mappicturesettled", () => this.mapsPanel.showImageStatus())
     // What is drawn here is stored in the instrument's own frame: never widened to the screen (see UfoElement.fillsScreen).
     this.ufoElement.fillsScreen = false
     // A shape is lined up on the scene under the pointer: the scene holds still — see Stance.
@@ -1935,6 +1942,22 @@ export class SightingEditorElement extends HTMLElement {
     }
     this.aroundPanel = new AroundPanel(this.shadow.getElementById("around-section")!, valuesHost)
     this.cropsPanel = new CropsPanel(this.shadow.getElementById("crops-section")!, valuesHost)
+    this.mapsPanel = new MapsPanel(this.shadow.getElementById("map-sources-section")!, this.shadow.getElementById("map-images-section")!, {
+      ...valuesHost,
+      read: text => this.said.read(text) ?? "",
+      write: (previous, text) => this.said.write(previous, text, this.writingLanguage),
+      ground: () => this.ufoElement.observerMapGround,
+      place: id => { this.ufoElement.placedMapPicture = id },
+      choose: source => this.chooseMapBackdrop(source && new StatedMaps([source]).of(source.id)),
+      problem: src => {
+        const failure = this.ufoElement.mapPictureFailure(src)
+        return failure && this.pictureFailureText(failure)
+      },
+      embedded: src => {
+        return src.startsWith("data:") && src.length > REFERENCE_INLINE_WARNING_BYTES
+          ? this.messages.referenceEmbedded.replace("{kb}", String(Math.round(src.length * 3 / 4 / 1024))) : undefined
+      }
+    })
     // How often a keyframe is taken is the recording's (see Sighting.sampleMs): what the events give is worked out again at that pace.
     this.samplingRateInput.addEventListener("change", () => {
       const ms = Number(this.samplingRateInput.value)
@@ -2801,6 +2824,7 @@ export class SightingEditorElement extends HTMLElement {
       this.followWeatherRecord()
       this.fillWeatherProvider()
     }
+    if (point === "maps") this.ufoElement.observerMapBackdrops = MapBackdrops.all()
     if (point === "surroundings" && this.surveyIds) void this.fillScenerySources()
     // A catalogue that came or went changes what the model ids of the recording are drawn with.
     if (point === "decorModels") this.sceneElement.setDecorModelProvider(this.decorModelProvider)
@@ -2885,6 +2909,7 @@ export class SightingEditorElement extends HTMLElement {
     this.bodiesEventsPanel.render()
     this.aroundPanel.render()
     this.cropsPanel.render()
+    this.mapsPanel.render()
     // Resets to the first source actually present in the loaded data, not the hardcoded
     // default — a loaded recording using different source ids would otherwise have the next
     // appearance edit silently create a disconnected new "ufo-1" source instead of editing
@@ -5797,6 +5822,27 @@ export class SightingEditorElement extends HTMLElement {
       return
     }
     this.referenceStatus.textContent = ""
+  }
+
+  /**
+   * Has the witness's map open on `backdrop` from now on, today's photograph when undefined: the recording says which of its own maps it is,
+   * and keeps what the map shows of it. False when its service did not answer.
+   */
+  private async chooseMapBackdrop(backdrop: MapBackdrop | undefined): Promise<boolean> {
+    const sighting = this.ufoElement.sighting
+    // A map of a module is described too, but by its module: only the recording's own are named there.
+    const shown = backdrop?.id.startsWith(`${StatedMaps.RECORDING}:`) ? backdrop.stated?.id : undefined
+    if (sighting.maps && sighting.maps.shown !== shown) {
+      this.armHistory()
+      sighting.maps = { ...sighting.maps, shown }
+      this.touch()
+      this.ufoElement.refresh()
+      this.scheduleHistoryRecord()
+      this.scheduleFileSync()
+    }
+    const kept = await this.snapshotsPanel.chooseMapBackdrop(backdrop)
+    this.mapsPanel.renderSource(kept)
+    return kept
   }
 
   /** Why a picture could not be read, in the reader's language, with what to do about it. */
@@ -14014,6 +14060,7 @@ export class SightingEditorElement extends HTMLElement {
       howField: messages.events.howField, rationaleField: messages.events.rationaleField }
     this.aroundPanel.localize(messages.around, basisWords)
     this.cropsPanel.localize(messages.crops, basisWords)
+    this.mapsPanel.localize(messages.maps, messages)
     this.shadow.getElementById("observer-identity-hint")!.textContent = messages.identityHint
     this.shadow.getElementById("identity-ask-initials")!.textContent = messages.identityInitials
     this.shadow.getElementById("identity-ask-keep")!.textContent = messages.identityKeep
