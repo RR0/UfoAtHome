@@ -147,6 +147,13 @@ describe("RoadSystem", () => {
     expect(opacityOf(meshes(system)[0])).toBe(RoadSystem.CONTEMPORARY_OPACITY)
   })
 
+  it("lays a stated road from the observer's place, wherever that is on the patch", () => {
+    const system = new RoadSystem()
+    system.setStated([{ id: "plan", surface: "dirt", widthM: 4, path: [{ eastM: 0, northM: 0 }, { eastM: 100, northM: 0 }] }], () => 0, { x: 300, z: -130 })
+    expect(system.surfaceAt(350, -130)).toBe("dirt")
+    expect(system.surfaceAt(50, 0)).toBeUndefined()
+  })
+
   it("keeps a stated road when no survey answers — it depends on nobody", () => {
     const system = new RoadSystem()
     system.setStated([{ id: "plan", surface: "gravel", widthM: 4, path: [{ eastM: 0, northM: 0 }, { eastM: 100, northM: 0 }] }], () => 0)

@@ -2911,7 +2911,11 @@ export class SceneRenderer {
     if (!patch) return
     this.roadSystem.group.position.copy(patch.position)
     this.roadSystem.setGroundSpacing(this.patchSpacingM(patch), NearRelief.of(patch))
-    this.roadSystem.setStated(this.statedRoads, (x, z) => this.groundYOfPatch(patch, x, z))
+    // Stated from the observer's place at t=0, drawn on a patch whose centre may be elsewhere: the relief kept with a recording is centred on
+    // the whole drive, and a road laid from that centre lay hundreds of metres beside the car that follows it.
+    const from = this.decorReferencePose, to = this.terrainMeshOrigin
+    const start = from?.lat !== undefined && from.lng !== undefined && to ? geoToLocalMeters(from.lat, from.lng, to.lat, to.lng) : { x: 0, z: 0 }
+    this.roadSystem.setStated(this.statedRoads, (x, z) => this.groundYOfPatch(patch, x, z), start)
   }
 
   /**
@@ -4078,8 +4082,11 @@ export class SceneRenderer {
    * (straight out through the chosen window); the track's own heading and pitch turn it, and a reader
    * looking round turns it further, as outdoors (see lookFrom). */
   updateDecorAnchoring(referencePose: ObserverPose | undefined, currentPose: ObserverPose | undefined, t = 0): void {
+    const restated = !!this.statedRoads?.length
+      && (referencePose?.lat !== this.decorReferencePose?.lat || referencePose?.lng !== this.decorReferencePose?.lng)
     this.decorReferencePose = referencePose
     this.decorCurrentPose = currentPose
+    if (restated) this.drapeStatedRoads()
     this.decorTime = t
     const offset =
       referencePose?.lat !== undefined && referencePose.lng !== undefined && currentPose?.lat !== undefined && currentPose?.lng !== undefined

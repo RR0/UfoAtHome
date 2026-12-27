@@ -1,4 +1,5 @@
 import { SnapshotRoadProvider } from "../../src/render3d/terrain/snapshot/VectorAnnex.js"
+import { Vector3 } from "three"
 import { describe, expect, it, vi } from "vitest"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
@@ -125,4 +126,20 @@ it("mixes impact surfaces around the moving witness and lets cover intercept the
   r.decorObjects = [{ kind: "vehicle", observerSide: "front" }]
   r.setRecordingTime(0)
   expect(r.impactSurface().rebound).toBeCloseTo((2 + .87) / 3)
+})
+
+it("draws a stated road under the observer who follows it, on a patch centred elsewhere", () => {
+  const r = renderer(survey())
+  r.terrainMesh = { position: new Vector3() }
+  r.patchSpacingM = () => 5
+  r.groundYOfPatch = () => 0
+  // The relief of a whole drive, centred a hundredth of a degree north of where it starts.
+  r.terrainMeshOrigin = { lat: LUBBOCK.lat + 0.01, lng: LUBBOCK.lng }
+  r.decorReferencePose = LUBBOCK
+  const laid = vi.spyOn(r.roadSystem, "setStated")
+  r.statedRoads = [{ id: "lane", surface: "dirt", widthM: 4, path: [{ eastM: 0, northM: 0 }, { eastM: 50, northM: 0 }] }]
+  r.drapeStatedRoads()
+  const start = laid.mock.calls[0][2] as { x: number, z: number }
+  expect(start.x).toBeCloseTo(0, 3)
+  expect(start.z).toBeCloseTo(1113, -1)
 })

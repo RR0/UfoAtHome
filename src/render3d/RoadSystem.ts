@@ -446,12 +446,14 @@ export class RoadSystem {
    * Drawn whole rather than faint, and that is the whole point of telling them apart: this is the
    * ground the observer was on, measured by the people who went there, not a survey taken sixty
    * years later.
+   *
+   * @param start Where the observer's place at t=0 is on the patch the roads are laid on, metres from its centre.
    */
-  setStated(roads: StatedRoad[], groundYAt: GroundYAt): void {
+  setStated(roads: StatedRoad[], groundYAt: GroundYAt, start: { x: number, z: number } = { x: 0, z: 0 }): void {
     this.surfaceVersion++
     RoadSystem.empty(this.stated)
     const bySurface = new Map<RoadSurface, RibbonBatch>()
-    const paths = roads.map(road => road.path.map(point => ({ x: point.eastM, z: -point.northM })))
+    const paths = roads.map(road => road.path.map(point => ({ x: start.x + point.eastM, z: start.z - point.northM })))
     this.statedGrid = roads.length ? new SegmentGrid(roads, paths) : undefined
     for (const [index, road] of roads.entries()) {
       const batch = bySurface.get(road.surface) ?? { positions: [], indices: [] }
