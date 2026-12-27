@@ -1116,7 +1116,31 @@ export class CaseEditorElement extends HTMLElement {
     // A case opens on itself, its events listed; on one of them only when it is asked for by name.
     this.listShown = absolute === undefined
     await this.showTrack(start)
+    void this.readAccounts(session)
   }
+
+  /**
+   * Reads the observations of the case not read yet, once the first is on show: the witness's own reading is in the file of the observation
+   * (see CaseSession.separateWitnessReading), and was missing from the list until that observation was opened. One after the other, each
+   * listed as it comes. One that cannot be read says so when it is opened.
+   */
+  private async readAccounts(session: CaseSession): Promise<void> {
+    for (const track of session.tracks.filter(({ kind, recording }) => kind === "observer" && !recording)) {
+      if (this.session !== session) return
+      if (track.recording) continue
+      const listed = session.tracks.length
+      try {
+        await this.loadTrack(track)
+      } catch {
+        continue
+      }
+      this.readAhead.add(track)
+      if (this.session === session && session.tracks.length !== listed) this.refreshOverview()
+    }
+  }
+
+  /** The observations read for the list and not opened yet: opening one is still the first time the editor holds it (see showTrack). */
+  private readonly readAhead = new WeakSet<CaseTrack>()
 
   private closeCase(): void {
     if (!this.session) return
@@ -1221,7 +1245,8 @@ export class CaseEditorElement extends HTMLElement {
     // Behind the loader until it is whole, as the player shows a recording (see SightingEditorElement.holdForNewScene).
     this.editor.holdForNewScene()
     try {
-      const fresh = !track.recording
+      const ahead = this.readAhead.delete(track) && !session.changed(track)
+      const fresh = !track.recording || ahead
       await this.loadTrack(track)
       // A reading's `explains` are the shapes of the account it reads: that one is loaded too.
       let account = session.accountOf(track)

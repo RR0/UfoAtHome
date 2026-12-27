@@ -407,6 +407,26 @@ describe("CaseEditorElement", () => {
     expect(element.sightingEditor.shadowRoot!.getElementById("reconstruction-row")!.hidden).toBe(true)
   })
 
+  it("lists the reading each account carries before that account is opened, nothing changed", async () => {
+    const account = (id: string) => ({ version: 5, id, timeline: { keyframes: [] }, witnessReading: { title: "What " + id + " saw", bodies: [] } })
+    files["https://example.org/d/one.json"] = account("one")
+    files["https://example.org/d/two.json"] = account("two")
+    files["https://example.org/d/both.json"] = { id: "both", events: ["one", "two"].map(id => ({ type: "event", eventType: "sighting", time: "1965-07-01", url: id + ".json" })) }
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
+    const element = document.createElement("rr0-case-editor") as CaseEditorElement
+    document.body.appendChild(element)
+    element.setAttribute("src", "https://example.org/d/both.json")
+    await wait()
+    const session = element.caseSession!
+    await vi.waitFor(() => expect(session.tracks.filter(track => track.kind === "reading").map(track => track.event.title)).toEqual(["What one saw", "What two saw"]))
+    const listed = element.shadowRoot!.getElementById("event-scroll")!.textContent
+    expect(listed).toContain("What one saw")
+    expect(listed).toContain("What two saw")
+    expect(session.dirty).toBe(false)
+    await element.openTrack("https://example.org/d/two.json")
+    expect(session.dirty).toBe(false)
+  })
+
   it("opens a recording that is not a case in a case made beside it, listing it under its own name, nothing changed", async () => {
     files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
