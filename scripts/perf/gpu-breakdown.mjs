@@ -37,7 +37,7 @@ try {
     await page.route("**/perf-harness*", route => route.fulfill({ contentType: "text/html", body: `
       <body style="margin:0;background:#888"><rr0-scene id="s" style="display:block;width:${width}px;height:${height}px"></rr0-scene>
       <script type="module">
-        ${(process.env.LIB || "").startsWith("/src/") ? 'await import("/@vite/env");' : ""}
+        ${(process.env.LIB || "").includes("/src/") ? 'await import("/@vite/env");' : ""}
         const lib = await import("${process.env.LIB || "/lib/rr0-scene.mjs"}"); lib.registerScene?.();
         await customElements.whenDefined("rr0-scene");
         const scene = document.getElementById("s"); window.scene = scene;
@@ -133,7 +133,42 @@ try {
       three.info.reset()
       r.renderOnce()
       three.info.autoReset = true
-      const info = { atSeconds: at, actualTimeMs: scene.ufoElement.currentTime, referencesShown: r.areReferencesShown, triangles: three.info.render.triangles, calls: three.info.render.calls, canvas: [canvas.width, canvas.height], pixelRatio: three.getPixelRatio(), fov: r.camera.fov,
+      const treeAudit = {}, triangleAudit = [], auditedGeometry = new Set()
+      for (const object of r.decorObjects) if (object.kind === "tree") r.decorGroups.get(object.id)?.traverse(part => {
+        if (!part.isMesh) return
+        const material = Array.isArray(part.material) ? part.material[0] : part.material
+        if (!auditedGeometry.has(part.geometry.id)) {
+          auditedGeometry.add(part.geometry.id)
+          const geometry=part.geometry, position=geometry.attributes.position, seen=new Set()
+          const count=geometry.index?.count??position.count
+          let duplicates=0
+          for(let i=0;i<count;i+=3){
+            const points=[]
+            for(let j=0;j<3;j++){const v=geometry.index?geometry.index.getX(i+j):i+j;points.push([position.getX(v),position.getY(v),position.getZ(v)].join(','))}
+            const signature=points.sort().join('|');if(seen.has(signature))duplicates++;else seen.add(signature)
+          }
+          const vertices = new Set(), attributes = Object.keys(geometry.attributes).sort()
+          let repeatedIndices=0,coincidentCorners=0
+          for(let v=0;v<position.count;v++){
+            const signature=attributes.flatMap(name=>Array.from({length:geometry.attributes[name].itemSize},(_,c)=>{
+              const value=geometry.attributes[name].getComponent(v,c);return Object.is(value,-0)?'-0':String(value)
+            })).join('|');vertices.add(signature)
+          }
+          for(let i=0;i<count;i+=3){
+            const ids=[0,1,2].map(j=>geometry.index?geometry.index.getX(i+j):i+j)
+            if(new Set(ids).size<3)repeatedIndices++
+            const points=ids.map(v=>[position.getX(v),position.getY(v),position.getZ(v)].join(','))
+            if(new Set(points).size<3)coincidentCorners++
+          }
+          triangleAudit.push({vertices:position.count,identicalAttributeVertices:position.count-vertices.size,repeatedIndices,coincidentCorners,geometry:geometry.id,triangles:count/3,duplicates,side:material.side,normalMap:!!material.normalMap,bumpMap:!!material.bumpMap,alphaTest:material.alphaTest})
+        }
+        const key = JSON.stringify({shared:!!part.userData.sharedModel,type:material.type,transparent:material.transparent,depthWrite:material.depthWrite,stencilWrite:material.stencilWrite,alphaTest:material.alphaTest,map:!!material.map,alphaMap:!!material.alphaMap,customDepth:!!part.customDepthMaterial,compileHook:material.onBeforeCompile!==Object.getPrototypeOf(material).onBeforeCompile,frustumCulled:part.frustumCulled,children:part.children.length,negative:part.matrixWorld.determinant()<=0,renderHook:part.onBeforeRender!==Object.getPrototypeOf(part).onBeforeRender,shadowHook:part.onBeforeShadow!==Object.getPrototypeOf(part).onBeforeShadow})
+        const row = treeAudit[key] ??= {meshes:0,triangles:0,geometries:new Set(),materials:new Set()}
+        row.geometries.add(part.geometry.id);row.materials.add(material.uuid)
+        row.meshes++;row.triangles+=(part.geometry.index?.count??part.geometry.attributes.position?.count??0)/3
+      })
+      for (const row of Object.values(treeAudit)) { row.geometries=row.geometries.size;row.materials=row.materials.size }
+      const info = { treeAudit, triangleAudit, atSeconds: at, actualTimeMs: scene.ufoElement.currentTime, referencesShown: r.areReferencesShown, triangles: three.info.render.triangles, calls: three.info.render.calls, canvas: [canvas.width, canvas.height], pixelRatio: three.getPixelRatio(), fov: r.camera.fov,
         projection: r.projectionKind, cloudRendering: r.cloudRendering,
         parts: [...parts].map(([k, v]) => `${k}×${v.length}`),
         membership: [...parts].map(([label, objects]) => {
