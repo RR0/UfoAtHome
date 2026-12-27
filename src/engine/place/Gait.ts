@@ -3,6 +3,7 @@ import type { DecorObject } from "../model/Decor.js"
 import { geoToLocalMeters } from "../../render3d/terrain/GeoProjection.js"
 import { ObserverPath } from "./ObserverPath.js"
 import { Stance } from "./Stance.js"
+import { DriverLook } from "./DriverLook.js"
 import { ObserverRide } from "./ObserverRide.js"
 
 /**
@@ -279,10 +280,14 @@ export class Gait {
    * (see offsetAt), and the slow sway of a body that is never quite still (see Stance). The one
    * place to ask, so that the scene, its roll and the overlay drawn above it move together.
    * `steady` leaves the sway out: an editor, where an author lines shapes up on the scene.
+   * `stated` leaves out the look down the road of somebody driven along it (see DriverLook), which is there however the replay is
+   * paused or dragged through, or the view would jump at every pause: only an author setting the look itself is shown it as stated.
    */
-  static bodyAt(sighting: Sighting, tMs: number, steady = false): GaitOffset {
+  static bodyAt(sighting: Sighting, tMs: number, steady = false, stated = false): GaitOffset {
     const walk = Gait.of(sighting, tMs)?.offsetAt(tMs) ?? Gait.STILL
-    return steady ? walk : Gait.add(walk, Stance.of(sighting, tMs)?.offsetAt(tMs))
+    const body = steady ? walk : Gait.add(walk, Stance.of(sighting, tMs)?.offsetAt(tMs))
+    const lookDeg = stated ? 0 : DriverLook.yawAt(sighting, tMs)
+    return lookDeg === 0 ? body : { ...body, yawDeg: body.yawDeg + lookDeg }
   }
 
   private static stepHzFor(speedMPerS: number): number {

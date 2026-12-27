@@ -347,6 +347,13 @@ export class UfoElement extends HTMLElement {
     return this.steadyObserver || this.player.playbackState !== "playing" || this.player.playbackRate > UfoElement.LIVE_BODY_MAX_RATE
   }
   /**
+   * Whether the look is shown as the recording states it, without what a driver adds to it down the road (see DriverLook): in an editor that
+   * is not playing, where an author sets that very look.
+   */
+  get statedLook(): boolean {
+    return this.steadyObserver && this.player.playbackState !== "playing"
+  }
+  /**
    * Whether the selected shapes' handles are drawn at all. Off when the canvas is not editing
    * the shapes (see SightingEditorElement.canvasMode): a handle is a promise that dragging it
    * does something, and a promise the canvas is not keeping is worse than no handle.
@@ -4140,7 +4147,7 @@ export class UfoElement extends HTMLElement {
    * stood still, which is most of them. Rebuilt on demand rather than cached, for the reason
    * Gait.of gives: an editor moves keyframes without the recording ever changing identity. */
   private gaitAt(t: number): GaitOffset {
-    return Gait.bodyAt(this.currentSighting, t, this.steadyBody)
+    return Gait.bodyAt(this.currentSighting, t, this.steadyBody, this.statedLook)
   }
 
   /** Whether the recording's sound is silenced — by the reader, with the button beside play. Kept

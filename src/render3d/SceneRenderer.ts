@@ -4160,7 +4160,10 @@ export class SceneRenderer {
       // And how the instrument was held, as outdoors (see setObserverPose): a film shot from an aircraft's seat keeps its tilt, or the film laid over
       // the view comes out turned against it, its edge showing.
       const rollDeg = posed ? currentPose.rollDeg ?? 0 : 0
-      this.lookFrom(headingDeg, pitchDeg, rollDeg)
+      // What their body does to the look, as outdoors: the overlay is shifted by the same (see UfoElement.frameShift), and a look down the
+      // road enters a bend before the vehicle does (see DriverLook).
+      const body = this.gaitOffset
+      this.lookFrom(headingDeg === undefined ? undefined : headingDeg + body.yawDeg, pitchDeg + body.pitchDeg, rollDeg + body.rollDeg)
     }
     this.bodyOrigin = { x: offset.x + shift.x, z: offset.z + shift.z }
     const cabin = this.findCabin(t, offset, shift)
