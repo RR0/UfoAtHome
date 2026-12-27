@@ -2643,6 +2643,12 @@ describe("SightingEditorElement arrow-key move/resize", () => {
       decor: [{ id: "oak", kind: "tree" as const, eastM: 5, northM: 20 }]
     })
     const shapeBounds = (element: SightingEditorElement) => element.sightingData.timeline.keyframes[0].shapes[0].shape.bounds
+    /** Where the shape is in the landscape: what stays when the witness turns, its box following on the picture. */
+    const shapeAim = (element: SightingEditorElement) => element.sightingData.timeline.keyframes[0].shapes[0].shape.aim!
+    const expectSameAim = (element: SightingEditorElement, before: { azimuthDeg: number, altitudeDeg: number }) => {
+      expect(shapeAim(element).azimuthDeg).toBeCloseTo(before.azimuthDeg, 3)
+      expect(shapeAim(element).altitudeDeg).toBeCloseTo(before.altitudeDeg, 3)
+    }
     const oak = (element: SightingEditorElement) => element.sightingData.decor!.find(object => object.id === "oak")!
     const pose = (element: SightingEditorElement) => element.sightingData.observerTrack!.keyframes[0].pose
 
@@ -2700,13 +2706,17 @@ describe("SightingEditorElement arrow-key move/resize", () => {
       element.sightingData = withOakFacingNorth()
       openGroup(element, "group-shape")
       const canvas = canvasOf(element)
+      const aim = shapeAim(element)
       click(canvas, 110, 110)
       pressKey(element, "ArrowRight")
-      expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+      expectSameAim(element, aim)
       expect(pose(element).headingDeg).toBe(5)
-      click(canvas, 110, 110)
+      const turned = shapeBounds(element)
+      expect(turned.x).toBeLessThan(100)
+      click(canvas, turned.x + 10, turned.y + 10)
       pressKey(element, "ArrowRight")
-      expect(shapeBounds(element)).toEqual({ x: 104, y: 100, width: 20, height: 20 })
+      expect(shapeBounds(element).x).toBeCloseTo(turned.x + 4)
+      expect(shapeBounds(element).y).toBeCloseTo(turned.y)
       expect(pose(element).headingDeg).toBe(5)
     })
 
@@ -2738,9 +2748,10 @@ describe("SightingEditorElement arrow-key move/resize", () => {
     it("moves no shape from a group that does not select them", async () => {
       const element = await mount()
       element.sightingData = withOakFacingNorth()
+      const aim = shapeAim(element)
       openGroup(element, "group-weather")
       pressKey(element, "ArrowLeft")
-      expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+      expectSameAim(element, aim)
       expect(pose(element).headingDeg).toBe(355)
     })
   })
