@@ -8,6 +8,7 @@ import { LightRigs } from "../engine/model/LightRig.js"
 import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, FacadeFace, FacadeWindow, FacadeWindowPlace, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 import { CabinSky } from "./CabinSky.js"
+import { CropPlants } from "./CropPlants.js"
 import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, isLightOnAt, lightOnFractionBetween, lightStateAt } from "../engine/model/Decor.js"
 import type { RgbColor } from "./skyColors.js"
 import type { ModelCabin } from "./decor/DecorModelProvider.js"
@@ -2299,6 +2300,23 @@ for (int i = 0; i < ${count}; i++) {
     return side === undefined || cabin?.eyes[side] !== undefined
   }
 
+  /** Stands a model of ONE plant where each dome of the piece of field stood, as many of them and at the same places (see CropPlants). */
+  private static plantCrop(group: Object3D, object: DecorObject, model: Object3D): void {
+    const body = this.bodyOf(group)
+    const field = CropPlants.build(model, {
+      alongZ: CROP_CLUMPS_PER_ROW, spacingZM: CROP_CLUMP_SPACING_M, alongX: CROP_ROWS_PER_PATCH, spacingXM: CROP_ROW_SPACING_M, heightM: CROP_CLUMP_HEIGHT_M
+    }, body.scale, object.id)
+    if (!field) return
+    if (object.standing !== undefined) DecorSystem.thin(field.geometry, field.userData.cropVerticesPerClump, object.standing, object.id)
+    for (const dome of [...body.children]) {
+      dome.removeFromParent()
+      this.dispose(dome)
+    }
+    body.add(field)
+    // Each plant is still to be stood on its own ground (see fitCropToGround).
+    delete group.userData.cropGroundKey
+  }
+
   /**
    * Puts a loaded 3D model in the primitive's place, sized and oriented to this object.
    *
@@ -2327,6 +2345,7 @@ for (int i = 0; i < ${count}; i++) {
    * comes from its altitude, not from standing on anything.
    */
   static applyModel(group: Object3D, object: DecorObject, model: Object3D, options: ApplyModelOptions = {}): void {
+    if (object.kind === "crop") return this.plantCrop(group, object, model)
     const body = this.bodyOf(group)
     const holder = new Group()
     holder.name = DecorSystem.BODY_NAME
@@ -2675,6 +2694,7 @@ for (int i = 0; i < ${count}; i++) {
         return
       }
       child.geometry.dispose()
+      if (child.userData.sharedMaterial) return
       const material = child.material
       for (const one of Array.isArray(material) ? material : [material]) one.dispose()
     })

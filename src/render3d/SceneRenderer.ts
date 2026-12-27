@@ -4086,16 +4086,16 @@ export class SceneRenderer {
       // A bare url with no credit is refused rather than drawn: an unattributed model is not a
       // model this project can show (see DecorModelRef.credit).
       if (!url || !credit) return
-      // A tree is one of a few models standing a hundred times: parsed and uploaded once, cloned for each
+      // A tree, or the plant of a field, is one of a few models standing a hundred times: parsed and uploaded once, cloned for each
       // (see applyLoadedDecorModel), not read again for every trunk of a wood.
-      const scene = standIn || object.kind === "tree" ? await this.standInScene(url) : await loadGltfScene(url)
+      const scene = standIn || object.kind === "tree" || object.kind === "crop" ? await this.standInScene(url, object.kind) : await loadGltfScene(url)
       // The decor list may have been replaced entirely while this was in flight, and a stand-in is
       // too late once the object's own model is on its way.
       if (token !== this.decorModelToken || (standIn && !this.pendingTrafficModels.has(object.id))) return
       const group = this.decorGroups.get(object.id)
       if (!group) return
       // What stands round it, for whatever of it is shiny — see Reflections.
-      if (!standIn && object.kind !== "tree") {
+      if (!standIn && object.kind !== "tree" && object.kind !== "crop") {
         // A vehicle's windows, which a model says are glass, are drawn as glass, as a body's are (see BodySystem.glaze): seen from the
         // seat, the grey film a model paints for them veiled the whole night through the windscreen.
         BodySystem.glaze(scene)
@@ -4112,12 +4112,12 @@ export class SceneRenderer {
     }
   }
 
-  private standInScene(url: string): Promise<Object3D> {
+  private standInScene(url: string, kind: DecorObject["kind"]): Promise<Object3D> {
     let scene = this.standInScenes.get(url)
     if (!scene) {
       scene = loadGltfScene(url).then(loaded => {
         // Leaves and bark are not shiny: nothing to reflect, and a shared scene is reflected on once.
-        if (!/jungle-jim-realistic-trees/.test(url)) Reflections.reflectOn(loaded)
+        if (kind !== "crop" && !/jungle-jim-realistic-trees/.test(url)) Reflections.reflectOn(loaded)
         return loaded
       })
       this.standInScenes.set(url, scene)

@@ -487,6 +487,32 @@
       }
     },
     {
+      "id": "chocolatemoth-lavender-tuft",
+      "kind": "crop",
+      "name": "Lavender in flower (tufts, from a detailed model)",
+      "file": "chocolatemoth-lavender/tuft.glb",
+      "sizeM": { "widthM": 0.55, "lengthM": 0.55, "heightM": 0.35 },
+      "credit": {
+        "title": "Lavender model (pictured on cards, colours toned down)",
+        "author": "chocolatemoth",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/lavender-model-99251e71291548f9ba5a76b909db776e"
+      }
+    },
+    {
+      "id": "igauravrajput-vine-bush",
+      "kind": "crop",
+      "name": "Vines pruned as low bushes, without wires (from a detailed model)",
+      "file": "igauravrajput-vine/bush.glb",
+      "sizeM": { "widthM": 1.17, "lengthM": 1.17, "heightM": 1.1 },
+      "credit": {
+        "title": "Vine plant 3d model free (its shoots set round a stock, pictured on cards)",
+        "author": "iGauravRajput",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/vine-plant-3d-model-free-1d5f592d1bdb4ceea2467ca395082178"
+      }
+    },
+    {
       "id": "jagobo-tree-maple-a",
       "kind": "tree",
       "name": "Maple A (realistic)",
