@@ -253,11 +253,14 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       opens, which is not a page's to spend on a reader's behalf without saying so. Either way the
       reader keeps both buttons, beside the fullscreen one — a page setting a default is not a page
       forbidding the opposite.</p>
+    <h3 id="playback-controls">Playback controls and keyboard shortcuts</h3>
     <p>Hover over the picture to show the controls. In fullscreen, they fade after 3 seconds
       without mouse movement, even when paused. Move the mouse or press a key to bring them back.
       They stay visible while you drag a slider, use a menu or navigate the controls with the keyboard.</p>
     <p>Press <kbd>U</kbd> to hide the controls on the picture, including the map. Moving the mouse leaves them hidden.
       Press <kbd>U</kbd> again to bring them back and resume automatic hiding. The map returns only if it was open.</p>
+    <p>The current milestone caption stays visible. It moves to the bottom of the picture when the playback bar
+      disappears, whether automatically or with <kbd>U</kbd>, and moves back up when the bar returns.</p>
     <p>When the player or editor has focus, <kbd>F</kbd> toggles fullscreen, <kbd>K</kbd> plays or pauses
       and <kbd>M</kbd> mutes or restores sound. These shortcuts leave text fields and menus alone.
       <kbd>Space</kbd> also plays or pauses on the picture or time bar. On the player's time bar,
@@ -373,11 +376,14 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       ouverture, et ce n'est pas à une page d'engager ces requêtes au nom d'un visiteur sans le lui
       dire. Dans les deux cas le visiteur garde les deux boutons, à côté de celui du plein écran :
       qu'une page choisisse l'état de départ ne l'empêche pas de passer à l'autre.</p>
+    <h3 id="playback-controls">Commandes de lecture et raccourcis clavier</h3>
     <p>Survolez l'image pour afficher les commandes. En plein écran, elles s'effacent après 3 secondes
       sans mouvement de la souris, même en pause. Bougez la souris ou appuyez sur une touche pour les retrouver.
       Elles restent visibles pendant un glissement, quand un menu est ouvert ou quand vous parcourez les commandes au clavier.</p>
     <p>Appuyez sur <kbd>U</kbd> pour masquer les commandes sur l’image, carte comprise. Elles restent masquées même si vous bougez la souris.
       Appuyez de nouveau sur <kbd>U</kbd> pour les retrouver et rétablir le masquage automatique. La carte revient si elle était ouverte.</p>
+    <p>La légende du moment repère reste visible. Elle descend au bas de l’image quand la barre de lecture
+      disparaît, automatiquement ou avec <kbd>U</kbd>, et remonte quand la barre réapparaît.</p>
     <p>Quand le lecteur ou l'éditeur a le focus, <kbd>F</kbd> active ou quitte le plein écran,
       <kbd>K</kbd> lance la lecture ou la met en pause et <kbd>M</kbd> coupe ou rétablit le son.
       Ces raccourcis laissent la main aux champs de saisie et aux listes déroulantes.
@@ -497,11 +503,14 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       abre, y no le corresponde a una página gastarlas en nombre de un lector sin decirlo. En ambos casos el
       lector conserva los dos botones, junto al de pantalla completa — que una página fije un valor por defecto no significa que
       prohíba lo contrario.</p>
+    <h3 id="playback-controls">Controles de reproducción y atajos de teclado</h3>
     <p>Pase el puntero sobre la imagen para ver los controles. En pantalla completa se ocultan tras 3 segundos
       sin mover el ratón, incluso en pausa. Mueva el ratón o pulse una tecla para volver a verlos.
       Siguen visibles al arrastrar un control, abrir un menú o recorrer los controles con el teclado.</p>
     <p>Pulse <kbd>U</kbd> para ocultar los controles sobre la imagen, incluido el mapa. Permanecen ocultos aunque mueva el ratón.
       Vuelva a pulsar <kbd>U</kbd> para mostrarlos y reactivar la ocultación automática. El mapa vuelve si estaba abierto.</p>
+    <p>El rótulo del momento actual sigue visible. Baja al pie de la imagen cuando la barra de reproducción
+      se oculta, automáticamente o con <kbd>U</kbd>, y vuelve a subir cuando reaparece la barra.</p>
     <p>Cuando el reproductor o el editor tiene el foco, <kbd>F</kbd> activa o desactiva la pantalla completa,
       <kbd>K</kbd> inicia o pausa la reproducción y <kbd>M</kbd> silencia o restaura el sonido.
       Los atajos no interfieren con los campos de texto ni con las listas desplegables.
@@ -619,11 +628,14 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       apre, e non spetta a una pagina spenderle per conto di un lettore senza dirlo. In entrambi i casi il
       lettore conserva i due pulsanti, accanto a quello dello schermo intero — una pagina che imposta un valore predefinito non è una pagina
       che vieta il contrario.</p>
+    <h3 id="playback-controls">Comandi di riproduzione e scorciatoie da tastiera</h3>
     <p>Passa il puntatore sull'immagine per vedere i comandi. A schermo intero scompaiono dopo 3 secondi
       senza muovere il mouse, anche in pausa. Muovi il mouse o premi un tasto per farli riapparire.
       Restano visibili mentre trascini un cursore, usi un menu o passi da un comando all'altro con la tastiera.</p>
     <p>Premi <kbd>U</kbd> per nascondere i comandi sull’immagine, compresa la mappa. Restano nascosti anche se muovi il mouse.
       Premi di nuovo <kbd>U</kbd> per mostrarli e ripristinare la modalità automatica. La mappa riappare se era aperta.</p>
+    <p>La didascalia del momento in corso resta visibile. Scende in fondo all’immagine quando la barra di riproduzione
+      scompare, automaticamente o con <kbd>U</kbd>, e risale quando la barra riappare.</p>
     <p>Quando il lettore o l'editor ha il focus, <kbd>F</kbd> attiva o disattiva lo schermo intero,
       <kbd>K</kbd> avvia o mette in pausa la riproduzione e <kbd>M</kbd> disattiva o riattiva l'audio.
       Le scorciatoie lasciano liberi i campi di testo e gli elenchi a discesa.
