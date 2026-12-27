@@ -45,6 +45,7 @@ import { SummaryDescription } from "./SummaryDescription.js"
 import { PlaybackPosition } from "../engine/model/PlaybackPosition.js"
 import { EDIT_EVENT, ReadEdit, type ReadEditDetail } from "./ReadEditEvents.js"
 import { OpenFiles } from "../engine/net/OpenFiles.js"
+import { ReportedBeings } from "../engine/interpretation/ReportedBeings.js"
 import type { ShareMessages } from "./messages/ShareMessages.js"
 import type { CaseObservations } from "../engine/model/WitnessLinks.js"
 
@@ -1557,13 +1558,28 @@ export class SightingElement extends HTMLElement {
   private async runAssessments(): Promise<void> {
     if (!this.messages) return
     const token = ++this.assessmentToken
-    const reading = await new SightingAssessments(this.messages!).read(this.sceneElement.ufoElement.sighting)
+    const sighting = this.sceneElement.ufoElement.sighting
+    const witnessReading = await this.witnessReadingApart()
+    if (token !== this.assessmentToken) return
+    const reading = await new SightingAssessments(this.messages!).read(ReportedBeings.withWitnessReading(sighting, witnessReading))
     if (token !== this.assessmentToken) return
     this.assessmentEntries = reading.entries
     // The strip redraws only when its signature changes, and that signature is over the entries —
     // so the new readings have to be in place before it is asked to compare (see
     // refreshParamSummary).
     this.refreshParamSummary()
+  }
+
+  /** The witness's own reading, when the case lists it apart from the observation on show (see CaseSession.separateWitnessReading). */
+  private async witnessReadingApart(): Promise<InterpretationJson | undefined> {
+    const source = this.caseSource
+    const entry = this.entries.find(candidate => candidate.src === this.currentSrc)
+    if (!source || !entry) return undefined
+    const { id, observer } = this.plain(entry)
+    const event = CaseFile.interpretationEvents(source.json, CaseFile.accountIds(source.json, source.url, entry.src, id))
+      .find(candidate => CaseFile.isWitness(observer, candidate.by, agent => this.agentName(agent)))
+    // One that cannot be read leaves the account to be evaluated on what it says itself: choosing it in the menu is what reports it.
+    return event && CaseFile.interpretationOf(event, source.url, url => this.readRecording(url)).catch(() => undefined)
   }
 
   /**

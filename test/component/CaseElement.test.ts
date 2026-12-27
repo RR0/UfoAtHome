@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it, afterEach, vi } from "vitest"
 
 import { register, CASE_ELEMENT_NAME } from "../../src/component/CaseElement.js"
 import type { CaseElement } from "../../src/component/CaseElement.js"
+import { SightingAssessments } from "../../src/component/SightingAssessments.js"
+import { ReportedBeings } from "../../src/engine/interpretation/ReportedBeings.js"
 
 // The case reader wraps the player, which mounts a scene: the renderer, the 2D context and the
 // observers jsdom lacks are stubbed exactly as the player's own tests stub them.
@@ -622,6 +624,19 @@ describe("<rr0-case>, a case read", () => {
     eye.click()
     items()[0].click()
     expect(root.getElementById("open-events")!.hidden).toBe(false)
+  })
+
+  it("gives the evaluation methods the witness's reading it lists apart, whose beings the account reports", async () => {
+    const read = vi.spyOn(SightingAssessments.prototype, "read")
+    files[new URL("beings-case.json", location.href).href] = { ...caseJson, events: [{ ...caseJson.events[0], url: "beings.json" }] }
+    files[new URL("beings.json", location.href).href] = { ...account, witnessReading: { title: "What I saw", bodies: [
+      { id: "being", being: true, model: { id: "figure" }, track: { keyframes: [{ t: 0, position: { eastM: 0, northM: 20, upM: 0 } }] } }] } }
+    const element = await mount("beings-case.json", { "show-timeline": "false" })
+    await element.player!.loaded
+    await vi.waitFor(() => expect(read.mock.calls.map(([sighting]) => ReportedBeings.paths(sighting))).toContainEqual(["interpretation.bodies.0"]))
+    // The scene still shows the account alone.
+    expect(element.player!.scene.ufoElement.sighting.interpretation).toBeUndefined()
+    read.mockRestore()
   })
 
   it("turns the player open to the reading chosen from its card, and back to the observation, rather than building another", async () => {
