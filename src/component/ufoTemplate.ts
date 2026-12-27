@@ -642,6 +642,12 @@ canvas[data-cursor="rotate"] {
 .stage.controls-hidden :is(.auto-hide, .observer-map-panel, .references-menu, .video-options) {
   visibility: hidden;
 }
+/* U hides the bar even while hovered. Give the caption its space immediately,
+   keeping just the same bottom padding as when the bar folds away on idle. */
+.stage.controls-hidden .toolbar {
+  height: 0;
+  overflow: hidden;
+}
 .milestone-caption b {
   font-weight: 700;
 }

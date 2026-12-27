@@ -2498,6 +2498,19 @@ describe("the account's named moments", () => {
     expect(order).toEqual(["milestone-caption", "toolbar"])
   })
 
+  it("gives the caption the toolbar's space when U hides the controls under the pointer", async () => {
+    const element = await mount()
+    element.sightingData = withMilestones() as never
+    const { caption } = parts(element)
+    const canvas = element.shadowRoot!.getElementById("canvas")!
+    canvas.focus()
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "u", bubbles: true, composed: true }))
+    expect(caption.hidden).toBe(false)
+    expect(caption.nextElementSibling?.matches(".stage.controls-hidden .toolbar")).toBe(true)
+    // jsdom has no layout. Visibility alone leaves a full-height bar below the caption.
+    expect(ufoCss).toMatch(/\.stage\.controls-hidden \.toolbar\s*\{[^}]*height:\s*0;/)
+  })
+
   it("offers no button to a recording that names no moment", async () => {
     const element = await mount()
     element.sightingData = { version: 5, timeline: { keyframes: [{ t: 0, shapes: [] }] } } as never
