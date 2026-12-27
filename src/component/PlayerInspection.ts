@@ -36,8 +36,9 @@ export interface InspectionHost {
   readonly canvas: HTMLCanvasElement
   /** Where the overlay's styles go. */
   readonly root: ShadowRoot
-  /** The recorded look at the instant on show, before any turn of the reader's, and the field the account draws it at, unmagnified. */
-  pose(): { headingDeg?: number, pitchDeg: number, fovDeg: number, projection: ProjectionKind, visual: boolean } | undefined
+  /** The recorded look at the instant on show, before any turn of the reader's, the field the account draws it at, unmagnified,
+   * and the widest one it can be widened to (see Magnification.widestFieldDeg). */
+  pose(): { headingDeg?: number, pitchDeg: number, fovDeg: number, widestDeg: number, projection: ProjectionKind, visual: boolean } | undefined
   /** How far the view is turned now (see setLookOffset). */
   look(): { yawDeg: number, pitchDeg: number }
   /** How much the picture is magnified now, and magnifies it (see Sighting.magnification). */
@@ -69,8 +70,10 @@ export class PlayerInspection {
   /** How much one press of + or - magnifies. */
   private static readonly KEY_ZOOM = 1.5
   /** How many turns at most keep a point of the sky under the pointer, and how close is held, degrees (see keepUnder). */
-  private static readonly HOLD_PASSES = 3
+  private static readonly HOLD_PASSES = 12
   private static readonly HELD_DEG = 0.001
+  /** How close to 1 a magnification is none. */
+  private static readonly UNMAGNIFIED = 1e-6
 
   private readonly overlay: SceneFieldOverlay
   /** A finger turns the view while inspecting, and scrolls the page again once done. */
@@ -80,6 +83,8 @@ export class PlayerInspection {
   private readonly pointers = new Map<number, { x: number, y: number }>()
   private drag?: { sky: { azimuthDeg: number, altitudeDeg: number } }
   private pinch?: { distance: number, factor: number }
+  /** Where the mouse is over the picture, on the page: what the keys magnify around. Undefined while it is elsewhere. */
+  private hover?: { x: number, y: number }
   private hudFrame = 0
 
   constructor(private readonly host: InspectionHost) {
@@ -108,6 +113,7 @@ export class PlayerInspection {
     canvas.addEventListener("pointermove", this.onPointerMove)
     canvas.addEventListener("pointerup", this.onPointerUp)
     canvas.addEventListener("pointercancel", this.onPointerUp)
+    canvas.addEventListener("pointerleave", this.onPointerLeave)
     canvas.addEventListener("wheel", this.onWheel, { passive: false })
     document.addEventListener("keydown", this.onKey, true)
     document.addEventListener("keyup", this.onKeyUp, true)
@@ -127,6 +133,7 @@ export class PlayerInspection {
     canvas.removeEventListener("pointermove", this.onPointerMove)
     canvas.removeEventListener("pointerup", this.onPointerUp)
     canvas.removeEventListener("pointercancel", this.onPointerUp)
+    canvas.removeEventListener("pointerleave", this.onPointerLeave)
     canvas.removeEventListener("wheel", this.onWheel)
     document.removeEventListener("keydown", this.onKey, true)
     document.removeEventListener("keyup", this.onKeyUp, true)
@@ -135,6 +142,7 @@ export class PlayerInspection {
     this.pointers.clear()
     this.drag = undefined
     this.pinch = undefined
+    this.hover = undefined
     cancelAnimationFrame(this.hudFrame)
     this.overlay.hide()
     this.host.magnify(1)
@@ -144,7 +152,10 @@ export class PlayerInspection {
 
   /** The instant on show has changed (a seek), or the picture its size: the heading and the horizon said again. */
   refresh(): void {
-    if (this.active) this.showHud()
+    if (!this.active) return
+    // Another instant may be drawn at another field, which the same magnification would take out of bounds.
+    this.zoom(this.host.magnification)
+    this.showHud()
   }
 
   private turn(yawDeg: number, pitchDeg: number): void {
@@ -173,7 +184,8 @@ export class PlayerInspection {
   /**
    * Turns the view until the point of the sky `sky` is under `at` again: the sky held by the pointer that grabbed it, or under the one that
    * magnifies it. Asked of the scene itself (see SceneElement.directionAt), so that it holds whatever the projection, the field and the
-   * tilt: turning by the difference is exact at the horizon, and a second turn makes it so above it.
+   * tilt: turning by the difference is exact at the horizon, a second turn makes it so above it,
+   * and near the edges of a very wide field it takes up to ten.
    */
   private keepUnder(sky: { azimuthDeg: number, altitudeDeg: number }, at: { x: number, y: number }): void {
     for (let pass = 0; pass < PlayerInspection.HOLD_PASSES; pass++) {
@@ -186,12 +198,16 @@ export class PlayerInspection {
     }
   }
 
-  /** Magnifies to `factor`, the point of the sky at `at` (normalised device coordinates) staying under it. */
+  /** Magnifies to `factor`, or widens under 1 (an account drawn at a narrow field is not the end of what stood round the witness), the point of the sky at `at` (normalised device coordinates) staying under it. */
   private zoom(factor: number, at = { x: 0, y: 0 }): void {
     const pose = this.host.pose()
     if (!pose) return
-    const max = Magnification.factorFor(pose.fovDeg, Math.min(pose.fovDeg, Magnification.MIN_FIELD_DEG), pose.projection)
-    const clamped = Math.max(1, Math.min(max, factor))
+    // The account's own field is always within reach, however narrow or wide.
+    const max = Math.max(1, Magnification.factorFor(pose.fovDeg, Magnification.MIN_FIELD_DEG, pose.projection))
+    const min = Math.min(1, Magnification.factorFor(pose.fovDeg, pose.widestDeg, pose.projection))
+    // Notches in and out again come back to the account's own field, not a rounding away from it.
+    const exact = Math.abs(factor - 1) < PlayerInspection.UNMAGNIFIED ? 1 : factor
+    const clamped = Math.max(min, Math.min(max, exact))
     if (clamped === this.host.magnification) return
     const sky = this.skyAt(at)
     this.host.magnify(clamped)
@@ -220,7 +236,17 @@ export class PlayerInspection {
     }
   }
 
+  private readonly onPointerLeave = (): void => {
+    this.hover = undefined
+  }
+
+  /** The middle of what the keys magnify: the point under the mouse, or the picture's centre when it is not over the picture. */
+  private keyCentre(): { x: number, y: number } | undefined {
+    return this.hover && this.ndc(this.hover.x, this.hover.y)
+  }
+
   private readonly onPointerMove = (event: PointerEvent): void => {
+    if (event.pointerType !== "touch") this.hover = { x: event.clientX, y: event.clientY }
     if (!this.pointers.has(event.pointerId)) return
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     const points = [...this.pointers.values()]
@@ -280,10 +306,10 @@ export class PlayerInspection {
       this.stop()
     } else if (event.key === "+" || event.key === "=") {
       event.preventDefault()
-      this.zoom(this.host.magnification * PlayerInspection.KEY_ZOOM)
+      this.zoom(this.host.magnification * PlayerInspection.KEY_ZOOM, this.keyCentre())
     } else if (event.key === "-") {
       event.preventDefault()
-      this.zoom(this.host.magnification / PlayerInspection.KEY_ZOOM)
+      this.zoom(this.host.magnification / PlayerInspection.KEY_ZOOM, this.keyCentre())
     }
   }
 
@@ -300,6 +326,9 @@ export class PlayerInspection {
     const look = this.host.look()
     const language = this.host.language()
     const shown = (value: number) => (Math.round(value * 10) / 10).toLocaleString(language, { maximumFractionDigits: 1 })
+    // Widened, a tenth is too coarse: ×0.08 would be said ×0.1.
+    const times = this.host.magnification < 1
+      ? this.host.magnification.toLocaleString(language, { maximumSignificantDigits: 2 }) : shown(this.host.magnification)
     const pointAt = (azimuth: number) => this.host.scene.horizonPointAt(azimuth)
     const name = (azimuth: number) => this.host.scene.compassPoint(azimuth)
     let heading: Parameters<SceneFieldOverlay["orientation"]>[0]
@@ -317,7 +346,7 @@ export class PlayerInspection {
     const badge = document.createElement("div")
     badge.className = "sfo-pill sfo-inspect"
     const field = Magnification.fieldDeg(pose.fovDeg, this.host.magnification, pose.projection)
-    badge.textContent = messages.inspectBadge.replaceAll("{deg}", shown(field)).replaceAll("{times}", shown(this.host.magnification))
+    badge.textContent = messages.inspectBadge.replaceAll("{deg}", shown(field)).replaceAll("{times}", times)
       + (pose.visual ? ` · ${messages.inspectObjective}` : "")
       + (!pose.visual && this.unclipped ? ` · ${messages.inspectUnclipped}` : "")
     this.overlay.orientation(heading, horizon, badge)

@@ -1247,6 +1247,49 @@ describe("UfoElement", () => {
       expect(unclipped).toEqual([true, false, true, false])
     })
 
+    it("widens beyond a narrow field of the account's, up to a limit, and gives the account back exactly", async () => {
+      const element = await mount()
+      const data = posedSighting()
+      data.observerTrack!.keyframes[0].pose.fovDeg = 10
+      element.sightingData = data
+      const drawn = JSON.stringify(element.sightingData)
+      lend(element)
+      await element.toggleInspection()
+      element.canvasElement.dispatchEvent(new WheelEvent("wheel", { deltaY: 300, cancelable: true }))
+      const widened = element.sighting.magnification
+      expect(widened).toBeLessThan(1)
+      expect(JSON.stringify(element.sightingData)).toBe(drawn)
+      element.canvasElement.dispatchEvent(new WheelEvent("wheel", { deltaY: 100000, cancelable: true }))
+      const widest = element.sighting.magnification
+      expect(widest).toBeLessThan(widened)
+      expect(10 / widest).toBeLessThan(180)
+      await element.toggleInspection()
+      expect(element.sighting.magnification).toBe(1)
+      expect(JSON.stringify(element.sightingData)).toBe(drawn)
+    })
+
+    it("magnifies with the keys around the mouse while it is over the picture, else around its centre", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      lend(element)
+      const asked: { x: number, y: number }[] = []
+      element.inspectionScene!.directionAt = (x, y) => {
+        asked.push({ x, y })
+        return { x: 0, y: 0, z: -1 }
+      }
+      await element.toggleInspection()
+      const canvas = element.canvasElement
+      canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
+      const plus = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "+" }))
+      canvas.dispatchEvent(new MouseEvent("pointermove", { clientX: 150, clientY: 25 }))
+      plus()
+      expect(asked[0]).toEqual({ x: 0.5, y: 0.5 })
+      asked.length = 0
+      canvas.dispatchEvent(new MouseEvent("pointerleave"))
+      plus()
+      expect(asked[0]).toEqual({ x: 0, y: 0 })
+    })
+
     it("magnifies with the wheel, and gives the account back exactly as it is drawn", async () => {
       const element = await mount()
       element.sightingData = posedSighting()

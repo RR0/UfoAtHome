@@ -17,7 +17,7 @@ describe("ReentryEditor", () => {
   afterEach(() => container.replaceChildren())
 
   const build = async (skyEvents?: SkyEventsJson, at = 0, pointed?: { azimuthDeg: number, altitudeDeg: number }[]) => {
-    const sighting = { skyEvents, event: { place: [{ lat: 48, lng: 2 }] }, observerTrack: { getInterpolatedPoseAt: () => ({ headingDeg: 90 }) } } as unknown as Sighting
+    const sighting = { skyEvents, magnification: 1, event: { place: [{ lat: 48, lng: 2 }] }, observerTrack: { getInterpolatedPoseAt: () => ({ headingDeg: 90 }) } } as unknown as Sighting
     let changes = 0
     const time = { now: at, seeks: [] as number[] }
     const editor = new ReentryEditor(container, {

@@ -4,7 +4,7 @@ import { fromSightingJson, toSightingJson } from "../../../src/engine/persistenc
 import { SightingShapes } from "../../../src/engine/persistence/SightingShapes.js"
 import { ApparentSize } from "../../../src/engine/shape/ApparentSize.js"
 import { ImageProjection } from "../../../src/engine/instrument/ImageProjection.js"
-import { resolveRecordedPoseAt, statedPoseAt } from "../../../src/engine/model/Sighting.js"
+import { resolveRecordedPoseAt, statedPoseAt, unmagnifiedPoseAt } from "../../../src/engine/model/Sighting.js"
 import type { Sighting } from "../../../src/engine/model/Sighting.js"
 
 /**
@@ -107,6 +107,27 @@ describe("a magnified picture", () => {
     const { bounds } = sighting.timeline.allKeyframes[0].shapes[0].shape
     expect(bounds.width).toBeCloseTo(16 * 2.5, 9)
     expect(bounds.height).toBeCloseTo(10 * 2.5, 9)
+  })
+
+  it("is drawn at a wider field than the account's under one, a shape kept on its direction", () => {
+    const sighting = MagnifiedSighting.eye()
+    const offAxis = MagnifiedSighting.offAxisDeg(sighting)
+    MagnifiedSighting.magnify(sighting, 0.5)
+    expect(resolveRecordedPoseAt(sighting, 0)?.fovDeg).toBeCloseTo(120, 9)
+    expect(unmagnifiedPoseAt(sighting, 0)?.fovDeg).toBe(60)
+    expect(MagnifiedSighting.offAxisDeg(sighting)).toBeCloseTo(offAxis, 6)
+  })
+
+  it("is widened less the larger the picture is than its frame, and through a pinhole less than an eye's", () => {
+    const eye = Magnification.widestFieldDeg("equidistant", 16 / 9, 1)
+    expect(eye).toBeGreaterThan(110)
+    expect(eye).toBeLessThan(130)
+    expect(Magnification.widestFieldDeg("equidistant", 16 / 9, 3)).toBeLessThan(eye)
+    for (const projection of ["rectilinear", "cylindrical"] as const) {
+      const widest = Magnification.widestFieldDeg(projection, 16 / 9, 1)
+      expect(widest).toBeGreaterThan(75)
+      expect(widest).toBeLessThan(eye)
+    }
   })
 
   it("comes back where it was when undone", () => {

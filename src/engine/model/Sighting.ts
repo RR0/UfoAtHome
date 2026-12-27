@@ -805,13 +805,18 @@ export function resolveObserverPoseAt(sighting: Sighting, t: number): ObserverPo
  * reading's body is, and written back so.
  */
 export function resolveRecordedPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
+  const viewed = unmagnifiedPoseAt(sighting, t)
+  // A reader inspecting the scene looks closer still, or wider (see Sighting.magnification), through the same projection.
+  const factor = sighting.magnification
+  return viewed && factor !== 1 ? { ...viewed, fovDeg: Magnification.fieldDeg(viewed.fovDeg, factor, sighting.instrumentAt(t).projection) } : viewed
+}
+
+/** The pose at t as resolveRecordedPoseAt gives it to a reader who has not magnified the picture (see Sighting.magnification). */
+export function unmagnifiedPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
   const pose = statedPoseAt(sighting, t)
   // A reader looking through a window (see Sighting.viewing) sees the field their screen gives, whatever the one the account was drawn at.
   const viewing = sighting.viewing
-  const viewed = pose && viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? { ...pose, fovDeg: viewing.fovDeg } : pose
-  // A reader inspecting the scene looks closer still (see Sighting.magnification), through the same projection.
-  const factor = sighting.magnification
-  return viewed && factor > 1 ? { ...viewed, fovDeg: Magnification.fieldDeg(viewed.fovDeg, factor, sighting.instrumentAt(t).projection) } : viewed
+  return pose && viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? { ...pose, fovDeg: viewing.fovDeg } : pose
 }
 
 /**

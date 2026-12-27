@@ -278,7 +278,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <a href="${visionSources.model}">Calculations, lens profiles and sources</a></p>
     <p id="inspecting">To look further than the witness's own look, the <strong>magnifier</strong> among the controls pauses the
       reconstruction and enters an inspection, from the witness's place: a drag turns the view in any direction, the wheel, a pinch or the
-      <kbd>+</kbd> and <kbd>−</kbd> keys zoom in around the point under the pointer, down to one degree of field. The heading, the horizon
+      <kbd>+</kbd> and <kbd>−</kbd> keys zoom around the point under the pointer, in to one degree of field, and out
+      beyond the field the witness was looking at. The heading, the horizon
       with its tilt and the field are said over the picture, and a click no longer plays. For a recording made with a camera or a phone,
       holding <kbd>Shift</kbd> shows the picture without what the device's exposure burns out: the brightest thing in the frame (a lamp, the
       Moon's disc) then just reaches white, which shows a phase of the Moon or the shape of a light the device's glare hid. <kbd>Esc</kbd>,
@@ -398,7 +399,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <a href="${visionSources.model}" hreflang="en">Calculs, profils optiques et sources (en anglais)</a></p>
     <p id="inspecting">Pour regarder au-delà du regard du témoin, la <strong>loupe</strong>, parmi les commandes, met la reconstitution
       en pause et ouvre une inspection depuis la place du témoin : un glissé tourne la vue dans toutes les directions, la molette, un
-      pincement ou les touches <kbd>+</kbd> et <kbd>−</kbd> zooment autour du point sous le pointeur, jusqu'à un degré de champ. L'orientation,
+      pincement ou les touches <kbd>+</kbd> et <kbd>−</kbd> zooment autour du point sous le pointeur, jusqu'à un degré de champ, et
+      dézooment au-delà du champ que regardait le témoin. L'orientation,
       l'horizon avec son inclinaison et le champ sont affichés sur l'image, et un clic ne relance plus la lecture. Pour un enregistrement fait
       avec un appareil photo ou un téléphone, <kbd>Maj</kbd> maintenue montre l'image sans ce que l'exposition de l'appareil brûle : le plus
       brillant du cadre (une lampe, le disque de la Lune) arrive alors juste au blanc, ce qui montre une phase de la Lune ou la forme d'une
@@ -519,7 +521,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <a href="${visionSources.model}" hreflang="en">Cálculos, perfiles ópticos y fuentes (en inglés)</a></p>
     <p id="inspecting">Para mirar más allá de la mirada del testigo, la <strong>lupa</strong>, entre los controles, pausa la reconstrucción
       y abre una inspección desde el lugar del testigo: arrastrar gira la vista en cualquier dirección, la rueda, un pellizco o las teclas
-      <kbd>+</kbd> y <kbd>−</kbd> amplían alrededor del punto bajo el puntero, hasta un grado de campo. El rumbo, el horizonte con su
+      <kbd>+</kbd> y <kbd>−</kbd> amplían alrededor del punto bajo el puntero, hasta un grado de campo, y
+      reducen más allá del campo que miraba el testigo. El rumbo, el horizonte con su
       inclinación y el campo se muestran sobre la imagen, y un clic ya no reproduce. Para una grabación hecha con una cámara o un teléfono,
       mantener <kbd>Mayús</kbd> muestra la imagen sin lo que la exposición del aparato quema: lo más brillante del encuadre (una lámpara, el
       disco de la Luna) llega entonces justo al blanco, lo que muestra una fase de la Luna o la forma de una luz que el deslumbramiento del
@@ -639,7 +642,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <a href="${visionSources.model}" hreflang="en">Calcoli, profili ottici e fonti (in inglese)</a></p>
     <p id="inspecting">Per guardare oltre lo sguardo del testimone, la <strong>lente</strong>, tra i comandi, mette in pausa la ricostruzione
       e apre un'ispezione dal posto del testimone: trascinare gira la vista in ogni direzione, la rotella, un pizzico o i tasti
-      <kbd>+</kbd> e <kbd>−</kbd> ingrandiscono attorno al punto sotto il puntatore, fino a un grado di campo. La direzione, l'orizzonte con
+      <kbd>+</kbd> e <kbd>−</kbd> ingrandiscono attorno al punto sotto il puntatore, fino a un grado di campo, e
+      riducono oltre il campo che guardava il testimone. La direzione, l'orizzonte con
       la sua inclinazione e il campo sono indicati sull'immagine, e un clic non avvia più la riproduzione. Per una registrazione fatta con una
       fotocamera o un telefono, tenere premuto <kbd>Maiusc</kbd> mostra l'immagine senza ciò che l'esposizione dell'apparecchio brucia: la
       cosa più luminosa dell'inquadratura (una lampada, il disco della Luna) arriva allora appena al bianco, il che mostra una fase della Luna

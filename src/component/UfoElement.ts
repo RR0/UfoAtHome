@@ -8,7 +8,7 @@ import { Magnification } from "../engine/instrument/Magnification.js"
 import type { ShapeState } from "../engine/model/Keyframe.js"
 import { Gait } from "../engine/place/Gait.js"
 import type { GaitOffset } from "../engine/place/Gait.js"
-import { resolveObserverPoseAt, resolveRecordedPoseAt, Sighting, resolveSoundAt, sightingDurationMs, sightingTimeToMs } from "../engine/model/Sighting.js"
+import { resolveObserverPoseAt, Sighting, resolveSoundAt, sightingDurationMs, sightingTimeToMs, unmagnifiedPoseAt } from "../engine/model/Sighting.js"
 import type { SightingTime } from "../engine/model/Sighting.js"
 import { Player } from "../engine/playback/Player.js"
 import type { PlaybackState } from "../engine/playback/Player.js"
@@ -2642,13 +2642,14 @@ export class UfoElement extends HTMLElement {
         root: this.shadow,
         pose: () => {
           const t = this.currentTime
-          const pose = resolveRecordedPoseAt(this.currentSighting, t)
+          // The field the account is drawn at, before the magnification the inspection itself sets.
+          const pose = unmagnifiedPoseAt(this.currentSighting, t)
           if (!pose) return undefined
           const instrument = this.currentSighting.instrumentAt(t)
           const projection = instrument.projection
-          // The field the account is drawn at, before the magnification the inspection itself sets.
-          const fovDeg = Magnification.fieldDeg(pose.fovDeg, 1 / this.currentSighting.magnification, projection)
-          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg, projection, visual: Instruments.isVisual(instrument) }
+          const { width, height } = this.displayFrameSizePx()
+          const widestDeg = Magnification.widestFieldDeg(projection, width / ApparentSize.CANVAS_HEIGHT_PX, height / ApparentSize.CANVAS_HEIGHT_PX)
+          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg: pose.fovDeg, widestDeg, projection, visual: Instruments.isVisual(instrument) }
         },
         look: () => ({ yawDeg: this.lookYawDeg, pitchDeg: this.lookPitchDeg }),
         get magnification() {
