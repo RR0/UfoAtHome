@@ -21,6 +21,8 @@ export interface MapsHost extends ValuePanelHost {
   place(id: string | undefined): void
   /** Has the map open on this source, or on today's photograph, and keeps it: false when its service did not answer. */
   choose(source: ObserverMapSource | undefined): Promise<boolean>
+  /** Opens the section this is in, and shows it. */
+  reveal(element: HTMLElement): void
   /** Why the file of an image could not be read. */
   problem(src: string): string | undefined
   /** What to say of an image that weighs on the recording holding it. */
@@ -30,6 +32,7 @@ export interface MapsHost extends ValuePanelHost {
 /**
  * The sections of the editor that say what the witness's map is drawn on beside the maps known here (see ObserverMaps): the maps of other
  * services, by the address of their tiles, and the images laid over whichever map is shown, each placed by its figures or by hand on the map.
+ * An image given as a map covers no ground of its own accord: it becomes one of the images, to be placed.
  */
 export class MapsPanel {
   private messages?: MapsMessages
@@ -110,8 +113,8 @@ export class MapsPanel {
     MessageStyle.show(this.sourceStatus, undefined)
     if (!source) return
     const path = `maps.sources.${this.maps.sources!.indexOf(source)}`
-    const text = (key: "name" | "period" | "tiles" | "credit" | "creditUrl", label: string, type = "text", hint?: string) =>
-      this.field(label, `${path}.${key}`, type, source[key] ?? "", value => this.editSource({ [key]: value.trim() || (key === "name" || key === "tiles" || key === "credit" ? "" : undefined) }), hint)
+    const text = (key: "name" | "period" | "credit" | "creditUrl", label: string, type = "text", hint?: string) =>
+      this.field(label, `${path}.${key}`, type, source[key] ?? "", value => this.editSource({ [key]: value.trim() || (key === "name" || key === "credit" ? "" : undefined) }), hint)
     const zoom = this.field(messages.maxZoom, `${path}.maxZoom`, "number", source.maxZoom === undefined ? "" : String(source.maxZoom), value => {
       const typed = Math.round(Number(value))
       this.editSource({ maxZoom: value === "" || !Number.isFinite(typed) ? undefined : Math.min(ObserverMapsStated.MAX_ZOOM, Math.max(1, typed)) })
@@ -127,10 +130,8 @@ export class MapsPanel {
     box.disabled = !usable || !source.name
     box.addEventListener("change", () => void this.host.choose(box.checked ? source : undefined))
     shown.append(box, ` ${messages.shown}`)
-    const tiles = text("tiles", messages.tiles, "text", messages.tilesHint)
-    const address = tiles.querySelector("input")!
-    address.placeholder = "https://…/{z}/{x}/{y}.png"
-    tiles.style.gridColumn = "1 / -1"
+    const tiles = this.fileRow("map-source-file", messages.tiles, source.tiles, "https://…/{z}/{x}/{y}.png", "url", pick => void this.setTiles(source.id, pick), messages.tilesHint)
+    tiles.querySelector<InputFileElement>(INPUT_FILE_ELEMENT_NAME)!.controls.url.dataset.path = `${path}.tiles`
     this.sourceBody.append(MapsPanel.group("form-section", text("name", messages.name), text("period", messages.period), tiles, zoom,
       text("credit", messages.credit), text("creditUrl", messages.creditUrl, "url"), shown))
     if (source.tiles && !usable) MessageStyle.show(this.sourceStatus, messages.badTiles, "warning")
@@ -144,6 +145,38 @@ export class MapsPanel {
     this.write({ sources: [...sources, { id, name: this.messages!.newSource.replace("{n}", String(sources.length + 1)), tiles: "", credit: "" }] })
     this.renderSource()
     this.sourceBody.querySelector("input")?.select()
+  }
+
+  /** The map as it was given: tiles, by their address, or an image, which is then one to place, its words kept. */
+  private async setTiles(id: string, pick: InputFilePick): Promise<void> {
+    if (!pick.file && !MapsPanel.IMAGE_ADDRESS.test(pick.url)) {
+      this.editSource({ tiles: pick.url })
+      return
+    }
+    const src = pick.file ? await MapsPanel.dataUrl(pick.file) : pick.url
+    const { source, maps } = this
+    if (source?.id !== id) return
+    const ground = this.host.ground()
+    if (!ground) {
+      this.renderSource()
+      MessageStyle.show(this.sourceStatus, this.messages!.noPlace, "warning")
+      return
+    }
+    const position = String(maps.sources!.indexOf(source) + 1)
+    const named = source.name && source.name !== this.messages!.newSource.replace("{n}", position) ? source.name : pick.file ? MapsPanel.nameOf(pick.file) : ""
+    const image = this.newImage(ground, src)
+    const title = this.host.write(undefined, [named, source.period].filter(Boolean).join(", "))
+    if (title) image.title = title
+    if (source.credit) image.credit = source.credit
+    if (source.creditUrl) image.creditUrl = source.creditUrl
+    const wasShown = maps.shown === id
+    this.sourceId = undefined
+    this.imageId = image.id
+    this.write({ sources: maps.sources!.filter(each => each !== source), images: [...maps.images ?? [], image] })
+    this.startPlacing(image.id)
+    this.render()
+    this.host.reveal(this.imageBody)
+    if (wasShown) void this.host.choose(undefined)
   }
 
   private editSource(change: Partial<ObserverMapSource>): void {
@@ -196,22 +229,7 @@ export class MapsPanel {
       return field
     }
     const title = this.field(messages.title, `${path}.title`, "text", this.host.read(image.title), value => this.editImage({ title: this.host.write(this.image?.title, value) }))
-    const embedded = image.src.startsWith("data:")
-    const file = document.createElement(INPUT_FILE_ELEMENT_NAME) as InputFileElement
-    file.setAttribute("name", "map-image-source")
-    file.setAttribute("accept", "image/*")
-    file.setAttribute("no-button", "")
-    file.setAttribute("placeholder", "https://…/plan.jpg")
-    file.build()
-    file.messages = this.fileMessages!
-    file.url = embedded ? "" : image.src
-    file.mode = embedded || !image.src ? "file" : "url"
-    file.addEventListener("filepick", event => void this.setSource(image.id, (event as CustomEvent<InputFilePick>).detail))
-    const fileRow = document.createElement("span")
-    fileRow.className = "input-file-row"
-    const fileLabel = document.createElement("span")
-    fileLabel.textContent = messages.file
-    fileRow.append(fileLabel, " ", file)
+    const fileRow = this.fileRow("map-image-source", messages.file, image.src, "https://…/plan.jpg", "file", pick => void this.setSource(image.id, pick))
     const opacity = this.field(messages.opacity, `${path}.opacity`, "range", String(image.opacity ?? 1), value => this.editImage({ opacity: Number(value) }))
     const slider = opacity.querySelector("input")!
     Object.assign(slider, { min: "0", max: "1", step: "0.05" })
@@ -251,16 +269,20 @@ export class MapsPanel {
   }
 
   /** A new image goes in the middle of the map, over half its width, for its author to place. */
+  private newImage(ground: { lat: number, lng: number, widthM: number }, src: string): ObserverMapImage {
+    return {
+      id: ObserverMapsStated.freeId("image", this.maps.images ?? []), src,
+      lat: Number(ground.lat.toFixed(7)), lng: Number(ground.lng.toFixed(7)), widthM: Math.max(1, Math.round(ground.widthM / 2)), opacity: 0.7
+    }
+  }
+
   private addImage(): void {
     const ground = this.host.ground()
     if (!ground) return
-    const images = this.maps.images ?? []
-    const id = ObserverMapsStated.freeId("image", images)
+    const image = this.newImage(ground, "")
     this.stopPlacing()
-    this.imageId = id
-    this.write({ images: [...images, {
-      id, src: "", lat: Number(ground.lat.toFixed(7)), lng: Number(ground.lng.toFixed(7)), widthM: Math.max(1, Math.round(ground.widthM / 2)), opacity: 0.7
-    }] })
+    this.imageId = image.id
+    this.write({ images: [...this.maps.images ?? [], image] })
     this.renderImage()
     this.imageBody.querySelector<InputFileElement>(INPUT_FILE_ELEMENT_NAME)?.openPicker()
   }
@@ -287,9 +309,15 @@ export class MapsPanel {
   private async setSource(id: string, pick: InputFilePick): Promise<void> {
     const src = pick.file ? await MapsPanel.dataUrl(pick.file) : pick.url
     if (this.image?.id !== id) return
-    const title = this.image.title ?? (pick.file ? this.host.write(undefined, pick.file.name.replace(/\.[^.]+$/, "")) : undefined)
+    const title = this.image.title ?? (pick.file ? this.host.write(undefined, MapsPanel.nameOf(pick.file)) : undefined)
     this.startPlacing(id)
     this.editImage({ src, title })
+  }
+
+  private static readonly IMAGE_ADDRESS = /^[^{]+\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#][^{]*)?$/i
+
+  private static nameOf(file: File): string {
+    return file.name.replace(/\.[^.]+$/, "")
   }
 
   private static dataUrl(file: File): Promise<string> {
@@ -332,6 +360,28 @@ export class MapsPanel {
     group.className = className
     group.append(...children)
     return group
+  }
+
+  /** A file of the author's or an address, given as everywhere in the editor (see InputFileElement). */
+  private fileRow(id: string, text: string, src: string, placeholder: string, empty: "file" | "url", pick: (pick: InputFilePick) => void, hint?: string): HTMLElement {
+    const embedded = src.startsWith("data:")
+    const file = document.createElement(INPUT_FILE_ELEMENT_NAME) as InputFileElement
+    file.setAttribute("name", id)
+    file.setAttribute("accept", "image/*")
+    file.setAttribute("no-button", "")
+    file.setAttribute("placeholder", placeholder)
+    file.build()
+    file.messages = this.fileMessages!
+    file.url = embedded ? "" : src
+    file.mode = embedded ? "file" : src ? "url" : empty
+    file.addEventListener("filepick", event => pick((event as CustomEvent<InputFilePick>).detail))
+    const label = document.createElement("span")
+    label.textContent = text
+    if (hint) label.append(" ", HintElement.of(hint))
+    const row = document.createElement("span")
+    row.className = "input-file-row"
+    row.append(label, " ", file)
+    return row
   }
 
   /** A field told once it is committed: a tile address half typed is not one to ask for. */

@@ -1954,6 +1954,10 @@ export class SightingEditorElement extends HTMLElement {
         this.scheduleFileSync()
       },
       place: id => { this.ufoElement.placedMapPicture = id },
+      reveal: element => {
+        this.sectionFolds.reveal(element)
+        element.scrollIntoView?.({ block: "nearest" })
+      },
       choose: source => this.chooseMapBackdrop(source && new StatedMaps([source]).of(source.id)),
       problem: src => {
         const failure = this.ufoElement.mapPictureFailure(src)

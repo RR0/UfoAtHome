@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import { MapsPanel, type MapsHost } from "../../src/component/MapsPanel.js"
+import type { InputFileElement } from "../../src/component/InputFileElement.js"
 import { mapsMessages_en as messages } from "../../src/component/messages/MapsMessages_en.js"
 import { sightingEditorMessages_en } from "../../src/component/messages/SightingEditorMessages_en.js"
 import { Sighting } from "../../src/engine/model/Sighting.js"
@@ -25,7 +26,7 @@ describe("MapsPanel", () => {
     host = {
       sighting: vi.fn(() => sighting), editing: vi.fn(), changed: vi.fn(), valueSources: vi.fn(() => []),
       read: vi.fn(text => text ?? ""), write: vi.fn((_previous, text) => text || undefined), ground: vi.fn(() => ({ lat: 43.8, lng: 5.9, widthM: 400 })),
-      moving: vi.fn(), place: vi.fn(), choose: vi.fn(async () => true), problem: vi.fn(), embedded: vi.fn()
+      moving: vi.fn(), reveal: vi.fn(), place: vi.fn(), choose: vi.fn(async () => true), problem: vi.fn(), embedded: vi.fn()
     }
     panel = new MapsPanel(document.getElementById("sources")!, document.getElementById("images")!, host as unknown as MapsHost)
     panel.localize(messages, sightingEditorMessages_en)
@@ -35,7 +36,7 @@ describe("MapsPanel", () => {
     click("add-map-source")
     expect(sighting.maps?.sources).toEqual([{ id: "map-1", name: "Map 1", tiles: "", credit: "" }])
     expect(field("maps.shown").disabled).toBe(true)
-    type("maps.sources.0.tiles", "https://x.example/plan.png")
+    type("maps.sources.0.tiles", "https://x.example/tiles")
     expect(status("map-source").textContent).toBe(messages.badTiles)
     type("maps.sources.0.tiles", TILES)
     expect(status("map-source").hidden).toBe(true)
@@ -57,6 +58,31 @@ describe("MapsPanel", () => {
     click("delete-map-source")
     expect(sighting.maps).toBeUndefined()
     expect(host.choose).toHaveBeenLastCalledWith(undefined)
+  })
+
+  test("a map is given as every file is, and an image given as one joins those to place, with what was said of it", async () => {
+    sighting.maps = { sources: [{ id: "plan", name: "Plan", period: "1968", tiles: "", credit: "© X" }] }
+    panel.render()
+    const file = document.querySelector<InputFileElement>("#sources rr0-input-file")!
+    expect(file.mode).toBe("url")
+    file.dispatchEvent(new CustomEvent("filepick", { detail: { file: new File(["x"], "scan.png", { type: "image/png" }) } }))
+    await vi.waitFor(() => expect(sighting.maps?.images).toHaveLength(1))
+    expect(sighting.maps).toEqual({ images: [{ id: "image-1", src: "data:image/png;base64,eA==", title: "Plan, 1968", credit: "© X", lat: 43.8, lng: 5.9, widthM: 200, opacity: 0.7 }] })
+    expect(host.changed).toHaveBeenCalledOnce()
+    expect(host.place).toHaveBeenLastCalledWith("image-1")
+    expect(host.reveal).toHaveBeenCalledOnce()
+  })
+
+  test("the address of an image is no map's, and without a place it cannot be laid", async () => {
+    click("add-map-source")
+    host.ground.mockReturnValue(undefined)
+    type("maps.sources.0.tiles", "https://x.example/plan.jpg?v=2")
+    await vi.waitFor(() => expect(status("map-source").textContent).toBe(messages.noPlace))
+    expect(sighting.maps?.images).toBeUndefined()
+    host.ground.mockReturnValue({ lat: 1, lng: 2, widthM: 10 })
+    type("maps.sources.0.tiles", "https://x.example/plan.jpg?v=2")
+    await vi.waitFor(() => expect(sighting.maps?.sources).toBeUndefined())
+    expect(sighting.maps?.images?.[0]).toEqual({ id: "image-1", src: "https://x.example/plan.jpg?v=2", lat: 1, lng: 2, widthM: 5, opacity: 0.7 })
   })
 
   test("an image goes in the middle of the map, and follows the hand that places it", () => {
