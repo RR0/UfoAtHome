@@ -455,6 +455,34 @@ describe("SightingEditorElement observer/time fields", () => {
     input.dispatchEvent(new Event("input"))
   }
 
+  describe("a place that is not where the witness stood", () => {
+    // The craft of Valensole, 90 m from where Masse sets off.
+    const site = { value: { locations: [{ lat: 43.8429511, lng: 5.9686322 }] }, basis: "derived", rationale: "The field, after the aerial photograph" }
+    const loaded = async () => {
+      const element = await mount()
+      element.sightingData = {
+        version: 5, id: "site", time: "1965-07-01T05:45", durationSeconds: 10, place: site,
+        timeline: { keyframes: [] }, observerTrack: { keyframes: [{ t: 0, pose: { lat: 43.8436653, lng: 5.9681094, elevationM: 0, headingDeg: 152, pitchDeg: 2, fovDeg: 60 } }] }
+      } as unknown as typeof element.sightingData
+      return element
+    }
+
+    it("stays where it is, and what it rests on with it, when the look turns", async () => {
+      const element = await loaded()
+      setInput(element.shadowRoot!, "heading", "120")
+      expect(element.sightingData.observerTrack?.keyframes?.[0].pose).toMatchObject({ lat: 43.8436653, headingDeg: 120 })
+      expect(element.sightingData.place).toEqual(site)
+    })
+
+    it("stays when the witness is moved near it, and follows them when they are taken away", async () => {
+      const element = await loaded()
+      setInput(element.shadowRoot!, "lat", "43.8437")
+      expect(element.sightingData.place).toEqual(site)
+      setInput(element.shadowRoot!, "lat", "44.5")
+      expect(element.sightingData.place).toMatchObject({ locations: [{ lat: 44.5, lng: 5.9681094 }] })
+    })
+  })
+
   it("writes lat/lng/heading into both place and a t=0 observerTrack keyframe", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!

@@ -313,6 +313,10 @@ const SAME_PLACE_DEG = 0.0002
 const METRES_PER_DEGREE = 111320
 /** A place found wider than this is an area (a town, a plateau, a road), and not a spot where the observer stood: a farm, a house. */
 const SPOT_EXTENT_M = 300
+/** How far the place of an observation and its witness may be from each other and still be told as one spot: that of a coordinate of four decimals. */
+const ONE_SPOT_M = 12
+/** How far a witness may be moved from a place that is not where they stood, and it still be the place of what they saw. */
+const PLACE_REACH_M = 1000
 
 /** Same restraint as the reverse lookup, and for the same reason: a latitude typed digit by digit
  * would otherwise fetch a tile per keystroke. */
@@ -5124,6 +5128,21 @@ export class SightingEditorElement extends HTMLElement {
     this.ufoElement.sighting.event.place = [{ lat: place.lat, lng: place.lng, name: this.stringOrUndefined(this.placeNameInput.value.trim()) }]
   }
 
+  /**
+   * Where the observation is, once the witness's pose has been written: where they set off from, unless the recording has it elsewhere. A place may be
+   * that of what was seen and not of the witness (Masse sets off 90 m from the craft his observation is placed at): it stays, or turning the look
+   * moved it onto the witness, dropped what it was worked out from, and made every reading of the account contradict it. It follows a witness taken
+   * too far away for it to be about them, and a place searched, whose coordinates those are (see applyPlaceMatch).
+   */
+  private placeAfter(before: { lat?: number, lng?: number } | undefined, start: { lat: number, lng: number }): { lat: number, lng: number } {
+    const place = this.ufoElement.sighting.event.place?.[0]
+    if (!place || before?.lat === undefined || before.lng === undefined) return start
+    const apart = (from: { lat: number, lng: number }) => Math.hypot(from.lat - place.lat, (from.lng - place.lng) * Math.cos(place.lat * Math.PI / 180)) * METRES_PER_DEGREE
+    if (before.lat === start.lat && before.lng === start.lng) return { lat: place.lat, lng: place.lng }
+    const searched = this.namedCoordinates?.lat === start.lat && this.namedCoordinates.lng === start.lng
+    return searched || apart({ lat: before.lat, lng: before.lng }) <= ONE_SPOT_M || apart(start) > PLACE_REACH_M ? start : { lat: place.lat, lng: place.lng }
+  }
+
   /** Writes the observer's lat/lng into the legacy `event.place` (kept in sync for any consumer
    * that only reads that field, e.g. an older `<rr0-scene>` build, always mirroring whichever edit
    * happened most recently regardless of when on the timeline it landed) — but records the real
@@ -5168,6 +5187,7 @@ export class SightingEditorElement extends HTMLElement {
     const event = this.ufoElement.sighting.event
     const observerTrack = this.ufoElement.sighting.observerTrack
     const t = this.ufoElement.currentTime
+    const startBefore = observerTrack.getInterpolatedPoseAt(0)
     // Someone flying at an altitude above the sea (see ObserverPose.altitudeM) keeps it: the field is that altitude, and the height
     // over the ground their cabin was stated against stays as it was. Written as a height over the ground under the place, a turn of
     // the view in the editor dropped a pilot at 9,200 feet onto the mountains under him.
@@ -5251,7 +5271,7 @@ export class SightingEditorElement extends HTMLElement {
     const name = this.stringOrUndefined(this.placeNameInput.value.trim())
     const start = observerTrack.getInterpolatedPoseAt(0)
     event.place = lat !== undefined && lng !== undefined
-      ? [{ lat: start?.lat ?? lat, lng: start?.lng ?? lng, name }]
+      ? [{ ...this.placeAfter(startBefore, { lat: start?.lat ?? lat, lng: start?.lng ?? lng }), name }]
       : undefined
     // Where the author puts the observer is a question to the survey of the place: what stands round it (see SurroundingsPlanter).
     // The place the recording sets off from, as placeLoaded was told, and not the fields': they show the observer at the playhead,
