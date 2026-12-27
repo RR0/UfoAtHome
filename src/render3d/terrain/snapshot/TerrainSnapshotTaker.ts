@@ -7,7 +7,7 @@ import type { SnapshotTerrainGroupName } from "../../../engine/model/Snapshots.j
 import { dataSourceById } from "../../../engine/source/DataSource.js"
 import { TerrainReach } from "../TerrainReach.js"
 import { geoToLocalMeters } from "../GeoProjection.js"
-import type { ElevationProvider } from "../ElevationProvider.js"
+import { GroundElevation, type ElevationProvider } from "../ElevationProvider.js"
 import type { RoadProvider } from "../RoadProvider.js"
 import type { WaterProvider } from "../WaterProvider.js"
 import type { CropProvider } from "../CropProvider.js"
@@ -120,6 +120,7 @@ export class TerrainSnapshotTaker {
         if (!patch.far && !flown.has(patch) && patch.radiusM < farM) patches.push({ lat: patch.lat, lng: patch.lng, radiusM: farM, far: true })
       }
     }
+    // Not here where land rises past the patch: that is known from the relief, which freeze() asks for (see risingRounds).
     // The far ring round a patch, where the beams the recording claims go past it (see SceneRenderer.buildFarRing). Not where the eye only overlooks
     // lower ground: that is known from the relief, which is what is being frozen; a frozen scene then has the patches and no ring.
     const kinds = SKY_EVENT_SOURCES.map(source => SkyEventKinds.of(source))
@@ -143,9 +144,32 @@ export class TerrainSnapshotTaker {
     return places.length >= 2 ? places : undefined
   }
 
+  /**
+   * The far rings of the patches that have none in the plan, and past which land rises over the witness's level (see TerrainReach.skylineDeg): the
+   * mountains round a plain. A source that does not answer gives none, and the scene is frozen with its patches alone.
+   */
+  private static async risingRounds(sighting: Sighting, planned: readonly SnapshotPatch[], elevation: ElevationProvider): Promise<SnapshotPatch[]> {
+    const visibilities = sighting.weatherTrack.allKeyframes.map(key => key.weather.visibilityKm).filter((km): km is number => km !== undefined)
+    const radiusM = TerrainReach.risingRingRadiusFor(visibilities.length > 0 ? Math.max(...visibilities) : undefined)
+    const rounds: SnapshotPatch[] = []
+    for (const patch of planned) {
+      if (patch.far || patch.radiusM >= radiusM || planned.some(other => other.far && other.lat === patch.lat && other.lng === patch.lng)) continue
+      const round: SnapshotPatch = { lat: patch.lat, lng: patch.lng, radiusM, far: true }
+      try {
+        const grid = await elevation.getElevationGrid(SnapshotPatches.boundsOf(round), { width: ASKED_GRID_SIZE, height: ASKED_GRID_SIZE })
+        const groundM = GroundElevation.centreOf(grid.heights, grid.width, grid.height)
+        if (TerrainReach.skylineDeg(grid, patch.lat, patch.lng, groundM, patch.radiusM) >= TerrainReach.SKYLINE_MIN_DEG) rounds.push(round)
+      } catch (error) {
+        console.warn("Far relief not known for a patch:", error)
+      }
+    }
+    return rounds
+  }
+
   /** Takes `group` for every patch of `patches` from `sources`, asking for each exactly what the scene asks. `onPatch` is told of each done. */
-  static async freeze(group: SnapshotTerrainGroupName, sighting: Sighting, patches: readonly SnapshotPatch[], sources: SnapshotSources,
+  static async freeze(group: SnapshotTerrainGroupName, sighting: Sighting, planned: readonly SnapshotPatch[], sources: SnapshotSources,
                       onPatch?: (done: number, of: number) => void): Promise<SnapshotAnnex | undefined> {
+    const patches = group === "relief" || group === "imagery" ? [...planned, ...await TerrainSnapshotTaker.risingRounds(sighting, planned, sources.elevation)] : planned
     const takenOn = new Date().toISOString().slice(0, 10)
     const report = (done: number) => onPatch?.(done, patches.length)
     switch (group) {
@@ -155,7 +179,8 @@ export class TerrainSnapshotTaker {
         for (const [i, patch] of patches.entries()) {
           try {
             const bounds = SnapshotPatches.boundsOf(patch)
-            const grid = await sources.elevation.getElevationGrid(bounds, { width: ASKED_GRID_SIZE, height: ASKED_GRID_SIZE }, { route })
+            const size = patch.far ? TerrainReach.farRingGridFor(patch.radiusM) : ASKED_GRID_SIZE
+            const grid = await sources.elevation.getElevationGrid(bounds, { width: size, height: size }, { route })
             const near = patch.far ? undefined : await NearRelief.ask(sources.elevation, grid, bounds, patch.radiusM, { route })
             taken.push({ ...patch, grid, ...(near ? { near: near.grid } : {}) })
           } catch (error) {

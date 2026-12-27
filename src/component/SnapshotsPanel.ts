@@ -639,7 +639,7 @@ export class SnapshotsPanel {
       // The vector groups hold no patch too wide to draw them on (see TerrainSnapshotTaker.vector).
       const wanted = name === "relief" || name === "imagery" ? plan : plan.filter(patch => SnapshotPatches.networked(patch))
       if (name === "roads" || name === "railways") return SnapshotsPanel.coversNetwork(patches, wanted)
-      return SnapshotPatches.samePatches(patches.map(({ lat, lng, radiusM }) => ({ lat, lng, radiusM })), wanted)
+      return SnapshotPatches.fits(patches, wanted)
     } catch {
       return false
     }

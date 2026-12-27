@@ -116,6 +116,7 @@ import { DecorFadeIn } from "./DecorFadeIn.js"
 import type { Footprint } from "./StreetFacades.js"
 import type { RoadsAsked, RoadWay } from "./terrain/RoadProvider.js"
 import { boundsAroundObserver, type GeoBounds } from "./terrain/GeoBounds.js"
+import type { ElevationGrid, ElevationProvider } from "./terrain/ElevationProvider.js"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import type { RailwaySystem } from "./RailwaySystem.js"
@@ -2198,7 +2199,8 @@ export class SceneRenderer {
   }
 
   /**
-   * Builds, keeps or takes down the far ring of ground round the patch of the place just built (see TerrainReach.needsFarRing): coarse relief and
+   * Builds, keeps or takes down the far ring of ground round the patch of the place just built (see TerrainReach.needsFarRing, and skylineDeg for
+   * the mountains round a plain): coarse relief and
    * photograph out to what the air lets anyone see, open in its middle where the patch is, on the patch's own zero and a metre under it, so that
    * where the two overlap the patch is the ground. Without it, from a hill, the land past the patch's edge was the sky below the horizon, a band
    * of blue taken for a sea; and a beam of light shot across a valley went off the edge of the ground.
@@ -2212,11 +2214,13 @@ export class SceneRenderer {
     const eyeAboveLowestM = this.camera.position.y - lowestY
     const beamReachM = this.skyEventReachM({ lat, lng })
     const wantedM = TerrainReach.farRingRadiusFor(this.weather.visibilityKm)
-    if (!TerrainReach.needsFarRing(nearRadiusM, eyeAboveLowestM, beamReachM, wantedM)) {
+    const needed = TerrainReach.needsFarRing(nearRadiusM, eyeAboveLowestM, beamReachM, wantedM)
+    if (nearRadiusM >= wantedM) {
       this.dropFarRing()
       return
     }
-    if (this.farRing && this.farRingRadiusM === wantedM) {
+    const risingM = TerrainReach.risingRingRadiusFor(this.weather.visibilityKm)
+    if (this.farRing && (this.farRingRadiusM === wantedM || this.farRingRadiusM === risingM)) {
       const { x, z } = geoToLocalMeters(lat, lng, this.farRing.origin.lat, this.farRing.origin.lng)
       if (Math.hypot(x, z) < nearRadiusM * SceneRenderer.FAR_RING_KEPT_SHARE) return
     }
@@ -2226,16 +2230,26 @@ export class SceneRenderer {
       this.dropFarRing()
       return
     }
-    const radiusM = snapshots?.radiusM ?? wantedM
+    const radiusM = snapshots?.radiusM ?? (needed ? wantedM : risingM)
     const token = ++this.farRingToken
     const providers = this.terrainProviders
+    const eyeM = (referenceElevationM ?? 0) + this.camera.position.y - nearMesh.position.y
+    // Whether land rises over the witness's level past the patch takes the far relief to know: a frozen ring says it by being there.
+    const elevation = needed || snapshots || referenceElevationM === undefined
+      ? Promise.resolve(needed || snapshots ? providers.elevation : undefined)
+      : this.risingRelief(providers.elevation, lat, lng, eyeM, nearRadiusM, radiusM)
     // Waited for as the patch is (see awaitArrival): a scene shown before it came showed the band of blue the ring is there to cover, and its first
     // picture, the cover of a recording, kept it.
-    void this.awaitArrival(buildTerrainMesh(lat, lng, { elevation: providers.elevation, imagery: providers.imagery, woodland: providers.woodland }, radiusM, undefined, {
+    void this.awaitArrival(elevation.then(relief => relief && buildTerrainMesh(lat, lng, { elevation: relief, imagery: providers.imagery, woodland: providers.woodland }, radiusM, undefined, {
       innerM: nearRadiusM * SceneRenderer.FAR_RING_OPEN_SHARE,
       referenceElevationM,
       gridSize: TerrainReach.farRingGridFor(radiusM)
-    }, this.groundCover, this.overSea), SceneRenderer.TERRAIN_PATIENCE_MS).then(({ mesh }) => {
+    }, this.groundCover, this.overSea)), SceneRenderer.TERRAIN_PATIENCE_MS).then(built => {
+      if (!built) {
+        if (token === this.farRingToken) this.dropFarRing()
+        return
+      }
+      const { mesh } = built
       if (token !== this.farRingToken || this.terrainProviders !== providers) {
         this.disposeMesh(mesh)
         return
@@ -2268,6 +2282,36 @@ export class SceneRenderer {
       this.compileNextFrameOffThread()
       this.render()
     }, error => console.warn("Far ground unavailable, the patch of the place stays the only ground:", error))
+  }
+
+  /** The coarse relief last asked round a place to know what rises there, kept for the next patches of a drive. */
+  private farRelief?: { provider: ElevationProvider, lat: number, lng: number, grid: Promise<ElevationGrid> }
+  /** How far from where the coarse relief was asked it still tells what rises round the witness, metres. */
+  private static readonly FAR_RELIEF_KEPT_M = 3000
+  /** The coarse grid it is asked at, vertices a side: enough to know that there are mountains, not to draw them. */
+  private static readonly FAR_RELIEF_GRID = 65
+
+  /**
+   * The relief to build the far ring from where land past the patch rises over the witness's level (see TerrainReach.skylineDeg), undefined on a
+   * plain with nothing round it. A source that answered finer than asked is not asked again.
+   */
+  private async risingRelief(provider: ElevationProvider, lat: number, lng: number, eyeM: number, nearRadiusM: number, radiusM: number): Promise<ElevationProvider | undefined> {
+    const kept = this.farRelief
+    const moved = kept && geoToLocalMeters(lat, lng, kept.lat, kept.lng)
+    if (!kept || kept.provider !== provider || Math.hypot(moved!.x, moved!.z) > SceneRenderer.FAR_RELIEF_KEPT_M) {
+      const size = { width: SceneRenderer.FAR_RELIEF_GRID, height: SceneRenderer.FAR_RELIEF_GRID }
+      this.farRelief = { provider, lat, lng, grid: provider.getElevationGrid(boundsAroundObserver(lat, lng, radiusM), size) }
+    }
+    const asked = this.farRelief!
+    try {
+      const grid = await asked.grid
+      if (TerrainReach.skylineDeg(grid, lat, lng, eyeM, nearRadiusM) < TerrainReach.SKYLINE_MIN_DEG) return undefined
+      const fine = asked.lat === lat && asked.lng === lng && grid.width >= TerrainReach.farRingGridFor(radiusM)
+      return fine ? { getElevationGrid: async () => grid } : provider
+    } catch (error) {
+      if (this.farRelief === asked) this.farRelief = undefined
+      throw error
+    }
   }
 
   private dropLookPatch(): void {

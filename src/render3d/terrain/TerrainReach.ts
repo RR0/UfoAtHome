@@ -1,3 +1,4 @@
+import type { ElevationGrid } from "./ElevationProvider.js"
 import type { DecorObject } from "../../engine/model/Decor.js"
 import { EarthCurve } from "../../engine/model/EarthCurve.js"
 import type { BeamJson } from "../../modules/sky-events/beams/LaserBeam.js"
@@ -170,9 +171,10 @@ export class TerrainReach {
     return Math.min(TerrainReach.MAX_FAR_RING_RADIUS_M, visibilityKm * 1000)
   }
 
-  /** The grid a far ring of `radiusM` asks for, vertices a side (odd): a vertex every kilometre or so, and the usual 65 for the usual ring. */
-  static farRingGridFor(radiusM: number): number | undefined {
-    if (radiusM <= TerrainReach.FAR_RING_RADIUS_M) return undefined
+  /** The grid a far ring of `radiusM` asks for, vertices a side (odd): one every 234 m for the usual ring, every half kilometre or so for a farther one. */
+  static farRingGridFor(radiusM: number): number {
+    if (radiusM <= TerrainReach.FAR_RING_RADIUS_M) return TerrainReach.USUAL_RING_GRID
+    if (radiusM <= TerrainReach.RISING_RING_RADIUS_M) return TerrainReach.RISING_RING_GRID
     const half = Math.ceil(radiusM / TerrainReach.FAR_RING_SPACING_M)
     return Math.min(TerrainReach.FAR_RING_MAX_GRID, 2 * half + 1)
   }
@@ -194,9 +196,51 @@ export class TerrainReach {
   static readonly OVERLOOK_M = 20
 
   /**
+   * The grid of the usual ring, vertices a side. The mountains round Valensole, 25 to 30 km off, stand 0.025° (rms) from where the relief puts
+   * them, half a pixel; with a posting every kilometre their crest was off by an eighth of a degree, and by half of one at its worst.
+   */
+  private static readonly USUAL_RING_GRID = 257
+  /**
+   * How far the ring goes where land rises round the witness, on a day that says nothing of its air: a ring fades over its last two ninths, and the
+   * usual one was already going from 23 km, which took more than half the height off mountains 26 to 31 km away. This one is whole out to 30 km.
+   */
+  static readonly RISING_RING_RADIUS_M = Math.round(TerrainReach.FAR_RING_RADIUS_M / TerrainReach.PATCH_WHOLE_SHARE)
+  /** Its grid, vertices a side: as fine as the usual ring's. */
+  private static readonly RISING_RING_GRID = 331
+  /** How far the ring reaches round a witness land rises about, on a day of `visibilityKm` (see farRingRadiusFor). */
+  static risingRingRadiusFor(visibilityKm: number | undefined): number {
+    return Math.max(TerrainReach.RISING_RING_RADIUS_M, TerrainReach.farRingRadiusFor(visibilityKm))
+  }
+  /** How high the land past the patch has to stand over the witness's level for it to be worth drawing: half the Moon's width. */
+  static readonly SKYLINE_MIN_DEG = 0.25
+
+  /**
+   * How high the land of `grid` farther than `beyondM` stands over the level of an eye at (lat, lng), `eyeM` above the sea, degrees: the highest
+   * of its postings, the Earth's curve taken off. Negative where it all lies below. Whoever stands on a plain among mountains sees them, however
+   * little they overlook.
+   */
+  static skylineDeg(grid: ElevationGrid, lat: number, lng: number, eyeM: number, beyondM: number): number {
+    const { bounds, heights, width, height } = grid
+    let highest = -90
+    for (let row = 0; row < height; row++) {
+      const south = bounds.north + (bounds.south - bounds.north) * row / (height - 1)
+      for (let col = 0; col < width; col++) {
+        const elevation = heights[row * width + col]
+        const { x, z } = geoToLocalMeters(south, bounds.west + (bounds.east - bounds.west) * col / (width - 1), lat, lng)
+        const distanceM = Math.hypot(x, z)
+        if (distanceM < beyondM || !(elevation > -1000)) continue
+        const deg = Math.atan2(elevation - eyeM - TerrainReach.curvatureDropM(distanceM), distanceM) * 180 / Math.PI
+        if (deg > highest) highest = deg
+      }
+    }
+    return highest
+  }
+
+  /**
    * Whether a patch of the place `nearRadiusM` wide needs a far ring round it: the eye overlooks land lower than itself by OVERLOOK_M, so that
    * the ground it sees goes on far past the patch, a beam of light the recording claims goes past it (see beamReachFor), or the day is clear
-   * enough for the ring to reach past its usual 30 km (`farRadiusM`, see farRingRadiusFor).
+   * enough for the ring to reach past its usual 30 km (`farRadiusM`, see farRingRadiusFor). Land that rises past the patch needs one as much:
+   * that takes the far relief to know (see skylineDeg).
    */
   static needsFarRing(nearRadiusM: number, eyeAboveLowestM: number, beamReachM: number, farRadiusM = TerrainReach.FAR_RING_RADIUS_M): boolean {
     if (nearRadiusM >= farRadiusM) return false

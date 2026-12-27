@@ -44,7 +44,8 @@ function sources(): SnapshotSources & { asked: GeoBounds[] } {
     asked,
     elevation: {
       getElevationGrid: vi.fn(async (bounds: GeoBounds) => {
-        asked.push(bounds)
+        // The patches alone: the far relief is asked too, sixty kilometres of it, to know whether land rises round them.
+        if (bounds.north - bounds.south < 0.1) asked.push(bounds)
         return { heights: new Float32Array(9).fill(80), width: 3, height: 3, bounds }
       })
     },

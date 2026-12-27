@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { ElevationGaps } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
+import { boundsAroundObserver } from "../../../src/render3d/terrain/GeoBounds.js"
 import { TerrainReach } from "../../../src/render3d/terrain/TerrainReach.js"
 
 describe("The far ring of ground", () => {
@@ -28,8 +29,8 @@ describe("the far ring on a clear day", () => {
     expect(TerrainReach.needsFarRing(900, 2, 0, 30_000)).toBe(false)
   })
 
-  it("asks for a grid of a posting every half kilometre or so, the usual one when it reaches only the usual 30 km", () => {
-    expect(TerrainReach.farRingGridFor(30_000)).toBeUndefined()
+  it("asks for a grid fine enough to keep the shape of a crest, every half kilometre or so when it reaches farther than the usual 30 km", () => {
+    expect(TerrainReach.farRingGridFor(30_000)).toBe(257)
     expect(TerrainReach.farRingGridFor(120_000)).toBe(481)
     expect(TerrainReach.farRingGridFor(150_000)! % 2).toBe(1)
     expect(TerrainReach.farRingGridFor(150_000)).toBeLessThanOrEqual(513)
@@ -39,6 +40,34 @@ describe("the far ring on a clear day", () => {
     expect(TerrainReach.curvatureDropM(0)).toBe(0)
     expect(TerrainReach.curvatureDropM(900)).toBeLessThan(0.1)
     expect(TerrainReach.curvatureDropM(90_000)).toBeCloseTo(545, 0)
+  })
+})
+
+describe("the land that rises round a plain", () => {
+  const place = { lat: 43.84, lng: 5.97 }
+  /** A plain at 580 m, and on it a mountain `heightM` high `eastM` metres east. */
+  const plain = (heightM: number, eastM: number) => {
+    const bounds = boundsAroundObserver(place.lat, place.lng, 30_000)
+    const heights = new Float32Array(65 * 65).fill(580)
+    heights[32 * 65 + 32 + Math.round(eastM / (60_000 / 64))] = heightM
+    return { heights, width: 65, height: 65, bounds }
+  }
+
+  it("is as high in the sky as its height over the witness and the Earth's curve make it", () => {
+    const deg = TerrainReach.skylineDeg(plain(1700, 24_375), place.lat, place.lng, 582, 900)
+    expect(deg).toBeCloseTo(Math.atan2(1700 - 582 - TerrainReach.curvatureDropM(24_375), 24_375) * 180 / Math.PI, 1)
+    expect(deg).toBeGreaterThan(TerrainReach.SKYLINE_MIN_DEG)
+  })
+
+  it("is drawn whole as far as the air lets anyone see it, the ring fading past that only", () => {
+    expect(TerrainReach.risingRingRadiusFor(undefined) * 7 / 9).toBeCloseTo(30_000, -1)
+    expect(TerrainReach.risingRingRadiusFor(120)).toBe(120_000)
+    expect(TerrainReach.farRingGridFor(TerrainReach.risingRingRadiusFor(undefined)) % 2).toBe(1)
+  })
+
+  it("is nothing on a plain that goes on, nor for a hill inside the patch, which draws it already", () => {
+    expect(TerrainReach.skylineDeg(plain(580, 24_375), place.lat, place.lng, 582, 900)).toBeLessThan(0)
+    expect(TerrainReach.skylineDeg(plain(680, 940), place.lat, place.lng, 582, 1200)).toBeLessThan(0)
   })
 })
 

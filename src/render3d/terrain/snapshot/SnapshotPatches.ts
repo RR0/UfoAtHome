@@ -134,6 +134,16 @@ export class SnapshotPatches implements TerrainPatchIndex {
     return outer.north >= inner.north && outer.south <= inner.south && outer.east >= inner.east && outer.west <= inner.west
   }
 
+  /**
+   * Whether the ground `kept` is that of `plan`: its patches the same ones, and every far ring of the plan there. A ring the plan does not name was
+   * taken for the land that rises past its patch, which only the relief tells (see TerrainSnapshotTaker.freeze).
+   */
+  static fits(kept: readonly SnapshotPatch[], plan: readonly SnapshotPatch[]): boolean {
+    const near = (patches: readonly SnapshotPatch[]) => patches.filter(patch => !patch.far)
+    const has = (ring: SnapshotPatch) => kept.some(patch => patch.far && patch.lat === ring.lat && patch.lng === ring.lng && patch.radiusM === ring.radiusM)
+    return SnapshotPatches.samePatches(near(kept), near(plan)) && plan.every(patch => !patch.far || has(patch))
+  }
+
   static samePatches(a: readonly SnapshotPatch[], b: readonly SnapshotPatch[]): boolean {
     return a.length === b.length && a.every((patch, i) => patch.lat === b[i].lat && patch.lng === b[i].lng && patch.radiusM === b[i].radiusM && patch.far === b[i].far)
   }

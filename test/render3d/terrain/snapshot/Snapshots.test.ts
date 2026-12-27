@@ -4,6 +4,9 @@ import { SnapshotGroups } from "../../../../src/engine/model/Snapshots.js"
 import { fromSightingJson, toSightingJson } from "../../../../src/engine/persistence/sightingJson.js"
 import { SnapshotAnnexes } from "../../../../src/render3d/terrain/snapshot/SnapshotAnnexes.js"
 import { SnapshotPatches } from "../../../../src/render3d/terrain/snapshot/SnapshotPatches.js"
+import { unzipSync } from "fflate"
+import type { GeoBounds } from "../../../../src/render3d/terrain/GeoBounds.js"
+import { TerrainReach } from "../../../../src/render3d/terrain/TerrainReach.js"
 import { SnapshotElevationProvider, ReliefAnnex } from "../../../../src/render3d/terrain/snapshot/ReliefAnnex.js"
 import { SnapshotImageryProvider, SnapshotMapImagery, ImageryAnnex, TileRecorder } from "../../../../src/render3d/terrain/snapshot/ImageryAnnex.js"
 import { SnapshotCropProvider, SnapshotRoadProvider, type VectorAnnexData } from "../../../../src/render3d/terrain/snapshot/VectorAnnex.js"
@@ -264,6 +267,29 @@ describe("TerrainSnapshotTaker.plan", () => {
       expect(index.nearest(SILLY.lat, SILLY.lng)).toEqual(PATCH)
       expect(index.farRingOf(SILLY.lat, SILLY.lng)).toEqual({ ...SILLY, radiusM: 30000, far: true })
     })
+  })
+})
+
+describe("TerrainSnapshotTaker.freeze, land rising round a plain", () => {
+  /** A plain at 80 m, with a mountain `summitM` high on the edge of what is asked, twenty kilometres off or more once the far relief is. */
+  const source = (summitM: number) => ({
+    getElevationGrid: vi.fn(async (bounds: GeoBounds, size: { width: number, height: number }) => {
+      const heights = new Float32Array(size.width * size.height).fill(80)
+      if (bounds.north - bounds.south > 0.1) heights[Math.floor(size.height / 2) * size.width + Math.floor(size.width / 6)] = summitM
+      return { heights, ...size, bounds }
+    })
+  })
+  const taken = async (summitM: number) => {
+    const annex = await TerrainSnapshotTaker.freeze("relief", standing(), [PATCH], { elevation: source(summitM), elevationCredit: "r" } as never)
+    return ReliefAnnex.decode(unzipSync(annex!.bytes)).patches.map(({ lat, lng, radiusM, far }) => ({ lat, lng, radiusM, ...(far ? { far } : {}) }))
+  }
+
+  it("keeps the far relief where mountains stand over the witness's level, which still fits the plan, and none on a plain", async () => {
+    const kept = await taken(1500)
+    expect(kept).toEqual([PATCH, { ...SILLY, radiusM: TerrainReach.RISING_RING_RADIUS_M, far: true }])
+    expect(SnapshotPatches.fits(kept as never, [PATCH])).toBe(true)
+    expect(SnapshotPatches.fits(kept as never, [{ ...PATCH, lat: PATCH.lat + 0.01 }])).toBe(false)
+    expect(await taken(80)).toEqual([PATCH])
   })
 })
 
