@@ -15,15 +15,19 @@ interface SheetAttributes {
  * One topographic sheet of the US Geological Survey as it was printed: a map drawn from aerial photographs and checked on the ground, not a
  * photograph.
  */
-class UsgsSheet implements MapBackdrop, ImageryProvider {
+export class UsgsSheet implements MapBackdrop, ImageryProvider {
   /** The most pixels asked for on a side: what a sheet at 1:24,000 holds of a kilometre or two is far under it. */
   private static readonly MAX_PX = 2048
   private static readonly EARTH_RADIUS_M = 6378137
 
+  static readonly ID = "usgs-topo"
+
+  readonly id: string
   readonly imagery: ImageryProvider = this
   readonly attribution: string
 
-  constructor(private readonly id: number, readonly period: string, private readonly fetchImpl: typeof fetch) {
+  constructor(private readonly sheet: number, readonly period: string, private readonly fetchImpl: typeof fetch) {
+    this.id = `${UsgsSheet.ID}:${sheet}`
     this.attribution = `${period}, Historical Topographic Map Collection, U.S. Geological Survey, Esri`
   }
 
@@ -37,9 +41,10 @@ class UsgsSheet implements MapBackdrop, ImageryProvider {
     // In the proportions of the ground asked for: the service widens the ground to those of the picture otherwise.
     const metresPerPixel = Math.max(east - west, north - south) / Math.min(UsgsSheet.MAX_PX, Math.max(resolution.width, resolution.height))
     const size = [east - west, north - south].map(length => Math.max(1, Math.round(length / metresPerPixel)))
+    // To the centimetre: what is kept of the answer is found again by this address, whichever browser computes it.
     const query = new URLSearchParams({
-      bbox: [west, south, east, north].join(","), bboxSR: "3857", imageSR: "3857", size: size.join(","), format: "jpgpng", f: "image",
-      mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: [this.id] })
+      bbox: [west, south, east, north].map(each => each.toFixed(2)).join(","), bboxSR: "3857", imageSR: "3857", size: size.join(","), format: "jpgpng", f: "image",
+      mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: [this.sheet] })
     })
     const response = await this.fetchImpl(`${UsgsHistoricalMaps.SERVICE}/exportImage?${query}`)
     if (!response.ok) throw new Error(`Historical map fetch failed (${response.status})`)

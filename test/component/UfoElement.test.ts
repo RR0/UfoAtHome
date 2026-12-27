@@ -1928,6 +1928,7 @@ describe("the observer's own map", () => {
     expect(select.hidden).toBe(true)
     const asked: string[] = []
     const backdrop = (period: string, covered: boolean) => ({
+      id: `survey:${period}`,
       period,
       covers: async () => covered,
       imagery: {
@@ -1956,6 +1957,39 @@ describe("the observer's own map", () => {
     element.sightingData = movingObserver() as never
     expect(select.value).toBe("")
     expect(footer()).not.toBe("1950-1965")
+  })
+
+  it("shows a reader the backdrop the recording keeps, with no choice of another unless they inspect the scene", async () => {
+    const element = await mountWithMap(movingObserver())
+    const select = element.shadowRoot!.getElementById("map-backdrop") as HTMLSelectElement
+    const footer = () => (element as unknown as { observerMapFooterLine?: string }).observerMapFooterLine
+    const asked = vi.fn(async () => ({ source: document.createElement("canvas"), width: 1, height: 1, bounds: { south: 0, north: 1, west: 0, east: 1 } }))
+    element.creditShownExternally = true
+    element.observerMapSnapshot = { attribution: "USGS", period: "USGS 1959, 1:24000", getImagery: asked } as never
+    await vi.waitFor(() => expect(asked).toHaveBeenCalled())
+    expect(footer()).toBe("USGS 1959, 1:24000")
+    expect(select.hidden).toBe(true)
+
+    // Inspecting, as an inspection already loaded would have it.
+    const other = { id: "survey:1979", period: "USGS 1979, 1:24000", covers: async () => true, imagery: { attribution: "USGS", getImageryTexture: asked } }
+    const inside = element as unknown as { inspection?: object, inspectionMapBackdrops: object[], offerMapBackdropsAgain(): void, inspectionEnded(): void }
+    inside.inspection = { isActive: true, stop: () => undefined, refresh: () => undefined }
+    inside.inspectionMapBackdrops = [other]
+    inside.offerMapBackdropsAgain()
+    await vi.waitFor(() => expect(select.hidden).toBe(false))
+    expect([...select.options].map(option => option.value)).toEqual(["", "USGS 1979, 1:24000", "USGS 1959, 1:24000"])
+    expect(select.value).toBe("USGS 1959, 1:24000")
+    const told = vi.fn()
+    element.addEventListener("mapbackdropchange", told)
+    select.value = "USGS 1979, 1:24000"
+    select.dispatchEvent(new Event("input"))
+    expect(footer()).toBe("USGS 1979, 1:24000")
+    expect(told).not.toHaveBeenCalled()
+
+    inside.inspection = undefined
+    inside.inspectionEnded()
+    expect(footer()).toBe("USGS 1959, 1:24000")
+    expect(select.hidden).toBe(true)
   })
 
   it("offers the button to every recording that states a place, asked for or not", async () => {

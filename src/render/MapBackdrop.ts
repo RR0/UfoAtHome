@@ -6,6 +6,8 @@ import type { ImageryProvider } from "../render3d/terrain/ImageryProvider.js"
  * Offered beside today's rather than put in its place: going from one to the other is what shows a hedge gone or a road widened since.
  */
 export interface MapBackdrop {
+  /** What a recording that keeps it names it by (see MapBackdrops.imageryOf). */
+  readonly id: string
   /** The years it was taken in, as shown to the reader ("1950-1965"), with what tells it from the others when the years do not
    * ("USGS 1959, 1:24000"): never passed for the day of the account. */
   readonly period: string

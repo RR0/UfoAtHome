@@ -8,6 +8,7 @@ import { TerrainSnapshotTaker, type SnapshotSources } from "../render3d/terrain/
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
 import { NetworkSurvey } from "./NetworkSurvey.js"
 import { MessageStyle } from "./MessageStyle.js"
+import type { MapBackdrop } from "../render/MapBackdrop.js"
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { InputFileElement, InputFilePick } from "./InputFileElement.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
@@ -133,7 +134,9 @@ export class SnapshotsPanel {
 
   /** The same for several groups at once (a source picker that gives several): those to take are taken together. */
   async setLiveAll(names: readonly SnapshotGroupName[], live: boolean): Promise<void> {
-    const changing = names.filter(name => this.isLive(name) !== live)
+    // The map of another time its author laid it over is kept whatever is done with today's photograph of the ground.
+    const chosen = this.host.sighting().snapshots?.map?.backdrop !== undefined && names.length > 1
+    const changing = names.filter(name => this.isLive(name) !== live && !(chosen && name === "map"))
     if (changing.length === 0) return
     const snapshots = SnapshotsPanel.eachOwn({ ...(this.host.sighting().snapshots ?? {}) })
     const toTake: SnapshotGroupName[] = []
@@ -570,13 +573,40 @@ export class SnapshotsPanel {
   }
 
   /** Takes the observer map's photograph into `snapshots`, as `take` does a group of the ground. */
-  private async takeMap(snapshots: Snapshots, sources: SnapshotSources, base: string): Promise<boolean> {
+  private async takeMap(snapshots: Snapshots, sources: SnapshotSources, base: string, src = snapshots.map?.src): Promise<boolean> {
+    const backdrop = snapshots.map?.backdrop
     MessageStyle.show(this.note, this.messages.snapshotTaking.replaceAll("{group}", this.groupName("map")).replaceAll("{done}", "0").replaceAll("{of}", "1"))
-    const annex = await TerrainSnapshotTaker.freezeMap(this.host.sighting(), sources.imagery)
+    const annex = await TerrainSnapshotTaker.freezeMap(this.host.sighting(), sources.imagery, backdrop)
     MessageStyle.show(this.note, undefined)
     if (!annex) return false
-    snapshots.map = { src: this.place("map", snapshots.map?.src, base, annex.bytes), takenOn: annex.takenOn, attribution: annex.attribution }
+    snapshots.map = { src: this.place("map", src, base, annex.bytes), takenOn: annex.takenOn, attribution: annex.attribution, ...(backdrop && { backdrop }) }
     return true
+  }
+
+  /** Which choice of the map's backdrop is the last: the answer to an earlier one is dropped. */
+  private mapChoice = 0
+
+  /**
+   * Keeps the photograph or map of another time the author laid the observer map over: a reader is shown that one, asked of nobody. Each has
+   * its own annex, so that undoing the choice finds the previous one again. Back to today's photograph (undefined), it is kept if the rest
+   * of the ground is, and asked live otherwise, as a recording is by default.
+   */
+  async chooseMapBackdrop(backdrop: MapBackdrop | undefined): Promise<void> {
+    const choice = ++this.mapChoice
+    const sighting = this.host.sighting()
+    const map = sighting.snapshots?.map
+    const snapshots: Snapshots = { map: backdrop && { backdrop: { source: backdrop.id, period: backdrop.period } } }
+    if (backdrop || SnapshotGroups.TERRAIN.some(name => SnapshotGroups.held(sighting.snapshots, name))) {
+      const base = backdrop ? `${this.host.base()}.${backdrop.id.replaceAll(":", "-")}` : this.host.base()
+      const inline = map?.src !== undefined && SnapshotsPanel.isInline(map.src) ? map.src : undefined
+      const taken = await this.takeMap(snapshots, this.host.sources(), base, inline)
+      if (choice !== this.mapChoice || sighting !== this.host.sighting()) return
+      if (!taken) {
+        MessageStyle.show(this.note, this.messages.snapshotFailed.replaceAll("{group}", this.groupName("map")), "warning")
+        return
+      }
+    }
+    this.setSnapshots({ ...SnapshotsPanel.eachOwn({ ...(sighting.snapshots ?? {}) }), map: snapshots.map })
   }
 
   /** Whether the map's annex was taken of the ground the map is fitted to now: a moved observer or trace is another box. */

@@ -993,7 +993,7 @@ export class UfoElement extends HTMLElement {
     this.mapZoomInButton.addEventListener("click", () => this.zoomObserverMap(0.5, 0.5, 2))
     this.mapZoomOutButton.addEventListener("click", () => this.zoomObserverMap(0.5, 0.5, 0.5))
     this.mapBackdropSelect.addEventListener("input", () =>
-      this.chooseMapBackdrop(this.offeredMapBackdrops.find(backdrop => backdrop.period === this.mapBackdropSelect.value)))
+      this.pickMapBackdrop(this.mapBackdropSelect.value))
     this.mapFitButton.addEventListener("click", () => {
       this.observerMapView.reset()
       this.observerMapViewChanged()
@@ -1250,6 +1250,7 @@ export class UfoElement extends HTMLElement {
     this.observerMapView.reset()
     this.mapFitButton.hidden = true
     this.chooseMapBackdrop(undefined)
+    this.offerMapBackdropsAgain()
     this.observerMapAsked = false
     this.player = this.createPlayer()
     this.started = false
@@ -2605,7 +2606,8 @@ export class UfoElement extends HTMLElement {
     if (!scene) return
     if (this.playbackState === "playing") this.togglePlayPause()
     if (!this.inspection) {
-      const { PlayerInspection } = await import("./PlayerInspection.js")
+      const [{ PlayerInspection }, { MapBackdrops }] = await Promise.all([import("./PlayerInspection.js"), import("../modules/providers/terrain/MapBackdrops.js")])
+      this.inspectionMapBackdrops ??= MapBackdrops.all()
       const element = this
       this.inspection ??= new PlayerInspection({
         scene,
@@ -2641,11 +2643,15 @@ export class UfoElement extends HTMLElement {
     this.inspection.start()
     this.inspectButton.setAttribute("aria-pressed", "true")
     this.inspectButton.innerHTML = PlayerIcons.INSPECT_ON
+    this.offerMapBackdropsAgain()
   }
 
   private inspectionEnded(): void {
     this.inspectButton.setAttribute("aria-pressed", "false")
     this.inspectButton.innerHTML = PlayerIcons.INSPECT_OFF
+    // The map as it was recorded again, unless its choice is an author's.
+    if (this.mapBackdrops.length === 0) this.chooseMapBackdrop(undefined)
+    this.offerMapBackdropsAgain()
   }
 
   /**
@@ -3426,11 +3432,30 @@ export class UfoElement extends HTMLElement {
 
   /**
    * The photographs of other times the map may be laid over (see MapBackdrop), set by a composing element that wants them offered: the editor,
-   * whose author places the fields and the hedges of the day by them. Absent, the map has today's photograph and no choice to make.
+   * whose author places the fields and the hedges of the day by them, and has the one chosen kept in the recording (told by a
+   * `mapbackdropchange` event, its detail the backdrop, or undefined for today's). Absent, the map shows the one the recording keeps, and
+   * only a reader inspecting the scene may lay it over another, until they leave.
    */
   set observerMapBackdrops(backdrops: ReadonlyArray<MapBackdrop | MapBackdropSource>) {
     this.mapBackdrops = backdrops
+    this.offerMapBackdropsAgain()
+  }
+
+  /** Those offered to a reader who inspects, once one has. */
+  private inspectionMapBackdrops?: ReadonlyArray<MapBackdrop | MapBackdropSource>
+  private static readonly NO_MAP_BACKDROPS: ReadonlyArray<MapBackdrop | MapBackdropSource> = []
+
+  /** The ones there is a choice of now: an author's at any time, a reader's while inspecting. */
+  private get choosableMapBackdrops(): ReadonlyArray<MapBackdrop | MapBackdropSource> {
+    if (this.mapBackdrops.length > 0) return this.mapBackdrops
+    return this.inspecting && this.inspectionMapBackdrops || UfoElement.NO_MAP_BACKDROPS
+  }
+
+  /** Whether there is a choice, or what of, has changed. */
+  private offerMapBackdropsAgain(): void {
     this.mapBackdropsGround = undefined
+    this.offeredMapBackdrops = []
+    this.fillMapBackdrops()
     void this.offerMapBackdrops()
   }
 
@@ -3439,22 +3464,28 @@ export class UfoElement extends HTMLElement {
   private offeredMapBackdrops: MapBackdrop[] = []
   /** The ground they were last asked about. */
   private mapBackdropsGround?: GeoBounds
-  /** The one the map is laid over; undefined is today's photograph. */
-  private mapBackdrop?: MapBackdrop
+  /** The one the map is laid over instead of what the recording keeps, today's photograph when it names none; undefined is as recorded. */
+  private mapBackdropChoice?: { backdrop?: MapBackdrop }
+
+  /** The period of what the map is laid over: undefined for today's photograph. */
+  private get mapBackdropPeriod(): string | undefined {
+    return this.mapBackdropChoice ? this.mapBackdropChoice.backdrop?.period : this.observerMapSnapshotImagery?.period
+  }
 
   /** Finds which photographs of other times there are of this ground: once per ground, and only for a map that is open, as its imagery is. */
   private async offerMapBackdrops(): Promise<void> {
     const ground = this.observerMapBounds
-    if (!ground || this.observerMapPanel.hidden || this.mapBackdrops.length === 0 || this.mapBackdropsGround === ground) return
+    if (!ground || this.observerMapPanel.hidden || this.choosableMapBackdrops.length === 0 || this.mapBackdropsGround === ground) return
     this.mapBackdropsGround = ground
-    const backdrops = this.mapBackdrops
+    const backdrops = this.choosableMapBackdrops
     const lat = (ground.south + ground.north) / 2
     const lng = (ground.west + ground.east) / 2
     const offered = await Promise.all(backdrops.map(async backdrop =>
       "at" in backdrop ? backdrop.at(lat, lng) : await backdrop.covers(lat, lng) ? [backdrop] : []))
-    if (this.mapBackdropsGround !== ground || this.mapBackdrops !== backdrops) return
+    if (this.mapBackdropsGround !== ground || this.choosableMapBackdrops !== backdrops) return
     this.offeredMapBackdrops = offered.flat()
-    if (this.mapBackdrop && !this.offeredMapBackdrops.includes(this.mapBackdrop)) this.chooseMapBackdrop(undefined)
+    const chosen = this.mapBackdropChoice?.backdrop
+    if (chosen && !this.offeredMapBackdrops.some(backdrop => backdrop.id === chosen.id)) this.chooseMapBackdrop(undefined)
     this.fillMapBackdrops()
   }
 
@@ -3466,14 +3497,28 @@ export class UfoElement extends HTMLElement {
     select.setAttribute("aria-label", label)
     select.replaceChildren(
       new Option(this.messages?.mapBackdropToday ?? "", ""),
-      ...this.offeredMapBackdrops.map(backdrop => new Option(backdrop.period, backdrop.period)))
-    select.value = this.mapBackdrop?.period ?? ""
+      ...this.mapBackdropPeriods.map(period => new Option(period, period)))
+    select.value = this.mapBackdropPeriod ?? ""
   }
 
-  private chooseMapBackdrop(backdrop: MapBackdrop | undefined): void {
-    this.mapBackdropSelect.value = backdrop?.period ?? ""
-    if (backdrop === this.mapBackdrop) return
-    this.mapBackdrop = backdrop
+  /** The periods to choose from: what the recording keeps is one of them, whether or not its source answers today. */
+  private get mapBackdropPeriods(): string[] {
+    const kept = this.observerMapSnapshotImagery?.period
+    return [...new Set([...this.offeredMapBackdrops.map(backdrop => backdrop.period), ...kept ? [kept] : []])]
+  }
+
+  /** The choice made by hand: today's photograph (""), what the recording keeps, or another. */
+  private pickMapBackdrop(period: string): void {
+    const backdrop = this.offeredMapBackdrops.find(each => each.period === period)
+    this.chooseMapBackdrop(period === (this.observerMapSnapshotImagery?.period ?? "") ? undefined : { backdrop })
+    if (this.mapBackdrops.length > 0) this.dispatchEvent(new CustomEvent<MapBackdrop | undefined>("mapbackdropchange", { detail: backdrop }))
+  }
+
+  private chooseMapBackdrop(choice: { backdrop?: MapBackdrop } | undefined): void {
+    const same = choice === this.mapBackdropChoice
+    this.mapBackdropChoice = choice
+    this.mapBackdropSelect.value = this.mapBackdropPeriod ?? ""
+    if (same) return
     this.forgetObserverMapImagery()
     void this.loadObserverMapImagery()
     this.paintObserverMap(this.currentTime)
@@ -3554,9 +3599,8 @@ export class UfoElement extends HTMLElement {
     const view = this.observerMapViewBounds
     if (!view || this.observerMapPanel.hidden || this.observerMapImageryLoading) return
     // A frozen photograph is the one there is: asked for once, whatever the reader does with the map since.
-    const backdrop = this.mapBackdrop
-    // The recording froze today's photograph, not those of other times.
-    const snapshots = backdrop ? undefined : this.observerMapSnapshotImagery
+    const choice = this.mapBackdropChoice
+    const snapshots = choice ? undefined : this.observerMapSnapshotImagery
     if (snapshots ? this.observerMapImageryBounds !== undefined : !this.observerMapImageryNeededFor(view)) return
     // Zoomed, the map moves — the reader drags it, and it follows the observer — so it is asked for
     // with half a view of ground on every side, at twice the pixels to keep the same sharpness:
@@ -3568,9 +3612,9 @@ export class UfoElement extends HTMLElement {
     this.observerMapImageryBounds = bounds
     this.observerMapImageryViewWidth = view.east - view.west
     this.observerMapImageryLoading = true
-    const provider = snapshots ? undefined : backdrop?.imagery ?? defaultImageryProvider()
+    const provider = snapshots ? undefined : choice?.backdrop?.imagery ?? defaultImageryProvider()
     // Another ground or another time may have been asked for while this was in flight.
-    const superseded = () => this.observerMapImageryBounds !== bounds || this.mapBackdrop !== backdrop
+    const superseded = () => this.observerMapImageryBounds !== bounds || this.mapBackdropChoice !== choice
     try {
       const imagery = provider ? await provider.getImageryTexture(bounds, { width: pixels, height: pixels }) : await snapshots!.getImagery()
       // The recording may have been swapped while this was in flight — a page playing several in
@@ -3633,6 +3677,9 @@ export class UfoElement extends HTMLElement {
   set observerMapSnapshot(snapshots: SnapshotMapImagery | undefined) {
     if (snapshots === this.observerMapSnapshotImagery) return
     this.observerMapSnapshotImagery = snapshots
+    // What was chosen is now what the recording keeps.
+    if (this.mapBackdropChoice?.backdrop?.period === snapshots?.period) this.mapBackdropChoice = undefined
+    this.fillMapBackdrops()
     this.forgetObserverMapImagery()
     if (!this.observerMapPanel.hidden) {
       void this.loadObserverMapImagery()
@@ -3658,7 +3705,7 @@ export class UfoElement extends HTMLElement {
     if (this.observerMapImageryFailed) return (this.messages?.mapImageryUnavailable ?? "")
     // A photograph of another time always says so on the map itself: nothing else tells it from the ground of the day. Whose it is goes
     // with the other credits (see observerMapCredit).
-    if (this.mapBackdrop && this.creditShownExternally) return this.mapBackdrop.period
+    if (this.mapBackdropPeriod && this.creditShownExternally) return this.mapBackdropPeriod
     return this.creditShownExternally ? undefined : this.observerMapImageryCredit
   }
 

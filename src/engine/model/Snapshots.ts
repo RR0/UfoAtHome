@@ -30,6 +30,14 @@ export type SnapshotGroupName = "relief" | "imagery" | "roads" | "water" | "rail
 /** The groups laid on a patch of ground. */
 export type SnapshotTerrainGroupName = Exclude<SnapshotGroupName, "upperAir" | "map">
 
+/** The photograph or the map of another time the observer map is laid over. */
+export interface SnapshotBackdrop {
+  /** Which survey it is of, and which of its layers or sheets ("usgs-topo:107663", "ign-historical:1950-1965"). */
+  source: string
+  /** The years it dates from, as the map writes them ("USGS 1959, 1:24000"). */
+  period: string
+}
+
 /** One group's snapshot: where its annex is, and when and from whom it was taken. Or a group asked of its source at every play, of which no snapshot is taken. */
 export interface Snapshot {
   /**
@@ -52,6 +60,8 @@ export interface Snapshot {
    * What a person editing the file by hand writes to have one group taken again.
    */
   refresh?: boolean
+  /** Of the observer map (`map`) only: the photograph or map of another time its author laid it over. Absent, it is today's photograph. */
+  backdrop?: SnapshotBackdrop
   /** Of the scenery (`decor`) only, asked live: the survey its objects are taken from again at every play. */
   survey?: DecorSurvey
 }

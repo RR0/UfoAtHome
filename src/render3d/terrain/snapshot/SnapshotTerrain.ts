@@ -98,7 +98,7 @@ export class SnapshotTerrain {
   /** The observer map's photograph, read from the annex of the `map` group. */
   static map(group: HeldGroup, documentUrl: string | undefined): SnapshotMapImagery {
     const annex = SnapshotAnnexes.zip(SnapshotAnnexes.address(group.src, documentUrl)).then(files => ImageryAnnex.decode(files))
-    return new SnapshotMapImagery(annex, group.attribution)
+    return new SnapshotMapImagery(annex, group.attribution, group.backdrop)
   }
 
   private static async firstRead(lists: Promise<readonly SnapshotPatch[]>[]): Promise<readonly SnapshotPatch[]> {

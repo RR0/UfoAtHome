@@ -1,3 +1,5 @@
+import { MapBackdrops } from "../../../modules/providers/terrain/MapBackdrops.js"
+import type { SnapshotBackdrop } from "../../../engine/model/Snapshots.js"
 import { freezeWoodland } from "./WoodlandSnapshot.js"
 import type { Sighting } from "../../../engine/model/Sighting.js"
 import { resolveObserverPoseAt } from "../../../engine/model/Sighting.js"
@@ -230,15 +232,22 @@ export class TerrainSnapshotTaker {
     return path && ObserverMapView.fitted(path, sighting.traces.flatMap(trace => trace.points))
   }
 
-  /** Takes the observer map's photograph (see SnapshotMapImagery) from the imagery source `source` (an id of IMAGERY_SOURCES), as the map asks for it. */
-  static async freezeMap(sighting: Sighting, source: string): Promise<SnapshotAnnex | undefined> {
+  /** How much finer than the map's own pixels a backdrop is taken: nothing sharper is asked for as the reader zooms into what was kept. */
+  private static readonly BACKDROP_SHARPNESS = 2
+
+  /**
+   * Takes the observer map's photograph (see SnapshotMapImagery) from the imagery source `source` (an id of IMAGERY_SOURCES), as the map asks
+   * for it, or the photograph or map of another time its author chose.
+   */
+  static async freezeMap(sighting: Sighting, source: string, backdrop?: SnapshotBackdrop): Promise<SnapshotAnnex | undefined> {
     const bounds = TerrainSnapshotTaker.mapGround(sighting)
     if (!bounds) return undefined
     const takenOn = new Date().toISOString().slice(0, 10)
     const recorder = new TileRecorder()
     const imagery = dataSourceById(IMAGERY_SOURCES, source)
-    const provider = imagery.create(recorder.fetch)
-    const pixels = ObserverMapView.IMAGERY_PX
+    const provider = backdrop ? MapBackdrops.imageryOf(backdrop, recorder.fetch) : imagery.create(recorder.fetch)
+    if (!provider) return undefined
+    const pixels = ObserverMapView.IMAGERY_PX * (backdrop ? TerrainSnapshotTaker.BACKDROP_SHARPNESS : 1)
     try {
       await provider.getImageryTexture(bounds, { width: pixels, height: pixels })
     } catch (error) {
@@ -246,7 +255,7 @@ export class TerrainSnapshotTaker {
       return undefined
     }
     const attribution = provider.attribution
-    const bytes = await ImageryAnnex.encode({ takenOn, source: imagery.id, attribution, patches: [], map: { bounds, pixels }, tiles: recorder.tiles })
+    const bytes = await ImageryAnnex.encode({ takenOn, source: backdrop?.source ?? imagery.id, attribution, patches: [], map: { bounds, pixels }, tiles: recorder.tiles })
     return { bytes, attribution, takenOn, answered: 1, patches: 1 }
   }
 

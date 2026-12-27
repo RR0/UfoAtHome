@@ -20,11 +20,15 @@ export class IgnHistoricalImagery implements MapBackdrop, ImageryProvider {
   /** The level a place is looked for at: a tile some 400 m across. */
   private static readonly PROBE_ZOOM = 16
 
+  static readonly ID = "ign-historical"
+
+  readonly id: string
   readonly attribution: string
   readonly imagery: ImageryProvider = this
   private readonly fetchImpl: typeof fetch
 
   constructor(readonly period: string, fetchImpl?: typeof fetch) {
+    this.id = `${IgnHistoricalImagery.ID}:${period}`
     this.attribution = `${period} © IGN (Licence Ouverte 2.0)`
     // An unbound fetch throws "Illegal invocation" once called as a field: see AwsTerrariumElevationProvider.
     this.fetchImpl = fetchImpl ?? fetch.bind(globalThis)

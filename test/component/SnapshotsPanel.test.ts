@@ -4,6 +4,8 @@ import { register as registerInputFile, type InputFileElement } from "../../src/
 import { sightingEditorMessages_fr } from "../../src/component/messages/SightingEditorMessages_fr.js"
 import { Sighting } from "../../src/engine/model/Sighting.js"
 import { SnapshotAnnexes } from "../../src/render3d/terrain/snapshot/SnapshotAnnexes.js"
+import { SnapshotTerrain } from "../../src/render3d/terrain/snapshot/SnapshotTerrain.js"
+import type { HeldGroup } from "../../src/engine/model/Snapshots.js"
 import type { SnapshotSources } from "../../src/render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import type { GeoBounds } from "../../src/render3d/terrain/GeoBounds.js"
 
@@ -55,6 +57,52 @@ function sources(): SnapshotSources & { asked: GeoBounds[] } {
 afterEach(() => {
   SnapshotAnnexes.release()
   document.body.replaceChildren()
+})
+
+describe("SnapshotsPanel and the map's backdrop", () => {
+  const SHEET = { id: "usgs-topo:107663", period: "USGS 1959, 1:24000", covers: async () => true, imagery: undefined as never }
+  const SOCORRO = { lat: 34.0445, lng: -106.8955 }
+
+  it("keeps the map the author chose, read back from its annex alone, and forgets it when today's photograph is chosen again", async () => {
+    const network = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/jpeg" } }))
+    vi.stubGlobal("fetch", network)
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 1536, height: 1536 }))
+    try {
+      const sighting = standing(SOCORRO)
+      const { panel } = mounted(sighting, sources())
+      await panel.chooseMapBackdrop(SHEET)
+      const map = sighting.snapshots!.map!
+      expect(map).toMatchObject({ src: "silly-sighting.usgs-topo-107663.map.zip", backdrop: { source: SHEET.id, period: SHEET.period } })
+      expect(network).toHaveBeenCalledTimes(1)
+
+      const kept = SnapshotTerrain.map(map as HeldGroup, "https://example.org/case/sighting.json")
+      expect(kept.period).toBe(SHEET.period)
+      expect((await kept.getImagery()).width).toBe(1536)
+      expect(network).toHaveBeenCalledTimes(1)
+
+      // Today's photograph of the ground asked live again leaves the map as its author chose it.
+      await panel.setLiveAll(["imagery", "map"], true)
+      expect(sighting.snapshots!.map).toEqual(map)
+
+      await panel.chooseMapBackdrop(undefined)
+      expect(sighting.snapshots?.map).toBeUndefined()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("leaves the recording as it was when the source does not answer", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }))
+    try {
+      const sighting = standing(SOCORRO)
+      const { panel, root } = mounted(sighting, sources())
+      await panel.chooseMapBackdrop(SHEET)
+      expect(sighting.snapshots).toBeUndefined()
+      expect((root.querySelector("#snapshot-note") as HTMLElement).hidden).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 describe("SnapshotsPanel", () => {

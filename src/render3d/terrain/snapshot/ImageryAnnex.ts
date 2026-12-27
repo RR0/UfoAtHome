@@ -2,6 +2,8 @@ import type { GeoBounds } from "../GeoBounds.js"
 import type { ImageryProvider, ImageryTexture } from "../ImageryProvider.js"
 import { dataSourceById } from "../../../engine/source/DataSource.js"
 import { IMAGERY_SOURCES } from "../../../modules/providers/terrain/terrainSources.js"
+import { MapBackdrops } from "../../../modules/providers/terrain/MapBackdrops.js"
+import type { SnapshotBackdrop } from "../../../engine/model/Snapshots.js"
 import { SnapshotPatches, type SnapshotPatch } from "./SnapshotPatches.js"
 
 /** One tile as its source served it. */
@@ -165,7 +167,12 @@ export class SnapshotMapImagery {
   private picture?: Promise<ImageryTexture>
   private attributionRead?: string
 
-  constructor(private readonly annex: Promise<ImageryAnnexData>, private readonly attributionStated = "") {
+  constructor(private readonly annex: Promise<ImageryAnnexData>, private readonly attributionStated = "", private readonly backdrop?: SnapshotBackdrop) {
+  }
+
+  /** The years it dates from, when it is not today's photograph (see Snapshot.backdrop). */
+  get period(): string | undefined {
+    return this.backdrop?.period
   }
 
   get attribution(): string {
@@ -177,7 +184,9 @@ export class SnapshotMapImagery {
     return this.picture ??= this.annex.then(annex => {
       if (!annex.map) throw new Error("An imagery annex that holds no map")
       this.attributionRead = annex.attribution
-      const provider = dataSourceById(IMAGERY_SOURCES, annex.source).create(SnapshotImageryProvider.fetchFrom(annex.tiles))
+      const kept = SnapshotImageryProvider.fetchFrom(annex.tiles)
+      const provider = this.backdrop ? MapBackdrops.imageryOf(this.backdrop, kept) : dataSourceById(IMAGERY_SOURCES, annex.source).create(kept)
+      if (!provider) throw new Error(`Unknown map backdrop ${this.backdrop?.source}`)
       return provider.getImageryTexture(annex.map.bounds, { width: annex.map.pixels, height: annex.map.pixels })
     })
   }

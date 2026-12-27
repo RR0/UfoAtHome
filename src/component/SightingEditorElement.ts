@@ -1,5 +1,5 @@
-import { IgnHistoricalImagery } from "../modules/providers/terrain/IgnHistoricalImagery.js"
-import { UsgsHistoricalMaps } from "../modules/providers/terrain/UsgsHistoricalMaps.js"
+import { MapBackdrops } from "../modules/providers/terrain/MapBackdrops.js"
+import type { MapBackdrop } from "../render/MapBackdrop.js"
 import { TouchHold } from "./TouchHold.js"
 import { PointMenu } from "./PointMenu.js"
 import { QuantityElement } from "./QuantityElement.js"
@@ -1489,7 +1489,8 @@ export class SightingEditorElement extends HTMLElement {
     this.sceneElement.accountInTheRound = false
     this.sceneElement.editing = true
     this.ufoElement = this.sceneElement.ufoElement
-    this.ufoElement.observerMapBackdrops = [...IgnHistoricalImagery.all(), new UsgsHistoricalMaps()]
+    this.ufoElement.observerMapBackdrops = MapBackdrops.all()
+    this.ufoElement.addEventListener("mapbackdropchange", event => void this.snapshotsPanel.chooseMapBackdrop((event as CustomEvent<MapBackdrop | undefined>).detail))
     // What is drawn here is stored in the instrument's own frame: never widened to the screen (see UfoElement.fillsScreen).
     this.ufoElement.fillsScreen = false
     // A shape is lined up on the scene under the pointer: the scene holds still — see Stance.
