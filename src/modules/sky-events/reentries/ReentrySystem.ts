@@ -1,12 +1,16 @@
 import { DustCloud } from "./DustCloud.js"
 import type { DustSample } from "./ReentryDust.js"
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Points, Vector3, type MeshBasicMaterial, type PointsMaterial } from "three"
+import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Points, Ray, Vector3, type MeshBasicMaterial, type PointsMaterial } from "three"
 import type { HorizontalPosition } from "../../../engine/astronomy/CelestialPositions.js"
-import type { ReentryFragmentView } from "./Reentry.js"
+import type { ReentryFragmentView, SkyPoint } from "./Reentry.js"
 import { PointSources } from "../../../render3d/PointSources.js"
 import { SkyDetection } from "../../../render3d/SkyDetection.js"
 import { SkyRibbons } from "../../../render3d/SkyRibbons.js"
 import { horizontalToCartesian, magnitudeToBrightness, STAR_BRIGHTNESS_TIERS, starBrightnessTierIndex } from "../../../render3d/skyColors.js"
+
+export type ReentryPick =
+  | { part: "head", view: ReentryFragmentView, magnitude: number }
+  | { part: "train" | "dust", reentryId: string, position: Pick<SkyPoint, "altitudeDeg" | "distanceKm"> }
 
 interface Vector {
   x: number
@@ -51,6 +55,10 @@ export class ReentrySystem {
   private readonly positions: Float32Array
   private readonly colors: Float32Array
   private shown = 0
+  private pixelRad = 0
+  /** Two samples per emitted strip, aligned with the two vertex rows. */
+  private readonly trainRows: SkyPoint[] = []
+  private readonly trainEvents: string[] = []
   /** The pieces drawn, each with the direction of its head and the magnitude it was drawn at: what a pointer names (see nearest). */
   private drawn: { direction: Vector3, view: ReentryFragmentView, magnitude: number }[] = []
 
@@ -89,8 +97,8 @@ export class ReentrySystem {
   }
 
   /** The drawn piece nearest a direction, within `thresholdCos` of it, the brightest when several are as near: what a pointer is on. */
-  nearest(aim: Vector3, thresholdCos: number): { view: ReentryFragmentView, magnitude: number } | undefined {
-    let best: { view: ReentryFragmentView, magnitude: number } | undefined
+  nearest(aim: Vector3, thresholdCos: number) {
+    let best: typeof this.drawn[number] | undefined
     let bestCos = thresholdCos
     for (const candidate of this.drawn) {
       const cos = candidate.direction.dot(aim)
@@ -98,6 +106,50 @@ export class ReentrySystem {
         bestCos = cos
         best = candidate
       }
+    }
+    return best
+  }
+
+  /** A direct hit on a trail takes precedence over a nearby head's generous star-sized hover area. */
+  pick(aim: Vector3, thresholdCos: number, toleranceRad: number): ReentryPick | undefined {
+    const head = this.nearest(aim, thresholdCos)
+    // Even a few pixels can cover many distinct trails in a wide view.
+    if (head && head.direction.dot(aim) >= Math.cos(this.pixelRad)) return { part: "head", ...head }
+    const train = this.pickTrain(aim, toleranceRad)
+    if (train) return train
+    const dust = this.dust.pick(aim, toleranceRad)
+    if (dust) return { part: "dust", reentryId: dust.reentryId, position: dust.position }
+    return head && { part: "head", ...head }
+  }
+
+  private pickTrain(aim: Vector3, toleranceRad: number): ReentryPick | undefined {
+    if (!this.trainRows.length) return undefined
+    const ray = new Ray(new Vector3(), aim)
+    const a = new Vector3(), b = new Vector3(), edge = new Vector3(), closest = new Vector3()
+    let best: ReentryPick | undefined
+    let bestSq = Infinity
+    const centre = Math.floor(ReentrySystem.ROW / 2) * 3
+    const lit = (row: number) => this.colors[row + centre] || this.colors[row + centre + 1] || this.colors[row + centre + 2]
+    for (let i = 0; i < this.trainRows.length; i += 2) {
+      const first = i * ReentrySystem.ROW * 3
+      const second = first + ReentrySystem.ROW * 3
+      // Ignore a dark gap even if other sections of this same train are visible.
+      if (!lit(first) && !lit(second)) continue
+      a.fromArray(this.positions, first + centre)
+      b.fromArray(this.positions, second + centre)
+      const distanceSq = ray.distanceSqToSegment(a, b, undefined, closest)
+      if (distanceSq >= bestSq) continue
+      const lengthSq = a.distanceToSquared(b)
+      if (!lengthSq) continue
+      const f = Math.min(1, Math.sqrt(a.distanceToSquared(closest) / lengthSq))
+      const mix = (x: number, y: number) => x + (y - x) * f
+      const width = mix(edge.fromArray(this.positions, first).distanceTo(a), edge.fromArray(this.positions, second).distanceTo(b))
+      if (distanceSq > (width + ReentrySystem.RADIUS * toleranceRad) ** 2) continue
+      const from = this.trainRows[i], to = this.trainRows[i + 1]
+      bestSq = distanceSq
+      best = { part: "train", reentryId: this.trainEvents[i / 2], position: {
+        altitudeDeg: mix(from.altitudeDeg, to.altitudeDeg), distanceKm: mix(from.distanceKm, to.distanceKm)
+      } }
     }
     return best
   }
@@ -128,7 +180,9 @@ export class ReentrySystem {
     let vertex = 0
     let shown = 0
     const tint = new Color()
+    this.pixelRad = pixelRad
     this.drawn = []
+    this.trainRows.length = this.trainEvents.length = 0
     for (const view of views) {
       tint.set(view.color)
       tint.multiplyScalar(view.fade / (Math.max(tint.r, tint.g, tint.b) || 1))
@@ -226,10 +280,10 @@ export class ReentrySystem {
       if (flux > 0 && row.brightness > 0) visible = true
       row.tint.multiplyScalar(trainLightRatio / area)
     }
-    return visible ? this.pushSections(vertex, sections) : vertex
+    return visible ? this.pushSections(vertex, sections, view) : vertex
   }
 
-  private pushSections(vertex: number, sections: TrainSection[]): number {
+  private pushSections(vertex: number, sections: TrainSection[], view: ReentryFragmentView): number {
     if (sections.length < 2) return vertex
     // Adjacent strips must share the exact same edge.
     const perpendicular = (i: number) => {
@@ -242,6 +296,8 @@ export class ReentrySystem {
       if (vertex + 2 * ReentrySystem.ROW > this.positions.length / 3) break
       const next = perpendicular(i)
       if (previous && next) {
+        this.trainRows.push(view.train[i - 1], view.train[i])
+        this.trainEvents.push(view.reentryId)
         vertex = this.pushRow(vertex, sections[i - 1], previous)
         vertex = this.pushRow(vertex, sections[i], next)
       }

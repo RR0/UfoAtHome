@@ -694,6 +694,12 @@ export class SceneElement extends HTMLElement {
     // The eye's afterimage, in the eye and not in the world: over whatever is behind it, as a ghost is over the picture.
     if (this.sceneRenderer.pickAfterimageAt(ndcX, ndcY)) {
       const texts = this.naming.names.afterimageTooltip
+      // The retinal image can overlap the bright trail that caused it. Name both while they coincide.
+      const trail = this.skyEventPickAt(ndcX, ndcY, kind => kind.pickKind === "reentry")
+      if (trail) return {
+        ...trail, name: [trail.name, texts.name].join(" · "),
+        detail: () => [trail.detail?.() ?? trail.name, texts.detail.replace("{name}", texts.name)].join(" · ")
+      }
       return { kind: "afterimage", name: texts.name, detail: () => texts.detail.replace("{name}", texts.name) }
     }
     // A lamp, small however near, or its image in the window's glass (see SceneRenderer.pickLampAt): the classic light seen floating outside.
@@ -936,7 +942,9 @@ export class SceneElement extends HTMLElement {
     for (const kind of kinds) {
       if (this.skyEventTexts.has(kind)) continue
       void kind.messages.load(language).then(texts => {
-        if (this.skyEventTextsLanguage === language) this.skyEventTexts.set(kind, texts)
+        if (this.skyEventTextsLanguage !== language || this.skyEventTexts.has(kind)) return
+        this.skyEventTexts.set(kind, texts)
+        if (this.lastHover) this.hoverAt(this.lastHover)
       }, () => undefined)
     }
   }
@@ -952,8 +960,7 @@ export class SceneElement extends HTMLElement {
     const kind = hit ? SKY_EVENT_SOURCES.map(source => SkyEventKinds.of(source)).find(candidate => candidate.key === hit.kind) : undefined
     const event = hit && kind ? SkyEventKinds.eventsOf(skyEvents, kind).find(candidate => candidate.id === hit.id) : undefined
     if (!hit || !kind || !event) return undefined
-    // Its texts are loaded when the recording has an event of the kind (see loadSkyEventTexts): one under the pointer before they came is
-    // named on the next move.
+    // The first hover may precede the localized labels. Retry it when they arrive.
     const texts = this.skyEventTexts.get(kind)
     if (!texts) {
       this.loadSkyEventTexts([kind])
@@ -1321,6 +1328,13 @@ export class SceneElement extends HTMLElement {
     tooltip.style.top = `${Math.max(margin, top)}px`
   }
 
+  /** A stationary pointer sends no pointermove when Alt alone changes. */
+  private readonly handleHoverAlt = (event: KeyboardEvent) => {
+    if (event.key !== "Alt" || !this.lastHover || this.lastHover.altKey === event.altKey) return
+    this.lastHover.altKey = this.hoverAlt = event.altKey
+    this.hoverAt(this.lastHover)
+  }
+
   private readonly handlePointerLeave = () => {
     this.lastHover = undefined
     this.hoverTooltip.hidden = true
@@ -1445,12 +1459,12 @@ export class SceneElement extends HTMLElement {
     // still cost one drawing.
     if (this.ufoElement.playbackState === "playing") {
       this.sceneRenderer.frame(performance.now(), true)
-      // A ghost's way to its light follows them as they move under a still pointer — only while one is shown: the pick reads the picture
-      // back, which is not free at every frame.
+      // Track moving ghosts and re-entry trails under a still pointer. A pick can read the picture back, so throttle it.
       const now = performance.now()
-      if (this.lastHover && !this.ghostPath.hasAttribute("hidden") && now - this.lastPlayingHoverMs >= SceneElement.PLAYING_HOVER_MS) {
+      if (this.lastHover && now - this.lastPlayingHoverMs >= SceneElement.PLAYING_HOVER_MS) {
         this.lastPlayingHoverMs = now
-        if (this.ghostStillUnder(this.lastHover, now)) this.hoverAt(this.lastHover)
+        const ghost = !this.ghostPath.hasAttribute("hidden")
+        if (ghost ? this.ghostStillUnder(this.lastHover, now) : this.skyEventsShown?.reentries?.length) this.hoverAt(this.lastHover)
       }
     }
     this.placeFlightMark()
@@ -1727,6 +1741,9 @@ export class SceneElement extends HTMLElement {
     // explicitly reacting to fullscreenchange too removes any doubt. Same event UfoElement
     // already listens to for its own button icon sync.
     document.addEventListener("fullscreenchange", this.handleFullscreenChange)
+    document.addEventListener("keydown", this.handleHoverAlt, true)
+    document.addEventListener("keyup", this.handleHoverAlt, true)
+    window.addEventListener("blur", this.handlePointerLeave)
     for (const type of SceneElement.GESTURES) document.addEventListener(type, this.handlePageGesture, true)
 
     const src = this.getAttribute("src")
@@ -1773,6 +1790,9 @@ export class SceneElement extends HTMLElement {
     this.visibilityObserver?.disconnect()
     this.resizeObserver?.disconnect()
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
+    document.removeEventListener("keydown", this.handleHoverAlt, true)
+    document.removeEventListener("keyup", this.handleHoverAlt, true)
+    window.removeEventListener("blur", this.handlePointerLeave)
     for (const type of SceneElement.GESTURES) document.removeEventListener(type, this.handlePageGesture, true)
     // Otherwise the twinkle animation loop (a continuous requestAnimationFrame chain, unlike the
     // one-shot renders before it) keeps running forever into a detached canvas after unmount.

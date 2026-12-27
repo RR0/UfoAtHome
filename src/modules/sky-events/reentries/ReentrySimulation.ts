@@ -34,10 +34,14 @@ export class ReentrySimulation implements SkyEventSimulation<ReentryJson> {
     frame.glareFrom(views.map(view => ({ key: `${view.reentryId}:${view.fragmentId}`, position: view.head, magnitude: view.magnitude, fade: view.fade })))
   }
 
-  /** The drawn piece nearest the pointer, as a star is found (see ReentrySystem.nearest). */
+  /** A luminous wake or a drifting dust cloud can outlast all visible heads. */
+  get hasPickTargets(): boolean {
+    return this.pieces.hasLight
+  }
+
   pick(_origin: Vector3, direction: Vector3, context: SkyEventPickContext): SkyEventHit | undefined {
-    const piece = this.pieces.nearest(direction, context.nearestCos)
-    return piece && { id: piece.view.reentryId, detail: piece }
+    const hit = this.pieces.pick(direction, context.nearestCos, context.toleranceRad)
+    return hit && { id: hit.part === "head" ? hit.view.reentryId : hit.reentryId, detail: hit }
   }
 
   dispose(): void {

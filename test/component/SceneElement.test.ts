@@ -1110,6 +1110,20 @@ describe("SceneElement air traffic", () => {
     element.remove()
   })
 
+  it("switches between a trail name and its measurements without moving the pointer", () => {
+    const { element } = mountAt(AT, stubSource(overhead).source)
+    const name = "Luminous trail"
+    const detail = () => name + " — Zond IV, 60 km up, 500 km away"
+    vi.spyOn(element, "pickAt").mockReturnValue({ kind: "reentry", id: "entry", name, detail })
+    expect(hover(element)).toBe(name)
+    const tooltip = element.shadowRoot!.getElementById("hover-tooltip")!
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true }))
+    expect(tooltip.textContent).toBe(detail())
+    document.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt" }))
+    expect(tooltip.textContent).toBe(name)
+    element.remove()
+  })
+
   it("gives a decor object's size and distance only while Alt is held, and measures them only then", () => {
     const { element } = mountAt(AT, stubSource(overhead).source)
     const detail = vi.fn(() => "Tree 1 — 2 × 2 × 11.8 m, 540 m away")

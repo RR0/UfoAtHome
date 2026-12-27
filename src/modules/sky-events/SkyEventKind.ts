@@ -133,6 +133,8 @@ export interface SkyEventSimulation<J extends SkyEventJson = SkyEventJson> {
   update(events: readonly J[], t: number, frame: SkyEventFrame): void
   /** How many things it draws now: what tells the scene there is something to pick. */
   readonly drawnCount: number
+  /** When more than the counted objects can be pointed at, e.g. their surviving wakes. */
+  readonly hasPickTargets?: boolean
   /** The event under a ray from the eye (see SkyEventPickContext). */
   pick?(origin: Vector3, direction: Vector3, context: SkyEventPickContext): SkyEventHit | undefined
   dispose(): void

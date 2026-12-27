@@ -9617,7 +9617,8 @@ export class SceneRenderer {
    * how far it is there; not one the ground or what stands on it hides.
    */
   pickSkyEventAt(ndcX: number, ndcY: number, which: (kind: SkyEventKind, simulation: SkyEventSimulation) => boolean = () => true): ({ kind: string } & SkyEventHit) | undefined {
-    const simulations = [...this.skyEventLayers.values()].filter(layer => layer.simulation?.pick && layer.simulation.drawnCount > 0 && which(layer.kind, layer.simulation))
+    const simulations = [...this.skyEventLayers.values()].filter(layer => layer.simulation?.pick
+      && (layer.simulation.hasPickTargets ?? layer.simulation.drawnCount > 0) && which(layer.kind, layer.simulation))
     if (simulations.length === 0) return undefined
     this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)
     const ray = this.raycaster.ray

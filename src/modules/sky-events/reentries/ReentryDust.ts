@@ -8,6 +8,7 @@ import type { SkyEventFrame } from "../SkyEventKind.js"
 import { ReentrySighting, type ReentryJson, type SkyPoint, type GeoPoint } from "./Reentry.js"
 
 export interface DustSample {
+  reentryId: string
   position: SkyPoint
   radiusRad: number
   /** Original path length represented by this parcel, divided by its current range. */
@@ -108,14 +109,14 @@ export class ReentryDust {
         const shifted = DustMotion.move(point, drift.eastM + sign * offset * north / length,
           drift.northM - sign * offset * east / length, rise + wobble + (0.24 * width * mixing + stirring) * roll)
         const size = radius * (1 + 0.35 * mixing * (0.5 * eddy + roll))
-        columns[side].push(ReentryDust.project(frame, shifted, size, pathM, depth * width * (1 - hotShare) / 4, light, solarLux))
+        columns[side].push(ReentryDust.project(event.id, frame, shifted, size, pathM, depth * width * (1 - hotShare) / 4, light, solarLux))
       }
       if (hot) {
         const up = DustMotion.rise(warmSpeed, age, cooling)
         const flow = DustMotion.drift(event.dustWind, point.heightM, warmSpeed, cooling, age, fallback)
         const shifted = DustMotion.move(point, flow.eastM, flow.northM, up + wobble)
         const size = 0.5 * Math.sqrt((width * expansion) ** 2 + diffusion + (up - rise) ** 2 * 0.06)
-        columns[2].push(ReentryDust.project(frame, shifted, size, pathM, depth * width * hotShare / 2, light, solarLux))
+        columns[2].push(ReentryDust.project(event.id, frame, shifted, size, pathM, depth * width * hotShare / 2, light, solarLux))
       }
     }
     return columns
@@ -123,14 +124,14 @@ export class ReentryDust {
 
   /** Single isotropic scattering. As a column spreads, its optical depth falls
    * inversely with its radius. Project the moved parcel before testing visibility. */
-  private static project(frame: SkyEventFrame, point: GeoPoint, size: number, pathM: number, load: number,
+  private static project(reentryId: string, frame: SkyEventFrame, point: GeoPoint, size: number, pathM: number, load: number,
     light: { x: number, y: number, z: number }, solarLux: number): DustSample {
     const position = ReentrySighting.seenFrom(frame.observer, point)
     const radius = size / (1000 * position.distanceKm)
     const optical = Math.max(radius, frame.detection?.resolutionRad ?? 0)
     const radiusRad = Math.max(optical, frame.pixelRad)
     const tint = new Color(0, 0, 0)
-    const sample = { position, radiusRad, tint, pathRad: pathM / (1000 * position.distanceKm) }
+    const sample = { reentryId, position, radiusRad, tint, pathRad: pathM / (1000 * position.distanceKm) }
     if (position.altitudeDeg <= 0 || !radius || !load) return sample
     const depth = load / size
     // Altitude of the Sun at the deposit, including the Earth's shadow at twilight.

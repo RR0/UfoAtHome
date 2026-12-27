@@ -6,10 +6,13 @@ export interface ReentryKindMessages {
   title: string
   /** What a re-entry with no title or object is called. */
   name: string
-  /** The tooltip of a piece: {name}, {mag}, {height} (km), {distance} (km). */
-  piece: string
-  /** The same, of a fragment a piece shed. */
+  /** Short labels for individual parts of a re-entry. */
   fragment: string
+  train: string
+  dust: string
+  /** With Alt: {height} and {distance} at the pointed position, and {mag} only for a head. */
+  headDetail: string
+  trailDetail: string
 }
 
 /** One chunk per language (see MessageCatalog). */
