@@ -1,7 +1,9 @@
 import type { Sighting } from "../model/Sighting.js"
+import type { DecorObject } from "../model/Decor.js"
 import { geoToLocalMeters } from "../../render3d/terrain/GeoProjection.js"
 import { ObserverPath } from "./ObserverPath.js"
 import { Stance } from "./Stance.js"
+import { ObserverRide } from "./ObserverRide.js"
 
 /**
  * Where the observer's eye is, relative to where the path alone would put it — metres, east/north
@@ -44,6 +46,11 @@ interface GaitStretch {
   stepHz: number
   /** Steps taken since the recording began, at startMs. Fractional: it is a phase, not a count. */
   stepsBefore: number
+  /** Whether the steps are those of a run, whose cycle is another one (see Gait.RUN_STEP_HZ). */
+  runs: boolean
+  /** Whether the observer was still (or carried) before/after this stretch: where the body lurches (see joltAt). */
+  startsHere: boolean
+  stopsHere: boolean
   /** Whether the walk is starting/ending here rather than continuing from/into the next stretch,
    * which is what decides if the cycle has to be ramped up or down across it (see amplitudeAt). */
   rampsIn: boolean
@@ -105,15 +112,29 @@ export class Gait {
   private static readonly SLOWEST_WALK_M_PER_S = 0.2
 
   /**
-   * Over this it is not a walk either, and this class says nothing rather than guessing.
-   *
-   * A observer above it is running (Zamora, at Socorro, ran) or is being carried by something — and
-   * running is not this cycle scaled up: the body leaves the ground, the rise roughly doubles, and
-   * the phase relationship between rise and sway is not the one used here. A vehicle has no gait at
-   * all and its own vibration is not a body's. Returning nothing for both is the only honest
-   * option; extrapolating a walk into either would put invented movement into a reconstruction.
+   * Over this it is not a walk: people break into a run at about this speed. A run is not the walking cycle scaled up (see RUN_STEP_HZ),
+   * and a speed alone does not say that somebody runs: a ship or a slow car goes as fast. So it is a run only when the recording says the
+   * observer was on foot, by stating the vehicle they had got out of, or had yet to get into (see ObserverRide). Otherwise nothing is
+   * derived, rather than a body's movement given to what may have been a vehicle.
    */
   private static readonly FASTEST_WALK_M_PER_S = 2.2
+
+  /** Over this nobody runs across open ground in their clothes: a sprinter's speed, and a path stated so is not one of footsteps. */
+  private static readonly FASTEST_RUN_M_PER_S = 9
+
+  /**
+   * How often a runner steps. An adult's cadence hardly depends on speed up to about 11 km/h, where it is 2.5 steps a second (Schepens,
+   * Willems & Cavagna, "The mechanics of running in children", 1998), and quickens beyond it.
+   */
+  private static readonly RUN_STEP_HZ = 2.5
+  private static readonly RUN_STEADY_CADENCE_M_PER_S = 11 / 3.6
+  /** How the cadence grows with speed beyond that: to three and a half to four steps a second in a sprint. An approximation. */
+  private static readonly RUN_CADENCE_EXPONENT = 0.4
+
+  private static readonly GRAVITY_M_PER_S2 = 9.81
+
+  /** Half a runner's side-to-side sway, metres: a runner's feet land almost on one line, where a walker's keep apart. An approximation. */
+  private static readonly RUN_SWAY_M = 0.01
 
   /**
    * How far the head turns over the cycle, degrees of amplitude at the reference speed — roll and
@@ -176,16 +197,18 @@ export class Gait {
     const track = sighting.observerTrack
     if (track.allKeyframes.length < 2) return undefined
     let cached = Gait.walks.get(track)
-    if (!cached || !Gait.matches(cached.path, sighting)) {
+    const rides = sighting.decor.filter(decor => ObserverRide.isRide(decor))
+    const seats = JSON.stringify(rides.map(ride => [ride.observerSide, ride.observerKeyframes]))
+    if (!cached || cached.seats !== seats || !Gait.matches(cached.path, sighting)) {
       const path = ObserverPath.of(sighting)
       if (!path || path.points.length < 2) return undefined
-      cached = { path, stretches: Gait.stretchesOf(path) }
+      cached = { path, seats, stretches: Gait.stretchesOf(path, rides) }
       Gait.walks.set(track, cached)
     }
     return cached.stretches && new Gait(cached.stretches, 1 - (sighting.instrumentAt(tMs).stabilization ?? 0))
   }
 
-  private static readonly walks = new WeakMap<Sighting["observerTrack"], { path: ObserverPath, stretches?: GaitStretch[] }>()
+  private static readonly walks = new WeakMap<Sighting["observerTrack"], { path: ObserverPath, seats: string, stretches?: GaitStretch[] }>()
 
   private static matches(path: ObserverPath, sighting: Sighting): boolean {
     let i = 0
@@ -197,7 +220,7 @@ export class Gait {
     return i === path.points.length
   }
 
-  private static stretchesOf(path: ObserverPath): GaitStretch[] | undefined {
+  private static stretchesOf(path: ObserverPath, rides: readonly DecorObject[]): GaitStretch[] | undefined {
     const stretches: GaitStretch[] = []
     let stepsBefore = 0
     for (let index = 1; index < path.points.length; index++) {
@@ -210,7 +233,10 @@ export class Gait {
       const northM = -local.z
       const metres = Math.hypot(eastM, northM)
       const speedMPerS = metres / seconds
-      const stepHz = Gait.stepHzFor(speedMPerS)
+      // Seated in a vehicle, nobody steps, however slowly it goes. Out of one the recording states, they are on foot.
+      const aboard = rides.some(ride => ObserverRide.isRide(ride, (from.t + to.t) / 2))
+      const runs = rides.length > 0 && !aboard && speedMPerS > Gait.FASTEST_WALK_M_PER_S && speedMPerS <= Gait.FASTEST_RUN_M_PER_S
+      const stepHz = aboard ? 0 : runs ? Gait.runStepHzFor(speedMPerS) : Gait.stepHzFor(speedMPerS)
       stretches.push({
         startMs: from.t,
         endMs: to.t,
@@ -219,7 +245,10 @@ export class Gait {
         northUnit: metres > 0 ? northM / metres : 0,
         stepHz,
         stepsBefore,
+        runs,
         // Filled in below, once every stretch is known and each one can see its neighbours.
+        startsHere: true,
+        stopsHere: true,
         rampsIn: true,
         rampsOut: true
       })
@@ -230,8 +259,12 @@ export class Gait {
     for (let index = 0; index < stretches.length; index++) {
       const previous = stretches[index - 1]
       const next = stretches[index + 1]
-      stretches[index].rampsIn = previous === undefined || previous.stepHz === 0
-      stretches[index].rampsOut = next === undefined || next.stepHz === 0
+      const stretch = stretches[index]
+      stretch.startsHere = previous === undefined || previous.stepHz === 0
+      stretch.stopsHere = next === undefined || next.stepHz === 0
+      // A walk that breaks into a run changes cycle over a step, without the lurch of setting off.
+      stretch.rampsIn = stretch.startsHere || previous!.runs !== stretch.runs
+      stretch.rampsOut = stretch.stopsHere || next!.runs !== stretch.runs
     }
     if (!stretches.some(stretch => stretch.stepHz > 0)) return undefined
     return stretches
@@ -255,6 +288,19 @@ export class Gait {
   private static stepHzFor(speedMPerS: number): number {
     if (speedMPerS < Gait.SLOWEST_WALK_M_PER_S || speedMPerS > Gait.FASTEST_WALK_M_PER_S) return 0
     return Gait.REFERENCE_STEP_HZ * Math.pow(speedMPerS / Gait.REFERENCE_SPEED_M_PER_S, Gait.CADENCE_EXPONENT)
+  }
+
+  private static runStepHzFor(speedMPerS: number): number {
+    return Gait.RUN_STEP_HZ * Math.pow(Math.max(1, speedMPerS / Gait.RUN_STEADY_CADENCE_M_PER_S), Gait.RUN_CADENCE_EXPONENT)
+  }
+
+  /**
+   * Half a runner's rise and fall at a cadence, metres: not a figure of its own but what being off the ground imposes. At the top of the
+   * step the body is in the air and falls at g, so an oscillation of that frequency has an amplitude of g / (2 pi f)^2: eight centimetres
+   * from bottom to top at two and a half steps a second, which is what a runner's is.
+   */
+  private static runRiseM(stepHz: number): number {
+    return Gait.GRAVITY_M_PER_S2 / (2 * Math.PI * stepHz) ** 2
   }
 
   /**
@@ -290,9 +336,9 @@ export class Gait {
           yawDeg: 0
         }
       }
-      const stopping = stretch.rampsOut ? jolt(tMs - stretch.endMs, Gait.STOP_LURCH_M, Gait.STOP_PITCH_DEG, 1) : undefined
+      const stopping = stretch.stopsHere ? jolt(tMs - stretch.endMs, Gait.STOP_LURCH_M, Gait.STOP_PITCH_DEG, 1) : undefined
       if (stopping) return stopping
-      const starting = stretch.rampsIn ? jolt(tMs - stretch.startMs, Gait.START_LURCH_M, Gait.START_PITCH_DEG, -1) : undefined
+      const starting = stretch.startsHere ? jolt(tMs - stretch.startMs, Gait.START_LURCH_M, Gait.START_PITCH_DEG, -1) : undefined
       if (starting) return starting
     }
     return undefined
@@ -313,15 +359,18 @@ export class Gait {
     const steps = stretch.stepsBefore + (stretch.stepHz * (tMs - stretch.startMs)) / 1000
     const stepAngle = 2 * Math.PI * steps
     const settled = this.amplitudeAt(stretch, tMs)
-    const sway = Gait.SWAY_M * settled * Math.cos(stepAngle / 2)
+    const sway = (stretch.runs ? Gait.RUN_SWAY_M : Gait.SWAY_M) * settled * Math.cos(stepAngle / 2)
     // Rotations grow with speed the way the rise does, and are then cut down by whatever the
     // instrument cancels — nearly all of it, for an eye.
-    const turn = (settled * this.rotationPassed * stretch.speedMPerS) / Gait.REFERENCE_SPEED_M_PER_S
+    // A walker vaults over a straight leg, highest over the foot they stand on. A runner's leg gives under them, and they are highest
+    // between two feet: the same instant of the step is the lowest.
+    const riseM = stretch.runs ? -Gait.runRiseM(stretch.stepHz) : Gait.RISE_M_PER_M_PER_S * stretch.speedMPerS
+    const turn = settled * this.rotationPassed * Math.abs(riseM) / (Gait.RISE_M_PER_M_PER_S * Gait.REFERENCE_SPEED_M_PER_S)
     return {
       // To the observer's right, which is the direction of travel turned a quarter turn clockwise.
       eastM: sway * stretch.northUnit,
       northM: -sway * stretch.eastUnit,
-      upM: Gait.RISE_M_PER_M_PER_S * stretch.speedMPerS * settled * Math.cos(stepAngle),
+      upM: riseM * settled * Math.cos(stepAngle),
       // Leaning over the foot being stood on, which is the same side the body has swayed towards —
       // the one phase relationship here that a body really does hold to, and the reason roll shares
       // the sway's once-per-stride rhythm rather than the rise's twice.
@@ -330,7 +379,7 @@ export class Gait {
       // which is most of what "the head is stabilised" means. The amplitude is the measured part;
       // the sign is the direction the compensation runs in, and nothing in a case file could check
       // either it or the yaw's phase below.
-      pitchDeg: -Gait.HEAD_PITCH_DEG * turn * Math.cos(stepAngle),
+      pitchDeg: -Math.sign(riseM) * Gait.HEAD_PITCH_DEG * turn * Math.cos(stepAngle),
       yawDeg: Gait.HEAD_YAW_DEG * turn * Math.cos(stepAngle / 2)
     }
   }

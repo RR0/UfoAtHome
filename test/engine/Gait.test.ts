@@ -94,9 +94,35 @@ describe("Gait", () => {
   })
 
   it("says nothing about a observer moving faster than anyone walks", () => {
-    // A run (Zamora's own, at Socorro) and a vehicle are both gaits this does not claim to know.
+    // Nothing says whether they ran or were carried.
     expect(Gait.of(walking(4, 20))).toBeUndefined()
     expect(Gait.of(walking(20, 20))).toBeUndefined()
+  })
+
+  describe("a witness who got out of a vehicle the recording states", () => {
+    /** Twenty seconds aboard, then twenty on foot, at one speed. */
+    const leaving = (metresPerSecond: number) => {
+      const sighting = walking(metresPerSecond, 40)
+      sighting.decor = [{ id: "car", kind: "vehicle", eastM: 0, northM: 0, observerKeyframes: [{ t: 0, side: "front-left" }, { t: 20_000 }] }] as typeof sighting.decor
+      const { lat, lng } = sighting.observerTrack.allKeyframes[0].pose
+      sighting.observerTrack.addKeyframe(20_000, { elevationM: 0, pitchDeg: 0, fovDeg: 60, lat: lat! - metresPerSecond * 20 / METRES_PER_DEG_LAT, lng })
+      return Gait.of(sighting)
+    }
+
+    it("runs above a walking pace: two and a half steps a second, eight centimetres up and down", () => {
+      const middle = samples(leaving(3)!, 25_000, 35_000, 2).map(offset => offset.upM)
+      const rises = middle.filter((up, i) => i > 0 && i < middle.length - 1 && up > middle[i - 1] && up >= middle[i + 1]).length
+      expect(rises).toBeGreaterThanOrEqual(24)
+      expect(rises).toBeLessThanOrEqual(26)
+      expect(Math.max(...middle) - Math.min(...middle)).toBeCloseTo(0.08, 2)
+    })
+
+    it("does not step while seated, however slowly the vehicle goes", () => {
+      for (const offset of samples(leaving(1.5)!, 0, 19_900, 50)) expect(offset).toEqual(Gait.STILL)
+      expect(samples(leaving(1.5)!, 25_000, 30_000).some(offset => offset.upM > 0.02)).toBe(true)
+    })
+
+    it("does not run at the speed of a vehicle", () => expect(leaving(15)).toBeUndefined())
   })
 
   it("starts and stops the eye where the path itself has it, with no jump", () => {
