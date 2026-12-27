@@ -5242,6 +5242,9 @@ export class SightingEditorElement extends HTMLElement {
         ...(poseInstrument === undefined ? {} : { instrument: poseInstrument })
       })
     }
+    // The witness turned, not what they saw: every shape keeps the direction it states, and its box goes where that now falls in the picture.
+    // Left where they were, the boxes were the newer statement at the next save (see SightingShapes.toAim), which turned the phenomenon with the look.
+    SightingShapes.toPosition(this.ufoElement.sighting)
     // The recording's place is where it sets off from, not where the playhead has the observer: an edit made
     // mid-flight wrote the aircraft's position of that instant as the place of the whole sighting, and the
     // lookup that names it then renamed it after a street it was flying over.

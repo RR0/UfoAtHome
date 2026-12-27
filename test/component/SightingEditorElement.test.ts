@@ -534,6 +534,33 @@ describe("SightingEditorElement observer/time fields", () => {
     ])
   })
 
+  it("turns the witness alone when the look is changed on the way: what they saw keeps the direction it states", async () => {
+    const { fromSightingJson } = await import("../../src/engine/persistence/sightingJson.js")
+    const element = await mount()
+    const shadow = element.shadowRoot!
+    const pose = { elevationM: 0, headingDeg: 152, pitchDeg: 2, fovDeg: 60 }
+    const seen = (t: number) => ({
+      t, shapes: [{ sourceId: "craft", shape: {
+        kind: "ellipse", bounds: { x: 300, y: 200, width: 40, height: 20 }, color: "#888888", angle: 0, transparency: 0, haloScale: 0, selected: false,
+        aim: { azimuthDeg: 152, altitudeDeg: 1 }, angular: { widthDeg: 6, heightDeg: 3 }
+      } }]
+    })
+    element.sightingData = {
+      ...element.sightingData, observerTrack: { keyframes: [{ t: 0, pose }, { t: 20000, pose }] }, timeline: { keyframes: [seen(0), seen(10000), seen(20000)] }
+    } as unknown as import("../../src/engine/persistence/sightingJson.js").SightingRecordingJson
+    const ufo = nestedUfo(element) as import("../../src/component/UfoElement.js").UfoElement
+    ufo.currentTime = 10000
+    setInput(shadow, "heading", "120")
+
+    const written = element.sightingData
+    expect(written.observerTrack!.keyframes.map(({ t, pose }) => [t, pose.headingDeg])).toEqual([[0, 152], [10000, 120], [20000, 152]])
+    const aims = [0, 10000, 20000].map(t => fromSightingJson(written).timeline.getInterpolatedShapeAt(t, "craft")!.aim!)
+    for (const aim of aims) {
+      expect(aim.azimuthDeg).toBeCloseTo(152, 3)
+      expect(aim.altitudeDeg).toBeCloseTo(1, 3)
+    }
+  })
+
   it("keeps a ten-second exposure stated on its own, with nothing else about the observer set — it used to be discarded the instant it was typed, the field snapping back to the camera's 1/250", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!

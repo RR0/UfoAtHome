@@ -191,7 +191,10 @@ export class SightingShapes {
   /** One shape as toPosition draws it: its box where its direction puts it, when the pose has a heading to put it from. */
   private static placedByAim(instrument: Instrument, shape: Shape, projection: ImageProjection, pose: ObserverPose | undefined): Shape {
     const position = shape.aim && this.positionOf(instrument, shape.aim, shape.bounds, projection, pose)
-    return position ? { ...shape, bounds: { ...shape.bounds, ...position } } : shape
+    if (!position) return shape
+    // The very shape when it is already there: a turn of the look at one instant leaves those of the others as they are.
+    if (Math.abs(position.x - shape.bounds.x) < SightingShapes.SAME_PX && Math.abs(position.y - shape.bounds.y) < SightingShapes.SAME_PX) return shape
+    return { ...shape, bounds: { ...shape.bounds, ...position } }
   }
 
   /**
