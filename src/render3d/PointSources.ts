@@ -1,5 +1,6 @@
 import { PictureMapping } from "./PictureMapping.js"
-import { AdditiveBlending, PointsMaterial, Texture, Vector4, type Object3D, type Vector3, type WebGLRenderer } from "three"
+import { PointsMaterial, Texture, Vector4, type Object3D, type Vector3, type WebGLRenderer } from "three"
+import { FiniteLight } from "./FiniteLight.js"
 import { RoundPoints } from "./RoundPoints.js"
 
 /** Visibility still to apply to a point's calibrated light. */
@@ -99,9 +100,8 @@ export class PointSources {
     const material = new PointsMaterial({ vertexColors: true, size, sizeAttenuation: false, fog: false })
     // Drawn with its own falloff (see patchFragment), not RoundPoints': same reasons to be round, and
     // additive light must not write depth either.
-    material.transparent = true
     material.depthWrite = false
-    material.blending = AdditiveBlending
+    FiniteLight.adds(material)
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, PointSources.shared)
       shader.vertexShader = PointSources.patch(shader.vertexShader, scintillates)
@@ -160,10 +160,9 @@ export class PointSources {
     if (twin) return twin
     const scintillates = material.customProgramCacheKey() === "point-sources"
     twin = new PointsMaterial({ vertexColors: true, size: material.size, sizeAttenuation: false, fog: false })
-    twin.transparent = true
     twin.depthWrite = false
     twin.depthTest = false
-    twin.blending = AdditiveBlending
+    FiniteLight.adds(twin)
     twin.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, PointSources.shared)
       Object.assign(shader.uniforms, PointSources.output)

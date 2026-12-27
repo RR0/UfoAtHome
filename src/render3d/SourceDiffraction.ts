@@ -1,7 +1,8 @@
 import {
-  AdditiveBlending, BackSide, ClampToEdgeWrapping, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh,
+  BackSide, ClampToEdgeWrapping, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh,
   RGBAFormat, ShaderMaterial, SphereGeometry, Vector3
 } from "three"
+import { FiniteLight } from "./FiniteLight.js"
 import { ForwardDiffraction } from "../engine/atmosphere/ForwardDiffraction.js"
 import { IceHaloEffect } from "./IceHaloEffect.js"
 
@@ -64,14 +65,14 @@ export class SourceDiffraction {
           // Texel centres: the first holds the source's own direction, the last the cap's edge.
           vec3 light = texture2D(uMap, vec2((along * (uSteps - 1.0) + 0.5) / uSteps, 0.5)).rgb;
           gl_FragColor = vec4(light, 1.0);
+          ${FiniteLight.ADDED_GLSL}
         }
       `,
-      transparent: true,
-      blending: AdditiveBlending,
       depthWrite: false,
       side: BackSide,
       fog: false
     })
+    FiniteLight.adds(material)
     // A cap round +Y, turned onto the source below.
     this.object = new Mesh(new SphereGeometry(SourceDiffraction.RADIUS, 128, 32, 0, Math.PI * 2, 0, ForwardDiffraction.MAX_ANGLE_RAD), material)
     this.object.renderOrder = -1

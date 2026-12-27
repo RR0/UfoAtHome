@@ -1,4 +1,5 @@
-import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial } from "three"
+import { Color, Mesh, PlaneGeometry, ShaderMaterial } from "three"
+import { FiniteLight } from "./FiniteLight.js"
 
 /**
  * The veiling glare round a bright source at the eye: the light an eye's media scatter sideways on
@@ -49,12 +50,11 @@ export class Veil {
       },
       vertexShader: Veil.VERTEX,
       fragmentShader: Veil.FRAGMENT,
-      transparent: true,
       depthWrite: false,
       depthTest: false,
-      blending: AdditiveBlending,
       fog: false
     }))
+    FiniteLight.adds(this.mesh.material)
     this.mesh.name = name
     this.mesh.renderOrder = renderOrder
     this.mesh.frustumCulled = false
@@ -139,6 +139,7 @@ export class Veil {
       // strong it is still white at its edge would otherwise end on a rim.
       float veil = max(1.0 / (theta * theta) - 1.0 / (edge * edge), 0.0) * (1.0 - smoothstep(0.5 * edge, edge, theta));
       gl_FragColor = vec4(uColor * veil * uShare, 1.0);
+      ${FiniteLight.ADDED_GLSL}
     }
   `
 }

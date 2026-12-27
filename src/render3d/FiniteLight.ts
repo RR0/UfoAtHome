@@ -1,4 +1,4 @@
-import { ShaderChunk } from "three"
+import { AddEquation, CustomBlending, OneFactor, ShaderChunk, SrcAlphaFactor, type Material } from "three"
 
 /**
  * Keeps what a material writes within what the picture can hold: no more than BRIGHTEST, never less than nothing, never "not a number".
@@ -23,6 +23,36 @@ export class FiniteLight {
     FiniteLight.installed = true
     ShaderChunk.opaque_fragment = `
       outgoingLight = clamp( outgoingLight, 0.0, ${FiniteLight.BRIGHTEST.toFixed(1)} );
-      ${ShaderChunk.opaque_fragment}`
+      ${ShaderChunk.opaque_fragment}
+      #ifdef ${FiniteLight.ADDED}
+        ${FiniteLight.ADDED_GLSL}
+      #endif`
+  }
+
+  private static readonly ADDED = "ADDED_LIGHT"
+
+  /** Ends the fragment shader of a material that adds its light (see adds): its light, and in alpha what is kept of what is behind it. */
+  static readonly ADDED_GLSL = `gl_FragColor.rgb = clamp( gl_FragColor.rgb * gl_FragColor.a, 0.0, ${FiniteLight.BRIGHTEST.toFixed(1)} );
+        gl_FragColor.a = 1.0 - max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ) / ${FiniteLight.BRIGHTEST.toFixed(1)};`
+
+  /**
+   * Makes `material` add its light to what is behind it without the sum ever passing BRIGHTEST. Each light held to it was not enough: the
+   * head of the Chelyabinsk bolide on its own trail, each near 60 000, add up past a half float's 65 504. A Mac's GPU holds such a sum to
+   * the largest it can store, but an iPhone showed a black patch there (2026-12-27).
+   *
+   * What is behind is kept in the share the light leaves under BRIGHTEST: s + d (1 - s / BRIGHTEST) is never over it, and for a light a
+   * thousandth of it or less is the plain sum. A shader of its own must end with ADDED_GLSL; three's materials get it from their chunk.
+   */
+  static adds(material: Material): void {
+    FiniteLight.install()
+    material.defines = { ...material.defines, [FiniteLight.ADDED]: "" }
+    material.transparent = true
+    material.blending = CustomBlending
+    material.blendEquation = AddEquation
+    material.blendSrc = OneFactor
+    material.blendDst = SrcAlphaFactor
+    // Alpha is added as AdditiveBlending does: over a lamp's pixel it takes the lamp's mark away (see LampMark).
+    material.blendSrcAlpha = OneFactor
+    material.blendDstAlpha = OneFactor
   }
 }

@@ -1,5 +1,6 @@
 import { PictureMapping } from "./PictureMapping.js"
-import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three"
+import { FiniteLight } from "./FiniteLight.js"
+import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three"
 
 /**
  * The Sun's dazzle — a full-screen additive-blended quad, first ported from Anderson Mancini's vanilla-Three.js lens flare
@@ -145,9 +146,10 @@ void main()
     float shimmer = .3 / (length(myUV - pos) * 16.0 + 1.0);
     shimmer *= sin(noise(sin(ang * 3.9 - (uAnimated ? uTime : 0.0) * 0.3) * uStarPoints)) * .2;
     // Straight through, in fractions of white: glare() already answers how much of full white is veiling this pixel, so multiplying it
-    // by anything but the source's own colour would undo the calibration. The colour carries it all, and the alpha is one: additive
-    // blending multiplies colour by alpha, which would square the dazzle.
+    // by anything but the source's own colour would undo the calibration. The colour carries it all, and the alpha is one: the colour is
+    // multiplied by it before being added (see FiniteLight.adds), which would square the dazzle.
     gl_FragColor = vec4((glare(myUV, pos) + shimmer) * uDazzleColour, 1.0);
+    ${FiniteLight.ADDED_GLSL}
 }
 `
 
@@ -175,13 +177,12 @@ export function buildLensFlare(): LensFlareSystem {
     uniforms,
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
-    transparent: true,
     depthWrite: false,
     depthTest: false,
-    blending: AdditiveBlending,
     fog: false,
     name: "LensFlareShader"
   })
+  FiniteLight.adds(material)
   const mesh = new Mesh(new PlaneGeometry(2, 2), material)
   // Draws as a fixed screen-space overlay (the vertex shader ignores the camera entirely — see
   // VERTEX_SHADER), so ordinary frustum culling would be meaningless and could wrongly skip it.

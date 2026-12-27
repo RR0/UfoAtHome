@@ -1,4 +1,5 @@
-import { AdditiveBlending, DoubleSide, MeshBasicMaterial, type Mesh } from "three"
+import { DoubleSide, MeshBasicMaterial, type Mesh } from "three"
+import { FiniteLight } from "./FiniteLight.js"
 import { PointSources } from "./PointSources.js"
 
 /**
@@ -19,7 +20,9 @@ export class SkyRibbons {
    * sides, since a band built from a cross product faces whichever way the geometry took it.
    */
   static material(): MeshBasicMaterial {
-    return new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false, side: DoubleSide })
+    const material = new MeshBasicMaterial({ vertexColors: true, depthWrite: false, fog: false, side: DoubleSide })
+    FiniteLight.adds(material)
+    return material
   }
 
   /** Marks a ribbon so that a renderer can find it without being told of each (as PointSources.track). */
