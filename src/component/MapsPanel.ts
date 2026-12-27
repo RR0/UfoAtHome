@@ -130,9 +130,9 @@ export class MapsPanel {
     const tiles = text("tiles", messages.tiles, "text", messages.tilesHint)
     const address = tiles.querySelector("input")!
     address.placeholder = "https://…/{z}/{x}/{y}.png"
-    address.style.minWidth = "min(100%, 26em)"
-    this.sourceBody.append(text("name", messages.name), text("period", messages.period), tiles, zoom,
-      text("credit", messages.credit), text("creditUrl", messages.creditUrl, "url"), shown)
+    tiles.style.gridColumn = "1 / -1"
+    this.sourceBody.append(MapsPanel.group("form-section", text("name", messages.name), text("period", messages.period), tiles, zoom,
+      text("credit", messages.credit), text("creditUrl", messages.creditUrl, "url"), shown))
     if (source.tiles && !usable) MessageStyle.show(this.sourceStatus, messages.badTiles, "warning")
     else if (!kept && box.checked) MessageStyle.show(this.sourceStatus, messages.unreachable, "warning")
   }
@@ -209,7 +209,9 @@ export class MapsPanel {
     file.addEventListener("filepick", event => void this.setSource(image.id, (event as CustomEvent<InputFilePick>).detail))
     const fileRow = document.createElement("span")
     fileRow.className = "input-file-row"
-    fileRow.append(`${messages.file} `, file)
+    const fileLabel = document.createElement("span")
+    fileLabel.textContent = messages.file
+    fileRow.append(fileLabel, " ", file)
     const opacity = this.field(messages.opacity, `${path}.opacity`, "range", String(image.opacity ?? 1), value => this.editImage({ opacity: Number(value) }))
     const slider = opacity.querySelector("input")!
     Object.assign(slider, { min: "0", max: "1", step: "0.05" })
@@ -226,11 +228,11 @@ export class MapsPanel {
       else this.startPlacing(image.id)
       this.renderImage()
     })
-    this.imageBody.append(title, fileRow, place,
+    this.imageBody.append(MapsPanel.group("form-section", title, fileRow, MapsPanel.group("toolbar", place),
       number("lat", messages.lat, { min: -85, max: 85 }, "°"), number("lng", messages.lng, { min: -180, max: 180 }, "°"),
       number("widthM", messages.width, { min: 1, max: 1_000_000 }, "m"), number("headingDeg", messages.heading, { min: 0, max: 360 }, "°"), opacity,
       this.field(messages.credit, `${path}.credit`, "text", image.credit ?? "", value => this.editImage({ credit: value.trim() || undefined })),
-      this.field(messages.creditUrl, `${path}.creditUrl`, "url", image.creditUrl ?? "", value => this.editImage({ creditUrl: value.trim() || undefined })))
+      this.field(messages.creditUrl, `${path}.creditUrl`, "url", image.creditUrl ?? "", value => this.editImage({ creditUrl: value.trim() || undefined }))))
     this.showImageStatus()
   }
 
@@ -322,6 +324,14 @@ export class MapsPanel {
       const input = this.imageBody.querySelector<HTMLInputElement>(`[data-path="maps.images.${index}.${key}"]`)
       if (input) input.value = String(image[key] ?? "")
     }
+  }
+
+  /** Laid out as the editor's other forms are, which goes by these classes (see sightingEditorTemplate). */
+  private static group(className: "form-section" | "toolbar", ...children: HTMLElement[]): HTMLElement {
+    const group = document.createElement("div")
+    group.className = className
+    group.append(...children)
+    return group
   }
 
   /** A field told once it is committed: a tile address half typed is not one to ask for. */
