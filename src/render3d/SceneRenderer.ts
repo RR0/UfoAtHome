@@ -1400,7 +1400,7 @@ export class SceneRenderer {
     this.renderer.localClippingEnabled = true
     this.renderer.shadowMap.enabled = true
     // PCFSoftShadowMap (this project's original choice) is no longer its own WebGL shadow
-    // algorithm in this three.js version (^0.185) — WebGLRenderer silently substitutes
+    // algorithm in three.js — WebGLRenderer silently substitutes
     // PCFShadowMap for it anyway and logs a deprecation warning; setting it directly here gets
     // the identical rendered result without that warning.
     this.renderer.shadowMap.type = PCFShadowMap

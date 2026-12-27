@@ -1,6 +1,6 @@
 import {
   CubeCamera, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Object3D, PMREMGenerator, Scene, Texture, Vector3, WebGLCubeRenderTarget,
-  WebGLRenderTarget, WebGLRenderer
+  WebGLRenderer
 } from "three"
 import { prepareReflectionLights } from "./RenderLayers.js"
 
@@ -41,7 +41,7 @@ export class ReflectionProbe {
     type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter
   })
   private readonly camera = new CubeCamera(0.1, 200000, this.target)
-  private filteredTarget?: WebGLRenderTarget
+  private filteredTarget?: WebGLCubeRenderTarget
   /** When it was last photographed, ms of performance.now(). */
   capturedAtMs = -Infinity
   /** Which state of the scene it was photographed in (see SceneRenderer.render) — nothing new to

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { AlwaysDepth, NeverDepth, EqualDepth, NotEqualDepth, FloatType, DepthTexture, UnsignedIntType, type WebGLRenderer, Scene, PerspectiveCamera, Plane, Vector3, Vector4, WebGLRenderTarget } from "three"
+import { FloatType, DepthTexture, UnsignedIntType, type WebGLRenderer, Scene, ShaderChunk, PerspectiveCamera, Plane, Vector3, Vector4, WebGLRenderTarget } from "three"
 import { DepthBuffer } from "../../src/render3d/DepthBuffer.js"
 
 describe("depth conventions", () => {
@@ -65,37 +65,30 @@ describe("depth conventions", () => {
 })
 
 
-describe("Three r185 depth adapter", () => {
+describe("Three depth adapter", () => {
   function fixture(samples = [4]) {
     let reversed = true
-    const setFunc = vi.fn((_value: number) => {})
-    const polygonOffset = vi.fn((_factor: number, _units: number) => {})
-    const gl = { RENDERBUFFER: 1, DEPTH_COMPONENT32F: 2, SAMPLES: 3,
-      getInternalformatParameter: () => new Int32Array(samples), polygonOffset }
+    const gl = { RENDERBUFFER: 1, DEPTH_COMPONENT32F: 2, SAMPLES: 3, getInternalformatParameter: () => new Int32Array(samples) }
     const native = { capabilities: { reversedDepthBuffer: true, maxSamples: 4 },
       getContext: () => gl,
-      state: { buffers: { depth: { setFunc, getReversed: () => reversed, setReversed: vi.fn((value: boolean) => { reversed = value }) } } },
+      state: { buffers: { depth: { getReversed: () => reversed, setReversed: vi.fn((value: boolean) => { reversed = value }) } } },
       domElement: document.createElement("canvas"),
-      render: vi.fn(), dispose: vi.fn(), setOpaqueSort: vi.fn(), setTransparentSort: vi.fn() }
-    return { native, gl, setFunc, polygonOffset, renderer: native as unknown as WebGLRenderer }
+      render: vi.fn(), dispose: vi.fn() }
+    return { native, renderer: native as unknown as WebGLRenderer }
   }
 
-  it("preserves unconditional/equality semantics and offset units in either active convention", () => {
-    const { native, gl, setFunc, polygonOffset, renderer } = fixture()
-    DepthBuffer.configure(renderer)
-    for (const [declared, passed] of [[AlwaysDepth, NeverDepth], [NeverDepth, AlwaysDepth], [EqualDepth, NotEqualDepth], [NotEqualDepth, EqualDepth]] as const) {
-      native.state.buffers.depth.setFunc(declared)
-      expect(setFunc).toHaveBeenLastCalledWith(passed)
-    }
-    gl.polygonOffset(2, -4)
-    expect(polygonOffset).toHaveBeenLastCalledWith(2, 4)
-    native.state.buffers.depth.setReversed(false)
-    native.state.buffers.depth.setFunc(AlwaysDepth)
-    expect(setFunc).toHaveBeenLastCalledWith(AlwaysDepth)
-    gl.polygonOffset(2, -4)
-    expect(polygonOffset).toHaveBeenLastCalledWith(2, -4)
-    renderer.dispose()
-    expect(gl.polygonOffset).toBe(polygonOffset)
+  it("lets what lies beyond a reversed shadow map's far plane be lit", () => {
+    DepthBuffer.install()
+    const chunk = ShaderChunk.shadowmap_pars_fragment
+    expect(chunk).toMatch(/RR0_REVERSED_PCF\s+#ifdef USE_REVERSED_DEPTH_BUFFER\s+bool frustumTest = inFrustum && shadowCoord\.z >= 0\.0;/)
+    DepthBuffer.install()
+    expect(ShaderChunk.shadowmap_pars_fragment).toBe(chunk)
+  })
+
+  // What this adapter corrected until three r188 does itself: corrected twice, layers would be drawn in reverse order and decals
+  // pushed behind the ground.
+  it("counts on three for the reversed shadow bias", () => {
+    expect(ShaderChunk.shadowmap_pars_fragment).toMatch(/#ifdef USE_REVERSED_DEPTH_BUFFER\s+shadowCoord\.z -= shadowBias;\s+#else\s+shadowCoord\.z \+= shadowBias;/)
   })
 
   it("prepares the camera before culling and retains an already clipped projection", () => {
@@ -108,23 +101,10 @@ describe("Three r185 depth adapter", () => {
     const matrix = [...camera.projectionMatrix.elements]
     renderer.render(new Scene(), camera)
     expect(camera.projectionMatrix.elements).toEqual(matrix)
-    const installs = native.setOpaqueSort.mock.calls.length
+    const { render } = renderer
     DepthBuffer.configure(renderer)
-    expect(native.setOpaqueSort).toHaveBeenCalledTimes(installs)
+    expect(renderer.render).toBe(render)
     renderer.dispose()
-    native.domElement.dispatchEvent(new Event("webglcontextrestored"))
-    expect(native.setOpaqueSort).toHaveBeenCalledTimes(installs)
-  })
-
-  it("reinstalls context state without applying an offset correction twice", () => {
-    const { native, gl, polygonOffset, renderer } = fixture()
-    DepthBuffer.configure(renderer)
-    native.state = fixture().native.state
-    native.domElement.dispatchEvent(new Event("webglcontextrestored"))
-    gl.polygonOffset(2, -4)
-    expect(polygonOffset).toHaveBeenLastCalledWith(2, 4)
-    renderer.dispose()
-    expect(gl.polygonOffset).toBe(polygonOffset)
   })
 
   it("falls back rather than reducing four-sample coverage when Float32 cannot support it", () => {
@@ -132,7 +112,6 @@ describe("Three r185 depth adapter", () => {
     DepthBuffer.configure(renderer)
     expect(renderer.capabilities.reversedDepthBuffer).toBe(false)
     expect(native.state.buffers.depth.setReversed).toHaveBeenCalledWith(false)
-    expect(native.setOpaqueSort).toHaveBeenCalledWith(null)
     renderer.dispose()
   })
 

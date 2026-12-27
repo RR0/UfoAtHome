@@ -124,7 +124,7 @@ export class RoadPreparation {
             depth.minFilter = depth.magFilter = LinearFilter
             depth.needsUpdate = true
             const target = cube ? new WebGLCubeRenderTarget(1) : new WebGLRenderTarget(1, 1)
-            // r185 supports cube depth here; its target declaration still specifies the planar image type.
+            // Three supports cube depth here; its target declaration still specifies the planar image type.
             target.depthTexture = depth as DepthTexture
             light.shadow!.map = target
             owned.push(target, depth)

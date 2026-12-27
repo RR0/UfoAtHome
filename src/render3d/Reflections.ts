@@ -14,6 +14,18 @@ export interface Reflector {
 }
 
 /**
+ * Three's filter, kept to the probes' own size: since r187 it enlarges any smaller view to 256 pixels, four times the work for the same
+ * photograph, up to four times a second. If three renames this step the filter only goes back to its larger size.
+ */
+class ProbeFilter extends PMREMGenerator {
+  declare private _cubeSize: number
+
+  _setSize(): void {
+    this._cubeSize = ReflectionProbe.SIZE
+  }
+}
+
+/**
  * The reflections of the scene: one probe at the observer's eye for the decor, and one at the centre
  * of each body of the interpretation (see ReflectionProbe).
  *
@@ -26,7 +38,7 @@ export interface Reflector {
  * ground, the relief, the roads, the decor's own shapes — whose colour it then MULTIPLIES by the
  * environment's. And the specular part only: an environment also lights a surface diffusely, which
  * the hemisphere light built from the same sky already does, so three's line that adds it is taken
- * out rather than counted twice. Glass is the far end of it and mirrors the sharp photograph itself
+ * out rather than counted twice; the hemisphere light's own reflection gives way to the probe's in turn. Glass is the far end of it and mirrors the sharp photograph itself
  * (GlassMaterial).
  *
  * WHEN: a probe is six renders of the scene, so one probe is photographed a frame, the stalest, and
@@ -45,7 +57,7 @@ export class Reflections {
 
   constructor(renderer: WebGLRenderer) {
     Reflections.install()
-    this.generator = new PMREMGenerator(renderer)
+    this.generator = new ProbeFilter(renderer)
     this.eye = new ReflectionProbe(this.generator)
   }
 
@@ -161,16 +173,23 @@ export class Reflections {
   private static installed = false
 
   /** Takes the diffuse part out of what a physical material's environment gives it — see the class
-   * comment. Once for the page: three's chunks are global. */
+   * comment — and has its reflection stand in for the hemisphere light's instead of adding to it: three
+   * reflects that light too (since r188), and the probe has photographed the very sky it stands for.
+   * Once for the page: three's chunks are global. */
   private static install(): void {
     if (Reflections.installed) return
     Reflections.installed = true
-    const diffuse = "iblIrradiance += getIBLIrradiance( geometryNormal );"
-    if (!ShaderChunk.lights_fragment_maps.includes(diffuse)) {
-      console.warn("Reflections: three's lights_fragment_maps changed; the environment will light diffusely too")
+    const diffuse = "irradiance += getIBLIrradiance( geometryNormal );"
+    const mirrored = "radiance += iblRadiance;"
+    const coat = "clearcoatRadiance += getIBLRadiance("
+    const chunk = ShaderChunk.lights_fragment_maps
+    if (![diffuse, mirrored, coat].every(line => chunk.includes(line))) {
+      console.warn("Reflections: three's lights_fragment_maps changed; the sky's light will be counted twice")
       return
     }
-    ShaderChunk.lights_fragment_maps = ShaderChunk.lights_fragment_maps.replace(diffuse,
-      "// The sky's diffuse light is the hemisphere light's (see Reflections).")
+    ShaderChunk.lights_fragment_maps = chunk
+      .replace(diffuse, "// The sky's diffuse light is the hemisphere light's (see Reflections).")
+      .replace(mirrored, "radiance = iblRadiance;")
+      .replace(coat, "clearcoatRadiance = getIBLRadiance(")
   }
 }

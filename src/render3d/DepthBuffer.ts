@@ -1,17 +1,8 @@
-import { AlwaysDepth, NeverDepth, EqualDepth, NotEqualDepth, DepthTexture, FloatType, ShaderChunk, Vector4, type PerspectiveCamera, type OrthographicCamera, type Plane, type Camera, type WebGLRenderer, type WebGLRenderTarget } from "three"
-
-interface DepthRenderItem {
-  groupOrder: number
-  renderOrder: number
-  material: { id: number }
-  materialVariant: number
-  z: number
-  id: number
-}
+import { DepthTexture, FloatType, ShaderChunk, Vector4, type PerspectiveCamera, type OrthographicCamera, type Plane, type Camera, type WebGLRenderer, type WebGLRenderTarget } from "three"
 
 /** Conventions shared by explicit depth writers, sampled depth and reflection cameras. */
 export class DepthBuffer {
-  /** Three r185 changes this flag on first program use, after culling and our oblique projection.
+  /** Three changes this flag on first program use, after culling and our oblique projection.
    * Keep the version-specific access here, and establish the convention before either operation. */
   static camera(camera: PerspectiveCamera | OrthographicCamera, reversed: boolean): void {
     if (camera.reversedDepth === reversed) return
@@ -19,23 +10,11 @@ export class DepthBuffer {
     camera.updateProjectionMatrix()
   }
 
-  /** r185 reverses entire render lists, including explicit layer order and material groups.
-   * Pre-compensate those keys, so only geometric depth changes direction after its reversal. */
-  private static opaque(a: DepthRenderItem, b: DepthRenderItem): number {
-    return b.groupOrder - a.groupOrder || b.renderOrder - a.renderOrder || b.material.id - a.material.id
-      || b.materialVariant - a.materialVariant || a.z - b.z || b.id - a.id
-  }
-
-  private static transparent(a: DepthRenderItem, b: DepthRenderItem): number {
-    return b.groupOrder - a.groupOrder || b.renderOrder - a.renderOrder || b.z - a.z || b.id - a.id
-  }
-
   private static readonly renderers = new WeakSet<WebGLRenderer>()
-  private static readonly states = new WeakSet<object>()
 
-  /** r185 reverses inequalities, but also complements Always/Never and Equal/NotEqual,
-   * and leaves polygon-offset units unchanged (the slope factor is already reversed). Preserve the material's declared semantics.
-   * Correct numeric state calls without modifying shared material declarations. */
+  /** Gives every camera the renderer's depth convention before it is drawn with, and falls back to
+   * the ordinary convention where Float32 depth cannot be multisampled. Three itself keeps the layer
+   * order, the depth functions and the polygon offset right under a reversed depth since r188. */
   static configure(renderer: WebGLRenderer): void {
     if (DepthBuffer.renderers.has(renderer)) return
     DepthBuffer.renderers.add(renderer)
@@ -44,7 +23,6 @@ export class DepthBuffer {
       if ("updateProjectionMatrix" in camera) DepthBuffer.camera(camera as PerspectiveCamera, renderer.capabilities.reversedDepthBuffer)
       render.call(renderer, scene, camera)
     }
-    let restoreOffset: (() => void) | undefined
     const adapt = () => {
       if (renderer.capabilities.reversedDepthBuffer) {
         const gl = renderer.getContext() as WebGL2RenderingContext
@@ -56,38 +34,12 @@ export class DepthBuffer {
           renderer.capabilities.reversedDepthBuffer = false
         }
       }
-      renderer.setOpaqueSort(renderer.capabilities.reversedDepthBuffer ? DepthBuffer.opaque : null)
-      renderer.setTransparentSort(renderer.capabilities.reversedDepthBuffer ? DepthBuffer.transparent : null)
-      const state = renderer.state
-      if (!renderer.capabilities.reversedDepthBuffer) { restoreOffset?.(); return }
-      if (DepthBuffer.states.has(state)) return
-      DepthBuffer.states.add(state)
-      const depth = state.buffers.depth
-      const setFunc = depth.setFunc
-      depth.setFunc = value => {
-        if (depth.getReversed()) {
-          if (value === AlwaysDepth) value = NeverDepth
-          else if (value === NeverDepth) value = AlwaysDepth
-          else if (value === EqualDepth) value = NotEqualDepth
-          else if (value === NotEqualDepth) value = EqualDepth
-        }
-        setFunc.call(depth, value)
-      }
-      // Offset is changed only when raster state changes, rather than wrapping every material draw.
-      // This context belongs to the renderer; leave material declarations untouched.
-      restoreOffset?.()
-      const gl = renderer.getContext()
-      const polygonOffset = gl.polygonOffset
-      const correctedOffset = (factor: number, units: number) => polygonOffset.call(gl, factor, depth.getReversed() ? -units : units)
-      gl.polygonOffset = correctedOffset
-      restoreOffset = () => { if (gl.polygonOffset === correctedOffset) gl.polygonOffset = polygonOffset }
     }
     adapt()
     renderer.domElement.addEventListener("webglcontextrestored", adapt)
     const dispose = renderer.dispose.bind(renderer)
     renderer.dispose = () => {
       renderer.domElement.removeEventListener("webglcontextrestored", adapt)
-      restoreOffset?.()
       dispose()
     }
   }
@@ -174,23 +126,17 @@ export class DepthBuffer {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   }
 
-  /** r185's hardware PCF branch misses the reversed bias/frustum handling present in its other
-   * shadow branches. Install before any program is compiled; both variants use the same chunk,
-   * selected by Three's existing USE_REVERSED_DEPTH_BUFFER program key. Idempotent across scenes. */
+  /** Three's hardware PCF branch takes what lies beyond a reversed shadow map's far plane (z < 0) for
+   * shadowed: its frustum test still checks the ordinary convention's far side (z <= 1). Install before
+   * any program is compiled; both variants use the same chunk, selected by Three's existing
+   * USE_REVERSED_DEPTH_BUFFER program key. Idempotent across scenes. */
   static install(): void {
     const chunk = ShaderChunk.shadowmap_pars_fragment
     if (chunk.includes("RR0_REVERSED_PCF")) return
     ShaderChunk.shadowmap_pars_fragment = chunk.replace(
-      "shadowCoord.z += shadowBias;",
+      "bool frustumTest = inFrustum && shadowCoord.z <= 1.0;",
       `// RR0_REVERSED_PCF
       #ifdef USE_REVERSED_DEPTH_BUFFER
-        shadowCoord.z -= shadowBias;
-      #else
-        shadowCoord.z += shadowBias;
-      #endif`
-    ).replace(
-      "bool frustumTest = inFrustum && shadowCoord.z <= 1.0;",
-      `#ifdef USE_REVERSED_DEPTH_BUFFER
         bool frustumTest = inFrustum && shadowCoord.z >= 0.0;
       #else
         bool frustumTest = inFrustum && shadowCoord.z <= 1.0;

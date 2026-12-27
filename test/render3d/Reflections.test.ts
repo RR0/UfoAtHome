@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Texture } from "three"
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, ShaderChunk, Texture, type WebGLRenderer } from "three"
 import { describe, expect, it } from "vitest"
 import { GlassMaterial } from "../../src/render3d/GlassMaterial.js"
 import { Reflections } from "../../src/render3d/Reflections.js"
@@ -37,5 +37,22 @@ describe("Reflections.withoutGlassOf", () => {
     })).toThrow("lost context")
     expect(shown.glass.visible).toBe(true)
     expect(hidden.glass.visible).toBe(false)
+  })
+})
+
+describe("Reflections' share of the sky", () => {
+  it("counts the sky once: diffuse from the hemisphere light, mirrored from the probe", () => {
+    const { warn } = console, warnings: unknown[] = []
+    console.warn = (...args: unknown[]) => { warnings.push(args) }
+    try {
+      new Reflections({} as WebGLRenderer)
+    } finally {
+      console.warn = warn
+    }
+    expect(warnings).toEqual([])
+    const chunk = ShaderChunk.lights_fragment_maps
+    expect(chunk).not.toContain("irradiance += getIBLIrradiance(")
+    expect(chunk).toMatch(/\bradiance = iblRadiance;/)
+    expect(chunk).toContain("clearcoatRadiance = getIBLRadiance(")
   })
 })
