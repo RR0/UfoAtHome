@@ -12,8 +12,8 @@ Run, with Blender 4.2 or later (not inside a sandbox: Blender needs the GPU even
     MH_ASSETS=/path/to/makehuman_system_assets_cc0 BLENDER_USER_RESOURCES=/path/to/scratch/res \\
     blender -b --python scripts/people/build_seated.py -- <output dir> [<id> ...]
 
-The GLB is in metres, seated, facing +Z (headingOffsetDeg 180 in the catalogue, like the other people), the chair's feet on y = 0, geometry
-baked at the pose (no skeleton). It prints its size and where the eyes are, above the feet, to set a seated observer's eye height.
+The GLB is in metres, seated, facing +Z (headingOffsetDeg 180 in the catalogue, like the other people), the chair's feet on y = 0, seated at
+rest, with the bones of MakeHuman's own rig that a look turns (KEPT_BONES) and MakeHuman's own weights; the chair is apart, and does not turn. It prints its size and where the eyes are, above the feet, to set a seated observer's eye height.
 """
 import json
 import math
@@ -23,7 +23,7 @@ import sys
 import addon_utils
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_people as people  # noqa: E402  (its main() only runs as a script)
@@ -34,6 +34,10 @@ people.thing_of = lambda obj: "clothes" if "shirt" in obj.name.lower() else _thi
 
 # The hips and the knees at a right angle, the back upright against the backrest, the head level: someone sitting talking.
 HIP_DEG, KNEE_DEG, LEAN_BACK_DEG = 90, 88, 6
+# The bones a look turns, from the seat up (see src/render3d/FigureGaze.ts). Every other bone's weights go to the nearest of these above it: the
+# legs to the hips, the arms to the top of the back, the jaw and the eyes to the head. The root is named `hips`, by which the engine knows a figure
+# that sits.
+KEPT_BONES = ["root", "spine05", "spine04", "spine03", "spine02", "spine01", "neck01", "neck02", "neck03", "head"]
 WOOD = (0.36, 0.25, 0.16)
 
 SEATED = [
@@ -102,6 +106,80 @@ def grey_hair():
             image.pixels = pixels
 
 
+def only(obj):
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+
+def seat_at_rest(meshes, rig):
+    """Seated is made the rest pose, the one the skin is bound in: each mesh takes the pose and is bound to the rig again, set at it."""
+    for obj in meshes:
+        only(obj)
+        if obj.data.shape_keys:
+            bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
+        ratio = people.DECIMATION.get(people.thing_of(obj))
+        if ratio:
+            obj.modifiers.new("Lighter", "DECIMATE").ratio = ratio
+        for modifier in [m for m in obj.modifiers if m.type != "ARMATURE"]:
+            bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        for modifier in [m for m in obj.modifiers if m.type == "ARMATURE"]:
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        for polygon in obj.data.polygons:
+            polygon.use_smooth = True
+    only(rig)
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.context.view_layer.update()
+
+
+def carrier_of(bone):
+    while bone.name not in KEPT_BONES:
+        bone = bone.parent
+    return bone.name
+
+
+def merge_weights(obj, carrier):
+    """The weights of `obj` summed on the kept bones. What has none (it sat on the head as a whole) is the head's."""
+    names = {group.index: group.name for group in obj.vertex_groups}
+    merged = []
+    for v in obj.data.vertices:
+        at = {}
+        for g in v.groups:
+            bone = carrier.get(names[g.group])
+            if bone and g.weight > 0:
+                at[bone] = at.get(bone, 0) + g.weight
+        total = sum(at.values())
+        merged.append({bone: w / total for bone, w in at.items()} if total else {"head": 1.0})
+    obj.vertex_groups.clear()
+    groups = {bone: obj.vertex_groups.new(name=bone) for bone in KEPT_BONES}
+    for v, at in zip(obj.data.vertices, merged):
+        for bone, w in at.items():
+            groups[bone].add([v.index], w, "REPLACE")
+
+
+def keep_bones(rig):
+    """Drops the other bones, and stands the kept ones upright: at rest their direction moves nothing, and a joint whose axes are the figure's own
+    is turned by plain angles."""
+    only(rig)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = rig.data.edit_bones
+    for bone in bones:
+        bone.use_connect = False
+    for bone in [b for b in bones if b.name not in KEPT_BONES]:
+        bones.remove(bone)
+    for below, name in zip([None] + KEPT_BONES, KEPT_BONES):
+        bone = bones[name]
+        bone.parent = bones[below] if below else None
+        bone.tail = bone.head + Vector((0, 0, 0.05))
+        bone.roll = 0
+        bone.use_deform = True
+    bones["root"].name = "hips"
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def build(spec, data, out_dir):
     people.clear_scene()
     basemesh, rig = people.create_person(spec, data)
@@ -110,52 +188,61 @@ def build(spec, data, out_dir):
     standing = max(v.co.z for v in rest.vertices) - min(v.co.z for v in rest.vertices)
     bpy.data.meshes.remove(rest)
     sit(rig)
-    eyes_at = (rig.matrix_world @ rig.pose.bones["eye.L"].head + rig.matrix_world @ rig.pose.bones["eye.R"].head) / 2
     people.make_opaque()
     if spec.get("greyHair"):
         grey_hair()
     people.shrink_textures()
-    baked = people.bake(family)
-    body = next(o for o in baked if people.thing_of(o) == "body")
-    points = [body.matrix_world @ v.co for v in body.data.vertices]
-    feet_z = min(p.z for p in points)
-    # The seat: the underside of the thighs, between the hips and the knees.
-    hip_y = (rig.matrix_world @ rig.pose.bones["upperleg01.L"].head).y
-    knee_y = (rig.matrix_world @ rig.pose.bones["lowerleg01.L"].head).y
-    under = [p.z for p in points if min(hip_y, knee_y) + 0.05 < p.y < max(hip_y, knee_y) - 0.05 and abs(p.x) < 0.2]
-    seat_z = min(under) + 0.005
-    back_y = max(p.y for p in points if seat_z < p.z < seat_z + 0.5) + 0.01
-    front_y = knee_y + 0.06
-    seat = chair(seat_z - feet_z, front_y, back_y, 0.24, bpy.context.collection)
-    seat.location.z = feet_z
-    bpy.context.view_layer.update()
-    everything = baked + [seat]
-    low, high = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9))
-    for obj in everything:
-        a, b = pilot.bounds_of(obj)
-        low = Vector((min(low.x, a.x), min(low.y, a.y), min(low.z, a.z)))
-        high = Vector((max(high.x, b.x), max(high.y, b.y), max(high.z, b.z)))
+    meshes = [o for o in family if o.type == "MESH" and not o.hide_viewport]
+    for obj in [o for o in family if o.type == "MESH" and o.hide_viewport]:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    seat_at_rest(meshes, rig)
+    carrier = {bone.name: carrier_of(bone) for bone in rig.data.bones}
+    for obj in meshes:
+        merge_weights(obj, carrier)
+    # In metres, the soles at 0, every object's own transform none.
+    low = min((o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices)
     scale = spec["heightM"] / standing
-    for obj in everything:
-        obj.scale = (scale, scale, scale)
-        obj.location = Vector((obj.location.x * scale, obj.location.y * scale, (obj.location.z - low.z) * scale))
+    to_metres = Matrix.Scale(scale, 4) @ Matrix.Translation((0, 0, -low))
+    worlds = {o: o.matrix_world.copy() for o in meshes + [rig]}
+    for obj, world in worlds.items():
+        obj.parent = None
+        obj.data.transform(to_metres @ world)
+        obj.matrix_world = Matrix()
+    eyes_at = (rig.data.bones["eye.L"].head_local + rig.data.bones["eye.R"].head_local) / 2
+    hip_y, knee_y = rig.data.bones["upperleg01.L"].head_local.y, rig.data.bones["lowerleg01.L"].head_local.y
+    keep_bones(rig)
+    for obj in meshes:
+        obj.modifiers.new("Armature", "ARMATURE").object = rig
+        obj.parent = rig
+        for group in obj.vertex_groups:
+            if group.name == "root":
+                group.name = "hips"
+    # The chair: under the thighs and behind the back of his clothes, since under a suit the skin is only a head and hands.
+    clothes = [v.co for o in meshes if people.thing_of(o) == "clothes" for v in o.data.vertices]
+    seat_z = min(p.z for p in clothes if knee_y + 0.12 < p.y < hip_y - 0.03) + 0.005
+    back_y = max(p.y for p in clothes if seat_z < p.z < seat_z + 0.5)
+    front_y = max(p.y for p in clothes if p.z < seat_z - 0.12) + 0.03
+    seat = chair(seat_z, front_y, back_y, 0.24, bpy.context.collection)
+    everything = meshes + [seat]
     bpy.context.view_layer.update()
+    bounds = [pilot.bounds_of(obj) for obj in everything]
+    low = Vector(min(b[0][i] for b in bounds) for i in range(3))
+    high = Vector(max(b[1][i] for b in bounds) for i in range(3))
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in everything:
+    for obj in everything + [rig]:
         obj.select_set(True)
-    bpy.context.view_layer.objects.active = everything[0]
+    bpy.context.view_layer.objects.active = rig
     path = os.path.join(out_dir, spec["id"] + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=False, export_yup=True,
-                              export_image_format="JPEG", export_jpeg_quality=85)
-    centre_y = (low.y + high.y) / 2 * scale
+                              export_image_format="JPEG", export_jpeg_quality=85, export_skins=True, export_def_bones=False, export_animations=False)
     return {"file": os.path.basename(path), "bytes": os.path.getsize(path),
-            "sizeM": {"widthM": round((high.x - low.x) * scale, 3), "lengthM": round((high.y - low.y) * scale, 3), "heightM": round((high.z - low.z) * scale, 3)},
-            "eyeAboveFeet": round((eyes_at.z - low.z) * scale, 3), "eyeFromCentreAlong_gltfZ": round(-(eyes_at.y * scale - centre_y), 3)}
+            "sizeM": {"widthM": round(high.x - low.x, 3), "lengthM": round(high.y - low.y, 3), "heightM": round(high.z - low.z, 3)},
+            "eyeAboveFeet": round(eyes_at.z, 3), "eyeFromCentreAlong_gltfZ": round(-(eyes_at.y - (low.y + high.y) / 2), 3), "seatZ": round(seat_z, 3)}
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
-    out_dir, only = argv[0], argv[1:]
+    out_dir, wanted = argv[0], argv[1:]
     os.makedirs(out_dir, exist_ok=True)
     for package in people.MPFB_PACKAGES:
         try:
@@ -165,7 +252,7 @@ def main():
             continue
     data = people.stage_assets(os.environ["MH_ASSETS"])
     for spec in SEATED:
-        if only and spec["id"] not in only:
+        if wanted and spec["id"] not in wanted:
             continue
         print("RESULT", spec["id"], json.dumps(build(spec, data, out_dir)))
 

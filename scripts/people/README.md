@@ -153,4 +153,7 @@ MH_ASSETS=/path/to/makehuman_system_assets_cc0 BLENDER_USER_RESOURCES=/path/to/s
   /Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/people/build_seated.py -- <output dir>
 ```
 
+Each keeps the bones of MakeHuman's rig that a look turns (hips, back, neck, head) with MakeHuman's own weights, seated as its rest pose, and the chair is no part of
+them: the men turn on their chairs, the chairs do not turn (see `src/render3d/FigureGaze.ts`).
+
 It prints each figure's size and the height of its eyes above the floor (1.33 to 1.37 m), which a seated observer's `elevationM` follows.

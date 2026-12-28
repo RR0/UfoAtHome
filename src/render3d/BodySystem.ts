@@ -10,6 +10,7 @@ import type { BodyPrimitive } from "../engine/interpretation/Interpretation.js"
 import type { DecorModelRef } from "../engine/model/Decor.js"
 import { FlameEffect } from "./FlameEffect.js"
 import type { NearEmitter } from "./EmitterLights.js"
+import { LightFromAloft } from "./LightFromAloft.js"
 import { LightFromBelow } from "./LightFromBelow.js"
 import { ShownArea } from "./ShownArea.js"
 import { ThinLight } from "./ThinLight.js"
@@ -286,6 +287,7 @@ export class BodySystem {
     this.shapeShares.clear()
     this.specksShown.clear()
     this.metered.clear()
+    this.sunlitAloft.clear()
     const seen = new Set<string>()
     const emitters: NearEmitter[] = []
     for (const stated of states) {
@@ -612,34 +614,41 @@ export class BodySystem {
 
   /** The Sun's beam beyond the scene's on each body, by its id, this instant (see lightAloft): what its speck adds (see shineReflected). */
   private readonly aloft = new Map<string, readonly [number, number, number]>()
-  /** The share of the light falling on a body that a surface turned any way takes: the mean of the cosine over its lit half. */
-  private static readonly MEAN_COSINE = 0.5
-
   /**
-   * Lights a body with the Sun it sees high in the air, over what the scene's light already gives it (see BodyFrame.sunAloft), as the scene
-   * lights an aircraft of its traffic (see SceneRenderer.lightFromAbove): an emissive term on every surface of it that does not glow of
-   * itself, the Lambert light it would take on average, albedo over π times the beam over a surface turned any way. Uniform over the body,
-   * which has no side in the dark: one a few pixels across has none worth drawing.
+   * Lights a body with the Sun it sees high in the air, over what the scene's light already gives it (see BodyFrame.sunAloft): on the side it
+   * turns to it, the other left to the sky's light (see LightFromAloft). Lit alike all over, a weather balloon looked at through a telescope
+   * was a flat white disc. What glows of itself is left alone.
    */
-  private lightAloft(entry: { holder: Group, material?: MeshStandardMaterial, glowing?: Glow[], litAloft?: boolean }, state: BodyState, frame: BodyFrame): void {
+  private lightAloft(entry: { holder: Group, glowing?: Glow[], litAloft?: boolean }, state: BodyState, frame: BodyFrame): void {
     const beam = frame.sunAloft?.beamAt(state.eastM, state.northM, state.upM)
     if (beam) this.aloft.set(state.id, beam)
     else this.aloft.delete(state.id)
     if (!beam && !entry.litAloft) return
     entry.litAloft = !!beam
-    const k = BodySystem.MEAN_COSINE / Math.PI
-    const glowing = new Set(entry.glowing?.map(glow => glow.material))
-    entry.holder.traverse(object => {
-      if (!(object instanceof Mesh)) return
-      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-        if (!(material instanceof MeshStandardMaterial) || glowing.has(material)) continue
-        // A primitive's own surface is given its glow at every instant (see paint): this adds to it; a model's surface that does not glow is
-        // given this alone.
-        const base = material === entry.material ? material.emissive.clone() : new Color(0, 0, 0)
-        if (beam) base.add(new Color(material.color.r * beam[0] * k, material.color.g * beam[1] * k, material.color.b * beam[2] * k))
-        material.emissive.copy(base)
-      }
-    })
+    this.watchAloft(entry.holder, state, frame, beam)
+    LightFromAloft.set(entry.holder, frame.sunAloft?.towardSun, beam, new Set(entry.glowing?.map(glow => glow.material)))
+  }
+
+  /**
+   * The bodies lit by a Sun the ground has lost, by id: where each is, what its sunlit side sends the eye, in the scene's units, and how wide it
+   * is, degrees. What an eye looking at one adapts to (see SceneRenderer.gazeGain).
+   */
+  readonly sunlitAloft = new Map<string, { position: Vector3, luminance: number, widthDeg: number }>()
+
+  private watchAloft(holder: Group, state: BodyState, frame: BodyFrame, beam: readonly [number, number, number] | undefined): void {
+    if (!beam || !frame.eye || !frame.sunAloft) return
+    const radiusM = this.apparentRadiusM(state, holder, frame.eye)
+    const distanceM = Math.max(holder.position.distanceTo(frame.eye), radiusM * 1.01)
+    // Its mean over the disc it shows, by its phase (see shineReflected), over the share of that disc that is lit.
+    const toEye = this.scratch.copy(frame.eye).sub(holder.position).normalize()
+    const cosPhase = Math.min(1, Math.max(-1, toEye.dot(frame.sunAloft.towardSun)))
+    const beta = Math.acos(cosPhase)
+    const phase = (Math.sin(beta) + (Math.PI - beta) * cosPhase) / Math.PI
+    const lit = Math.max(0.05, (1 + cosPhase) / 2)
+    const through = this.throughAir([beam[0], beam[1], beam[2]], holder.position)
+    // A matt ball's whole disc, full, sends back two thirds of what a flat face would.
+    const luminance = 2 / 3 * state.appearance.albedo / Math.PI * phase / lit * (0.2126 * through[0] + 0.7152 * through[1] + 0.0722 * through[2])
+    this.sunlitAloft.set(state.id, { position: holder.position.clone(), luminance, widthDeg: 2 * Math.asin(radiusM / distanceM) * 180 / Math.PI })
   }
 
   /** The specks of the bodies that give out no light and are under a pixel or two, by body id (see shineReflected). */

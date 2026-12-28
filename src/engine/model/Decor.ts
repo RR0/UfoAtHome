@@ -920,6 +920,16 @@ export interface DecorPlacementKeyframe {
    * Absent: the head stays as it was modelled.
    */
   gazeAzimuthDeg?: number
+  /**
+   * How high a figure looks, degrees over the horizon: its head leans back (or down) towards it, as far as a neck does. Read with gazeAzimuthDeg only,
+   * blended between keyframes, and held after the last. Absent: its head stays level.
+   */
+  gazeElevationDeg?: number
+  /**
+   * Where the hips of a figure on a chair point, as a compass azimuth, when it turns on its seat to look farther than its head and back can: the chair
+   * stays as headingDeg has it. Blended like gazeAzimuthDeg. Absent: the figure sits straight.
+   */
+  bodyAzimuthDeg?: number
 }
 
 /** Hold-last-value resolution of a decor object's current lit state at time t — same semantics as
@@ -1115,19 +1125,39 @@ export function resolveDecorPlacementAt(
 
 /** Where a figure looks at `t` (a compass azimuth), from the keyframes of its track that say so — see DecorPlacementKeyframe.gazeAzimuthDeg — or undefined. */
 export function resolveDecorGazeAt(decor: DecorObject, t: number): number | undefined {
-  const stated = (decor.track ?? []).filter(key => key.gazeAzimuthDeg !== undefined)
+  return trackAzimuthAt(decor, "gazeAzimuthDeg", t)
+}
+
+/** Where the hips of a figure on a chair point at `t` (see DecorPlacementKeyframe.bodyAzimuthDeg), or undefined. */
+export function resolveDecorBodyAzimuthAt(decor: DecorObject, t: number): number | undefined {
+  return trackAzimuthAt(decor, "bodyAzimuthDeg", t)
+}
+
+function trackAzimuthAt(decor: DecorObject, field: "gazeAzimuthDeg" | "bodyAzimuthDeg", t: number): number | undefined {
+  const stated = (decor.track ?? []).filter(key => key[field] !== undefined)
   if (stated.length === 0) return undefined
-  if (t <= stated[0].t) return stated[0].gazeAzimuthDeg
+  if (t <= stated[0].t) return stated[0][field]
   for (let i = 0; i < stated.length - 1; i++) {
     const a = stated[i]
     const b = stated[i + 1]
     if (t > b.t) continue
     const span = b.t - a.t
     const f = span === 0 ? 0 : (t - a.t) / span
-    const turn = ((((b.gazeAzimuthDeg! - a.gazeAzimuthDeg!) % 360) + 540) % 360) - 180
-    return (((a.gazeAzimuthDeg! + turn * f) % 360) + 360) % 360
+    const turn = ((((b[field]! - a[field]!) % 360) + 540) % 360) - 180
+    return (((a[field]! + turn * f) % 360) + 360) % 360
   }
-  return stated[stated.length - 1].gazeAzimuthDeg
+  return stated[stated.length - 1][field]
+}
+
+/** How high a figure looks at `t`, degrees over the horizon (see DecorPlacementKeyframe.gazeElevationDeg), or undefined. */
+export function resolveDecorGazeElevationAt(decor: DecorObject, t: number): number | undefined {
+  const stated = (decor.track ?? []).filter(key => key.gazeElevationDeg !== undefined)
+  if (stated.length === 0) return undefined
+  const after = stated.findIndex(key => key.t >= t)
+  if (after === 0) return stated[0].gazeElevationDeg
+  if (after < 0) return stated[stated.length - 1].gazeElevationDeg
+  const [a, b] = [stated[after - 1], stated[after]]
+  return a.gazeElevationDeg! + (b.gazeElevationDeg! - a.gazeElevationDeg!) * (t - a.t) / (b.t - a.t)
 }
 
 function placementOf(keyframe: DecorPlacementKeyframe, decor: DecorObject) {

@@ -109,6 +109,14 @@ describe("Catalogue playback", () => {
     expect(end).toBeLessThanOrEqual(264.5)
   })
 
+  it("shows the witness walking before the departure at Trans-en-Provence, and Duboc and the eclipse from their start", () => {
+    const { start, end } = demo("trans-en-provence").preview!
+    expect(start).toBeLessThanOrEqual(12.5) // He walks until 16.5 s.
+    expect(end).toBeGreaterThanOrEqual(35.1) // The craft is gone at 35.1 s.
+    expect(demo("duboc").preview?.start).toBe(0)
+    expect(demo("eclipse").preview?.start).toBe(0)
+  })
+
   it("opens the analysts' 60 m craft from the carousel, card and full player", () => {
     const item = demo("mont-rainier")
     expect(item.openEvents).toBe("interpretation-mont-rainier-aaf")
@@ -131,6 +139,14 @@ describe("Catalogue playback", () => {
       expect(demo(id).openEvents).toMatch(/^interpretation-/)
       expect(demo(id).readingSrc).toBeUndefined()
     }
+  })
+
+  it("says in the moments of the Western US flares reading what it shows, not the witness's words", () => {
+    const { milestones } = read("/demo-data/interpretation-western-us-event-w3-1-aaro-flares.json")
+    const account = read("/demo-data/observer-western-us-event-w3-1.json").milestones
+    expect(milestones).not.toEqual(account)
+    // The first flare leaves at 3 s, the three others from 4.5 s: a moment names each.
+    expect(milestones!.map(moment => moment.t)).toEqual([0, 3000, 4500, 7500, 11000])
   })
 
   it("links each search result and carousel caption to the same selection as its card", async () => {

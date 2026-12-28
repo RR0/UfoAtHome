@@ -653,6 +653,13 @@ canvas[data-cursor="rotate"] {
 .milestone-caption b {
   font-weight: 700;
 }
+/* The words alone take the pointer, not the line they are centred on: beside them, a click still plays. */
+.stage.caption-selectable .milestone-caption > * {
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
 /* A recording not played yet says a click plays it, as a video under its cover does — see UfoElement.updateStartState. An editor's
    own cursor (data-cursor) still wins. */
 .stage.unstarted #canvas:not([data-cursor]),

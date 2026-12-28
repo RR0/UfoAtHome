@@ -171,6 +171,25 @@ export class EyeAdaptation {
     return Math.exp(from[1] + ((to[1] - from[1]) * (x - from[0])) / (to[0] - from[0]))
   }
 
+  /** What the fovea spans, degrees across: what an eye looks AT falls on it. */
+  static readonly FOVEA_DEG = 2
+  /** The field a picture of the scene stands for unmagnified, degrees. */
+  static readonly PLAIN_FIELD_DEG = 60
+
+  /**
+   * How an eye that looks at a bright thing sees everything dimmer, as a share of what it saw adapted to the scene alone: σ of the one state
+   * over σ of the other. The thing takes the fovea by the share of it that it fills, `widthDeg` across in a field `fieldDeg` wide, a narrower
+   * field than a plain one being a magnified one: a balloon still in the Sun is a point in a dusk sky, which changes nothing, and through a
+   * telescope it is what the eye adapts to, its shades told apart and the sky round it dark.
+   */
+  static gazeGain(sceneLuminance: number, thingLuminance: number, widthDeg: number, fieldDeg: number): number {
+    if (!(thingLuminance > sceneLuminance)) return 1
+    const apparentDeg = widthDeg * Math.max(1, EyeAdaptation.PLAIN_FIELD_DEG / Math.max(fieldDeg, 1e-6))
+    const share = Math.min(1, (apparentDeg / EyeAdaptation.FOVEA_DEG) ** 2)
+    const adapted = sceneLuminance + (thingLuminance - sceneLuminance) * share
+    return EyeAdaptation.semiSaturation(sceneLuminance) / EyeAdaptation.semiSaturation(adapted)
+  }
+
   /** The response to a luminance, 0 to 1, for an eye adapted to `adaptingLuminance`. */
   static response(luminance: number, adaptingLuminance: number): number {
     const n = EyeAdaptation.RESPONSE_EXPONENT

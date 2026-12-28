@@ -33,6 +33,16 @@ export class WitnessLinks {
   private static readonly STANDING_M = 0.5
   /** Degrees their look may turn and still be one look. */
   private static readonly SAME_LOOK_DEG = 1
+  /** How quick a body and a head are to follow a look, the width of the bell their moves are smoothed by, milliseconds: the hips turn on a seat in
+   * about a second and a half, the head goes with the eyes. ASSUMED. */
+  private static readonly BODY_SMOOTHING_MS = 450
+  private static readonly HEAD_SMOOTHING_MS = 120
+  /** Milliseconds between two places of a smoothed turn. */
+  private static readonly TURN_STEP_MS = 100
+  /** Degrees to the side that someone looks without turning on their seat. ASSUMED. */
+  private static readonly SITTING_STRAIGHT_DEG = 70
+  /** Degrees a look takes a body round from the front of its chair: under half a turn, so that it never comes back by the other side. */
+  private static readonly MOST_ROUND_DEG = 170
   /** Metres of height between two witnesses that are said, a floor's tenth: under it they stand on the same ground. */
   private static readonly SAME_LEVEL_M = 0.5
 
@@ -42,9 +52,22 @@ export class WitnessLinks {
    * place on the Earth.
    */
   static placementOf(sighting: Sighting, other: Sighting): WitnessPlacement | undefined {
+    const placed = WitnessLinks.looksOf(sighting, other).map(({ gazeAzimuthDeg, gazeElevationDeg: _up, ...at }) => ({
+      ...at, ...(gazeAzimuthDeg !== undefined ? { headingDeg: gazeAzimuthDeg } : {})
+    }) as DecorPlacementKeyframe)
+    if (placed.length === 0) return undefined
+    const first = placed[0]
+    const standing = placed.every(at => Math.hypot(at.eastM - first.eastM, at.northM - first.northM) < WitnessLinks.STANDING_M
+      && WitnessLinks.turn(at.headingDeg, first.headingDeg) < WitnessLinks.SAME_LOOK_DEG && at.altitudeM === undefined)
+    const still: WitnessPlacement = { eastM: first.eastM, northM: first.northM, ...(first.headingDeg !== undefined ? { headingDeg: first.headingDeg } : {}) }
+    return standing ? still : { ...still, track: placed }
+  }
+
+  /** Where the witness of `other` is and looks at each of their own poses, in the scene of `sighting` and on its clock. None when either has no place. */
+  private static looksOf(sighting: Sighting, other: Sighting): DecorPlacementKeyframe[] {
     const origin = SightingPositions.originOf(sighting)
     const otherOrigin = SightingPositions.originOf(other)
-    if (!origin || !otherOrigin) return undefined
+    if (!origin || !otherOrigin) return []
     // Their instant t is this scene's t + (their start - this start): an account begun 10 s later has its first step at 10 s here.
     const ownStart = WitnessLinks.startOf(sighting, origin.lng)
     const otherStart = WitnessLinks.startOf(other, otherOrigin.lng)
@@ -61,15 +84,12 @@ export class WitnessLinks {
       const altitudeM = (pose?.elevationM ?? 0) - ownElevation
       placed.push({
         t: Math.max(0, otherT + shiftMs), eastM: WitnessLinks.cm(eastM), northM: WitnessLinks.cm(northM),
-        ...(pose?.headingDeg !== undefined ? { headingDeg: pose.headingDeg } : {}),
+        ...(pose?.headingDeg !== undefined ? { gazeAzimuthDeg: pose.headingDeg } : {}),
+        ...(pose?.pitchDeg !== undefined ? { gazeElevationDeg: pose.pitchDeg } : {}),
         ...(Math.abs(altitudeM) >= WitnessLinks.SAME_LEVEL_M ? { altitudeM: WitnessLinks.cm(altitudeM) } : {})
       })
     }
-    const first = placed[0]
-    const standing = placed.every(at => Math.hypot(at.eastM - first.eastM, at.northM - first.northM) < WitnessLinks.STANDING_M
-      && WitnessLinks.turn(at.headingDeg, first.headingDeg) < WitnessLinks.SAME_LOOK_DEG && at.altitudeM === undefined)
-    const still: WitnessPlacement = { eastM: first.eastM, northM: first.northM, ...(first.headingDeg !== undefined ? { headingDeg: first.headingDeg } : {}) }
-    return standing ? still : { ...still, track: placed }
+    return placed
   }
 
   /**
@@ -82,14 +102,17 @@ export class WitnessLinks {
       if (object.kind !== "observer" || !object.sighting) return object
       const other = observations(object.sighting)
       if (!other || other === sighting) return object
-      const placement = WitnessLinks.placementOf(sighting, other)
-      if (!placement) return object
+      const looking = WitnessLinks.placementOf(sighting, other)
+      if (!looking) return object
+      const placement = WitnessLinks.isSeated(object) ? WitnessLinks.seated(looking, WitnessLinks.looksOf(sighting, other), object.headingDeg) : looking
       const placed: DecorObject = { ...object, ...placement }
       if (!placement.track) delete placed.track
       if (placement.headingDeg === undefined) delete placed.headingDeg
       const title = WitnessLinks.titleOf(other)
       for (const key of ["eastM", "northM", "headingDeg", "track"] as const) {
         const path = `decor.${i}.${key}`
+        // Their chair's way is the scene's to say, not their account's.
+        if (key === "headingDeg" && WitnessLinks.isSeated(object)) continue
         if (placed[key] === undefined) sighting.provenance.clear(path)
         else sighting.provenance.set(path, { basis: "derived", rationale: `from ${title}'s own observation (${object.sighting})` })
       }
@@ -97,6 +120,95 @@ export class WitnessLinks {
       return placed
     })
     return changed
+  }
+
+  /** Whether a witness is drawn sitting on their chair: the models of the catalogue that are say so in their id. */
+  static isSeated(object: Pick<DecorObject, "model">): boolean {
+    return /(^|-)seated(-|$)/.test(object.model?.id ?? "")
+  }
+
+  /**
+   * The placement of someone sitting: where they are, their chair facing the way the scene has it (`chairDeg`, else the way they first look), and
+   * them turning on it after their look (see FigureGaze). Turning the figure by the look spun the four professors of Lubbock round, chairs and
+   * all, in the half second the lights took to pass over them. The head goes with the look; the
+   * hips turn only for what it cannot reach, slowly, and go round one side of the chair, never through the back of it.
+   */
+  private static seated(looking: WitnessPlacement, looks: DecorPlacementKeyframe[], chairDeg: number | undefined): WitnessPlacement {
+    const headingDeg = chairDeg ?? looking.headingDeg
+    const still: WitnessPlacement = { eastM: looking.eastM, northM: looking.northM, ...(headingDeg !== undefined ? { headingDeg } : {}) }
+    const stated = looks.filter(look => look.gazeAzimuthDeg !== undefined)
+    if (headingDeg === undefined || stated.length === 0) return still
+    // How far the look goes round from the chair, kept going the way it went rather than taken modulo a turn, and what of it the hips must do.
+    let turned = 0
+    const hips = stated.map(look => {
+      turned += WitnessLinks.signedTurn(look.gazeAzimuthDeg! - headingDeg - turned)
+      const round = Math.min(WitnessLinks.MOST_ROUND_DEG, Math.abs(turned))
+      return { t: look.t, deg: Math.sign(turned) * Math.max(0, round - WitnessLinks.SITTING_STRAIGHT_DEG) }
+    })
+    const azimuths: { t: number, deg: number }[] = []
+    for (const look of stated) {
+      const last = azimuths[azimuths.length - 1]?.deg ?? look.gazeAzimuthDeg!
+      azimuths.push({ t: look.t, deg: last + WitnessLinks.signedTurn(look.gazeAzimuthDeg! - last) })
+    }
+    const heights = stated.map(look => ({ t: look.t, deg: look.gazeElevationDeg ?? 0 }))
+    const [from, to] = [stated[0].t, stated[stated.length - 1].t]
+    const track: DecorPlacementKeyframe[] = []
+    for (let k = 0; k <= Math.ceil((to - from) / WitnessLinks.TURN_STEP_MS); k++) {
+      const t = Math.min(to, from + k * WitnessLinks.TURN_STEP_MS)
+      const [east, north, up] = [0, 1, 2].map(axis => WitnessLinks.smoothed(at => WitnessLinks.directionOf(
+        WitnessLinks.valueAt(azimuths, at), WitnessLinks.valueAt(heights, at))[axis], t, WitnessLinks.HEAD_SMOOTHING_MS))
+      const body = WitnessLinks.smoothed(at => WitnessLinks.valueAt(hips, at), t, WitnessLinks.BODY_SMOOTHING_MS)
+      track.push({
+        t, ...WitnessLinks.placeAt(looks, t), headingDeg,
+        gazeAzimuthDeg: WitnessLinks.tenth((Math.atan2(east, north) * 180 / Math.PI + 360) % 360),
+        gazeElevationDeg: WitnessLinks.tenth(Math.atan2(up, Math.hypot(east, north)) * 180 / Math.PI),
+        bodyAzimuthDeg: WitnessLinks.tenth((headingDeg + body + 360) % 360)
+      })
+    }
+    // What stays the same between two others says nothing: a long account mostly sits still.
+    const same = (a: DecorPlacementKeyframe, b: DecorPlacementKeyframe) => JSON.stringify({ ...a, t: 0 }) === JSON.stringify({ ...b, t: 0 })
+    return { ...still, track: track.filter((at, i) => i === 0 || i === track.length - 1 || !same(at, track[i - 1]) || !same(at, track[i + 1])) }
+  }
+
+  /** The last place stated at or before `t`: who sits does not slide from one to the next. */
+  private static placeAt(looks: DecorPlacementKeyframe[], t: number): Pick<DecorPlacementKeyframe, "eastM" | "northM" | "altitudeM"> {
+    const { eastM, northM, altitudeM } = looks.filter(look => look.t <= t).pop() ?? looks[0]
+    return { eastM, northM, ...(altitudeM !== undefined ? { altitudeM } : {}) }
+  }
+
+  /** `valueAt` averaged round `t` with a bell of `widthMs`. */
+  private static smoothed(valueAt: (t: number) => number, t: number, widthMs: number): number {
+    let sum = 0
+    let weight = 0
+    for (let k = -12; k <= 12; k++) {
+      const bell = Math.exp(-0.5 * (k / 4) ** 2)
+      sum += bell * valueAt(t + k / 4 * widthMs)
+      weight += bell
+    }
+    return sum / weight
+  }
+
+  /** The way a look goes, east, north and up: averaged as such, a look that passes overhead goes straight over, where its azimuth would jump. */
+  private static directionOf(azimuthDeg: number, elevationDeg: number): [number, number, number] {
+    const [azimuth, elevation] = [azimuthDeg * Math.PI / 180, elevationDeg * Math.PI / 180]
+    return [Math.sin(azimuth) * Math.cos(elevation), Math.cos(azimuth) * Math.cos(elevation), Math.sin(elevation)]
+  }
+
+  /** The value at `t` of a line through `points`, held before the first and after the last. */
+  private static valueAt(points: { t: number, deg: number }[], t: number): number {
+    const after = points.findIndex(point => point.t >= t)
+    if (after === 0) return points[0].deg
+    if (after < 0) return points[points.length - 1].deg
+    const [a, b] = [points[after - 1], points[after]]
+    return a.deg + (b.deg - a.deg) * (t - a.t) / (b.t - a.t)
+  }
+
+  private static signedTurn(deg: number): number {
+    return ((deg % 360) + 540) % 360 - 180
+  }
+
+  private static tenth(value: number): number {
+    return Math.round(value * 10) / 10
   }
 
   private static startOf(sighting: Sighting, lng: number): number | undefined {

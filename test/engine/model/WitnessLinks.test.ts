@@ -3,6 +3,10 @@ import { fromSightingJson } from "../../../src/engine/persistence/sightingJson.j
 import { WitnessLinks } from "../../../src/engine/model/WitnessLinks.js"
 import type { Sighting } from "../../../src/engine/model/Sighting.js"
 import francoisJson from "../../../public/demo-data/observer-cussac.json"
+import robinsonJson from "../../../public/demo-data/observer-lubbock-robinson.json"
+import obergJson from "../../../public/demo-data/observer-lubbock-oberg.json"
+import duckerJson from "../../../public/demo-data/observer-lubbock-ducker.json"
+import georgeJson from "../../../public/demo-data/observer-lubbock-george.json"
 import anneMarieJson from "../../../public/demo-data/observer-cussac-anne-marie.json"
 
 /** A witness at Silly-le-Long, `east` metres east of the church, at `time`, walking north `walkM` over a minute. */
@@ -50,5 +54,46 @@ describe("WitnessLinks", () => {
     expect(here.provenance.at("decor.0.eastM")?.basis).toBe("derived")
     expect(here.decor[1]).toMatchObject({ eastM: 5, northM: 5 })
     expect(WitnessLinks.apply(here, id => id === "anne" ? anne : undefined)).toBe(false)
+  })
+
+  it("leaves the professors of Lubbock facing the way their chairs do while they look up and over", () => {
+    const robinson = fromSightingJson(robinsonJson as never)
+    const professors: Record<string, Sighting> = { oberg: fromSightingJson(obergJson as never), ducker: fromSightingJson(duckerJson as never), george: fromSightingJson(georgeJson as never) }
+    WitnessLinks.apply(robinson, id => professors[id])
+    const seated = robinson.decor.filter(object => object.kind === "observer")
+    expect(seated.map(({ sighting, headingDeg }) => ({ sighting, headingDeg }))).toEqual([
+      { sighting: "oberg", headingDeg: 90 }, { sighting: "ducker", headingDeg: 180 }, { sighting: "george", headingDeg: 270 }
+    ])
+    for (const { headingDeg, track } of seated) expect(new Set(track!.map(at => at.headingDeg))).toEqual(new Set([headingDeg]))
+    // Their look, which does turn, stays their own account's.
+    expect(WitnessLinks.placementOf(robinson, professors.oberg)!.track).toBeDefined()
+  })
+
+  it("has a seated witness turn to a look behind them smoothly, by one side of the chair", () => {
+    // Robinson, facing north, follows the lights over his head to the south, and his look then wanders either side of it.
+    const oberg = fromSightingJson(obergJson as never)
+    WitnessLinks.apply(oberg, () => fromSightingJson(robinsonJson as never))
+    const robinson = oberg.decor.find(object => object.sighting === "robinson")!
+    const hips = robinson.track!.map(at => at.bodyAzimuthDeg!)
+    const steps = hips.slice(1).map((deg, i) => Math.abs(((deg - hips[i]) % 360 + 540) % 360 - 180))
+    expect(Math.max(...hips)).toBeGreaterThan(90)
+    expect(Math.max(...hips)).toBeLessThanOrEqual(100)
+    // 100 ms apart: he goes round in more than a second, in many steps.
+    expect(Math.max(...steps)).toBeLessThan(12)
+    expect(steps.filter(step => step > 2).length).toBeGreaterThanOrEqual(8)
+    expect(Math.max(...robinson.track!.map(at => at.gazeElevationDeg!))).toBeGreaterThan(80)
+  })
+
+  it("has the four of Lubbock look the same way once each follows the lights", () => {
+    const [robinson, oberg, ducker, george] = [robinsonJson, obergJson, duckerJson, georgeJson].map(json => fromSightingJson(json as never))
+    const all: Record<string, Sighting> = { robinson, oberg, ducker, george }
+    WitnessLinks.apply(robinson, id => all[id])
+    for (const t of [3700, 4000, 4500]) {
+      const looks = robinson.decor.filter(object => object.kind === "observer").map(object => object.track!.find(at => at.t === t)!)
+      for (const look of looks) {
+        expect(Math.abs(look.gazeAzimuthDeg! - 180)).toBeLessThan(5)
+        expect(Math.abs(look.gazeElevationDeg! - looks[0].gazeElevationDeg!)).toBeLessThan(3)
+      }
+    }
   })
 })

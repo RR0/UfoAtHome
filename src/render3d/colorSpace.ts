@@ -96,6 +96,8 @@ vec3 purkinje(vec3 rgb) {
 uniform float uMedium;
 /** The exposure one relative unit gives the medium, in its middle greys. */
 uniform float uMediumExposure;
+/** What an eye looking at something far brighter than the scene keeps of its light (see EyeAdaptation.gazeGain): 1 otherwise. */
+uniform float uGazeGain;
 /** How hard a phone lifts what its exposure left dark (see PhoneDevelopment): 0, a straight line. */
 uniform float uPhoneStrength;
 /** Where a printed negative's and a slide's curve put a middle grey (0.18) at an exposure of one. */
@@ -131,7 +133,7 @@ vec3 respond(vec3 relative, float lamp) {
   if (uMedium > 0.5) {
     response = recorded(y * uMediumExposure);
   } else {
-    float power = pow(y, EYE_RESPONSE_EXPONENT);
+    float power = pow(y * uGazeGain, EYE_RESPONSE_EXPONENT);
     response = power / (power + 1.0);
     // Lower contrast sensitivity: the lightness (0 to 1) squeezed about its middle.
     response = 0.5 + (response - 0.5) * uContrast;
@@ -171,7 +173,7 @@ vec3 respond(vec3 relative) {
  */
 export const EYE_UNIFORMS = {
   uRodShare: { value: 0 }, uRelativeScale: { value: 1 }, uHasOverlay: { value: 1 },
-  uMedium: { value: 0 }, uMediumExposure: { value: 1 }, uPhoneStrength: { value: 0 },
+  uMedium: { value: 0 }, uMediumExposure: { value: 1 }, uPhoneStrength: { value: 0 }, uGazeGain: { value: 1 },
   uColorVision: { value: new Matrix3() }, uContrast: { value: 1 },
   uRetina: { value: null as Texture | null }, uRetinaOn: { value: 0 }, uRetinaViewport: { value: new Vector2(1, 1) }
 }

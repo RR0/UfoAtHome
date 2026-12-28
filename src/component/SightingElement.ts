@@ -1,3 +1,5 @@
+import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
+import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
 import { SnapshotTerrain } from "../render3d/terrain/snapshot/SnapshotTerrain.js"
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics.js"
 import { QuantityElement } from "./QuantityElement.js"
@@ -1129,6 +1131,7 @@ export class SightingElement extends HTMLElement {
     if (value === ACCOUNT_OPTION) {
       if (this.sceneElement.interpretation) this.sceneElement.interpretation = undefined
       this.shownInterpretation = value
+      this.sceneElement.ufoElement.readingMilestones = undefined
     } else if (value && this.shownInterpretation !== value) {
       choosing = this.chooseInterpretation(value)
     }
@@ -1307,6 +1310,7 @@ export class SightingElement extends HTMLElement {
     this.readingScene = scene !== undefined
     this.sceneElement.interpretation = interpretation
     this.shownInterpretation = value
+    this.sceneElement.ufoElement.readingMilestones = reading && "milestones" in reading && reading.milestones?.length ? reading.milestones : undefined
     this.showReadingFindings(entry, reading)
     this.editLink.href = this.editorUrl()
     this.dispatchEvent(new CustomEvent(INTERPRETATION_CHANGE_EVENT, { detail: { track: this.shownTrackUrl() } }))
@@ -1547,7 +1551,8 @@ export class SightingElement extends HTMLElement {
     // A reading with its own scene does not run the account's events. Keep the shapes those
     // events produced from the original point of view, even across successive readings.
     this.expandedAccountTimeline = observation.eventsExpansion?.timeline !== undefined ? observation.timeline.toJSON() : undefined
-    this.ownReading = observation.hasWitnessReading || observation.interpretation?.bodies.length || entry.sighting.tags?.includes("interpretation")
+    this.ownReading = observation.hasWitnessReading || observation.interpretation?.bodies.length
+      || InterpretationKinds.computes(observation.interpretation, InterpretationRegistry.kinds()) || entry.sighting.tags?.includes("interpretation")
       ? observation.interpretation : undefined
     this.ownIsWitness = observation.hasWitnessReading || (this.caseSource !== undefined && !entry.sighting.tags?.includes("interpretation"))
     this.shownInterpretation = undefined

@@ -339,7 +339,8 @@ export class DemoCatalogue {
         },
         {
           id: "trans-en-provence",
-          preview: { start: 28.5, end: 36 },
+          // From the last steps of his walk to the cabin until the craft has left.
+          preview: { start: 10.5, end: 35.5 },
           src: "/demo-data/observer-trans-en-provence.json",
           playSrc: "/demo-data/case-trans-en-provence.json",
           title: { en: "Trans-en-Provence, 1981", fr: "Trans-en-Provence, 1981", es: "Trans-en-Provence, 1981", it: "Trans-en-Provence, 1981" },
@@ -391,8 +392,8 @@ export class DemoCatalogue {
         },
         {
           id: "duboc",
-          // The disc turns transparent at the end of the account.
-          preview: { start: 112, end: 121.5 },
+          // From the moment the disc is first seen.
+          preview: { start: 0, end: 25 },
           showObservation: true,
           src: "/demo-data/observer-duboc.json",
           // The case, for the player: the captain's account and the co-pilot's, of the same two minutes.
@@ -616,8 +617,8 @@ export class DemoCatalogue {
         },
         {
           id: "eclipse",
-          // The field narrows, then the corona emerges at totality.
-          preview: { start: 558, end: 576 },
+          // From its start, as the full replay opens.
+          preview: { start: 0, end: 25 },
           src: "/demo-data/sky-test-eclipse.json",
           title: { en: "A total solar eclipse", fr: "Une éclipse totale de Soleil", es: "Un eclipse total de Sol", it: "Un'eclissi totale di Sole" },
           blurb: {
@@ -749,10 +750,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-balloons-day.json",
           title: { en: "Hot-air balloons and a foil balloon", fr: "Des montgolfières et un ballon métallisé", es: "Globos aerostáticos y un globo metalizado", it: "Mongolfiere e un palloncino metallizzato" },
           blurb: {
-            en: "A morning's mass ascension: eight hot-air balloons let go a few at a time, their pilots firing their burners to climb and level off at 350 m; high over them, a lost foil party balloon drifting at 1.2 km, a polished speck turning in the Sun; and a child's figure balloon drifting off low over the field. Place, date and balloons assumed.",
-            fr: "L'envol groupé d'un matin : huit montgolfières lâchées quelques-unes à la fois, leurs pilotes allumant les brûleurs pour monter et se stabiliser à 350 m ; haut au-dessus, un ballon métallisé perdu qui dérive à 1,2 km, un point poli qui tourne au Soleil ; et un ballon en forme de personnage d'enfant qui s'éloigne bas au-dessus du terrain. Lieu, date et ballons supposés.",
-            es: "El despegue en masa de una mañana: ocho globos aerostáticos soltados de pocos en pocos, sus pilotos encendiendo los quemadores para subir y estabilizarse a 350 m; muy por encima, un globo metalizado perdido que deriva a 1,2 km, un punto pulido que gira al Sol; y un globo con forma de niño que se aleja bajo sobre el campo. Lugar, fecha y globos supuestos.",
-            it: "Il decollo in massa di una mattina: otto mongolfiere lasciate andare poche alla volta, i piloti che accendono i bruciatori per salire e stabilizzarsi a 350 m; in alto sopra di loro, un palloncino metallizzato perso che deriva a 1,2 km, un punto lucido che gira al Sole; e un palloncino a forma di bambino che si allontana basso sopra il campo. Luogo, data e palloni ipotizzati."
+            en: "A morning's mass ascension: eight hot-air balloons let go a few at a time, their pilots firing their burners to climb and level off at 350 m; high over them, a lost foil party balloon drifting at 1.2 km, a polished speck turning in the Sun; and a child's figure balloon drifting off low over the field. Another hot-air balloon 4 km away is only a speck until the view zooms in on it. Place, date and balloons assumed.",
+            fr: "L'envol groupé d'un matin : huit montgolfières lâchées quelques-unes à la fois, leurs pilotes allumant les brûleurs pour monter et se stabiliser à 350 m ; haut au-dessus, un ballon métallisé perdu qui dérive à 1,2 km, un point poli qui tourne au Soleil ; et un ballon en forme de personnage d'enfant qui s'éloigne bas au-dessus du terrain. Une autre montgolfière, à 4 km, n'est qu'un point tant que la vue ne zoome pas dessus. Lieu, date et ballons supposés.",
+            es: "El despegue en masa de una mañana: ocho globos aerostáticos soltados de pocos en pocos, sus pilotos encendiendo los quemadores para subir y estabilizarse a 350 m; muy por encima, un globo metalizado perdido que deriva a 1,2 km, un punto pulido que gira al Sol; y un globo con forma de niño que se aleja bajo sobre el campo. Otro globo aerostático, a 4 km, es solo un punto hasta que la vista se acerca a él. Lugar, fecha y globos supuestos.",
+            it: "Il decollo in massa di una mattina: otto mongolfiere lasciate andare poche alla volta, i piloti che accendono i bruciatori per salire e stabilizzarsi a 350 m; in alto sopra di loro, un palloncino metallizzato perso che deriva a 1,2 km, un punto lucido che gira al Sole; e un palloncino a forma di bambino che si allontana basso sopra il campo. Un'altra mongolfiera, a 4 km, è solo un puntino finché la vista non la ingrandisce. Luogo, data e palloni ipotizzati."
           }
         },
         {

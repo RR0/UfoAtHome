@@ -2403,6 +2403,23 @@ describe("the account's named moments", () => {
     expect(segments()).toBe(1)
   })
 
+  it("lets the words of a moment be selected once paused, not before the first play, while playing nor over an editor's canvas", async () => {
+    const element = await mount()
+    element.ambientSound = () => true
+    element.sightingData = withMilestones() as never
+    const selectable = () => element.shadowRoot!.querySelector(".stage")!.classList.contains("caption-selectable")
+    expect(selectable()).toBe(false)
+    element.play()
+    expect(selectable()).toBe(false)
+    element.pause()
+    expect(selectable()).toBe(true)
+    expect(parts(element).caption.textContent).toBe("A — He hears a roar")
+    element.enableClickToPlay = false
+    element.play()
+    element.pause()
+    expect(selectable()).toBe(false)
+  })
+
   it("ends the timeline with the fullscreen button, and puts the moments' toggle before it", async () => {
     const element = await mount()
     element.sightingData = withMilestones() as never

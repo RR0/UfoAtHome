@@ -79,13 +79,15 @@ const dusk = recording("sky-test-balloons-dusk", {
 const eye = { eastM: 0, northM: 0, upM: BodyPlacement.EYE_HEIGHT_M }
 const balloons = dusk.interpretation.balloons.flatMap(flight => BalloonFlight.bodiesOf(flight))
 const burstMs = balloons[1].track.at(-1)!.t
-const [high, weather] = balloons.map(body => {
-  const path = new BodyPlacement(body, { heightAt: () => 0 }, () => eye)
+/** The pose that holds a body in the middle of a field of `fovDeg` at `t`, let go from ground `groundM` over the witness's. */
+const following = (body: ReturnType<typeof BalloonFlight.bodiesOf>[number], groundM = 0) => {
+  const path = new BodyPlacement(body, { heightAt: () => groundM }, () => eye)
   return (t: number, fovDeg: number) => {
     const { aim } = BodyConfrontation.projectionOf(path.at(t)!, eye)!
     return { t, pose: { elevationM: 0, headingDeg: +aim.azimuthDeg.toFixed(5), pitchDeg: +aim.altitudeDeg.toFixed(5), fovDeg } }
   }
-})
+}
+const [high, weather] = balloons.map(body => following(body))
 const wide = dusk.observerTrack.keyframes[0]
 const both = (t: number) => ({ t, pose: { elevationM: 0, headingDeg: 57, pitchDeg: 34, fovDeg: 22 } })
 write("sky-test-balloons-dusk.json", {
@@ -113,7 +115,7 @@ write("sky-test-balloons-dusk.json", {
 
 // The field of a balloon fiesta's mass ascension, its balloons let go a few at a time; a lost foil balloon high over them.
 const field = { name: "South of a balloon field, Albuquerque, New Mexico (assumed)", lat: 35.180, lng: -106.597 }
-write("sky-test-balloons-day.json", recording("sky-test-balloons-day", {
+const day = recording("sky-test-balloons-day", {
   en: "A morning's mass ascension of hot-air balloons, their burners firing as they climb and level off at a few hundred metres, and a foil party balloon lost high over them, flashing the Sun as it turns. Place, date and balloons assumed.",
   fr: "L'envol groupé matinal de montgolfières, leurs brûleurs qui s'allument tandis qu'elles montent puis se stabilisent à quelques centaines de mètres, et un ballon métallisé perdu haut au-dessus d'elles, qui renvoie le Soleil en tournant. Lieu, date et ballons supposés.",
   es: "El despegue matinal en masa de globos aerostáticos, sus quemadores encendiéndose mientras suben y se estabilizan a unos cientos de metros, y un globo metalizado perdido muy por encima, que refleja el Sol al girar. Lugar, fecha y globos supuestos.",
@@ -128,8 +130,30 @@ write("sky-test-balloons-day.json", recording("sky-test-balloons-day", {
     wind: { towardDeg: 200, speedMS: 2 }, windsAloft: [{ atM: 1500, towardDeg: 60, speedMS: 6 }], durationS: 300 },
   // A child's figure balloon lost at the fiesta, drifting off low over the field, a pink and orange pillow turning in the Sun.
   { id: "figure", balloon: "foil", shape: "figure", site: { eastM: -150, northM: 350, originElevationM: 1520 }, releases: [{ t: 0, altitudeM: 120 }],
-    wind: { towardDeg: 20, speedMS: 3 }, durationS: 300 }
-]))
+    wind: { towardDeg: 20, speedMS: 3 }, durationS: 300 },
+  // One that left another field, four kilometres off: a quarter of a degree across, a speck nobody could name without a closer look, dark
+  // blue so as to stand out on the pale sky.
+  { id: "far", balloon: "hot-air", site: { eastM: 2110, northM: 3970, originElevationM: 1520 }, group: { count: 1, fromT: -900_000, untilT: -900_000, radiusM: 0, colors: ["#1b2a4a"], seed: 9 }, partColors: { stripe: "#5a1420" },
+    plan: [{ t: -900_000, altitudeM: 500 }], wind: { towardDeg: 200, speedMS: 0.5 }, durationS: 1200 }
+])
+const far = following(day.interpretation.balloons.filter(flight => flight.id === "far").flatMap(flight => BalloonFlight.bodiesOf(flight))[0], 15.3)
+const morning = day.observerTrack.keyframes[0]
+write("sky-test-balloons-day.json", {
+  ...day,
+  sway: 0,
+  // An illustrative enlargement, as at dusk: the speck in the whole view, then close enough to tell what it is, then the view again.
+  observerTrack: { keyframes: [
+    morning, { ...morning, t: 4000 }, far(6000, 12), far(8000, 2.5),
+    // Twice a second at the closest: it climbs and sinks all the while, as its pilot fires and lets it cool.
+    ...Array.from({ length: 10 }, (_, i) => far(9500 + i * 500, 0.7)), far(16000, 4), { ...morning, t: 19000 }
+  ] },
+  milestones: [
+    { t: 0, label: { en: "Balloons near, and a speck far off to the right", fr: "Des montgolfières proches, et un point au loin à droite", es: "Globos cercanos y un punto lejano a la derecha", it: "Mongolfiere vicine e un puntino lontano a destra" } },
+    { t: 4000, label: { en: "Zoom on the speck, 4 km away", fr: "Zoom sur le point, à 4 km", es: "Zoom al punto, a 4 km", it: "Zoom sul puntino, a 4 km" } },
+    { t: 9500, label: { en: "It is a hot-air balloon too", fr: "C’est aussi une montgolfière", es: "También es un globo aerostático", it: "Anche questa è una mongolfiera" } },
+    { t: 19000, label: { en: "Back to the whole view", fr: "Retour à la vue d’ensemble", es: "Vuelta a la vista general", it: "Ritorno alla vista d’insieme" } }
+  ]
+})
 
 // A garden on a summer night, some 400 m away across the flat fields of the Beauce: a party lets its LED balloons go one after the other.
 const village = { name: "Edge of a village in the Beauce (assumed)", lat: 48.30, lng: 1.70 }
@@ -172,7 +196,8 @@ write("sky-test-balloons-anti-hail.json", recording("sky-test-balloons-anti-hail
   it: "I vigneti della Combe de Savoie una notte d'estate all'arrivo di un temporale: tre postazioni di tiro lasciano andare ciascuna un pallone antigrandine; a 600 m ciascuno accende la sua torcia di sali igroscopici, che scende brillando arancione sotto il paracadute, come immobile, e si spegne. Luogo, data e palloni ipotizzati."
 }, "2026-07-24T22:40:00", 2, 240, vines, { headingDeg: 60, pitchDeg: 12, fovDeg: 60 }, 20, stormy,
 { en: "Anti-hail balloons", fr: "Ballons anti-grêle", es: "Globos antigranizo", it: "Palloni antigrandine" },
-[[1200, 1500, -150_000], [1700, 900, -140_000], [800, 1900, -125_000]].map(([eastM, northM, t], i): BalloonFlightJson => ({
+// Let go so that the first torch lights two seconds into the recording: until then there is nothing to see.
+[[1200, 1500, -164_700], [1700, 900, -154_700], [800, 1900, -139_700]].map(([eastM, northM, t], i): BalloonFlightJson => ({
   id: `post-${i + 1}`, balloon: "anti-hail", site: { eastM, northM, originElevationM: 300 }, releases: [{ t, seed: 31 + i }],
   wind: { towardDeg: 60, speedMS: 4 }, windsAloft: [{ atM: 800, towardDeg: 70, speedMS: 7 }], durationS: 900
 }))))

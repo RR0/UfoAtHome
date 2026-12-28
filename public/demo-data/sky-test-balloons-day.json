@@ -71,6 +71,145 @@
           "pitchDeg": 16,
           "fovDeg": 60
         }
+      },
+      {
+        "t": 4000,
+        "pose": {
+          "lat": 35.18,
+          "lng": -106.597,
+          "elevationM": 0,
+          "headingDeg": 5,
+          "pitchDeg": 16,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 6000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.40958,
+          "pitchDeg": 8.38991,
+          "fovDeg": 12
+        }
+      },
+      {
+        "t": 8000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.40935,
+          "pitchDeg": 8.47557,
+          "fovDeg": 2.5
+        }
+      },
+      {
+        "t": 9500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41101,
+          "pitchDeg": 8.53826,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 10000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41176,
+          "pitchDeg": 8.55889,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 10500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41263,
+          "pitchDeg": 8.57915,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 11000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41351,
+          "pitchDeg": 8.59941,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 11500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41461,
+          "pitchDeg": 8.6193,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 12000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41571,
+          "pitchDeg": 8.63919,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 12500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41685,
+          "pitchDeg": 8.65863,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 13000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41798,
+          "pitchDeg": 8.67806,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 13500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.41927,
+          "pitchDeg": 8.69707,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 14000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.42057,
+          "pitchDeg": 8.71607,
+          "fovDeg": 0.7
+        }
+      },
+      {
+        "t": 16000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 28.42589,
+          "pitchDeg": 8.78917,
+          "fovDeg": 4
+        }
+      },
+      {
+        "t": 19000,
+        "pose": {
+          "lat": 35.18,
+          "lng": -106.597,
+          "elevationM": 0,
+          "headingDeg": 5,
+          "pitchDeg": 16,
+          "fovDeg": 60
+        }
       }
     ]
   },
@@ -178,9 +317,81 @@
           "speedMS": 3
         },
         "durationS": 300
+      },
+      {
+        "id": "far",
+        "balloon": "hot-air",
+        "site": {
+          "eastM": 2110,
+          "northM": 3970,
+          "originElevationM": 1520
+        },
+        "group": {
+          "count": 1,
+          "fromT": -900000,
+          "untilT": -900000,
+          "radiusM": 0,
+          "colors": [
+            "#1b2a4a"
+          ],
+          "seed": 9
+        },
+        "partColors": {
+          "stripe": "#5a1420"
+        },
+        "plan": [
+          {
+            "t": -900000,
+            "altitudeM": 500
+          }
+        ],
+        "wind": {
+          "towardDeg": 200,
+          "speedMS": 0.5
+        },
+        "durationS": 1200
       }
     ]
   },
+  "sway": 0,
+  "milestones": [
+    {
+      "t": 0,
+      "label": {
+        "en": "Balloons near, and a speck far off to the right",
+        "fr": "Des montgolfières proches, et un point au loin à droite",
+        "es": "Globos cercanos y un punto lejano a la derecha",
+        "it": "Mongolfiere vicine e un puntino lontano a destra"
+      }
+    },
+    {
+      "t": 4000,
+      "label": {
+        "en": "Zoom on the speck, 4 km away",
+        "fr": "Zoom sur le point, à 4 km",
+        "es": "Zoom al punto, a 4 km",
+        "it": "Zoom sul puntino, a 4 km"
+      }
+    },
+    {
+      "t": 9500,
+      "label": {
+        "en": "It is a hot-air balloon too",
+        "fr": "C’est aussi une montgolfière",
+        "es": "También es un globo aerostático",
+        "it": "Anche questa è una mongolfiera"
+      }
+    },
+    {
+      "t": 19000,
+      "label": {
+        "en": "Back to the whole view",
+        "fr": "Retour à la vue d’ensemble",
+        "es": "Vuelta a la vista general",
+        "it": "Ritorno alla vista d’insieme"
+      }
+    }
+  ],
   "snapshots": {
     "crops": {
       "src": "sky-test-balloons-day.crops.json",
@@ -199,7 +410,7 @@
     },
     "roads": {
       "src": "sky-test-balloons-day.roads.json",
-      "playbackSrc": "playback.25e9f7cb5f9d7130bec3.json",
+      "playbackSrc": "playback.0ed212c003e942f0d722.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

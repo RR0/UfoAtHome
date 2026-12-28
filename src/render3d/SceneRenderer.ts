@@ -189,7 +189,8 @@ import { CabinMask } from "./CabinMask.js"
 import { SurveyEra } from "./terrain/SurveyEra.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
-import { resolveDecorGazeAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
+import { FigureGaze } from "./FigureGaze.js"
+import { resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
@@ -4400,7 +4401,9 @@ export class SceneRenderer {
       if (sunlight && !absent) this.lightFromAbove(group, sunlight)
       if (placement.headingDeg !== undefined) group.rotation.y = -placement.headingDeg * DEG_TO_RAD
       const gaze = resolveDecorGazeAt(object, t)
-      if (gaze !== undefined) SceneRenderer.turnHead(group, placement.headingDeg ?? 0, gaze)
+      if (gaze !== undefined) FigureGaze.apply(group, placement.headingDeg ?? 0, {
+        azimuthDeg: gaze, upDeg: resolveDecorGazeElevationAt(object, t) ?? 0, bodyAzimuthDeg: resolveDecorBodyAzimuthAt(object, t)
+      })
       if (object.kind === "crop" && group.visible) {
         const terrain = this.terrainMesh
         const key = [terrain?.geometry.uuid, x - (terrain?.position.x ?? 0),
@@ -4874,6 +4877,21 @@ export class SceneRenderer {
     return brightest
   }
 
+  /** How an eye looking at a body still in the Sun, over a ground that has lost it, sees everything dimmer (see EyeAdaptation.gazeGain). */
+  private gazeGain(): number {
+    if (this.bodySystem.sunlitAloft.size === 0 || !this.scatteredSky) return 1
+    const scale = Math.max(this.relativeScale, 1e-30)
+    this.camera.updateMatrixWorld()
+    const seen = new Vector3()
+    let gain = 1
+    for (const { position, luminance, widthDeg } of this.bodySystem.sunlitAloft.values()) {
+      seen.copy(position).project(this.camera)
+      if (!(seen.z < 1) || Math.abs(seen.x) > 1 || Math.abs(seen.y) > 1) continue
+      gain = Math.min(gain, EyeAdaptation.gazeGain(this.scatteredSky.adaptation, luminance / scale, widthDeg, this.camera.fov))
+    }
+    return gain
+  }
+
   /**
    * The finish's medium uniforms, for this scene (see EYE_UNIFORMS). The exposure at the film is
    * ISO 12232's H = q L t / N², with q = 0.65 for the lens's transmission and its fall-off, and a
@@ -4890,6 +4908,7 @@ export class SceneRenderer {
     EYE_UNIFORMS.uContrast.value = perception.contrastGain
     if (!medium) {
       EYE_UNIFORMS.uMedium.value = 0
+      EYE_UNIFORMS.uGazeGain.value = this.gazeGain()
       return
     }
     // A thermal picture has no exposure: its display sets its own gain from the frame (see ThermalPass).
@@ -8206,18 +8225,6 @@ export class SceneRenderer {
   /** Writes nothing but depth — see renderPhenomenaPass. */
   /** Both sides, as the decor hides from either: from inside a cabin, its roof and pillars are the backs of a shell modelled for outside. */
   private readonly decorDepthMaterial = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide })
-
-  /** How far a neck turns, either way from where the body points, degrees. */
-  private static readonly HEAD_TURN_LIMIT_DEG = 85
-
-  /** Turns the head of a figure (the node of its model named "head", see scripts/people/split_head.py) to face the compass azimuth `gazeDeg`, its body pointing at `headingDeg`. */
-  private static turnHead(group: Object3D, headingDeg: number, gazeDeg: number): void {
-    const head = group.getObjectByName("head")
-    if (!head) return
-    const relative = ((((gazeDeg - headingDeg) % 360) + 540) % 360) - 180
-    const turned = Math.max(-SceneRenderer.HEAD_TURN_LIMIT_DEG, Math.min(SceneRenderer.HEAD_TURN_LIMIT_DEG, relative))
-    head.rotation.y = -turned * DEG_TO_RAD
-  }
 
   /** Whether a surface hides what is behind it: it writes depth, and is not a glow added on top. Anything that
    * is not a mesh (a sprite, say) is taken as solid, as a crossing always was. */

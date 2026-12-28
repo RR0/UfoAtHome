@@ -691,6 +691,37 @@ describe("SightingElement", () => {
     expect((element.scene.shadowRoot!.getElementById("scene-poster") as HTMLImageElement).src).toBe(new URL("reading.jpg", location.href).href)
   })
 
+  it("names the moments of the reading on show, and the witness's again with the account", async () => {
+    const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
+    const account = { ...drawn, id: "1948-07-24-ChilesClarence", durationSeconds: 10, place: { locations: [{ lat: 32.4, lng: -86.3 }] },
+      milestones: [{ t: 0, label: "A", note: "An orb expels three others" }] }
+    const readings = {
+      own: { ...account, id: "own", interpretation: { title: "Flares", bodies: [body] }, milestones: [{ t: 0, label: "A", note: "A flare lights up" }] },
+      none: { ...account, id: "none", interpretation: { title: "Balloon", bodies: [body] }, milestones: undefined }
+    }
+    const reads = (title: string, url: string) => ({ type: "event", eventType: "sighting", interpretationOf: "chiles", title, url })
+    stubFetch({
+      "case.json": { events: [{ ...sightingEvent("john.json"), id: "chiles" }, reads("Flares", "own.json"), reads("Balloon", "none.json")] },
+      [new URL("john.json", location.href).href]: account,
+      [new URL("own.json", location.href).href]: readings.own,
+      [new URL("none.json", location.href).href]: readings.none
+    })
+    const element = await connect("case.json")
+    const select = element.shadowRoot!.getElementById("interpretation") as HTMLSelectElement
+    const moments = () => [...element.scene.ufoElement.shadowRoot!.querySelectorAll<HTMLElement>(".milestone-mark")].map(mark => mark.title)
+    const choose = async (value: string) => {
+      select.value = value
+      select.dispatchEvent(new Event("change"))
+      await new Promise(resolve => setTimeout(resolve, 20))
+      return moments()
+    }
+    expect(await choose("case-0")).toEqual(["A — A flare lights up"])
+    // One that names none of its own leaves the witness's.
+    expect(await choose("case-1")).toEqual(["A — An orb expels three others"])
+    await choose("case-0")
+    expect(await choose("account")).toEqual(["A — An orb expels three others"])
+  })
+
   it("shows no cover for a reading whose only picture is its account's, copied with the rest of the account", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
     const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, image: "account.jpg" }

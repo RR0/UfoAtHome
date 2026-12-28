@@ -33,7 +33,7 @@ function renderer() {
     // The air a star's light crosses (see SceneRenderer.arrivingIlluminance).
     air: new AerialPerspective(), siteElevationM: 0,
     // The interpretation's bodies, which the map must not cover either.
-    bodySystem: { reflectors: [] },
+    bodySystem: { reflectors: [], sunlitAloft: new Map() },
     // The Sun's light and the scratch its shadow frustum is placed with (see placeShadowFrustum).
     celestialLight: new DirectionalLight(), celestialLightTarget: new Object3D(), lightDirection: new Vector3(0, 1, 0),
     shadowUp: new Vector3(0, 1, 0), shadowAxisX: new Vector3(), shadowAxisY: new Vector3(), shadowWorld: new Vector3(),

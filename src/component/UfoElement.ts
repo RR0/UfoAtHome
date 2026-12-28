@@ -25,7 +25,7 @@ import { RecordingIssues } from "../engine/persistence/RecordingIssue.js"
 import type { RecordingIssue } from "../engine/persistence/RecordingIssue.js"
 import { RecordingCheck } from "../engine/persistence/RecordingCheck.js"
 import type { FormatField } from "../engine/persistence/RecordingCheck.js"
-import { resolveMilestoneAt, sortedMilestones } from "../engine/model/Milestone.js"
+import { resolveMilestoneAt, sortedMilestones, type Milestone } from "../engine/model/Milestone.js"
 import { ExposureSampling } from "../engine/model/ExposureSampling.js"
 import type { Shape } from "../engine/shape/Shape.js"
 import type { SightingSound } from "../engine/model/Sound.js"
@@ -269,6 +269,8 @@ export class UfoElement extends HTMLElement {
   private milestonesShown = true
 
   private currentSighting: Sighting = Sighting.create()
+  /** The moments a reading of the recording on show names, while it is the one shown (see readingMilestones). */
+  private milestonesOfReading?: Milestone[]
   /** What the last recording loaded had wrong with it — see reportIssues. */
   private issues: ReadonlyArray<RecordingIssue> = []
   /** What loading and the format's check found, without what the scene found since (see setSceneIssues). */
@@ -555,7 +557,7 @@ export class UfoElement extends HTMLElement {
    */
   filmChrome(options: FilmOptions): FilmChromeAt {
     const t = this.currentTime
-    const moment = options.caption && this.sighting.milestones.length > 0 ? resolveMilestoneAt(this.sighting.milestones, t) : undefined
+    const moment = options.caption && this.milestonesOnShow.length > 0 ? resolveMilestoneAt(this.milestonesOnShow, t) : undefined
     const label = moment ? this.said.read(moment.label) ?? "" : undefined
     const picture = this.canvas.getBoundingClientRect()
     const panel = options.map && !this.observerMapPanel.hidden ? this.observerMapPanel.getBoundingClientRect() : undefined
@@ -1205,8 +1207,18 @@ export class UfoElement extends HTMLElement {
     if (this.playRequested) this.started = true
     const unstarted = !this.started && this.enableClickToPlay
     this.stageElement.classList.toggle("unstarted", unstarted)
+    this.updateCaptionSelectable()
     if (unstarted && !this.minified) this.canvas.title = (this.messages?.clickToPlay ?? "")
     else this.canvas.removeAttribute("title")
+  }
+
+  /**
+   * Whether the words of the current moment can be selected, to be copied: once paused, when they stay put. Not while they
+   * would stand in the way of what the picture is for: starting the recording, or an editor's gestures on its canvas.
+   */
+  private updateCaptionSelectable(): void {
+    const selectable = this.enableClickToPlay && this.started && this.player.playbackState !== "playing"
+    this.stageElement.classList.toggle("caption-selectable", selectable)
   }
 
   /** Fetches a SightingRecordingJson from `url` and loads it — what the `src` attribute uses. */
@@ -1265,6 +1277,7 @@ export class UfoElement extends HTMLElement {
     this.soundPreview = undefined
     this.sightingAudio.silence()
     this.currentSighting = fromSightingJson(json)
+    this.milestonesOfReading = undefined
     // The other witnesses of the case, where their own accounts put them (see WitnessLinks).
     if (this.observations) WitnessLinks.apply(this.currentSighting, this.observations)
     // Looked at as the reader looks at their screen, from its first frame (see Viewing).
@@ -1636,7 +1649,7 @@ export class UfoElement extends HTMLElement {
       mark.innerHTML = Icons.INTERVIEW
       mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
       // Named by the moment it tells of, when the recording names one there ("B · « … »"), as the moment's own tick is.
-      const named = this.sighting.milestones.find(milestone => Math.abs(milestone.t - moment.at * 1000) < 50)
+      const named = this.milestonesOnShow.find(milestone => Math.abs(milestone.t - moment.at * 1000) < 50)
       const label = named ? this.said.read(named.label) : undefined
       const name = [label, moment.quote].filter(Boolean).join(" · ")
       mark.title = name
@@ -2032,7 +2045,7 @@ export class UfoElement extends HTMLElement {
    */
   private refreshMilestoneMarks(): void {
     const duration = this.player.seekableDuration
-    const milestones = duration > 0 ? sortedMilestones(this.sighting.milestones) : []
+    const milestones = duration > 0 ? sortedMilestones(this.milestonesOnShow) : []
     this.milestoneMarks.replaceChildren(
       ...milestones.map(milestone => {
         const mark = document.createElement("button")
@@ -2198,7 +2211,7 @@ export class UfoElement extends HTMLElement {
       segment.hover.style.width = UfoElement.fillOf(segment, t)
       segment.element.classList.toggle("hovered", t >= segment.start && (t < segment.end || index === last))
     })
-    const milestones = this.milestonesShown ? this.sighting.milestones : []
+    const milestones = this.milestonesShown ? this.milestonesOnShow : []
     const moment = milestones.length > 0 ? resolveMilestoneAt(milestones, t) : undefined
     // The label AND the account's sentence: "D" alone says nothing to whoever has not read the list.
     const label = moment ? this.said.read(moment.label) ?? "" : ""
@@ -2366,7 +2379,7 @@ export class UfoElement extends HTMLElement {
    * which is how every other keyframed field in this model resolves (see resolveMilestoneAt). */
   private showMilestoneAt(t: number): void {
     const current =
-      this.milestonesShown && this.sighting.milestones.length > 0 ? resolveMilestoneAt(this.sighting.milestones, t) : undefined
+      this.milestonesShown && this.milestonesOnShow.length > 0 ? resolveMilestoneAt(this.milestonesOnShow, t) : undefined
     if (this.milestoneCaption.hidden !== !current) this.milestoneCaption.hidden = !current
     this.showCurrentMoment(current)
     if (!current) return
@@ -2380,7 +2393,9 @@ export class UfoElement extends HTMLElement {
     if (this.milestoneCaption.firstElementChild?.textContent === title && this.milestoneCaption.lastChild?.textContent === note) return
     const label = document.createElement("b")
     label.textContent = title
-    this.milestoneCaption.replaceChildren(label, document.createTextNode(note))
+    const words = document.createElement("span")
+    words.textContent = note
+    this.milestoneCaption.replaceChildren(label, words)
   }
 
   /**
@@ -3234,6 +3249,7 @@ export class UfoElement extends HTMLElement {
   private updatePlayPauseButton(): void {
     const isPlaying = this.player.playbackState === "playing"
     this.stageElement.classList.toggle("paused", !isPlaying)
+    this.updateCaptionSelectable()
     // Playing begins with the controls in sight, and their few seconds start there. Only when it
     // begins: this runs on every tick, and would keep them there for ever.
     // Not at the start of a recording that began quietly (see quietControls) — unless a touch has
@@ -3450,6 +3466,24 @@ export class UfoElement extends HTMLElement {
   /** Tells a composing renderer when the map needs screen bounds, including on an automatic
    * open or close. Only a reader's choice is an observermapchange. */
   onObserverMapVisibility?: (open: boolean) => void
+
+  /** The moments to name: the reading's when the one on show names its own, the recording's otherwise. */
+  private get milestonesOnShow(): Milestone[] {
+    return this.milestonesOfReading ?? this.currentSighting.milestones
+  }
+
+  /**
+   * The moments a reading laid over the recording names, or undefined for the recording's own: what a witness says happens is not what their
+   * account's scene shows once it is drawn as something else. Another recording forgets them.
+   */
+  set readingMilestones(milestones: Milestone[] | undefined) {
+    if (!milestones && !this.milestonesOfReading) return
+    this.milestonesOfReading = milestones
+    this.refreshMilestoneMarks()
+    this.updateMilestonesButton()
+    this.showMilestoneAt(this.currentTime)
+    this.paintObserverMap(this.currentTime)
+  }
 
   /** Whether the account's named moments are shown now. */
   get milestonesVisible(): boolean {
@@ -4032,8 +4066,8 @@ export class UfoElement extends HTMLElement {
     }
     const instrument = this.currentSighting.instrumentAt(t)
     const markers: ObserverMapMarker[] = []
-    const current = this.currentSighting.milestones.length > 0 ? resolveMilestoneAt(this.currentSighting.milestones, t) : undefined
-    for (const milestone of this.milestonesShown ? sortedMilestones(this.currentSighting.milestones) : []) {
+    const current = this.milestonesOnShow.length > 0 ? resolveMilestoneAt(this.milestonesOnShow, t) : undefined
+    for (const milestone of this.milestonesShown ? sortedMilestones(this.milestonesOnShow) : []) {
       const at = resolveObserverPoseAt(this.currentSighting, milestone.t)
       if (at?.lat === undefined || at.lng === undefined) continue
       markers.push({
@@ -4087,8 +4121,8 @@ export class UfoElement extends HTMLElement {
   private setMilestonesShown(shown: boolean): void {
     this.milestonesShown = shown
     this.milestoneMarks.hidden = !shown
-    this.momentsBox.hidden = !shown || this.sighting.milestones.length === 0
-    this.refreshSeekSegments(this.player.seekableDuration, sortedMilestones(this.sighting.milestones).map(milestone => milestone.t))
+    this.momentsBox.hidden = !shown || this.milestonesOnShow.length === 0
+    this.refreshSeekSegments(this.player.seekableDuration, sortedMilestones(this.milestonesOnShow).map(milestone => milestone.t))
     this.milestonesButton.setAttribute("aria-pressed", String(shown))
     this.updateMilestonesButton()
     // The caption is driven by the playhead, not by this — asking it again is what makes it appear
@@ -4100,7 +4134,7 @@ export class UfoElement extends HTMLElement {
   /** The button is there when there is something for it to show. A recording that names no moment
    * gets none — most name none. */
   private updateMilestonesButton(): void {
-    this.milestonesButton.hidden = this.currentSighting.milestones.length === 0
+    this.milestonesButton.hidden = this.milestonesOnShow.length === 0
     this.momentsButton.title = (this.messages?.moments ?? "")
     UfoElement.setIcon(this.milestonesButton, this.milestonesShown ? PlayerIcons.MILESTONES_ON : PlayerIcons.MILESTONES_OFF)
     const label = this.milestonesShown ? (this.messages?.hideMilestones ?? "") : (this.messages?.showMilestones ?? "")
