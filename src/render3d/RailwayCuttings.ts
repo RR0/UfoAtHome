@@ -3,26 +3,77 @@ import type { Mesh } from "three"
 
 export interface RailwayFormation {
   centre: { x: number, y: number, z: number, covered: boolean }[]
-  /** Non-indexed ballast and earth triangles, in the same frame as the bed. */
+  /** Ballast and earth triangles, in the same frame as the bed. */
   surface?: number[] | Float64Array
+  indices?: Uint32Array
   halfWidthM: number
 }
 type Point = { x: number, y: number, z: number }
 type Vertex = Point & { weights: number[] }
 type Plane = [number, number, number, number]
-type Cut = { planes: Plane[], west: number, east: number, north: number, south: number, height: Plane }
-type Bounds = Pick<Cut, "west" | "east" | "north" | "south">
-type CutTree = Bounds & { next?: CutTree } & ({ left: CutTree } | { shapes: Cut[] })
-type HeightBins = Map<string, Float64Array>
+type Bounds = { west: number, east: number, north: number, south: number }
+type CutTree = Bounds & { next?: CutTree } & ({ left: CutTree } | { first: number, end: number })
+type Surface = { surface: number[] | Float64Array, indices?: Uint32Array }
+/** Pairs of surface number and first index of the triangle. Shared with the worker. */
+type HeightBins = Map<string, Uint32Array>
 export interface PreparedCut {
   geometry: BufferGeometry
   bins: HeightBins
 }
-type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> | HeightBins }
+type Cutting = { source: BufferGeometry, surfaces: Surface[], bins: HeightBins }
 
-// Four bounds, then (a, c, d) for three upright edge planes and the floor.
-// The omitted y coefficient is always zero on an edge and one on the floor.
-const STRIDE = 4 + 4 * 3
+/** Scratch space local to one query or clipping job. Only intersecting faces need planes. */
+class Face {
+  readonly a = { x: 0, y: 0, z: 0 }
+  readonly b = { x: 0, y: 0, z: 0 }
+  readonly c = { x: 0, y: 0, z: 0 }
+  west = 0
+  east = 0
+  north = 0
+  south = 0
+
+  read({ surface, indices }: Surface, first: number): void {
+    const { a, b, c } = this
+    const i = 3 * (indices ? indices[first] : first)
+    const j = 3 * (indices ? indices[first + 1] : first + 1)
+    const k = 3 * (indices ? indices[first + 2] : first + 2)
+    a.x = surface[i]; a.y = surface[i + 1]; a.z = surface[i + 2]
+    b.x = surface[j]; b.y = surface[j + 1]; b.z = surface[j + 2]
+    c.x = surface[k]; c.y = surface[k + 1]; c.z = surface[k + 2]
+    this.west = Math.min(a.x, b.x, c.x)
+    this.east = Math.max(a.x, b.x, c.x)
+    this.north = Math.min(a.z, b.z, c.z)
+    this.south = Math.max(a.z, b.z, c.z)
+  }
+
+  determinant(): number {
+    const { a, b, c } = this
+    return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
+  }
+
+  private readonly scratch: Plane[] = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 1, 0, 0]]
+
+  private edge(out: Plane, p: Point, q: Point, sign: number): void {
+    const dx = q.x - p.x, dz = q.z - p.z
+    out[0] = -dz * sign
+    out[2] = dx * sign
+    out[3] = (dz * p.x - dx * p.z) * sign
+  }
+
+  planes(): Plane[] {
+    const { a, b, c } = this, det = this.determinant(), sign = Math.sign(det)
+    const gx = ((b.y - a.y) * (c.z - a.z) - (c.y - a.y) * (b.z - a.z)) / det
+    const gz = ((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / det
+    this.edge(this.scratch[0], a, b, sign)
+    this.edge(this.scratch[1], b, c, sign)
+    this.edge(this.scratch[2], c, a, sign)
+    const floor = this.scratch[3]
+    floor[0] = -gx
+    floor[2] = -gz
+    floor[3] = -a.y + gx * a.x + gz * a.z + 0.002
+    return this.scratch
+  }
+}
 
 /** Subtract the formation from the original terrain triangles. No coarse source vertex moves:
  * the ground meets the ballast and its earth faces on their exact edges, without texture texels
@@ -69,7 +120,7 @@ export class RailwayCuttings {
   static restore(patch: Mesh): void {
     const cut = this.cuts.get(patch)
     if (!cut) return
-    cut.shown = false
+    this.cuts.delete(patch)
     if (patch.geometry !== cut.source) {
       const generated = patch.geometry
       patch.geometry = cut.source
@@ -77,55 +128,22 @@ export class RailwayCuttings {
     }
   }
 
-  /** Transfer the worker's existing spatial index without cloning thousands
-   * of nested arrays or reconstructing the planes on the rendering thread. */
   static packHeights(patch: Mesh): HeightBins {
-    const bins: HeightBins = new Map()
-    const state = this.cuts.get(patch)
-    if (!state?.shown) return bins
-    for (const [key, shapes] of state.bins) {
-      if (!Array.isArray(shapes)) {
-        bins.set(key, shapes)
-        continue
-      }
-      const data = new Float64Array(shapes.length * STRIDE)
-      let i = 0
-      for (const shape of shapes) {
-        data[i++] = shape.west
-        data[i++] = shape.east
-        data[i++] = shape.north
-        data[i++] = shape.south
-        for (const [a, , c, d] of shape.planes) {
-          data[i++] = a
-          data[i++] = c
-          data[i++] = d
-        }
-      }
-      bins.set(key, data)
-    }
-    return bins
+    return this.cuts.get(patch)?.bins ?? new Map()
   }
 
   static heightAt(patch: Mesh, x: number, z: number, ground: number): number {
     const cut = this.cuts.get(patch)
-    if (!cut?.shown) return ground
+    if (!cut) return ground
     const bin = cut.bins.get(this.key(x, z))
     if (!bin) return ground
-    if (!Array.isArray(bin)) {
-      triangle: for (let i = 0; i < bin.length; i += STRIDE) {
-        if (x < bin[i] || x > bin[i + 1] || z < bin[i + 2] || z > bin[i + 3]) continue
-        let p = i + 4
-        for (let edge = 0; edge < 3; edge++, p += 3) {
-          if (!(bin[p] * x + bin[p + 1] * z + bin[p + 2] >= -1e-7)) continue triangle
-        }
-        ground = Math.min(ground, -bin[p] * x - bin[p + 1] * z - bin[p + 2])
-      }
-      return ground
-    }
-    for (const shape of bin) {
-      if (x < shape.west || x > shape.east || z < shape.north || z > shape.south) continue
-      if (shape.planes.every(([a, , c, d], i) => i === 3 || a * x + c * z + d >= -1e-7)) {
-        const [a, , c, d] = shape.height
+    const face = new Face()
+    for (let i = 0; i < bin.length; i += 2) {
+      face.read(cut.surfaces[bin[i]], bin[i + 1])
+      if (x < face.west || x > face.east || z < face.north || z > face.south) continue
+      const planes = face.planes()
+      if (planes.every(([a, , c, d], i) => i === 3 || a * x + c * z + d >= -1e-7)) {
+        const [a, , c, d] = planes[3]
         ground = Math.min(ground, -a * x - c * z - d)
       }
     }
@@ -139,86 +157,81 @@ export class RailwayCuttings {
   /** Build off screen in bounded slices. The old relief remains installed until the final step. */
   static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[], prepared?: PreparedCut): Generator<void> {
     if (!formations.length) { this.restore(patch); return }
-    let state = this.cuts.get(patch)
-    if (!state) {
-      state = { source: patch.geometry, shown: false, bins: new Map() }
-    }
+    const source = this.sourceGeometry(patch)
+    const surfaces = formations.map(this.surfaceOf)
     if (prepared) {
-      this.install(patch, state, prepared.geometry, prepared.bins)
+      this.install(patch, { source, surfaces, bins: prepared.bins }, prepared.geometry)
       return
     }
-    const cuts: Cut[] = []
-    const add = (a: Point, b: Point, c: Point) => {
-      const det = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
-      if (Math.abs(det) < 1e-9) return
-      const gx = ((b.y - a.y) * (c.z - a.z) - (c.y - a.y) * (b.z - a.z)) / det
-      const gz = ((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / det
-      const height: Plane = [-gx, 1, -gz, -a.y + gx * a.x + gz * a.z + 0.002]
-      const sign = Math.sign(det)
-      const edges: Plane[] = [[a, b], [b, c], [c, a]].map(([p, q]) => [
-        -(q.z - p.z) * sign, 0, (q.x - p.x) * sign,
-        ((q.z - p.z) * p.x - (q.x - p.x) * p.z) * sign
-      ])
-      cuts.push({ planes: [...edges, height], height,
-        west: Math.min(a.x, b.x, c.x), east: Math.max(a.x, b.x, c.x),
-        north: Math.min(a.z, b.z, c.z), south: Math.max(a.z, b.z, c.z) })
-    }
-    for (const { centre, halfWidthM, surface } of formations) {
-      if (!surface) for (let i = 0; i + 1 < centre.length; i++) {
-        const a = centre[i], b = centre[i + 1]
-        if (a.covered || b.covered) continue
-        const length = Math.hypot(b.x - a.x, b.z - a.z)
-        if (length < 1e-8) continue
-        const dx = -(b.z - a.z) / length * halfWidthM, dz = (b.x - a.x) / length * halfWidthM
-        const p = { x: a.x + dx, y: a.y, z: a.z + dz }, q = { x: a.x - dx, y: a.y, z: a.z - dz }
-        const r = { x: b.x + dx, y: b.y, z: b.z + dz }, s = { x: b.x - dx, y: b.y, z: b.z - dz }
-        add(p, r, q); add(q, r, s)
-      }
-      // Most tracks have no covered samples. Do not scan their entire centreline for
-      // each of the many shoulder triangles; only covered samples can preserve a bridge.
-      const covered = centre.filter(point => point.covered)
-      if (surface) for (let i = 0; i + 8 < surface.length; i += 9) {
-        if (i % (256 * 9) === 0) yield
-        const points = [0, 3, 6].map(k => ({ x: surface[i + k], y: surface[i + k + 1], z: surface[i + k + 2] }))
+    const size = ({ surface, indices }: Surface) => indices?.length ?? surface.length / 3
+    const refs = new Uint32Array(2 * surfaces.reduce((n, surface) => n + Math.floor(size(surface) / 3), 0))
+    const buckets = new Map<string, number[]>()
+    const face = new Face()
+    let count = 0
+    for (const [n, surface] of surfaces.entries()) {
+      const formation = formations[n]
+      const covered = formation.surface ? formation.centre.filter(point => point.covered) : []
+      const length = size(surface)
+      for (let i = 0; i + 2 < length; i += 3) {
+        if (i % (256 * 3) === 0) yield
+        face.read(surface, i)
+        if (Math.abs(face.determinant()) < 1e-9) continue
         // An overbridge is original terrain above the railway, never an earth cutting.
-        if (covered.some(p => points.some(q => Math.hypot(q.x - p.x, q.z - p.z) <= halfWidthM + 2))) continue
-        add(points[0], points[1], points[2])
-      }
-    }
-    const bins = new Map<string, Cut[]>()
-    let binned = 0
-    for (const shape of cuts) {
-      if (++binned % 256 === 0) yield
-      for (let row = Math.floor(shape.north / this.BIN_M); row <= Math.floor(shape.south / this.BIN_M); row++) {
-        for (let col = Math.floor(shape.west / this.BIN_M); col <= Math.floor(shape.east / this.BIN_M); col++) {
-          const key = `${col},${row}`
-          const bin = bins.get(key)
-          if (bin) bin.push(shape); else bins.set(key, [shape])
+        if (covered.length && covered.some(p => [face.a, face.b, face.c].some(q =>
+          Math.hypot(q.x - p.x, q.z - p.z) <= formation.halfWidthM + 2))) continue
+        refs[count++] = n
+        refs[count++] = i
+        for (let row = Math.floor(face.north / this.BIN_M); row <= Math.floor(face.south / this.BIN_M); row++) {
+          for (let col = Math.floor(face.west / this.BIN_M); col <= Math.floor(face.east / this.BIN_M); col++) {
+            const key = `${col},${row}`
+            const bin = buckets.get(key)
+            if (bin) bin.push(n, i); else buckets.set(key, [n, i])
+          }
         }
       }
     }
-    if (!cuts.length) { this.restore(patch); return }
-    const geometry = yield* this.clipInSteps(state.source, cuts)
-    this.install(patch, state, geometry, bins)
+    if (!count) { this.restore(patch); return }
+    const bins: HeightBins = new Map()
+    for (const [key, values] of buckets) {
+      if (bins.size % 256 === 0) yield
+      bins.set(key, new Uint32Array(values))
+    }
+    buckets.clear()
+    const geometry = yield* this.clipInSteps(source, surfaces, refs.subarray(0, count))
+    this.install(patch, { source, surfaces, bins }, geometry)
   }
 
-  private static install(patch: Mesh, state: Cutting, geometry: BufferGeometry, bins: Cutting["bins"]): void {
+  private static surfaceOf({ centre, halfWidthM, surface, indices }: RailwayFormation): Surface {
+    if (surface) return { surface, indices }
+    const vertices: number[] = []
+    for (let i = 0; i + 1 < centre.length; i++) {
+      const a = centre[i], b = centre[i + 1]
+      if (a.covered || b.covered) continue
+      const length = Math.hypot(b.x - a.x, b.z - a.z)
+      if (length < 1e-8) continue
+      const dx = -(b.z - a.z) / length * halfWidthM, dz = (b.x - a.x) / length * halfWidthM
+      vertices.push(a.x + dx, a.y, a.z + dz, b.x + dx, b.y, b.z + dz, a.x - dx, a.y, a.z - dz,
+        a.x - dx, a.y, a.z - dz, b.x + dx, b.y, b.z + dz, b.x - dx, b.y, b.z - dz)
+    }
+    return { surface: vertices }
+  }
+
+  private static install(patch: Mesh, state: Cutting, geometry: BufferGeometry): void {
     const source = state.source
     // Only the generated geometry is installed. Restore disposes it; destroying the active patch
     // also disposes the retained source geometry.
     geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })
     this.restore(patch)
     patch.geometry = geometry
-    state.bins = bins
-    state.shown = true
     this.cuts.set(patch, state)
   }
 
-  private static *clipInSteps(source: BufferGeometry, cuts: Cut[]): Generator<void, BufferGeometry> {
+  private static *clipInSteps(source: BufferGeometry, surfaces: Surface[], refs: Uint32Array): Generator<void, BufferGeometry> {
     // A wide patch can put thousands of ballast faces in a single terrain triangle.
     // Keep neighbouring faces together in formation order. Once a piece of terrain
     // misses a whole stretch of track, no later cut can make it intersect that stretch.
-    const tree = this.treeOf(cuts)
+    const face = new Face()
+    const tree = this.treeOf(surfaces, refs, face, 0, refs.length)
     let visited = 0
     // Each node links to the first cut after its entire subtree. Walk straight
     // through misses without allocating a generator and result array per node.
@@ -245,9 +258,11 @@ export class RailwayCuttings {
             node = node.left
           } else {
             let pieces = [polygon]
-            for (const shape of node.shapes) {
-              if (shape.east < west || shape.west > east || shape.south < north || shape.north > south) continue
-              pieces = pieces.flatMap(piece => RailwayCuttings.subtract(piece, shape.planes))
+            for (let i = node.first; i < node.end && pieces.length; i += 2) {
+              face.read(surfaces[refs[i]], refs[i + 1])
+              if (face.east < west || face.west > east || face.south < north || face.north > south) continue
+              const planes = face.planes()
+              pieces = pieces.flatMap(piece => RailwayCuttings.subtract(piece, planes))
             }
             if (pieces.length !== 1 || pieces[0] !== polygon) {
               for (let i = pieces.length - 1; i >= 0; i--) pending.push({ polygon: pieces[i], start: node.next })
@@ -311,14 +326,21 @@ export class RailwayCuttings {
     return geometry
   }
 
-  private static treeOf(shapes: Cut[], next?: CutTree): CutTree {
-    if (shapes.length <= 6) {
-      return { shapes, next, west: Math.min(...shapes.map(s => s.west)), east: Math.max(...shapes.map(s => s.east)),
-        north: Math.min(...shapes.map(s => s.north)), south: Math.max(...shapes.map(s => s.south)) }
+  private static treeOf(surfaces: Surface[], refs: Uint32Array, face: Face, first: number, end: number, next?: CutTree): CutTree {
+    if (end - first <= 12) {
+      let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity
+      for (let i = first; i < end; i += 2) {
+        face.read(surfaces[refs[i]], refs[i + 1])
+        west = Math.min(west, face.west)
+        east = Math.max(east, face.east)
+        north = Math.min(north, face.north)
+        south = Math.max(south, face.south)
+      }
+      return { first, end, next, west, east, north, south }
     }
-    const mid = Math.floor(shapes.length / 2)
-    const right = this.treeOf(shapes.slice(mid), next)
-    const left = this.treeOf(shapes.slice(0, mid), right)
+    const mid = first + 2 * Math.floor((end - first) / 4)
+    const right = this.treeOf(surfaces, refs, face, mid, end, next)
+    const left = this.treeOf(surfaces, refs, face, first, mid, right)
     return { left, next, west: Math.min(left.west, right.west), east: Math.max(left.east, right.east),
       north: Math.min(left.north, right.north), south: Math.max(left.south, right.south) }
   }
@@ -327,7 +349,14 @@ export class RailwayCuttings {
 
   /** Difference from a convex volume: each outside slice is retained exactly once. */
   private static subtract(polygon: Vertex[], planes: Plane[]): Vertex[][] {
-    if (planes.some(([a, b, c, d]) => polygon.every(p => a * p.x + b * p.y + c * p.z + d < 0))) return [polygon]
+    // Check the floor first. Most triangles near a track already lie below it.
+    outsidePlane: for (let i = 3; i >= 0; i--) {
+      const plane = planes[i]
+      for (const p of polygon) {
+        if (plane[0] * p.x + plane[1] * p.y + plane[2] * p.z + plane[3] >= 0) continue outsidePlane
+      }
+      return [polygon]
+    }
     const outside: Vertex[][] = []
     let inside = polygon
     for (const [a, b, c, d] of planes) {

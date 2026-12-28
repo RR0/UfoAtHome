@@ -336,23 +336,24 @@ export class RailwaySystem {
               && crossings.some(crossing => Math.abs(layout.along[i] - crossing.alongM) <= crossing.halfLengthM) }))
         })
       }
-      const earthStart = batches.earth.indices.length
-      const ballastStart = batches.ballast.indices.length
-      const rimStart = batches.rim.indices.length
+      const starts = [batches.earth, batches.ballast, batches.rim].map(batch =>
+        ({ batch, vertex: batch.vertexCount, index: batch.indices.length }))
       yield* this.lay(line, { ...layout, y: heights[n],
         covered: line.level === 0 && line.kind !== "tram" ? this.formations[this.formations.length - 1].centre.map(p => p.covered) : undefined }, groundYAt, batches)
       if (line.level === 0 && line.kind !== "tram") {
         const formation = this.formations[this.formations.length - 1]
-        // Copy the same triangles in formation order without a temporary
-        // array per vertex. A single long line can have thousands of them.
-        const surface: number[] = []
-        for (const [batch, start] of [[batches.earth, earthStart], [batches.ballast, ballastStart], [batches.rim, rimStart]] as const) {
-          for (let i = start; i < batch.indices.length; i++) {
-            const p = batch.indices[i] * 3
-            surface.push(batch.positions[p], batch.positions[p + 1], batch.positions[p + 2])
-          }
+        // Preserve the exact double-precision coordinates and the batch's shared vertices.
+        // Expanding every face here multiplied memory on large yards, including on refits.
+        const surface = new Float64Array(starts.reduce((n, { batch, vertex }) => n + batch.positions.length - 3 * vertex, 0))
+        const indices = new Uint32Array(starts.reduce((n, { batch, index }) => n + batch.indices.length - index, 0))
+        let position = 0, face = 0
+        for (const { batch, vertex, index } of starts) {
+          const offset = position / 3 - vertex
+          for (let i = vertex * 3; i < batch.positions.length; i++) surface[position++] = batch.positions[i]
+          for (let i = index; i < batch.indices.length; i++) indices[face++] = batch.indices[i] + offset
         }
         formation.surface = surface
+        formation.indices = indices
       }
       this.laid.push({ line, centre: layout.centre })
       this.drawn++

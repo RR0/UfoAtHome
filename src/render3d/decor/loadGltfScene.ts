@@ -1,4 +1,4 @@
-import type { Object3D } from "three"
+import { Cache, Mesh, SkinnedMesh, Texture, type BufferGeometry, type Material, type Object3D } from "three"
 import { MeshRaycast } from "../MeshRaycast.js"
 
 /**
@@ -34,4 +34,32 @@ export async function loadGltfScene(url: string): Promise<Object3D> {
       error => reject(new Error(`Could not load 3D model ${url}: ${error instanceof Error ? error.message : String(error)}`))
     )
   })
+}
+
+/** Free the original file once its last copy has gone. Copies borrow its buffers and maps.
+ * The environment, in contrast, is the renderer's reflection probe, shared with other models. */
+export function disposeGltfScene(scene: Object3D): void {
+  const geometries = new Set<BufferGeometry>()
+  const materials = new Set<Material>()
+  const textures = new Set<Texture>()
+  scene.traverse(part => {
+    if (!(part instanceof Mesh)) return
+    if (part instanceof SkinnedMesh) part.skeleton.dispose()
+    geometries.add(part.geometry)
+    for (const material of Array.isArray(part.material) ? part.material : [part.material]) materials.add(material)
+  })
+  for (const geometry of geometries) geometry.dispose()
+  for (const material of materials) {
+    for (const [name, value] of Object.entries(material)) {
+      if (value instanceof Texture && name !== "envMap" && !value.isRenderTargetTexture) textures.add(value)
+    }
+    material.dispose()
+  }
+  const images = new Set<ImageBitmap>()
+  for (const texture of textures) {
+    texture.dispose()
+    // ImageBitmapLoader may share its decoded image across files if the host enables Three's cache.
+    if (!Cache.enabled && typeof ImageBitmap !== "undefined" && texture.image instanceof ImageBitmap) images.add(texture.image)
+  }
+  for (const image of images) image.close()
 }

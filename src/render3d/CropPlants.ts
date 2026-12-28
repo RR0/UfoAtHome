@@ -78,9 +78,9 @@ export class CropPlants {
   }
 
   private static material(map: Texture): MeshLambertMaterial {
-    let material = CropPlants.materials.get(map)
-    if (material) return material
-    material = new MeshLambertMaterial({ name: "crop plants", map, alphaTest: 0.4, side: DoubleSide })
+    const cached = CropPlants.materials.get(map)
+    if (cached) return cached
+    const material = new MeshLambertMaterial({ name: "crop plants", map, alphaTest: 0.4, side: DoubleSide })
     material.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader
         // Seen from behind too: a material of two sides turns the normal over there, and half the cards of a plant would be lit from under the ground.
@@ -93,6 +93,13 @@ export class CropPlants {
     }
     material.customProgramCacheKey = () => "rr0-crop-plants"
     CropPlants.materials.set(map, material)
+    // Each patch owns its geometry. All patches retire this one material with the model's map.
+    const release = () => {
+      map.removeEventListener("dispose", release)
+      CropPlants.materials.delete(map)
+      material.dispose()
+    }
+    map.addEventListener("dispose", release)
     return material
   }
 

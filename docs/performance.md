@@ -35,6 +35,31 @@ This measures the main thread in headless Chrome. It does not measure GPU time o
 guarantee the same frame rate on a user's device. Cold shader compilation and loading
 are separate measurements. Run profiles sequentially to avoid competing for the GPU.
 
+## Carousel memory
+
+Build the site with `npm run build:site`, then serve it with `npm run site:serve -- --host 127.0.0.1`.
+Run the following command separately from tests and other benchmarks, with an existing
+Playwright installation and a visible Chrome window.
+
+```sh
+LOOPS=3 node scripts/perf/carousel-memory.mjs > /tmp/carousel.jsonl
+```
+
+`PLAYWRIGHT_MODULE` and `CHROME_PATH` work as above. The default `PROFILE_ORIGIN` for this
+check is `http://127.0.0.1:5181`. Leave the page in front and data saving off.
+Each lap uses the home page selector in catalogue order in one tab, with the normal
+preload. The script waits for actual playback and the loader to disappear, plays
+`DWELL` milliseconds (450 by default), pauses and requests two garbage collections.
+The viewport is 1280 × 910 at DPR 2, with the renderer held at 1.5.
+
+Compare the rows with index 0 after each lap. The first is a cold start, before shared
+resources such as sky catalogues, audio and shader variants have been used. Each row
+reports the JS heap, backing storage, live WebGL handles, player and sighting counts.
+The script fails on page errors, extra players or sightings still reachable after
+collection, or a missing or repeated preload. Neither byte counter measures total
+process or GPU memory. This is a transition stress test. It does not exercise every
+frame of the longer recordings or measure normal pauses under automatic collection.
+
 ## September 2026 investigation (based on 0.57.9)
 
 Valensole exposed three sources of redundant work:

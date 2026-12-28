@@ -1,7 +1,8 @@
 import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import { GroundCover } from "../../src/render3d/terrain/TerrainSurfaceDetail.js"
 import { describe, expect, it, vi } from "vitest"
-import { BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, Raycaster, Sprite, Vector3 } from "three"
+import { BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, Raycaster, Sprite, Texture, Vector3, WebGLCubeRenderTarget } from "three"
+import * as gltf from "../../src/render3d/decor/loadGltfScene.js"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
 import { DecorSystem } from "../../src/render3d/DecorSystem.js"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
@@ -108,7 +109,7 @@ describe("scene playback resource reuse", () => {
     const r = renderer()
     Object.assign(r, {
       decorObjects: [], observerRoute: undefined, terrainProviders: {}, decorModelToken: 0, decorModelCredits: new Map(), streetlightLights: new Map(),
-      headlightSettings: new Map(), roomReflection: new Group()
+      headlightSettings: new Map(), roomReflection: new Group(), lampsLit: new Map(), loadedDecorModels: new Map(), standInScenes: new Map()
     })
     r.reuseLoadedDecorModel = () => true
     r.syncHeadlightBeams = () => undefined
@@ -117,6 +118,70 @@ describe("scene playback resource reuse", () => {
   }
 
   const lamp = (id: string, northM: number) => ({ id, kind: "streetlight" as const, eastM: 0, northM })
+
+  it("releases a streetlight's cube shadow when the decor leaves", () => {
+    const r = decorRenderer()
+    r.setDecor([lamp("old", 20)])
+    const shadow = new WebGLCubeRenderTarget(16)
+    r.streetlightLights.get("old").shadow.map = shadow
+    const freed = vi.spyOn(shadow, "dispose")
+    r.setDecor([])
+    expect(freed).toHaveBeenCalledOnce()
+  })
+
+  it("shares a plant file across objects and edits, then frees its buffers and maps once", async () => {
+    const r = decorRenderer()
+    delete r.reuseLoadedDecorModel
+    const arrivals: Promise<unknown>[] = []
+    r.awaitArrival = (promise: Promise<unknown>) => arrivals.push(promise)
+    r.decorModelProvider = { entry: async () => ({ url: "/tree.glb", credit: {} }) }
+    const map = new Texture(), envMap = new Texture()
+    const material = new MeshBasicMaterial({ map, envMap })
+    const geometry = new BoxGeometry()
+    const file = new Group().add(new Mesh(geometry, material), new Mesh(geometry, material))
+    const released = [geometry, material, map].map(resource => vi.spyOn(resource, "dispose"))
+    const environment = vi.spyOn(envMap, "dispose")
+    const load = vi.spyOn(gltf, "loadGltfScene").mockResolvedValue(file)
+    const tree = (id: string) => ({ id, kind: "tree", model: { id: "tree-" + id }, eastM: 5, northM: 20 })
+    try {
+      r.setDecor([tree("a"), tree("b")])
+      await Promise.all(arrivals)
+      expect(load).toHaveBeenCalledOnce()
+      expect(r.loadedDecorModels.size).toBe(2)
+      r.setDecor([tree("b")])
+      await Promise.resolve()
+      expect(r.loadedDecorModels.size).toBe(1)
+      expect(r.standInScenes.size).toBe(1)
+      for (const free of released) expect(free).not.toHaveBeenCalled()
+      r.setDecor([])
+      await Promise.resolve()
+      expect(r.loadedDecorModels.size).toBe(0)
+      expect(r.standInScenes.size).toBe(0)
+      for (const free of released) expect(free).toHaveBeenCalledOnce()
+      expect(environment).not.toHaveBeenCalled()
+    } finally {
+      load.mockRestore()
+    }
+  })
+
+  it("releases a personal model that finished loading after another scene took its place", async () => {
+    const r = decorRenderer()
+    delete r.reuseLoadedDecorModel
+    const arrivals: Promise<unknown>[] = []
+    r.awaitArrival = (promise: Promise<unknown>) => arrivals.push(promise)
+    const geometry = new BoxGeometry()
+    const freed = vi.spyOn(geometry, "dispose")
+    const load = vi.spyOn(gltf, "loadGltfScene").mockResolvedValue(new Mesh(geometry, new MeshBasicMaterial()))
+    try {
+      r.setDecor([{ id: "plane", kind: "aircraft", model: { url: "https://example.org/plane.glb", credit: {} }, eastM: 0, northM: 100 }])
+      r.setDecor([])
+      await Promise.all(arrivals)
+      expect(freed).toHaveBeenCalledOnce()
+      expect(r.loadedDecorModels.size).toBe(0)
+    } finally {
+      load.mockRestore()
+    }
+  })
 
   it("builds only what a walk planted at the end of the decor, the town already there kept as it was", () => {
     const r = decorRenderer()

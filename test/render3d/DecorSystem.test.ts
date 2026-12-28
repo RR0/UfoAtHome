@@ -1,7 +1,7 @@
 import { LightRigs } from "../../src/engine/model/LightRig.js"
 import { Indicators } from "../../src/engine/model/Indicators.js"
 import { describe, expect, it } from "vitest"
-import { Box3, CustomBlending, OneFactor, SrcAlphaFactor, ZeroFactor, BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Vector3, type Object3D } from "three"
+import { Box3, CustomBlending, OneFactor, SrcAlphaFactor, ZeroFactor, BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector3, type Object3D } from "three"
 import { DecorSystem } from "../../src/render3d/DecorSystem.js"
 import type { DecorObject } from "../../src/engine/model/Decor.js"
 
@@ -18,6 +18,15 @@ function building(overrides: Partial<DecorObject> = {}): DecorObject {
 function vehicle(overrides: Partial<DecorObject> = {}): DecorObject {
   return { id: "decor-2", kind: "vehicle", eastM: 8, northM: 15, ...overrides }
 }
+
+it("frees the bone texture of a cloned person even when its model is shared", () => {
+  const mesh = new SkinnedMesh()
+  mesh.bind(new Skeleton([]))
+  mesh.skeleton.computeBoneTexture()
+  mesh.userData.sharedModel = true
+  DecorSystem.dispose(mesh)
+  expect(mesh.skeleton.boneTexture).toBeNull()
+})
 
 describe("DecorSystem.build window rendering", () => {
   it("adds no window mesh at all for a side with no windows entry", () => {

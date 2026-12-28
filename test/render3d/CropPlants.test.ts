@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshLambertMateria
 import { describe, expect, it, vi } from "vitest"
 import { CropPlants } from "../../src/render3d/CropPlants.js"
 import { DecorSystem } from "../../src/render3d/DecorSystem.js"
+import { disposeGltfScene } from "../../src/render3d/decor/loadGltfScene.js"
 import type { DecorObject } from "../../src/engine/model/Decor.js"
 
 /** One card one unit wide and high, from the middle of its bottom. */
@@ -84,6 +85,9 @@ describe("CropPlants", () => {
     DecorSystem.dispose(one)
     expect(geometry).toHaveBeenCalled()
     expect(material).not.toHaveBeenCalled()
+    DecorSystem.dispose(other)
+    disposeGltfScene(model)
+    expect(material).toHaveBeenCalledOnce()
   })
 
   it("keeps the domes for a model without a picture", () => {

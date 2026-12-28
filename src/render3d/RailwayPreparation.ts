@@ -65,8 +65,6 @@ export function prepareRailways({ ground, lines, roads, lat, lng, reach, spacing
   }
   RailwayCuttings.apply(patch, system.formations)
   if (patch.geometry !== geometry) patch.geometry.computeBoundingSphere()
-  // Keep the double-precision faces for height queries and later refits.
-  for (const formation of system.formations) if (formation.surface) formation.surface = new Float64Array(formation.surface)
   return {
     parts: system.group.children.map(child => [child.name, geometryData((child as Mesh).geometry)]),
     centres: system.centres, formations: system.formations,

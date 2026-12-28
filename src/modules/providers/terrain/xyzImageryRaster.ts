@@ -72,8 +72,12 @@ export async function fetchImageryRaster(
       if (options.gaps && response.status === 404) return
       if (!response.ok) throw new Error(`Imagery tile fetch failed (${response.status}): ${url}`)
       const bitmap = await createImageBitmap(await response.blob())
-      rasterCtx.drawImage(bitmap, (tile.x - originTile.x) * TILE_SIZE_PX, (tile.y - originTile.y) * TILE_SIZE_PX)
-      drawn++
+      try {
+        rasterCtx.drawImage(bitmap, (tile.x - originTile.x) * TILE_SIZE_PX, (tile.y - originTile.y) * TILE_SIZE_PX)
+        drawn++
+      } finally {
+        bitmap.close()
+      }
     })
   )
   if (drawn === 0) throw new Error("No imagery tile here")

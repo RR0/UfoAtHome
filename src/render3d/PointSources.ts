@@ -133,6 +133,16 @@ export class PointSources {
 
   private static readonly twins = new WeakMap<PointsMaterial, Partial<Record<PointOcclusion, PointsMaterial>>>()
 
+  /** Three releases a material's shader references on disposal. The output copies are never
+   * attached to the owner's scene, so they have to retire with the ordinary material here. */
+  private static disposeTwins({ target }: { target: PointsMaterial }): void {
+    target.removeEventListener("dispose", PointSources.disposeTwins)
+    const twins = PointSources.twins.get(target)
+    if (!twins) return
+    PointSources.twins.delete(target)
+    for (const twin of Object.values(twins)) twin.dispose()
+  }
+
   /** A separated mask can keep cloud attenuation without repeating geometry already tested by an owner.
    * Legacy targets retain their combined mask. "none" requires a fully transported input light. */
   static occlusionOf(source: Object3D): PointOcclusion {
@@ -155,7 +165,11 @@ export class PointSources {
    */
   static outputMaterial(material: PointsMaterial, occlusion: PointOcclusion = "full"): PointsMaterial {
     let twins = PointSources.twins.get(material)
-    if (!twins) { twins = {}; PointSources.twins.set(material, twins) }
+    if (!twins) {
+      twins = {}
+      PointSources.twins.set(material, twins)
+      material.addEventListener("dispose", PointSources.disposeTwins)
+    }
     let twin = twins[occlusion]
     if (twin) return twin
     const scintillates = material.customProgramCacheKey() === "point-sources"

@@ -194,7 +194,7 @@ import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
 import { ModelCatalogues } from "../modules/models/ModelCatalogues.js"
-import { loadGltfScene } from "./decor/loadGltfScene.js"
+import { disposeGltfScene, loadGltfScene } from "./decor/loadGltfScene.js"
 import { BodySystem, BodyModelError, BODY_OVER_LAYER } from "./BodySystem.js"
 import type { BodyFrame, BodyModelFailure } from "./BodySystem.js"
 import type { BodyState, Ground } from "../engine/interpretation/BodyPlacement.js"
@@ -3362,18 +3362,7 @@ export class SceneRenderer {
     if (added && this.addDecor(decor, added)) return
     this.decorObjects = decor
     this.decorTerrainRadiusM = SceneRenderer.terrainReachFor(decor, this.observerRoute)
-    this.decorModelToken++
-    this.decorModelCredits.clear()
-    this.pendingTrafficModels.clear()
-    for (const group of this.decorGroups.values()) {
-      group.removeFromParent()
-      DecorSystem.dispose(group)
-    }
-    this.occluders?.reset()
-    this.phenomenaPrepared = false
-    this.decorGroups.clear()
-    this.mirrors.clear()
-    this.streetlightLights.clear()
+    this.clearDecorGroups(decor)
     this.headlightSystem?.clear(true)
     this.headlightSettings.clear()
     const lighted = SceneRenderer.streetlightsLitOf(decor)
@@ -3414,13 +3403,14 @@ export class SceneRenderer {
     this.decorGroups.set(object.id, group)
     // What it is made of, for a thermal camera (see thermalRoleOf).
     group.userData.decorKind = object.kind
+    if (this.reuseLoadedDecorModel(object, group)) return group
     if (object.model && object.id.startsWith(TrafficIds.ID_PREFIX)) {
       this.pendingTrafficModels.set(object.id, object)
       // Until it is near enough for its own model, it is drawn as the kind's generic model rather
       // than as the built-in shape (see DEFAULT_DECOR_MODEL).
       void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken, true))
     }
-    else if (!this.reuseLoadedDecorModel(object, group)) void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken))
+    else void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken))
     return group
   }
 
@@ -4041,7 +4031,58 @@ export class SceneRenderer {
    * rebuilding the decor for an unrelated edit (a heading, a colour, a size) does not show the
    * built-in shape again for as long as the file takes to come back. Valid only while the object
    * names the same model (see reuseLoadedDecorModel). */
-  private readonly loadedDecorModels = new Map<string, { ref: string, scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"], cabin?: DecorModelEntry["cabin"] }>()
+  private readonly loadedDecorModels = new Map<string, { ref: string, shared: boolean, scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"], cabin?: DecorModelEntry["cabin"] }>()
+
+  private decorModelKey(ref: DecorModelRef): string {
+    return JSON.stringify(ref.url ? { ...ref, url: this.modelUrl(ref) } : ref)
+  }
+
+  /** Remove the copies first, then release the files the next decor will not use. Retain the
+   * originals across a rebuild in the editor, including a tree shared by a whole wood. */
+  private clearDecorGroups(next: readonly DecorObject[]): void {
+    this.decorModelToken++
+    this.decorModelCredits.clear()
+    this.pendingTrafficModels.clear()
+    for (const group of this.decorGroups.values()) {
+      group.removeFromParent()
+      DecorSystem.dispose(group)
+    }
+    this.occluders?.reset()
+    this.phenomenaPrepared = false
+    this.decorGroups.clear()
+    this.mirrors.clear()
+    this.lampsLit.clear()
+    // The light owns a cube shadow map. It is not a mesh, so the group's disposal leaves it out.
+    for (const light of this.streetlightLights.values()) light.dispose()
+    this.streetlightLights.clear()
+    if (!this.loadedDecorModels.size && !this.standInScenes.size) return
+    const keep = new Set<string>()
+    const shared = new Set<string>()
+    for (const object of next) {
+      const ref = decorModelOf(object)
+      if (!ref) continue
+      const key = this.decorModelKey(ref)
+      const plant = object.kind === "tree" || object.kind === "crop"
+      const loaded = this.loadedDecorModels.get(object.id)
+      if (loaded && loaded.ref === key && loaded.shared === plant && DecorSystem.usesModel(object, loaded.cabin)) keep.add(object.id)
+      if (plant) shared.add(key)
+      else if (object.model && object.id.startsWith(TrafficIds.ID_PREFIX) && !keep.has(object.id)) {
+        const fallback = DEFAULT_DECOR_MODEL[object.kind]
+        if (fallback) shared.add(this.decorModelKey(fallback))
+      }
+    }
+    for (const [id, model] of this.loadedDecorModels) {
+      if (keep.has(id)) continue
+      this.loadedDecorModels.delete(id)
+      if (!model.shared) disposeGltfScene(model.scene)
+    }
+    for (const [url, { file, refs }] of this.standInScenes) {
+      for (const ref of refs) if (!shared.has(ref)) refs.delete(ref)
+      if (refs.size) continue
+      this.standInScenes.delete(url)
+      void file.then(disposeGltfScene, () => {})
+    }
+  }
 
   /** Draws the object's model at once from what a previous build loaded, when it is still the
    * model the object names. The scene is cloned, not moved: the old group is disposed with the
@@ -4049,7 +4090,7 @@ export class SceneRenderer {
    * tells DecorSystem.dispose to leave alone. */
   private reuseLoadedDecorModel(object: DecorObject, group: Object3D): boolean {
     const loaded = this.loadedDecorModels.get(object.id)
-    if (!loaded || loaded.ref !== JSON.stringify(decorModelOf(object)) || !DecorSystem.usesModel(object, loaded.cabin)) return false
+    if (!loaded) return false
     this.applyLoadedDecorModel(object, group, loaded)
     return true
   }
@@ -4079,7 +4120,7 @@ export class SceneRenderer {
 
   /** The generic models drawn in the place of the exact ones still to come, by address: one parsed file
    * shared by every aircraft waiting for its own. */
-  private readonly standInScenes = new Map<string, Promise<Object3D>>()
+  private readonly standInScenes = new Map<string, { file: Promise<Object3D>, refs: Set<string> }>()
 
   /**
    * Draws a decor object's model; with `standIn`, the default model of its kind in the place of the
@@ -4091,6 +4132,7 @@ export class SceneRenderer {
     if (!ref) return
     try {
       const entry = ref.url ? undefined : ref.id ? await this.decorModelProvider.entry(ref.id) : undefined
+      if (token !== this.decorModelToken) return
       // usesModel, not just "does it name one": a model is the EXTERIOR, and an object the observer is inside of is being looked at from
       // within, which only a model that says what its inside is can be (see its own doc comment).
       if (!DecorSystem.usesModel(object, standIn ? undefined : entry?.cabin)) return
@@ -4101,14 +4143,18 @@ export class SceneRenderer {
       if (!url || !credit) return
       // A tree, or the plant of a field, is one of a few models standing a hundred times: parsed and uploaded once, cloned for each
       // (see applyLoadedDecorModel), not read again for every trunk of a wood.
-      const scene = standIn || object.kind === "tree" || object.kind === "crop" ? await this.standInScene(url, object.kind) : await loadGltfScene(url)
+      const key = this.decorModelKey(ref)
+      const shared = standIn || object.kind === "tree" || object.kind === "crop"
+      const scene = shared ? await this.standInScene(url, object.kind, key) : await loadGltfScene(url)
       // The decor list may have been replaced entirely while this was in flight, and a stand-in is
       // too late once the object's own model is on its way.
-      if (token !== this.decorModelToken || (standIn && !this.pendingTrafficModels.has(object.id))) return
       const group = this.decorGroups.get(object.id)
-      if (!group) return
+      if (!group || token !== this.decorModelToken || (standIn && !this.pendingTrafficModels.has(object.id))) {
+        if (!shared) disposeGltfScene(scene)
+        return
+      }
       // What stands round it, for whatever of it is shiny — see Reflections.
-      if (!standIn && object.kind !== "tree" && object.kind !== "crop") {
+      if (!shared) {
         // A vehicle's windows, which a model says are glass, are drawn as glass, as a body's are (see BodySystem.glaze): seen from the
         // seat, the grey film a model paints for them veiled the whole night through the windscreen.
         BodySystem.glaze(scene)
@@ -4116,7 +4162,7 @@ export class SceneRenderer {
       }
       // Only the catalogue can say what the real thing is; a bare url states a file and nothing
       // about what it depicts (see DecorModelEntry.sizeM and DecorSystem.applyModel).
-      const loaded = { ref: JSON.stringify(ref), scene, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, depictedSizeM: entry?.sizeM, credit, bindings: entry?.parameters?.bindings, cabin: standIn ? undefined : entry?.cabin }
+      const loaded = { ref: key, shared, scene, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, depictedSizeM: entry?.sizeM, credit, bindings: entry?.parameters?.bindings, cabin: standIn ? undefined : entry?.cabin }
       if (!standIn) this.loadedDecorModels.set(object.id, loaded)
       this.applyLoadedDecorModel(object, group, loaded)
       this.render()
@@ -4125,17 +4171,20 @@ export class SceneRenderer {
     }
   }
 
-  private standInScene(url: string, kind: DecorObject["kind"]): Promise<Object3D> {
+  private standInScene(url: string, kind: DecorObject["kind"], ref: string): Promise<Object3D> {
     let scene = this.standInScenes.get(url)
     if (!scene) {
-      scene = loadGltfScene(url).then(loaded => {
+      const file = loadGltfScene(url).then(loaded => {
         // Leaves and bark are not shiny: nothing to reflect, and a shared scene is reflected on once.
         if (kind !== "crop" && !/jungle-jim-realistic-trees/.test(url)) Reflections.reflectOn(loaded)
         return loaded
       })
+      scene = { file, refs: new Set<string>() }
       this.standInScenes.set(url, scene)
+      void file.catch(() => { if (this.standInScenes.get(url) === scene) this.standInScenes.delete(url) })
     }
-    return scene
+    scene.refs.add(ref)
+    return scene.file
   }
 
   /** Keeps every decor object anchored to its own fixed real-world spot as the observer moves,
@@ -9860,15 +9909,9 @@ export class SceneRenderer {
       this.disposeGlare(key)
     }
     this.disposeCompassLabels()
-    for (const group of this.decorGroups.values()) {
-      DecorSystem.dispose(group)
-    }
-    this.occluders?.reset()
-    this.phenomenaPrepared = false
-    this.decorGroups.clear()
-    this.mirrors.clear()
+    this.clearDecorGroups([])
+    this.bodySystem.clear()
     this.decorLamps = []
-    this.streetlightLights.clear()
     if (this.lensFlare) {
       this.lensFlare.mesh.removeFromParent()
       this.lensFlare.mesh.geometry.dispose()

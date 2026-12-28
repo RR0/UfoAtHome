@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from "three"
+import { describe, expect, it, vi } from "vitest"
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Skeleton, SkinnedMesh, Texture, Vector3 } from "three"
 import { BodySystem, BodyModelError, type BodyModelFailure } from "../../src/render3d/BodySystem.js"
 import { GlassMaterial } from "../../src/render3d/GlassMaterial.js"
 import type { BodyState } from "../../src/engine/interpretation/BodyPlacement.js"
@@ -168,6 +168,67 @@ describe("BodySystem veil", () => {
       expect(system.maskedShare("ball", wallAt(500))).toBe(0)
       expect(system.maskedShare("nobody", wallAt(0))).toBeUndefined()
     })
+  })
+})
+
+describe("BodySystem model lifetime", () => {
+  const first: BodyState = { ...glowing(0), id: "one", model: { id: "vehicle" } }
+  const second = { ...first, id: "two" }
+  const frame = { originX: 0, originZ: 0, originGroundY: 0, eye: new Vector3(0, 1.6, 0) }
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+
+  it("keeps the file through a seek or a new copy, and releases it after the last body goes", async () => {
+    const map = new Texture()
+    const scene = new Mesh(new BoxGeometry(), new MeshBasicMaterial({ map }))
+    const freeMap = vi.spyOn(map, "dispose")
+    const freeShape = vi.spyOn(scene.geometry, "dispose")
+    const load = vi.fn(async () => ({ scene, credit: {} }))
+    const system = new BodySystem(load, () => undefined)
+    system.set([first, second], frame)
+    await settle()
+    system.set([], frame, 0, undefined, [second.id])
+    await settle()
+    expect(freeMap).not.toHaveBeenCalled()
+    system.set([first], frame)
+    await settle()
+    expect(load).toHaveBeenCalledOnce()
+    expect(freeShape).not.toHaveBeenCalled()
+    system.set([], frame)
+    await settle()
+    expect(freeShape).toHaveBeenCalledOnce()
+    expect(freeMap).toHaveBeenCalledOnce()
+  })
+
+  it("retires an outstanding file without applying it to a new body of the same name", async () => {
+    const late = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+    const released = vi.spyOn(late.geometry, "dispose")
+    const replacement = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+    const current = vi.spyOn(replacement.geometry, "dispose")
+    const arrived = vi.fn()
+    const load = vi.fn().mockResolvedValueOnce({ scene: late, credit: {} }).mockResolvedValueOnce({ scene: replacement, credit: {} })
+    const system = new BodySystem(load, arrived)
+    system.set([first], frame)
+    system.clear()
+    system.set([first], frame)
+    await settle()
+    expect(arrived).toHaveBeenCalledOnce()
+    expect(released).toHaveBeenCalledOnce()
+    expect(current).not.toHaveBeenCalled()
+    system.clear()
+    await settle()
+    expect(current).toHaveBeenCalledOnce()
+  })
+
+  it("frees the bone texture owned by a body's copy of a model", () => {
+    const system = new BodySystem(async () => undefined, () => undefined)
+    system.set([glowing(0)], frame)
+    const mesh = new SkinnedMesh()
+    mesh.bind(new Skeleton([]))
+    mesh.skeleton.computeBoneTexture()
+    mesh.userData.sharedGeometry = true
+    system.group.getObjectByName("body:ball")!.add(mesh)
+    system.clear()
+    expect(mesh.skeleton.boneTexture).toBeNull()
   })
 })
 

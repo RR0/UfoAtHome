@@ -107,13 +107,17 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
 
   /** The RGBA pixels of a tile's PNG, as a canvas draws it. */
   private static async drawn(png: ArrayBuffer): Promise<Uint8ClampedArray> {
-    const bitmap = await createImageBitmap(new Blob([png]))
     const canvas = document.createElement("canvas")
     canvas.width = TILE_SIZE_PX
     canvas.height = TILE_SIZE_PX
     const ctx = canvas.getContext("2d")
     if (!ctx) throw new Error("2D canvas context unavailable")
-    ctx.drawImage(bitmap, 0, 0)
+    const bitmap = await createImageBitmap(new Blob([png]))
+    try {
+      ctx.drawImage(bitmap, 0, 0)
+    } finally {
+      bitmap.close()
+    }
     return ctx.getImageData(0, 0, TILE_SIZE_PX, TILE_SIZE_PX).data
   }
 

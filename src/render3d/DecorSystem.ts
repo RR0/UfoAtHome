@@ -1,7 +1,7 @@
 import { GrassDetail } from "./terrain/GrassDetail.js"
 import { Indicators } from "../engine/model/Indicators.js"
 import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
-import type { Material, Object3D, Side } from "three"
+import { SkinnedMesh, type Material, type Object3D, type Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
@@ -2688,6 +2688,8 @@ for (int i = 0; i < ${count}; i++) {
       // A cloned model's meshes share the loaded file's resources with the next build (see
       // SceneRenderer.reuseLoadedDecorModel); disposing them would blank every later copy.
       if (!(child instanceof Mesh)) return
+      // SkeletonUtils gives each copy its own skeleton, including the texture of its bone poses.
+      if (child instanceof SkinnedMesh) child.skeleton.dispose()
       // Only the copy's own tinted materials are its to free: the rest is the loaded file's.
       if (child.userData.sharedModel) {
         for (const own of (child.userData.tintedMaterials as Material[] | undefined) ?? []) own.dispose()

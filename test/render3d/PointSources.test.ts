@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { ShaderLib } from "three"
 import { PointSources } from "../../src/render3d/PointSources.js"
 import { RoundPoints } from "../../src/render3d/RoundPoints.js"
@@ -84,8 +84,22 @@ describe("points drawn into the eye's picture", () => {
       expect(shader.uniforms.uPointOcclusionMode.value).toBe(value)
     }
     expect(PointSources.output.uPointOcclusionMode.value).toBe(2)
-    for (const twin of twins) twin.dispose()
     material.dispose()
+  })
+
+  it("releases every output copy with its source and starts fresh if the source is used again", () => {
+    const material = PointSources.material(2)
+    const full = PointSources.outputMaterial(material)
+    const cloud = PointSources.outputMaterial(material, "cloud")
+    const releaseFull = vi.spyOn(full, "dispose")
+    const releaseCloud = vi.spyOn(cloud, "dispose")
+    material.dispose()
+    expect(releaseFull).toHaveBeenCalledOnce()
+    expect(releaseCloud).toHaveBeenCalledOnce()
+    expect(PointSources.outputMaterial(material)).not.toBe(full)
+    material.dispose()
+    expect(releaseFull).toHaveBeenCalledOnce()
+    expect(releaseCloud).toHaveBeenCalledOnce()
   })
 
   it("caches each material’s default policy, drawn without depth", () => {

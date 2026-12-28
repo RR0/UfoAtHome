@@ -47,6 +47,9 @@ describe("RailwayCuttings", () => {
     copied.adopt(result.centres, result.formations, new Map(result.parts.map(([name, part]) => [name, geometryOf(part)])))
     const cut = { geometry: geometryOf(result.cut!), bins: result.cut!.bins }
     expect(cut.bins.size).toBeGreaterThan(0)
+    expect(result.formations[0].indices?.constructor.name).toBe("Uint32Array")
+    expect(result.formations[0].surface!.length).toBeLessThan(3 * result.formations[0].indices!.length)
+    for (const bin of cut.bins.values()) expect(bin.constructor.name).toBe("Uint32Array")
     expect([...copied.fitGroundInSteps(b, cut)]).toEqual([])
     const buffers = (mesh: Mesh) => {
       const geometry = mesh.geometry
@@ -69,6 +72,18 @@ describe("RailwayCuttings", () => {
     expect(b.geometry).toBe(source)
     copied.fitGround(b)
     expect(buffers(b)).toEqual(buffers(a))
+  })
+
+  it("keeps only face references and releases them on restore", () => {
+    const patch = ground()
+    const triangle = { centre: [], halfWidthM: 0, surface: [1, 0, 1, 6, 1, 1, 1, 0, 6] }
+    RailwayCuttings.apply(patch, [triangle, { ...triangle, surface: [1, 1, 1, 6, 1, 1, 1, 1, 6] }])
+    const bins = RailwayCuttings.packHeights(patch)
+    expect(bins.get("0,0")).toEqual(new Uint32Array([0, 0, 1, 0]))
+    expect(RailwayCuttings.heightAt(patch, 2, 2, 2)).toBeCloseTo(0.198, 9)
+    RailwayCuttings.restore(patch)
+    expect(RailwayCuttings.packHeights(patch).size).toBe(0)
+    expect(RailwayCuttings.heightAt(patch, 2, 2, 2)).toBe(2)
   })
 
   it("slices the work inside a single coarse face crossed by many track segments", () => {

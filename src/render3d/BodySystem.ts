@@ -1,6 +1,6 @@
 import {
   AnimationAction, AnimationMixer, LoopOnce, Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, LatheGeometry, Material, Mesh,
-  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Points, type PointsMaterial, Quaternion, Raycaster, SphereGeometry, Sprite, SpriteMaterial,
+  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Points, type PointsMaterial, Quaternion, Raycaster, SkinnedMesh, SphereGeometry, Sprite, SpriteMaterial,
   TorusGeometry, Vector2, Vector3
 } from "three"
 import { BodyConfrontation } from "../engine/interpretation/BodyConfrontation.js"
@@ -14,6 +14,7 @@ import { LightFromBelow } from "./LightFromBelow.js"
 import { ShownArea } from "./ShownArea.js"
 import { ThinLight } from "./ThinLight.js"
 import { DecorSystem } from "./DecorSystem.js"
+import { disposeGltfScene } from "./decor/loadGltfScene.js"
 import { LitFromWithin } from "./LitFromWithin.js"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import type { DecorObject } from "../engine/model/Decor.js"
@@ -148,7 +149,7 @@ export const BODY_OVER_LAYER = RenderLayers.bodyOver
 export class BodySystem {
   readonly group = new Group()
   /** `whole`: a model that glows all over (see BodySystem.GLOWS_WHOLE), whose light is the body's own rather than its parts'. */
-  private readonly built = new Map<string, { holder: Group, signature: string, material?: MeshStandardMaterial, glowing?: Glow[], whole?: boolean, motions?: Map<string, AnimationAction>, parts?: Map<string, { node: Object3D, rest: Quaternion } | undefined>, loaded?: boolean, litAloft?: boolean }>()
+  private readonly built = new Map<string, { holder: Group, signature: string, modelKey?: string, material?: MeshStandardMaterial, glowing?: Glow[], whole?: boolean, motions?: Map<string, AnimationAction>, parts?: Map<string, { node: Object3D, rest: Quaternion } | undefined>, loaded?: boolean, litAloft?: boolean }>()
   /** Bumped whenever the set of bodies is replaced, so a model arriving for a previous one is
    * dropped. */
   private token = 0
@@ -214,23 +215,37 @@ export class BodySystem {
 
   /** Each model asked for, loaded once, by its reference (see modelFor): kept as it came, never drawn itself. */
   private readonly models = new Map<string, Promise<Awaited<ReturnType<BodyModelLoader>>>>()
+  private readonly removedModels = new Set<string>()
+
+  /** After the whole change, so a body replaced by another wearing the same model keeps it.
+   * Hidden bodies are still in built, ready for a rewind. */
+  private releaseUnusedModels(): void {
+    if (!this.removedModels.size) return
+    for (const { modelKey } of this.built.values()) if (modelKey) this.removedModels.delete(modelKey)
+    for (const key of this.removedModels) {
+      const file = this.models.get(key)
+      this.models.delete(key)
+      void file?.then(loaded => { if (loaded) disposeGltfScene(loaded.scene) }, () => {})
+    }
+    this.removedModels.clear()
+  }
 
   /**
    * A body's own copy of its model: the model loaded once for every body drawn as it, then copied for each, materials and all, since each
    * body glows, is tinted and is faded on its own. A dozen lanterns used to load and read the same file a dozen times, each drawn as an
    * oval while it did, the moment it was let go.
    */
-  private async modelFor(ref: DecorModelRef): ReturnType<BodyModelLoader> {
-    const key = JSON.stringify(ref)
+  private async modelFor(ref: DecorModelRef, key: string): ReturnType<BodyModelLoader> {
     let loading = this.models.get(key)
     if (!loading) {
       loading = this.loadModel(ref)
       this.models.set(key, loading)
       // A model that could not be had is asked for again by the next body, rather than never.
-      loading.then(loaded => { if (!loaded) this.models.delete(key) }, () => this.models.delete(key))
+      const forget = () => { if (this.models.get(key) === loading) this.models.delete(key) }
+      loading.then(loaded => { if (!loaded) forget() }, forget)
     }
     const loaded = await loading
-    if (!loaded) return undefined
+    if (!loaded || this.models.get(key) !== loading) return undefined
     // Cloned with its skeleton: a figure that crouches is a skinned mesh (see scripts/people/build_people.py), which a plain clone leaves
     // bound to the original's bones, so that two beings of one model would crouch as one.
     const scene = cloneWithSkeleton(loaded.scene)
@@ -337,7 +352,9 @@ export class BodySystem {
         this.remove(id)
       }
     }
-    this.drawPoints()
+    this.releaseUnusedModels()
+    if (ids.length === 0 && !states.length) this.disposePoints()
+    else this.drawPoints()
   }
 
   /** The light of each body too small for a pixel, by its id, as an illuminance at the eye in the scene's own units (see shine). */
@@ -843,6 +860,11 @@ export class BodySystem {
    */
   setSmoke(sources: readonly SmokeSource[], seconds: number): void {
     const frame = this.frame
+    while (this.smoke.length > sources.length) {
+      const plume = this.smoke.pop()!
+      plume.points.removeFromParent()
+      plume.dispose()
+    }
     while (this.smoke.length < sources.length) {
       const plume = new GroundPlume(GroundPlume.SMOKE)
       this.smoke.push(plume)
@@ -1252,11 +1274,18 @@ export class BodySystem {
   clear(): void {
     this.token++
     for (const id of [...this.built.keys()]) this.remove(id)
-    if (this.failed.size > 0) {
-      this.failed.clear()
-      this.onModelFailures([])
-    }
+    this.releaseUnusedModels()
+    this.setSmoke([], 0)
+    this.lastSet = undefined
+    this.frame = undefined
+    this.metered.clear()
+    this.specksShown.clear()
+    this.shapeShares.clear()
     this.pointLights.clear()
+    this.disposePoints()
+  }
+
+  private disposePoints(): void {
     for (const points of this.points ?? []) {
       points.geometry.dispose()
       ;(points.material as PointsMaterial).dispose()
@@ -1265,7 +1294,7 @@ export class BodySystem {
     this.points = undefined
   }
 
-  private build(state: BodyState): { holder: Group, signature: string, material?: MeshStandardMaterial } {
+  private build(state: BodyState): { holder: Group, signature: string, modelKey?: string, material?: MeshStandardMaterial } {
     const holder = new Group()
     holder.name = `body:${state.id}`
     const signature = BodySystem.signatureOf(state)
@@ -1316,7 +1345,8 @@ export class BodySystem {
       this.failed.set(state.id, { bodyId: state.id, modelId: state.model.id, retryable })
       this.onModelFailures(this.modelFailures)
     }
-    void this.modelFor(state.model).then(loaded => {
+    const modelKey = JSON.stringify(state.model)
+    void this.modelFor(state.model, modelKey).then(loaded => {
       if (!loaded) return fail(undefined)
       if (token !== this.token || this.built.get(state.id)?.holder !== holder) return
       holder.remove(placeholder)
@@ -1345,7 +1375,7 @@ export class BodySystem {
       if (this.lastSet) this.set(...this.lastSet)
       this.onModelArrived()
     }).catch(fail)
-    return { holder, signature, material }
+    return { holder, signature, modelKey, material }
   }
 
   /**
@@ -1624,9 +1654,11 @@ export class BodySystem {
     }
     const entry = this.built.get(id)
     if (!entry) return
+    if (entry.modelKey) this.removedModels.add(entry.modelKey)
     entry.holder.removeFromParent()
     entry.holder.traverse(child => {
       if (!(child instanceof Mesh)) return
+      if (child instanceof SkinnedMesh) child.skeleton.dispose()
       // A model's shape is shared by every body drawn as it (see modelFor): it stays.
       if (!child.userData.sharedGeometry) child.geometry.dispose()
       const materials = Array.isArray(child.material) ? child.material : [child.material]
@@ -1634,6 +1666,8 @@ export class BodySystem {
     })
     this.built.delete(id)
     this.credits.delete(id)
+    this.aloft.delete(id)
+    if (this.failed.delete(id)) this.onModelFailures(this.modelFailures)
     this.dropFlame(id)
     this.dropGlare(id)
     const prefix = `${id}\u0000`
