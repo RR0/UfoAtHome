@@ -1,3 +1,9 @@
+## User interfaces
+
+Give immediate feedback for every user action. Show the result as soon as it is ready.
+If work remains, acknowledge the action visibly from the first paint and keep the status
+current through completion or failure. Check this with slow responses and repeated actions.
+
 ## Performance
 
 For every change, check for significant performance regressions before considering it complete.
