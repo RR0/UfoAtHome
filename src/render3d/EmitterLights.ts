@@ -1,4 +1,5 @@
 import { DirectionalLight, PointLight, SpotLight, type Object3D, Vector3 } from "three"
+import type { BodyJson } from "../engine/interpretation/Interpretation.js"
 
 /**
  * Something that gives out light near enough to light what is round it from where it is: a sky lantern, a craft's flame. What it is, where
@@ -141,8 +142,14 @@ export class EmitterLights {
 
   /** Three specializes all lit materials for the light counts. Reserve
    * the slots before compilation, without lighting the first eye probe. */
-  prepareNear(litWindows: boolean): void {
+  prepareNear(litWindows: boolean, bodies?: readonly Pick<BodyJson, "track">[]): void {
     if (litWindows) this.reserveFacing()
+    // A light may switch on only after the first frame. Changing the number of
+    // point lights then would recompile every lit material during playback.
+    if (!this.near && bodies?.some(body => body.track.some(frame =>
+      (frame.appearance?.luminanceCdM2 ?? 0) > 0 || (frame.flame?.luminanceCdM2 ?? 0) > 0 ||
+      (frame.lights && Object.values(frame.lights).some(value => value > 0))
+    ))) this.reserveNear()
     for (const emitters of this.nearBy.values()) {
       if (!this.near && emitters.some(e => !e.facing)) this.reserveNear()
       if (!this.facing && emitters.some(e => e.facing)) this.reserveFacing()

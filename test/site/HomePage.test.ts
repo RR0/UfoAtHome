@@ -84,7 +84,7 @@ describe("HomePage carousel", () => {
     player.dispatchEvent(new Event("timeupdate"))
     player.dispatchEvent(new Event("timeupdate"))
     const demo = catalogue.demos.find(demo => demo.id === "valensole")!
-    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc, undefined, demo.observerSrc ?? demo.src)
+    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc, undefined, demo.observerSrc ?? demo.src, demo.readingSrc)
     expect(load).toHaveBeenCalledOnce()
   })
 
@@ -107,13 +107,45 @@ describe("HomePage carousel", () => {
     const demo = catalogue.demos.find(demo => demo.id === "valensole")!
     expect(load).toHaveBeenLastCalledWith(demo.playSrc)
     expect(stage.getAttribute("observer")).toBe(demo.src)
-    expect(player.currentTime).toBe(53000)
+    expect(player.currentTime).toBe(247000)
     expect(document.getElementById("hero-title")!.getAttribute("href")).toBe(demoPlayUrl(demo))
     expect(picker.selectedIndex).toBe(1)
     picker.selectedIndex = 3
     picker.dispatchEvent(new Event("change"))
     expect(stage.hasAttribute("observer")).toBe(false)
     expect(document.getElementById("hero-position")!.textContent).toBe("4 / " + catalogue.demos.length)
+  })
+
+  it("cuts on the recording clock and leaves the full timeline to a reader using the player", async () => {
+    const { picker, player, stage, load } = mount("fr")
+    await vi.advanceTimersByTimeAsync(25000)
+    player.currentTime = 263499
+    player.dispatchEvent(new Event("timeupdate"))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(picker.selectedIndex).toBe(1)
+    player.currentTime = 263500
+    player.dispatchEvent(new Event("timeupdate"))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(picker.selectedIndex).toBe(2)
+    document.querySelector<HTMLButtonElement>(".is-prev")!.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(player.currentTime).toBe(247000)
+    stage.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+    player.currentTime = 263501
+    player.dispatchEvent(new Event("timeupdate"))
+    await vi.advanceTimersByTimeAsync(26000)
+    expect(load).toHaveBeenCalledTimes(4)
+    expect(picker.selectedIndex).toBe(1)
+  })
+
+  it("honours a zero start even on a long recording with a later cover", async () => {
+    const { picker, player } = mount("fr")
+    await vi.advanceTimersByTimeAsync(0)
+    const canarias = catalogue.demos.find(demo => demo.id === "canarias-1976")!
+    picker.selectedIndex = [...picker.options].findIndex(option => option.text.endsWith(canarias.title.fr))
+    picker.dispatchEvent(new Event("change"))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(player.currentTime).toBe(0)
   })
 
   it("keeps the last choice when a case is still loading and wraps both ways", async () => {

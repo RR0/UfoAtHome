@@ -7,7 +7,7 @@
     "weather"
   ],
   "description": {
-    "fr": "Ciel synthétique : trois couches nuageuses en mètres, et un nuage du champ énoncé en mètres, à déplacer et redimensionner dans l'éditeur sans cesser d'être un nuage parmi les autres. Le vent et l'obscurité changent sur deux minutes pendant que le observateur parcourt 600 m. Aucun compte rendu.",
+    "fr": "Ciel synthétique : trois couches nuageuses en mètres, et un nuage du champ énoncé en mètres, à déplacer et redimensionner dans l'éditeur sans cesser d'être un nuage parmi les autres. Le vent et l'obscurité changent sur deux minutes pendant que l'observateur parcourt 600 m. Aucun compte rendu.",
     "en": "A synthetic sky: three metre-based cloud layers, and one cloud of the field stated in metres, to move and resize in the editor while staying one of its neighbours. Wind and darkness change over two minutes while the observer moves 600 m. No account.",
     "es": "Un cielo sintético: tres capas de nubes definidas en metros, y una nube del campo enunciada en metros, para mover y redimensionar en el editor sin que deje de ser una de sus vecinas. El viento y la oscuridad cambian a lo largo de dos minutos mientras el observador se desplaza 600 m. Sin relato.",
     "it": "Un cielo sintetico: tre strati di nuvole definiti in metri, e una nuvola del campo indicata in metri, da spostare e ridimensionare nell'editor restando una delle sue vicine. Vento e oscurità cambiano nell'arco di due minuti mentre l'osservatore si sposta di 600 m. Nessun resoconto."
@@ -149,68 +149,10 @@
     "keyframes": [
       {
         "t": 0,
-        "shapes": [
-          {
-            "sourceId": "cloud-target",
-            "shape": {
-              "kind": "oval",
-              "bounds": {
-                "x": 300,
-                "y": 150,
-                "width": 40,
-                "height": 15
-              },
-              "color": "#e54128",
-              "angle": 0,
-              "transparency": 0,
-              "haloScale": 0,
-              "selected": false,
-              "angular": {
-                "widthDeg": 6,
-                "heightDeg": 2
-              },
-              "aim": {
-                "azimuthDeg": 0,
-                "altitudeDeg": 22
-              }
-            }
-          }
-        ]
-      },
-      {
-        "t": 120000,
-        "shapes": [
-          {
-            "sourceId": "cloud-target",
-            "shape": {
-              "kind": "oval",
-              "bounds": {
-                "x": 300,
-                "y": 150,
-                "width": 40,
-                "height": 15
-              },
-              "color": "#e54128",
-              "angle": 0,
-              "transparency": 0,
-              "haloScale": 0,
-              "selected": false,
-              "angular": {
-                "widthDeg": 6,
-                "heightDeg": 2
-              },
-              "aim": {
-                "azimuthDeg": 0,
-                "altitudeDeg": 22
-              }
-            }
-          }
-        ]
+        "shapes": []
       }
     ],
-    "order": [
-      "cloud-target"
-    ],
+    "order": [],
     "groups": []
   },
   "observerTrack": {

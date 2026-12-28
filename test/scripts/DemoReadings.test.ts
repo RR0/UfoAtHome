@@ -6,6 +6,8 @@ import { DemoCards } from "../../site/content/DemoCards.js"
 import { DemoIndex } from "../../site/content/DemoIndex.js"
 import { HomePage } from "../../site/content/HomePage.js"
 import { CaseSession } from "../../src/component/CaseSession.js"
+import { sightingDurationMs } from "../../src/engine/model/Sighting.js"
+import { fromSightingJson } from "../../src/engine/persistence/sightingJson.js"
 
 const read = (path: string) => JSON.parse(readFileSync("public" + path, "utf8"))
 const readings = new DemoReadings(read)
@@ -14,7 +16,7 @@ const cases = catalogue.demos.filter(demo => demo.playSrc)
 const demo = (id: string) => catalogue.demos.find(d => d.id === id)!
 
 describe("Catalogue playback", () => {
-  it.each(cases)("$id selects a reading of the featured observation when available", item => {
+  it.each(cases)("$id opens the featured observation or its selected reading", item => {
     const url = new URL(demoPlayUrl(item), "https://ufoathome.org")
     const session = new CaseSession(read(item.playSrc!), url.searchParams.get("file")!)
     const accounts = session.tracks.filter(t => t.kind === "observer")
@@ -29,15 +31,16 @@ describe("Catalogue playback", () => {
     expect(matches).toHaveLength(1)
     const chosen = matches[0]
     const available = session.readingsOf(featured)
-    if (!available.length) {
+    if (item.showObservation || !available.length) {
       expect(chosen).toBe(featured)
-      expect(["saint-lo", "chelyabinsk", "reentry", "csg2"]).toContain(item.id)
-      return
+      expect(item.readingSrc).toBeUndefined()
+      if (!available.length) expect(["saint-lo", "chelyabinsk", "reentry", "csg2"]).toContain(item.id)
+    } else {
+      expect(available).toContain(chosen)
+      const own = available.find(t => t.aside)
+      if (own && !item.readingSrc) expect(chosen).toBe(own)
+      else expect(item.readingSrc).toBe(new URL(chosen.url).pathname)
     }
-    expect(available).toContain(chosen)
-    const own = available.find(t => t.aside)
-    if (own && !item.readingSrc) expect(chosen).toBe(own)
-    else expect(item.readingSrc).toBe(new URL(chosen.url).pathname)
     const preview = new DemoCards().render(item, "fr")
     expect(preview).toContain(`data-src="${item.readingSrc ?? item.observerSrc}"`)
     expect(preview).toContain(`href="${demoPlayUrl(item)}"`)
@@ -61,6 +64,36 @@ describe("Catalogue playback", () => {
     expect(item.openEvents).toBe("window")
     expect(item.readingSrc).toBe("/demo-data/interpretation-concorde-1976-window.json")
     expect(new HomePage(catalogue).script("fr")).toContain(`"interpretation":"${item.readingSrc}"`)
+  })
+
+  it.each([
+    ["duboc", "duboc"], ["airships-1897", "davis-street"]
+  ])("opens the observation for %s even with other readings on offer", (id, event) => {
+    const item = demo(id)
+    expect(item.openEvents).toBe(event)
+    expect(new HomePage(catalogue).script("fr")).toContain(`"observation":"${event}"`)
+    expect(item.observerSrc).toBe(item.src)
+    expect(item.readingSrc).toBeUndefined()
+    expect(fromSightingJson(read(item.src)).timeline.hasVisibleShapes).toBe(true)
+  })
+
+  it.each(catalogue.demos.filter(item => item.preview))("$id has a playable carousel cut in timeline seconds", item => {
+    const { start, end } = item.preview!
+    const sighting = fromSightingJson(read(item.observerSrc ?? item.src))
+    const duration = sighting.timeline.duration || sightingDurationMs(sighting.event)!
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect(end).toBeGreaterThan(start)
+    expect(end * 1000).toBeLessThanOrEqual(duration)
+    expect(end - start).toBeLessThanOrEqual(25)
+  })
+
+  it("opens at the launch off the Canaries and shows the departure at Valensole", () => {
+    expect(demo("canarias-1976").preview?.start).toBe(0)
+    const { start, end } = demo("valensole").preview!
+    expect(start).toBeGreaterThanOrEqual(246)
+    expect(start).toBeLessThan(250)
+    expect(end).toBeGreaterThanOrEqual(262.5)
+    expect(end).toBeLessThanOrEqual(264.5)
   })
 
   it("opens the analysts' 60 m craft from the carousel, card and full player", () => {

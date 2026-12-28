@@ -44,7 +44,7 @@ export class HomePage implements SitePage {
   /**
    * The carousel: plays each reconstruction through, then moves to the next.
    *
-   * Auto-advance yields to the reader. Any click, key or touch inside it means they are looking at
+   * Auto-advance yields to the reader. Any click, key or touch inside the player means they are looking at
    * THIS one — advancing out from under someone who just paused a scene to examine it would be the
    * worst thing this page could do — so the sequence stops and the arrows become theirs. It picks
    * itself up again after a while of nothing happening, or as soon as the recording they were
@@ -55,7 +55,9 @@ export class HomePage implements SitePage {
     const slides = JSON.stringify(this.demos.map(demo => ({
       src: demo.playSrc ?? demo.src,
       observer: demo.playSrc ? demo.observerSrc ?? demo.src : undefined,
+      observation: demo.showObservation ? demo.openEvents : undefined,
       interpretation: demo.readingSrc,
+      preview: demo.preview,
       // The title is the way into the whole of it: its case where it has one, else the observation, as on the demos' own page.
       href: demoPlayUrl(demo),
       title: demo.title[language],
@@ -99,7 +101,18 @@ const preloadNext = () => {
   if (!onScreen || document.hidden || player?.playbackState !== "playing") return
   player.removeEventListener("timeupdate", preloadNext)
   const next = slides[(index + 1) % slides.length]
-  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src, undefined, next.observer)
+  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src, undefined, next.observer, next.interpretation)
+}
+
+// Cut on the recording clock, including after a visibility pause or a change of playback rate.
+// Let the current tick finish before replacing the scene it is drawing.
+const finishPreview = () => {
+  const player = ufo()
+  const slide = slides[index]
+  if (!auto || !onScreen || loading || player.playbackState !== "playing" || player.currentTime < slide.preview.end * 1000) return
+  queueMicrotask(() => {
+    if (auto && onScreen && !loading && slides[index] === slide) show(index + 1)
+  })
 }
 
 const armSlideTimer = () => {
@@ -120,14 +133,19 @@ const show = async next => {
   if (loading) return
   loading = true
   ufo()?.removeEventListener("timeupdate", preloadNext)
+  ufo()?.removeEventListener("timeupdate", finishPreview)
   ufo()?.removeEventListener("playbackchange", armSlideTimer)
   try {
+    // Set the selection during the request so it cannot change the outgoing case.
+    if (slide.preview) stage.setAttribute("start-time", String(slide.preview.start))
+    else stage.removeAttribute("start-time")
+    const arrival = stage.loadFromSrc(slide.src)
     if (slide.observer) stage.setAttribute("observer", slide.observer)
     else stage.removeAttribute("observer")
-    if (slide.interpretation) stage.setAttribute("interpretation", slide.interpretation)
+    const view = slide.observation ?? slide.interpretation
+    if (view) stage.setAttribute("interpretation", view)
     else stage.removeAttribute("interpretation")
     // Loading holds the clock silently. Pausing before the hold would flash the pause icon.
-    const arrival = stage.loadFromSrc(slide.src)
     ufo()?.pause()
     await arrival
     if (slides[index] !== slide) return
@@ -137,9 +155,13 @@ const show = async next => {
       player.autoReplayEnabled = false
       // Nobody asked for these recordings one by one: the controls come with a touch, not with each start.
       player.quietControls = true
-      // Long recordings have just one preview window. Start six seconds before their cover moment.
+      // Explicit cuts can start at zero. Other long recordings open just before their cover moment.
       const highlight = (stage.sightingData?.summaryTime ?? 0) * 1000
-      if (player.seekableDuration > MAX_SLIDE_MS && highlight > LEAD_IN_MS && highlight <= player.seekableDuration) {
+      if (slide.preview) {
+        const start = slide.preview.start * 1000
+        if (player.currentTime !== start) player.currentTime = start
+        player.addEventListener("timeupdate", finishPreview)
+      } else if (player.seekableDuration > MAX_SLIDE_MS && highlight > LEAD_IN_MS && highlight <= player.seekableDuration) {
         player.currentTime = highlight - LEAD_IN_MS
       }
       player.addEventListener("timeupdate", preloadNext)
@@ -165,7 +187,7 @@ const show = async next => {
 // holds; back in view it picks the same slide up — unless the reader had stopped it themselves.
 // A modal covers the stage without changing its intersection with the viewport.
 const syncStage = () => {
-  onScreen = inView && !film.open
+  onScreen = inView && !film.open && !document.hidden
   const player = ufo()
   if (!onScreen) {
     clearTimeout(slideTimer)
@@ -179,6 +201,7 @@ new IntersectionObserver(entries => {
   inView = entries[entries.length - 1].isIntersecting
   syncStage()
 }, { threshold: 0.05 }).observe(stage)
+document.addEventListener("visibilitychange", syncStage)
 
 // The links also work before the player module loads, taking readers to the same film in the guide.
 let resumeManual = false
@@ -230,13 +253,18 @@ const takeOver = () => {
 }
 
 for (const type of ["pointerdown", "keydown", "touchstart"]) {
-  carousel.addEventListener(type, takeOver, { passive: true })
+  stage.addEventListener(type, takeOver, { passive: true })
 }
 
-for (const button of carousel.querySelectorAll("[data-step]")) {
-  button.addEventListener("click", () => show(index + Number(button.dataset.step)))
+const selectPreview = next => {
+  clearTimeout(resumeTimer)
+  auto = true
+  show(next)
 }
-picker.addEventListener("change", () => show(picker.selectedIndex))
+for (const button of carousel.querySelectorAll("[data-step]")) {
+  button.addEventListener("click", () => selectPreview(index + Number(button.dataset.step)))
+}
+picker.addEventListener("change", () => selectPreview(picker.selectedIndex))
 
 show(0)`
   }

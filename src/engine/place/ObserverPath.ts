@@ -31,7 +31,26 @@ export class ObserverPath {
    * is not better than this, and neither is a observer pointing at a spot on a map decades later. */
   private static readonly STATIONARY_M = 5
 
-  private constructor(readonly points: ReadonlyArray<ObserverPathPoint>) {}
+  /** Arrival at the destination, if the track records a halt there. A turn in place counts as
+   * a halt. A drive past the destination or a track ending in full flight does not. */
+  readonly arrivalMs?: number
+
+  private constructor(readonly points: ReadonlyArray<ObserverPathPoint>) {
+    const end = points[points.length - 1]
+    // Keep the map for intermediate stops. Small movements after arrival (walking around the
+    // site, then back to the car) fit in one area narrower than a journey worth mapping.
+    for (let i = points.length - 2; i >= 0; i--) {
+      const point = points[i]
+      const offset = geoToLocalMeters(point.lat, point.lng, end.lat, end.lng)
+      const distance = Math.hypot(offset.x, offset.z)
+      if (distance > ObserverPath.TRAVEL_M / 2) break
+      const next = points[i + 1]
+      // Getting out of the vehicle is already at the same spot as standing beside it.
+      if ((point.lat === next.lat && point.lng === next.lng) || (this.arrivalMs !== undefined && distance <= ObserverPath.STATIONARY_M)) {
+        this.arrivalMs = point.t
+      }
+    }
+  }
 
   /**
    * The path a recording states, or undefined when it states no coordinates at all — which is most

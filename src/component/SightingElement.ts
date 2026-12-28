@@ -57,6 +57,8 @@ interface ObserverEntry {
   sighting: SightingRecordingJson
 }
 
+type ReadingLoader = (read: (url: string) => Promise<unknown>) => Promise<InterpretationJson | undefined>
+
 interface LoadedRecordings {
   entries: ObserverEntry[]
   caseSource?: { json: CaseJson, url: string }
@@ -250,7 +252,7 @@ export class SightingElement extends HTMLElement {
   private readonly variantMoved: HTMLElement
   /** How to get each interpretation the choice offers, by option value — fetched only once chosen,
    * since an analyst's may be a file of its own. */
-  private interpretationLoaders = new Map<string, () => Promise<InterpretationJson | undefined>>()
+  private interpretationLoaders = new Map<string, ReadingLoader>()
   /** Bumped on every choice, so an interpretation that arrives after another was chosen is dropped. */
   private interpretationToken = 0
   /** The menu's value whose interpretation the scene shows: what offerInterpretations checks the asked one against. */
@@ -572,6 +574,9 @@ export class SightingElement extends HTMLElement {
     if (name === "src" && newValue && newValue !== oldValue && this.isConnected) {
       void this.loadFromSrc(newValue)
     }
+    // A host can set both selectors while the new case is arriving. Applying them to
+    // the outgoing case could rebuild its scene just as the first frame is held.
+    if (this.startPending && (name === INTERPRETATION_ATTRIBUTE || name === OBSERVER_ATTRIBUTE)) return
     if (name === INTERPRETATION_ATTRIBUTE) {
       const entry = this.entries.find(candidate => candidate.src === this.currentSrc)
       if (entry && newValue === null && oldValue !== null) {
@@ -625,10 +630,24 @@ export class SightingElement extends HTMLElement {
 
   private nextSource?: { url: string, data: Promise<LoadedRecordings>, cover?: HTMLImageElement }
 
-  /** Fetch the next recording, its selected observer's frozen terrain bytes and cover, without building another scene. */
-  preloadFromSrc(url: string, coverUrl?: string, observerSrc?: string): void {
+  private nextReading?: { url: string, data: Promise<unknown> }
+
+  /** Fetch the next recording, its selected observer, optional reading and terrain, without building another scene. */
+  preloadFromSrc(url: string, coverUrl?: string, observerSrc?: string, readingSrc?: string): void {
     const data = this.readFromSrc(url)
     this.nextSource = { url, data }
+    this.nextReading = undefined
+    if (readingSrc) {
+      const href = new URL(readingSrc, location.href).href
+      const reading = this.readRecording(href)
+      this.nextReading = { url: href, data: reading }
+      void reading.then(file => {
+        if (this.nextReading?.data !== reading) return
+        return SnapshotTerrain.preload((file as SightingRecordingJson).snapshots, href)
+      }).catch(() => {
+        if (this.nextReading?.data === reading) this.nextReading = undefined
+      })
+    }
     void data.then(({ entries }) => {
       if (this.nextSource?.data !== data) return
       const base = new URL(url, location.href).href
@@ -656,13 +675,14 @@ export class SightingElement extends HTMLElement {
     this.startPending = true
     const next = this.nextSource?.url === url ? this.nextSource : undefined
     this.nextSource = undefined
+    if (!next) this.nextReading = undefined
     const data = next?.data ?? this.readFromSrc(url)
     const loading = data.then(({ entries, caseSource }) => this.setEntries(entries, caseSource))
     // A case file only lists the recordings. Hold the outgoing frame until the recordings themselves
     // have arrived too, or the renderer can uncover the old scene between the two requests.
     const noPoster = this.hasAttribute("no-poster")
-    this.sceneElement.holdForNewScene(loading, noPoster ? (this.sightingData ? "keep-frame" : undefined) : next?.cover)
-    this.loading = loading.catch(() => undefined)
+    this.sceneElement.holdForNewScene(loading, noPoster ? "keep-frame" : next?.cover)
+    this.loading = loading.catch(() => { this.startPending = false })
     return loading
   }
 
@@ -784,7 +804,7 @@ export class SightingElement extends HTMLElement {
     }
   }
 
-  private setEntries(entries: ObserverEntry[], caseSource: { json: CaseJson, url: string } | undefined): void {
+  private setEntries(entries: ObserverEntry[], caseSource: { json: CaseJson, url: string } | undefined): void | Promise<void> {
     // In the one version of the format from here on (see FormatVersion): what this element reads of a recording itself (its date,
     // its place, for the information panel) is read in one shape only.
     this.entries = entries.map(entry => ({ ...entry, sighting: FormatVersion.recording(entry.sighting) }))
@@ -808,7 +828,7 @@ export class SightingElement extends HTMLElement {
     // re-read), otherwise falls back to the first observer.
     const next = entries.find(entry => entry.src === this.currentSrc) ?? this.entryAsked(entries) ?? entries[0]
     if (next) {
-      this.selectObserver(next.src)
+      return this.selectObserver(next.src)
     } else {
       this.updateAccountLine()
     }
@@ -1058,14 +1078,14 @@ export class SightingElement extends HTMLElement {
   }
 
   /** Offer the drawn observation, the witness reading and the case's other readings where they exist. */
-  private offerInterpretations(entry: ObserverEntry): void {
+  private offerInterpretations(entry: ObserverEntry): void | Promise<void> {
     const sameRecording = this.offeredFor === entry.sighting
     const previous = this.interpretationSelect.value
     this.offeredFor = entry.sighting
     this.interpretationToken++
     this.interpretationLoaders = new Map()
     this.interpretationSelect.innerHTML = ""
-    const offer = (value: string, label: string, load: () => Promise<InterpretationJson | undefined>) => {
+    const offer = (value: string, label: string, load: ReadingLoader) => {
       const option = document.createElement("option")
       option.value = value
       option.textContent = label
@@ -1091,7 +1111,7 @@ export class SightingElement extends HTMLElement {
         const title = this.said.read(event.title) ?? `#${index + 1}`
         const by = (event.by ?? []).map(agent => this.agentName(agent)).filter(Boolean).join(", ")
         offer(`case-${index}`, by ? (this.messages?.interpretationBy ?? "").replace("{title}", title).replace("{by}", by) : title,
-          () => CaseFile.interpretationOf(event, source.url, url => this.readRecording(url)))
+          read => CaseFile.interpretationOf(event, source.url, read))
       })
     }
     // The variants the recording keeps, by verdict and cost: one that draws no body of its own (a body of the sky, which the sky has)
@@ -1103,18 +1123,20 @@ export class SightingElement extends HTMLElement {
     }
     this.defaultInterpretation = witness ?? this.interpretationSelect.options[0]?.value
     const kept = sameRecording && this.interpretationLoaders.has(previous)
-    const value = this.askedInterpretation() ?? (kept ? previous : this.defaultInterpretation)
+    const value = this.askedInterpretation(this.hasShapes) ?? (kept ? previous : this.defaultInterpretation)
     this.interpretationSelect.value = value ?? ""
+    let choosing: Promise<void> | undefined
     if (value === ACCOUNT_OPTION) {
       if (this.sceneElement.interpretation) this.sceneElement.interpretation = undefined
       this.shownInterpretation = value
     } else if (value && this.shownInterpretation !== value) {
-      void this.chooseInterpretation(value)
+      choosing = this.chooseInterpretation(value)
     }
     this.updatePickers()
     this.showConfrontation(this.sceneElement.confrontation)
     this.updateCompareButton()
     this.showVariants(variants)
+    return choosing
   }
 
   /** The variants the recording on show keeps (see InterpretationJson.variant), with where each is in it, by verdict and then by cost. */
@@ -1219,14 +1241,17 @@ export class SightingElement extends HTMLElement {
     return this.language === "fr" ? "\u00a0: " : ": "
   }
 
-  /** The option of the reading `interpretation` names — its address, or the id of its event in the case — among those just offered. */
-  private askedInterpretation(): string | undefined {
+  /** A reading's URL or event id, or the account event itself when the drawing is offered.
+   * Naming the account explicitly keeps it selected even if a witness reading is added later. */
+  private askedInterpretation(offerAccount = false): string | undefined {
     const asked = this.getAttribute(INTERPRETATION_ATTRIBUTE)?.trim()
     const source = this.caseSource
     if (!asked || !source) return undefined
     const entry = this.entries.find(candidate => candidate.src === this.currentSrc)
     if (!entry) return undefined
-    const events = CaseFile.interpretationEvents(source.json, CaseFile.accountIds(source.json, source.url, entry.src, this.plain(entry).id))
+    const ids = CaseFile.accountIds(source.json, source.url, entry.src, this.plain(entry).id)
+    if (offerAccount && ids.includes(asked)) return ACCOUNT_OPTION
+    const events = CaseFile.interpretationEvents(source.json, ids)
     const at = events.findIndex(event => event.id === asked
       || (typeof event.url === "string" && new URL(event.url, source.url).href === new URL(asked, location.href).href))
     return at >= 0 ? `case-${at}` : undefined
@@ -1236,12 +1261,16 @@ export class SightingElement extends HTMLElement {
     const load = this.interpretationLoaders.get(value)
     if (!load) return
     const token = ++this.interpretationToken
-    const stated = await load().catch(error => {
+    // CaseFile reads the interpretation and the player reads its scene from the SAME
+    // recording. One request for both, scoped to this choice so edited files stay fresh.
+    const readingUrl = this.readingUrlOf(value)
+    const file = readingUrl && this.nextReading?.url === readingUrl ? this.nextReading.data
+      : readingUrl ? this.readRecording(readingUrl) : undefined
+    const stated = await load(url => file ?? this.readRecording(url)).catch(error => {
       console.warn(`<rr0-sighting>: could not read interpretation "${value}":`, error)
       return undefined
     })
-    const readingUrl = this.readingUrlOf(value)
-    const fetched = readingUrl ? await this.readRecording(readingUrl).catch(() => undefined) as SightingRecordingJson | undefined : undefined
+    const fetched = await file?.catch(() => undefined) as SightingRecordingJson | undefined
     if (token !== this.interpretationToken) return
     const entry = this.entries.find(e => e.src === this.currentSrc)
     // A reading that says how its instrument or the sky made the phenomenon is shown in its most favourable configuration, as its
@@ -1336,8 +1365,7 @@ export class SightingElement extends HTMLElement {
     if (cover) this.sceneElement.showPoster(cover, base, up)
     else if (account) this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
     else this.sceneElement.showPoster(undefined, undefined, up)
-    this.sceneElement.sightingData = recording
-    this.sceneElement.ufoElement.currentTime = t
+    this.sceneElement.setRecording(recording, t)
   }
 
   /**
@@ -1476,7 +1504,7 @@ export class SightingElement extends HTMLElement {
     return !this.hasAttribute("no-poster") && !this.sceneElement.ufoElement.playRequested
   }
 
-  private selectObserver(src: string): void {
+  private selectObserver(src: string): void | Promise<void> {
     const entry = this.entries.find(e => e.src === src)
     if (!entry) return
     // Two views of the same interval can be compared at the playhead. A shared date alone
@@ -1508,7 +1536,9 @@ export class SightingElement extends HTMLElement {
     if (this.readingEntry || this.readingSensible) this.showReadingFindings(undefined, undefined)
     // Another recording: shown once it is whole, not built in view — see SceneElement.holdForNewScene.
     this.sceneElement.holdForNewScene()
-    this.sceneElement.sightingData = entry.sighting
+    const startMs = this.startPending ? Math.max(0, this.startSeconds(entry) ?? 0) * 1000 : keepMs
+    this.startPending = false
+    this.sceneElement.setRecording(entry.sighting, startMs)
     this.firstRecordingArrived?.()
     this.firstRecordingArrived = undefined
     // Events can draw all the shapes even when every saved keyframe is empty.
@@ -1522,12 +1552,8 @@ export class SightingElement extends HTMLElement {
     this.ownIsWitness = observation.hasWitnessReading || (this.caseSource !== undefined && !entry.sighting.tags?.includes("interpretation"))
     this.shownInterpretation = undefined
     this.readingScene = false
-    if (this.startPending) {
-      this.startPending = false
-      const seconds = this.startSeconds(entry)
-      if (seconds !== undefined) this.sceneElement.ufoElement.currentTime = Math.max(0, seconds) * 1000
-    } else if (keepMs > 0) this.sceneElement.ufoElement.currentTime = keepMs
-    this.offerInterpretations(entry)
+    const choosing = this.offerInterpretations(entry)
+    this.nextReading = undefined
     this.updateAccountLine()
     // A different observer is a different recording: what it states, and what an assessor makes of
     // it, both change with it.
@@ -1539,6 +1565,9 @@ export class SightingElement extends HTMLElement {
     // description, its title) has to follow a change of observer, and `sightingData` alone cannot
     // tell it when to look again.
     this.dispatchEvent(new CustomEvent(OBSERVER_CHANGE_EVENT, { detail: { src } }))
+    // Opening a linked reading can replace the playback clock. Seek and play only
+    // after that selection, leaving its scene preparation inside the first-frame hold.
+    return choosing
   }
 
   /**

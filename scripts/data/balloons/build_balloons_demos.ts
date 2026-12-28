@@ -20,20 +20,25 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import type { BalloonFlightJson } from "../../../src/modules/interpretations/balloons/BalloonFlight.js"
+import { BodyConfrontation } from "../../../src/engine/interpretation/BodyConfrontation.js"
+import { BodyPlacement } from "../../../src/engine/interpretation/BodyPlacement.js"
+import { BalloonFlight, type BalloonFlightJson } from "../../../src/modules/interpretations/balloons/BalloonFlight.js"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const out = (name: string) => path.join(here, "..", "..", "..", "public", "demo-data", name)
 
 /** A demo written over the one already there, keeping what other tools added to it (see scripts/data/birds/build_birds_demos.ts). */
-function write(name: string, recording: object): void {
+function write(name: string, recording: { version: number, id: string, [key: string]: unknown }): void {
   const file = out(name)
   const kept: Record<string, unknown> = {}
   if (existsSync(file)) {
     const before = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>
     for (const key of ["snapshots", "sources", "image", "summaryTime"]) if (before[key] !== undefined) kept[key] = before[key]
   }
-  writeFileSync(file, JSON.stringify({ ...recording, ...kept }, null, 2) + "\n")
+  // Keep the share card after the id, where ShareCards.link updates it.
+  const { version, id, ...fields } = recording
+  const { image, ...metadata } = kept
+  writeFileSync(file, JSON.stringify({ version, id, image, ...fields, ...metadata }, null, 2) + "\n")
 }
 
 const clear = (windDirectionDeg: number, windSpeed: number) => ({
@@ -56,18 +61,55 @@ const recording = (id: string, description: Record<string, string>, time: string
 
 // Clovis, New Mexico, 1 300 m above the sea, 140 km east of Fort Sumner.
 const plains = { name: "East of Clovis, New Mexico (assumed)", lat: 34.40, lng: -103.20 }
-write("sky-test-balloons-dusk.json", recording("sky-test-balloons-dusk", {
-  en: "Twenty minutes after sunset over the plains of eastern New Mexico: a stratospheric balloon floating at 30 km and a weather balloon nearing its burst, both still in the Sun while the ground is in the dusk. Place, date and balloons assumed.",
-  fr: "Vingt minutes après le coucher du Soleil sur les plaines de l'est du Nouveau-Mexique : un ballon stratosphérique qui flotte à 30 km et un ballon-sonde près d'éclater, tous deux encore au Soleil alors que le sol est dans le crépuscule. Lieu, date et ballons supposés.",
-  es: "Veinte minutos después de la puesta del Sol sobre las llanuras del este de Nuevo México: un globo estratosférico que flota a 30 km y un globo sonda a punto de estallar, ambos todavía al Sol mientras el suelo está en el crepúsculo. Lugar, fecha y globos supuestos.",
-  it: "Venti minuti dopo il tramonto sulle pianure del Nuovo Messico orientale: un pallone stratosferico che galleggia a 30 km e un pallone sonda prossimo a scoppiare, entrambi ancora al Sole mentre il suolo è nel crepuscolo. Luogo, data e palloni ipotizzati."
+const dusk = recording("sky-test-balloons-dusk", {
+  en: "Twenty minutes after sunset in eastern New Mexico, two white points still catch the sunlight. The simulation zooms in first on a stratospheric balloon floating at 30 km, then on a weather balloon climbing until it bursts. Place, date and balloons assumed.",
+  fr: "Vingt minutes après le coucher du Soleil, dans l’est du Nouveau-Mexique, deux points blancs captent encore sa lumière. La simulation zoome sur un ballon stratosphérique qui flotte à 30 km d’altitude, puis sur un ballon-sonde qui monte jusqu’à éclater. Lieu, date et ballons supposés.",
+  es: "Veinte minutos después de la puesta del Sol en el este de Nuevo México, dos puntos blancos aún reflejan su luz. La simulación amplía primero un globo estratosférico que flota a 30 km de altitud y luego un globo sonda que asciende hasta estallar. Lugar, fecha y globos supuestos.",
+  it: "Venti minuti dopo il tramonto nel Nuovo Messico orientale, due punti bianchi riflettono ancora la luce del Sole. La simulazione ingrandisce prima un pallone stratosferico che galleggia a 30 km di quota, poi un pallone sonda che sale fino a scoppiare. Luogo, data e palloni ipotizzati."
 }, "2026-09-16T19:20:00", -6, 150, plains, { headingDeg: 58, pitchDeg: 25, fovDeg: 60 }, 21.5, clear(200, 3),
 { en: "Balloons in the Sun", fr: "Ballons au Soleil", es: "Globos al Sol", it: "Palloni al Sole" }, [
   { id: "stratospheric", balloon: "stratospheric", site: { eastM: 38000, northM: 14000, originElevationM: 1300 }, releases: [{ t: 0, altitudeM: 28900 }],
     wind: { towardDeg: 30, speedMS: 3 }, windsAloft: [{ atM: 10000, towardDeg: 60, speedMS: 15 }, { atM: 25000, towardDeg: 270, speedMS: 8 }], durationS: 600 },
   { id: "weather", balloon: "weather", site: { eastM: 30000, northM: 30000, originElevationM: 1300 }, releases: [{ t: 0, altitudeM: 28000 }],
     wind: { towardDeg: 30, speedMS: 3 }, windsAloft: [{ atM: 10000, towardDeg: 60, speedMS: 15 }, { atM: 25000, towardDeg: 270, speedMS: 8 }], durationS: 600 }
-]))
+])
+
+// The two dots are only 2 and 0.4 minutes of arc across. Follow each actual trajectory through
+// the close-up, then show both together at their original scale. These are illustrative enlargements.
+const eye = { eastM: 0, northM: 0, upM: BodyPlacement.EYE_HEIGHT_M }
+const balloons = dusk.interpretation.balloons.flatMap(flight => BalloonFlight.bodiesOf(flight))
+const burstMs = balloons[1].track.at(-1)!.t
+const [high, weather] = balloons.map(body => {
+  const path = new BodyPlacement(body, { heightAt: () => 0 }, () => eye)
+  return (t: number, fovDeg: number) => {
+    const { aim } = BodyConfrontation.projectionOf(path.at(t)!, eye)!
+    return { t, pose: { elevationM: 0, headingDeg: +aim.azimuthDeg.toFixed(5), pitchDeg: +aim.altitudeDeg.toFixed(5), fovDeg } }
+  }
+})
+const wide = dusk.observerTrack.keyframes[0]
+const both = (t: number) => ({ t, pose: { elevationM: 0, headingDeg: 57, pitchDeg: 34, fovDeg: 22 } })
+write("sky-test-balloons-dusk.json", {
+  ...dusk,
+  sway: 0,
+  observerTrack: { keyframes: [
+    wide, high(1800, 15), high(2800, 3), high(3800, 0.6), high(5000, 0.14), high(6500, 0.095),
+    high(7500, 0.45), high(8500, 3), high(9100, 10), both(10000),
+    weather(11000, 9), weather(12000, 1.5), weather(13000, 0.23), weather(14000, 0.05), weather(15500, 0.024),
+    weather(16500, 0.042), weather(17500, 0.2), weather(18500, 1.4), weather(19500, 10), { ...wide, t: 21000 },
+    // Back in the full-length demo, follow the smaller balloon up until it bursts.
+    weather(45000, 13), weather(60000, 1.5), weather(69000, 0.25), weather(75000, 0.08), weather(burstMs - 1, 0.045),
+    both(burstMs + 2200), high(100000, 6), high(120000, 0.8), high(135000, 0.18), high(142000, 2), { ...wide, t: 150000 }
+  ] },
+  milestones: [
+    { t: 0, label: { en: "Dusk on the ground", fr: "Crépuscule au sol", es: "Crepúsculo en tierra", it: "Crepuscolo a terra" } },
+    { t: 1800, label: { en: "Zoom on the stratospheric balloon", fr: "Zoom sur le ballon stratosphérique", es: "Zoom al globo estratosférico", it: "Zoom sul pallone stratosferico" } },
+    { t: 10000, label: { en: "Zoom on the weather balloon", fr: "Zoom sur le ballon-sonde", es: "Zoom al globo sonda", it: "Zoom sul pallone sonda" } },
+    { t: 21000, label: { en: "Both balloons are still in sunlight", fr: "Le Soleil éclaire encore les deux ballons", es: "El Sol aún ilumina los dos globos", it: "Il Sole illumina ancora i due palloni" } },
+    { t: 45000, label: { en: "The weather balloon rises", fr: "Le ballon-sonde monte", es: "El globo sonda asciende", it: "Il pallone sonda sale" } },
+    { t: burstMs, label: { en: "The weather balloon bursts", fr: "Le ballon-sonde éclate", es: "El globo sonda estalla", it: "Il pallone sonda scoppia" } },
+    { t: burstMs + 2200, label: { en: "The stratospheric balloon drifts at 30 km", fr: "Le ballon stratosphérique dérive à 30 km d’altitude", es: "El globo estratosférico deriva a 30 km de altitud", it: "Il pallone stratosferico va alla deriva a 30 km di quota" } }
+  ]
+})
 
 // The field of a balloon fiesta's mass ascension, its balloons let go a few at a time; a lost foil balloon high over them.
 const field = { name: "South of a balloon field, Albuquerque, New Mexico (assumed)", lat: 35.180, lng: -106.597 }

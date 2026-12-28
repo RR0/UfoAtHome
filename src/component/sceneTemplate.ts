@@ -10,17 +10,17 @@ export const html = `
     <canvas id="scene-canvas"></canvas>
     <!-- The recording's cover picture, over the scene (and the loader's place) until the reader asks to play: see ScenePoster. -->
     <img id="scene-poster" class="scene-poster" alt="" hidden>
-    <!-- What a reader waiting on a picture may take this for — a video, which it is not — and under it what
-         it is: a simulation (see SceneNames.notAVideo and isASimulation). Their letters light up one
-         after the other, left to right, while the picture waits (SceneElement.renderLoaderText). Where
-         the picture is too small for a sentence, a spinner stands in. All of it lives and dies with the
-         hold on the first frame. -->
-    <div id="scene-loader" class="scene-loader" role="progressbar" hidden>
-      <p id="scene-loader-not-video" class="scene-loader-note scene-loader-not-video"></p>
-      <img class="scene-loader-logo" src="${LOGO}" width="64" height="64" alt="UFO@home">
-      <p id="scene-loader-note" class="scene-loader-note scene-loader-is-simulation"></p>
-      <div class="scene-loader-spinner"></div>
-    </div>
+  </div>
+  <!-- What a reader waiting on a picture may take this for — a video, which it is not — and under it what
+       it is: a simulation (see SceneNames.notAVideo and isASimulation). Their letters light up one
+       after the other, left to right, while the picture waits (SceneElement.renderLoaderText). Where
+       the picture is too small for a sentence, a spinner stands in. All of it lives and dies with the
+       hold on the first frame. -->
+  <div id="scene-loader" class="scene-loader" role="progressbar" hidden>
+    <p id="scene-loader-not-video" class="scene-loader-note scene-loader-not-video"></p>
+    <img class="scene-loader-logo" src="${LOGO}" width="64" height="64" alt="UFO@home">
+    <p id="scene-loader-note" class="scene-loader-note scene-loader-is-simulation"></p>
+    <div class="scene-loader-spinner"></div>
   </div>
   <!-- Over the picture while the scenery of the place is being looked up (see SceneElement.setBusy): a spinner and what is being waited for,
        on a light veil, never in the way of the controls (pointer-events: none). -->
@@ -195,6 +195,12 @@ export const css = `
   animation: scene-loader-appear 0.2s ease-out 0.25s both;
   pointer-events: none;
   z-index: 1;
+}
+/* The retained frame spans the stage, even when the new instrument has a different aspect.
+   Let the compositor reveal the loader on top if preparation keeps the main thread busy. */
+.scene-loader.delayed {
+  animation-delay: 1s;
+  z-index: 2;
 }
 .scene-loader-logo {
   display: block;

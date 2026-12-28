@@ -198,7 +198,7 @@ import { loadGltfScene } from "./decor/loadGltfScene.js"
 import { BodySystem, BodyModelError, BODY_OVER_LAYER } from "./BodySystem.js"
 import type { BodyFrame, BodyModelFailure } from "./BodySystem.js"
 import type { BodyState, Ground } from "../engine/interpretation/BodyPlacement.js"
-import type { SmokeSource } from "../engine/interpretation/Interpretation.js"
+import type { BodyJson, SmokeSource } from "../engine/interpretation/Interpretation.js"
 import { PhenomenonSystem, PHENOMENON_LAYER } from "./PhenomenonSystem.js"
 import { clone as cloneWithSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js"
 import type { ReferenceClock, ReferenceSystem, ReferenceView } from "./ReferenceSystem.js"
@@ -757,6 +757,7 @@ export class SceneRenderer {
    */
   private sceneSettled(): boolean {
     return this.firstFrameReady() && this.arrivalsPending === 0 && this.eyeSettledVersion >= this.lastArrivalVersion
+      && !this.references?.awaitingVideo && !this.pendingReferences?.references.some(reference => reference.kind === "video")
   }
 
   /** How many of the things a held first frame waits for are still on their way — see awaitArrival. */
@@ -859,6 +860,7 @@ export class SceneRenderer {
   private reflectionMaterialsPrepared = false
 
   private startHold(): void {
+    this.cancelFirstView?.()
     this.reflectionMaterialsPrepared = false
     // Not before a ground or roads fetch that began earlier has had the patience it was promised.
     this.skyHoldUntilMs = Math.max(performance.now() + SKY_HOLD_MS, this.arrivalDeadlineMs)
@@ -949,7 +951,8 @@ export class SceneRenderer {
    * is the only thing that makes a licence a licence (see DataSource's own doc comment). Entries
    * appear as models land and disappear with the objects that named them. */
   private readonly decorModelCredits = new Map<string, DecorModelCredit>()
-  /** The bodies of the interpretation being replayed, if one is — see setBodies. */
+  /** The whole tracks, so compilation can count lights that are still dark at the opening instant. */
+  bodyLightTracks?: readonly BodyJson[]
   /** Every light of what gives out light in the scene, but the sky's, the Sun's and the Moon's (see EmitterLights). */
   private readonly emitterLights = new EmitterLights(this.scene, () => this.relativeScale, {
     halfExtentM: SHADOW_HALF_EXTENT_M, depthHalfRangeM: SHADOW_DEPTH_HALF_RANGE_M, biasM: SHADOW_BIAS_M,
@@ -1738,6 +1741,8 @@ export class SceneRenderer {
     this.stopTerrainFade()
     this.discardAhead()
     this.terrainProviders = providers
+    this.patchesAwaited = undefined
+    this.patchesAwaitedFor = undefined
     this.disposeMesh(this.terrainMesh)
     this.terrainMesh = undefined
     this.dropFarRing()
@@ -2033,9 +2038,12 @@ export class SceneRenderer {
           const providers = this.terrainProviders
           // The build asked from within the wait, so that the frame held for the list is still held for the patch.
           void this.awaitArrival(patches.ready.then(() => {
+            // An account and its selected reading may open back to back. The
+            // outgoing index must never consume the newer view's request.
+            if (this.terrainProviders !== providers) return
             const asked = this.patchesAwaitedFor
             this.patchesAwaitedFor = undefined
-            if (this.terrainProviders === providers && asked) this.setTerrainOrigin(asked.lat, asked.lng, asked.onSettled)
+            if (asked) this.setTerrainOrigin(asked.lat, asked.lng, asked.onSettled)
           }), SceneRenderer.TERRAIN_PATIENCE_MS)
         }
         return
@@ -2181,6 +2189,9 @@ export class SceneRenderer {
         if (!prepared?.roads) this.buildRoads(lat, lng, radiusM)
         // The water too, which the relief was pressed down to if it came in time: its level is the relief's in its bed.
         this.buildWater(lat, lng, radiusM, water, waterLater)
+        // The patch tells us we are at sea. Include that surface in shader preparation
+        // and the first light probe instead of starting its import on the first visible draw.
+        if (this.skyHoldUntilMs) this.syncOpenSea()
         if (!prepared?.rails) this.buildRailways(lat, lng, radiusM)
         // The fields of the patch before stand where they stood, until those of this one are worked out.
         if (centre && nearby) this.cropSystem?.shift(-centre.x, outgoingY - mesh.position.y, -centre.z)
@@ -2735,7 +2746,7 @@ export class SceneRenderer {
     const budgetMs = system.count > 0 ? SceneRenderer.CROPS_BUDGET_MS : Infinity
     let deadline = performance.now() + budgetMs
     for (const stalks of steps) {
-      if (stalks && this.drawn && !this.contextReleased) {
+      if (stalks && this.drawn && !this.skyHoldUntilMs && !this.contextReleased) {
         await this.compileOffThread(new Set([stalks]))
         if (laying !== this.cropLaying) return
       }
@@ -2897,7 +2908,9 @@ export class SceneRenderer {
         while (active()) {
           const step = steps.next()
           if (step.done) break
-          if (step.value && this.drawn) {
+          // During a switch the whole scene compiles together once the survey is in.
+          // An extra link here would serialise the rest of the terrain behind it.
+          if (step.value && this.drawn && !this.skyHoldUntilMs) {
             Reflections.reflectOn(step.value)
             await this.compileOffThread(new Set([step.value]))
             if (!active()) return
@@ -6702,7 +6715,7 @@ export class SceneRenderer {
   /** Draws the frame that render() asked for, if any — the single place the scene is drawn from
    * outside an exposure. */
   private drawIfDirty(): void {
-    if (!this.frameDirty || this.contextReleased || this.suspended) return
+    if (!this.frameDirty || this.contextReleased || this.suspended || this.cancelFirstView) return
     if (this.skyColoursStale && this.lastAstronomy) this.applySkyColours(this.lastAstronomy)
     if (this.compileBeforeNextDraw) {
       // A held frame cannot photograph the scene until its arrivals have
@@ -6765,10 +6778,40 @@ export class SceneRenderer {
     } finally {
       this.resolution.endDrawing()
     }
-    // Starting playback here must follow the actual first draw and its pipeline
-    // preparation: their synchronous cost belongs to loading, not the observation.
-    if (firstView) this.onFirstFrameHold?.(false)
+    if (firstView && this.onFirstFrameHold) return this.finishFirstView()
     if (this.poseFollows) this.startExposure()
+  }
+
+  private cancelFirstView?: () => void
+
+  /** Submitting the first draw can leave the driver building a pipeline for seconds.
+   * Keep that work off the playback clock. Poll without blocking the browser or
+   * letting a late completion release a different recording's hold. */
+  private finishFirstView(): void {
+    const release = () => {
+      this.onFirstFrameHold?.(false)
+      if (this.poseFollows) this.startExposure()
+      if (this.frameDirty) this.redrawHeld()
+    }
+    const gl = this.renderer?.getContext?.() as WebGL2RenderingContext | undefined
+    const fence = gl?.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    if (!gl || !fence) return release()
+    gl.flush()
+    const deadline = performance.now() + SKY_HOLD_MS
+    const check = () => {
+      if (performance.now() < deadline && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+        timer = setTimeout(check, 4)
+        return
+      }
+      this.cancelFirstView?.()
+      release()
+    }
+    let timer = setTimeout(check, 0)
+    this.cancelFirstView = () => {
+      clearTimeout(timer)
+      gl.deleteSync(fence)
+      this.cancelFirstView = undefined
+    }
   }
 
   /**
@@ -6901,8 +6944,9 @@ export class SceneRenderer {
     if (changed) subject.children = detached ? [...detached] : [...changed].filter(object => object.parent)
     if (!changed) {
       const share = DecorSystem.litShare
-      this.emitterLights.prepareNear(this.facadeMeshes.some(mesh => mesh.visible && mesh.parent?.visible &&
-        (mesh.geometry.userData.windows as readonly FacadeWindowSource[]).some(window => DecorSystem.windowCandela(window, share) > 0)))
+      const litWindows = this.facadeMeshes.some(mesh => mesh.visible && mesh.parent?.visible &&
+        (mesh.geometry.userData.windows as readonly FacadeWindowSource[]).some(window => DecorSystem.windowCandela(window, share) > 0))
+      this.emitterLights.prepareNear(litWindows, this.bodyLightTracks)
     }
     // Every scene path renders to linear targets. Only the separate
     // finish quad (and a film's captions) goes directly to the canvas.
@@ -7035,6 +7079,7 @@ export class SceneRenderer {
   }
 
   private stopContext(): void {
+    this.cancelFirstView?.()
     // Dispose targets with their owning context. After restoration their old Three
     // disposal listeners would try to delete foreign framebuffers and textures.
     this.shafts?.dispose()
@@ -7680,11 +7725,7 @@ export class SceneRenderer {
     }
     // A lit window is in candelas, which the eye's adaptation turns into the scene's light anew at every frame (see DecorSystem.setWindowLuminance).
     DecorSystem.setWindowLuminance(this.relativeScale)
-    if (this.onMapSubjectBounds) {
-      const bounds = this.mapSubjectBounds()
-      if (target) this.exposureSubjectBounds.push(...bounds)
-      else this.onMapSubjectBounds(bounds)
-    }
+    this.collectMapSubjectBounds(!!target)
     const pass = this.usableEquidistantPass()
     // After the pass exists and before the camera is widened for it: a pixel names a direction
     // under the projection the pass implements, at the field the recording states.
@@ -8267,6 +8308,25 @@ export class SceneRenderer {
 
   onMapSubjectBounds?: (bounds: ReadonlyArray<{ x: number; y: number; width: number; height: number }>) => void
   private exposureSubjectBounds: Array<{ x: number; y: number; width: number; height: number }> = []
+  private observerMapClosed = false
+  private deferredMapBounds = false
+
+  /** Reopening while paused or editing needs the current picture's boxes without another render. */
+  set observerMapOpen(open: boolean) {
+    this.observerMapClosed = !open
+    if (open && this.deferredMapBounds) this.collectMapSubjectBounds(false)
+  }
+
+  private collectMapSubjectBounds(exposure: boolean): void {
+    if (!this.onMapSubjectBounds) return
+    // A single instant can be projected on demand. A trail needs every sample, whose scene
+    // will already have been replaced by the time the reader opens the map.
+    this.deferredMapBounds = !exposure && this.observerMapClosed
+    if (this.deferredMapBounds) return
+    const bounds = this.mapSubjectBounds()
+    if (exposure) this.exposureSubjectBounds.push(...bounds)
+    else this.onMapSubjectBounds(bounds)
+  }
 
   /**
    * Nothing a reader is looking AT stands this close. Past it, the object is what the observer is
@@ -9724,6 +9784,7 @@ export class SceneRenderer {
   private static readonly RAILWAY_GROUND_MARGIN_M = 1
 
   dispose(): void {
+    this.cancelFirstView?.()
     this.railwayWorker?.abort()
     this.railwayDrapeToken++
     this.railwayPreparing = false

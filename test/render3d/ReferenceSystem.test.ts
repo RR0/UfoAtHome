@@ -274,6 +274,50 @@ describe("ReferenceSystem", () => {
       return { scene, system, video }
     }
 
+    it("waits for the opening frame, including a seek into the film, only when visible", async () => {
+      const video = element()
+      const system = new ReferenceSystem(new Scene(), () => {}, loaded(), async () =>
+        ({ texture: new Texture(), width: 640, height: 480, video }))
+      const reference = film({ video: { fromS: 4.25 } })
+      system.set([reference])
+      expect(system.awaitingVideo).toBe(true)
+      system.setShown(false)
+      expect(system.awaitingVideo).toBe(false)
+      system.setShown(true)
+      await settled()
+      expect(video.currentTime).toBeCloseTo(4.25)
+      video.seeking = true
+      expect(system.awaitingVideo).toBe(true)
+      system.setView(reference.id, { opacity: 0 })
+      expect(system.awaitingVideo).toBe(false)
+      system.setView(reference.id, { opacity: 1 })
+      video.seeking = false
+      expect(system.awaitingVideo).toBe(false)
+    })
+
+    it("does not rewind a playing film to the previous tick after a long frame", async () => {
+      const reference = film()
+      const { system, video } = await standing(reference)
+      system.setTime({ t: 0, playing: true, timeScale: 1 })
+      video.currentTime = 0.4
+      // The scene restates its pictures before giving the new clock to setTime.
+      system.set([reference])
+      expect(video.currentTime).toBeCloseTo(0.4)
+      system.setTime({ t: 400, playing: true, timeScale: 1 })
+      expect(video.currentTime).toBeCloseTo(0.4)
+    })
+
+    it("a pending film of the same name does not hold up the next recording", async () => {
+      const video = element()
+      const system = new ReferenceSystem(new Scene(), () => {}, loaded(), src => src === "first.mp4"
+        ? new Promise<never>(() => {}) : Promise.resolve({ texture: new Texture(), width: 640, height: 480, video }))
+      system.set([film({ src: "first.mp4" })])
+      system.set([film({ src: "second.mp4", video: { fromS: 2 } })])
+      await settled()
+      expect(system.awaitingVideo).toBe(false)
+      expect(video.currentTime).toBeCloseTo(2)
+    })
+
     it("shows the frame of the instant while the timeline is paused", async () => {
       const { system, video } = await standing(film({ video: { fromS: 1 } }))
       system.setTime({ t: 2000, playing: false, timeScale: 1 })

@@ -78,6 +78,20 @@ describe("railway preparation during timeline seeks", () => {
     expect(r.render).not.toHaveBeenCalled()
   })
 
+  it("includes the rails in the held scene's compile instead of waiting for two shader links", async () => {
+    const r = renderer()
+    r.drawn = 1
+    r.skyHoldUntilMs = performance.now() + 1000
+    r.compileOffThread = vi.fn()
+    vi.spyOn(RailwaySystem.prototype, "layInSteps").mockImplementation(function* (this: RailwaySystem) {
+      this.group.add(new Mesh())
+    })
+    await r.drapeRailways([], 49, 2, 80)
+    expect(r.compileOffThread).not.toHaveBeenCalled()
+    expect(r.compileGroundChange).toHaveBeenCalledWith(r.railwaySystem.group)
+    expect(r.railwaySystem.group.children).toHaveLength(1)
+  })
+
   it("installs a completed replacement together, then disposes the old track", async () => {
     const r = renderer(), original = r.railwaySystem
     let clock = 0

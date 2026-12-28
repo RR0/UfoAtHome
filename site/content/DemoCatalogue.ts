@@ -1,6 +1,6 @@
 import type { Said } from "../SitePage.js"
 
-/** The catalogue opens its selected reading in the full case, with the history collapsed. */
+/** The catalogue opens its selected observation or reading in the full case, with the history collapsed. */
 export function demoPlayUrl(demo: Demo, playerPath = "/play/"): string {
   // A whole address, as every link that opens a recording carries one (see PlayerPage): a path of this site would open here only.
   const file = new URL(demo.playSrc ?? demo.editSrc ?? demo.src, "https://ufoathome.org").href
@@ -25,8 +25,12 @@ export interface Demo {
   /** Resolved by DemoReadings when building the site. */
   readonly openEvents?: string
   readonly observerSrc?: string
+  /** Open the witness's drawn account even when the case also offers an analyst's reading. */
+  readonly showObservation?: boolean
   /** A separate reading file. Set explicitly to feature it instead of the default witness reading. */
   readonly readingSrc?: string
+  /** A cut for the carousel only, in seconds on the recording's timeline. The cover and full replay keep their own starts. */
+  readonly preview?: { readonly start: number, readonly end: number }
   readonly title: Said<string>
   /**
    * Whether the title is a NAME — a place, people — whose capital stays wherever the title goes.
@@ -126,6 +130,8 @@ export class DemoCatalogue {
         },
         {
           id: "valensole",
+          // The pivot retracts, the craft spins and lifts off long after the picture of the two figures.
+          preview: { start: 247, end: 263.5 },
           src: "/demo-data/observer-valensole.json",
           // The case, for the player: the witness told it twice to the gendarmerie, and the two statements differ.
           playSrc: "/demo-data/case-valensole.json",
@@ -140,6 +146,7 @@ export class DemoCatalogue {
         },
         {
           id: "cussac",
+          preview: { start: 12.5, end: 25 },
           src: "/demo-data/observer-cussac.json",
           // The case, for the player: the two children each saw it from their own spot, and the GEPAN measured both.
           playSrc: "/demo-data/case-cussac.json",
@@ -154,6 +161,8 @@ export class DemoCatalogue {
         },
         {
           id: "socorro",
+          // Already out of the car, just before the flame sends him running.
+          preview: { start: 78.5, end: 95 },
           src: "/demo-data/observer-socorro.json",
           // The case, for the player: it holds an interpretation beside the account to choose from.
           playSrc: "/demo-data/case-socorro.json",
@@ -168,6 +177,7 @@ export class DemoCatalogue {
         },
         {
           id: "maffliers",
+          preview: { start: 16, end: 20.5 },
           src: "/demo-data/observer-maffliers.json",
           title: { en: "Maffliers, 2012", fr: "Maffliers, 2012", es: "Maffliers, 2012", it: "Maffliers, 2012" },
           titleIsName: true,
@@ -180,6 +190,7 @@ export class DemoCatalogue {
         },
         {
           id: "mcminnville",
+          preview: { start: 37, end: 45 },
           src: "/demo-data/observer-mcminnville.json",
           // The case, for the player: it holds the IPACO study's model on its thread beside the account.
           playSrc: "/demo-data/case-mcminnville.json",
@@ -194,6 +205,7 @@ export class DemoCatalogue {
         },
         {
           id: "silly-le-long",
+          preview: { start: 58, end: 81 },
           src: "/demo-data/observer-silly-le-long.json",
           // The case, for the player: it holds the GEIPAN's reading beside the account.
           playSrc: "/demo-data/case-silly-le-long.json",
@@ -251,6 +263,8 @@ export class DemoCatalogue {
         },
         {
           id: "montclair",
+          // The light holds for five minutes before fading in one second.
+          preview: { start: 418.5, end: 422 },
           src: "/demo-data/observer-montclair-2024-11-30-road.json",
           // The case, for the player: both nights "Friday night" may be, both ways he may have looked, and the readings of the Metabunk thread.
           playSrc: "/demo-data/case-montclair.json",
@@ -265,6 +279,7 @@ export class DemoCatalogue {
         },
         {
           id: "pr135",
+          preview: { start: 5.5, end: 26 },
           src: "/demo-data/observer-pr135.json",
           // The case, for the player: the video's own account and both readings, the crew's spheres and the article's birds.
           playSrc: "/demo-data/case-pr135.json",
@@ -279,6 +294,7 @@ export class DemoCatalogue {
         },
         {
           id: "gavarnie-2026",
+          preview: { start: 0, end: 4 },
           src: "/demo-data/observer-gavarnie-2026.json",
           // Drafted by AI in the observation editor from the GEIPAN's published documents; the case adds the reading they give.
           playSrc: "/demo-data/case-gavarnie-2026.json",
@@ -321,6 +337,7 @@ export class DemoCatalogue {
         },
         {
           id: "trans-en-provence",
+          preview: { start: 28.5, end: 36 },
           src: "/demo-data/observer-trans-en-provence.json",
           playSrc: "/demo-data/case-trans-en-provence.json",
           title: { en: "Trans-en-Provence, 1981", fr: "Trans-en-Provence, 1981", es: "Trans-en-Provence, 1981", it: "Trans-en-Provence, 1981" },
@@ -372,6 +389,9 @@ export class DemoCatalogue {
         },
         {
           id: "duboc",
+          // The disc turns transparent at the end of the account.
+          preview: { start: 112, end: 121.5 },
+          showObservation: true,
           src: "/demo-data/observer-duboc.json",
           // The case, for the player: the captain's account and the co-pilot's, of the same two minutes.
           playSrc: "/demo-data/case-duboc.json",
@@ -386,6 +406,8 @@ export class DemoCatalogue {
         },
         {
           id: "canarias-1976",
+          // Start at the launch, well before the fully developed cloud on the cover.
+          preview: { start: 0, end: 25 },
           src: "/demo-data/observer-canarias-osaka-bay.json",
           readingSrc: "/demo-data/interpretation-canarias-osaka-bay-poseidon.json",
           playSrc: "/demo-data/case-canarias-1976.json",
@@ -426,6 +448,7 @@ export class DemoCatalogue {
         },
         {
           id: "washington-capitol",
+          preview: { start: 13, end: 35 },
           src: "/demo-data/sky-test-washington-capitol.json",
           playSrc: "/demo-data/case-washington-capitol.json",
           title: { en: "The Capitol, July 1952", fr: "Le Capitole, juillet 1952", es: "El Capitolio, julio de 1952", it: "Il Campidoglio, luglio 1952" },
@@ -438,6 +461,9 @@ export class DemoCatalogue {
         },
         {
           id: "airships-1897",
+          // The lights climb toward the observers before passing overhead.
+          preview: { start: 258, end: 278 },
+          showObservation: true,
           // The crowd of Davis Street, the most of the wave a card can show; the player opens the case on it, its other accounts and readings beside.
           src: "/demo-data/airships-1897/observer-evanston-davis-street.json",
           playSrc: "/demo-data/airships-1897/case.json",
@@ -508,6 +534,7 @@ export class DemoCatalogue {
         },
         {
           id: "halos",
+          preview: { start: 5, end: 29 },
           src: "/demo-data/sky-test-halos.json",
           title: { en: "Ice haloes and sundogs", fr: "Halos de glace et parhélies", es: "Halos de hielo y parhelios", it: "Aloni di ghiaccio e pareli" },
           blurb: {
@@ -563,6 +590,7 @@ export class DemoCatalogue {
         },
         {
           id: "comet",
+          preview: { start: 0, end: 11.5 },
           src: "/demo-data/sky-test-comet.json",
           title: { en: "A comet", fr: "Une comète", es: "Un cometa", it: "Una cometa" },
           blurb: {
@@ -574,6 +602,7 @@ export class DemoCatalogue {
         },
         {
           id: "nova",
+          preview: { start: 0, end: 9.5 },
           src: "/demo-data/sky-test-nova.json",
           title: { en: "A new star", fr: "Une étoile nouvelle", es: "Una estrella nueva", it: "Una stella nuova" },
           blurb: {
@@ -585,6 +614,8 @@ export class DemoCatalogue {
         },
         {
           id: "eclipse",
+          // The field narrows, then the corona emerges at totality.
+          preview: { start: 558, end: 576 },
           src: "/demo-data/sky-test-eclipse.json",
           title: { en: "A total solar eclipse", fr: "Une éclipse totale de Soleil", es: "Un eclipse total de Sol", it: "Un'eclissi totale di Sole" },
           blurb: {
@@ -596,6 +627,7 @@ export class DemoCatalogue {
         },
         {
           id: "supermoon",
+          preview: { start: 0, end: 2 },
           src: "/demo-data/sky-test-supermoon.json",
           title: { en: "The giant moon", fr: "La lune géante", es: "La luna gigante", it: "La luna gigante" },
           blurb: {
@@ -607,6 +639,7 @@ export class DemoCatalogue {
         },
         {
           id: "red-moon",
+          preview: { start: 0, end: 2 },
           src: "/demo-data/sky-test-red-moon.json",
           title: { en: "The lune rousse", fr: "La lune rousse", es: "La luna rojiza", it: "La luna rossa" },
           blurb: {
@@ -687,6 +720,7 @@ export class DemoCatalogue {
         },
         {
           id: "drones-night",
+          preview: { start: 24, end: 46 },
           src: "/demo-data/sky-test-drones-night.json",
           title: { en: "Drones at night", fr: "Des drones la nuit", es: "Drones de noche", it: "Droni di notte" },
           blurb: {
@@ -698,13 +732,14 @@ export class DemoCatalogue {
         },
         {
           id: "balloons-dusk",
+          preview: { start: 0, end: 21 },
           src: "/demo-data/sky-test-balloons-dusk.json",
           title: { en: "Balloons in the Sun at dusk", fr: "Des ballons au Soleil au crépuscule", es: "Globos al Sol al anochecer", it: "Palloni al Sole al crepuscolo" },
           blurb: {
-            en: "Twenty minutes after sunset over the plains of eastern New Mexico: a stratospheric balloon floating at 30 km, as those let go from Fort Sumner do, and a weather balloon nearing its burst, both still in the Sun while the ground is in the dusk, two white points against a darkening sky — until the weather balloon bursts. Place, date and balloons assumed.",
-            fr: "Vingt minutes après le coucher du Soleil sur les plaines de l'est du Nouveau-Mexique : un ballon stratosphérique qui flotte à 30 km, comme ceux lâchés de Fort Sumner, et un ballon-sonde près d'éclater, tous deux encore au Soleil alors que le sol est dans le crépuscule, deux points blancs sur un ciel qui s'assombrit — jusqu'à ce que le ballon-sonde éclate. Lieu, date et ballons supposés.",
-            es: "Veinte minutos después de la puesta del Sol sobre las llanuras del este de Nuevo México: un globo estratosférico que flota a 30 km, como los que se sueltan en Fort Sumner, y un globo sonda a punto de estallar, ambos todavía al Sol mientras el suelo está en el crepúsculo, dos puntos blancos sobre un cielo que se oscurece, hasta que el globo sonda estalla. Lugar, fecha y globos supuestos.",
-            it: "Venti minuti dopo il tramonto sulle pianure del Nuovo Messico orientale: un pallone stratosferico che galleggia a 30 km, come quelli lanciati da Fort Sumner, e un pallone sonda prossimo a scoppiare, entrambi ancora al Sole mentre il suolo è nel crepuscolo, due punti bianchi su un cielo che si scurisce, finché il pallone sonda scoppia. Luogo, data e palloni ipotizzati."
+            en: "Twenty minutes after sunset in eastern New Mexico, two white points still catch the sunlight. The simulation zooms in first on a stratospheric balloon floating at 30 km, then on a weather balloon climbing until it bursts. Place, date and balloons assumed.",
+            fr: "Vingt minutes après le coucher du Soleil, dans l’est du Nouveau-Mexique, deux points blancs captent encore sa lumière. La simulation zoome sur un ballon stratosphérique qui flotte à 30 km d’altitude, puis sur un ballon-sonde qui monte jusqu’à éclater. Lieu, date et ballons supposés.",
+            es: "Veinte minutos después de la puesta del Sol en el este de Nuevo México, dos puntos blancos aún reflejan su luz. La simulación amplía primero un globo estratosférico que flota a 30 km de altitud y luego un globo sonda que asciende hasta estallar. Lugar, fecha y globos supuestos.",
+            it: "Venti minuti dopo il tramonto nel Nuovo Messico orientale, due punti bianchi riflettono ancora la luce del Sole. La simulazione ingrandisce prima un pallone stratosferico che galleggia a 30 km di quota, poi un pallone sonda che sale fino a scoppiare. Luogo, data e palloni ipotizzati."
           }
         },
         {
@@ -764,6 +799,7 @@ export class DemoCatalogue {
         },
         {
           id: "kites-night",
+          preview: { start: 43.5, end: 64 },
           src: "/demo-data/sky-test-kites-night.json",
           title: { en: "Lit kites at night", fr: "Des cerfs-volants lumineux la nuit", es: "Cometas luminosas de noche", it: "Aquiloni luminosi di notte" },
           blurb: {
@@ -984,6 +1020,7 @@ export class DemoCatalogue {
       demos: [
         {
           id: "lens-ghosts",
+          preview: { start: 6, end: 18 },
           src: "/demo-data/sky-test-lens-ghosts.json",
           title: { en: "Lens ghosts", fr: "Reflets d'objectif", es: "Reflejos del objetivo", it: "Riflessi dell'obiettivo" },
           blurb: {

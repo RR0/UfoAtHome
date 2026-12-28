@@ -738,6 +738,7 @@ export class UfoElement extends HTMLElement {
 
   private readonly handleObserverMapPointerDown = (event: PointerEvent): void => {
     if (event.button !== 0) return
+    this.observerMapFollowsTravel = false
     this.suppressObserverMapClick = false
     this.observerMapDrag = {
       pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false
@@ -800,6 +801,7 @@ export class UfoElement extends HTMLElement {
   }
 
   private observerMapViewChanged(): void {
+    this.observerMapFollowsTravel = false
     this.mapFitButton.hidden = !this.observerMapView.changed
     this.mapZoomInButton.disabled = this.observerMapView.zoomFactor >= ObserverMapView.MAX_ZOOM
     this.mapZoomOutButton.disabled = this.observerMapView.zoomFactor <= ObserverMapView.MIN_ZOOM
@@ -1279,6 +1281,7 @@ export class UfoElement extends HTMLElement {
     this.chooseMapBackdrop(undefined)
     this.offerMapBackdropsAgain()
     this.observerMapAsked = false
+    this.observerMapFollowsTravel = false
     this.player = this.createPlayer()
     this.started = false
     this.syncPlayerTitle()
@@ -2868,6 +2871,10 @@ export class UfoElement extends HTMLElement {
       this.overlayPainter?.(renderer)
     }
     this.paintChrome(this.chromeDraw)
+    if (this.observerMapFollowsTravel && this.observerPath && this.mapBeforeFilm === undefined) {
+      const travelling = t < (this.observerPath.arrivalMs ?? Infinity)
+      if (travelling !== this.observerMapOpen) this.setObserverMapOpen(travelling)
+    }
     this.mapShapeBounds = instants.flatMap(instant => [...instant.shapes.values()]
       .filter(shape => shape.transparency < 1).map(shape => this.shifted(shape, shift).bounds))
     this.keepObserverMapClear()
@@ -3419,6 +3426,7 @@ export class UfoElement extends HTMLElement {
     // Asked for, so shown: a map that stepped aside for the phenomenon would otherwise answer the
     // reader's click with nothing at all — see keepObserverMapClear.
     this.observerMapAsked = open
+    this.observerMapFollowsTravel = false
     this.setObserverMapOpen(open)
     this.keepObserverMapClear()
     // An editor writes it into the recording: what the author leaves open is what a reader is shown.
@@ -3430,6 +3438,10 @@ export class UfoElement extends HTMLElement {
     return !this.observerMapPanel.hidden
   }
 
+  /** Tells a composing renderer when the map needs screen bounds, including on an automatic
+   * open or close. Only a reader's choice is an observermapchange. */
+  onObserverMapVisibility?: (open: boolean) => void
+
   /** Whether the account's named moments are shown now. */
   get milestonesVisible(): boolean {
     return this.milestonesShown
@@ -3437,6 +3449,10 @@ export class UfoElement extends HTMLElement {
 
   /** Whether the reader opened the map themselves, which outranks its stepping aside. */
   private observerMapAsked = false
+
+  /** Only a map opened automatically for a journey closes on arrival and returns on rewind.
+   * A page, recording or reader making their own choice keeps it across seeks. */
+  private observerMapFollowsTravel = false
 
   /**
    * Puts the map where the page said it should START — see OBSERVER_MAP_ATTRIBUTE.
@@ -3449,11 +3465,14 @@ export class UfoElement extends HTMLElement {
   private applyObserverMapDefault(): void {
     const stated = this.getAttribute(OBSERVER_MAP_ATTRIBUTE)
     // The page's word, then the recording's own, then whether the observer went anywhere.
-    const open = stated === null ? this.sighting.observerMap ?? this.observerPath?.travels === true : stated !== "false"
+    const requested = stated === null ? this.sighting.observerMap : stated !== "false"
+    this.observerMapFollowsTravel = requested === undefined && this.observerPath?.travels === true
+    const open = requested ?? (this.observerMapFollowsTravel && this.currentTime < (this.observerPath?.arrivalMs ?? Infinity))
     this.setObserverMapOpen(open && this.observerPath !== undefined)
   }
 
   private setObserverMapOpen(open: boolean): void {
+    const changed = this.observerMapOpen !== open
     this.observerMapPanel.hidden = !open
     // No native title on the panel: it said "hide the map", which stopped being true the moment a
     // click started going somewhere instead of closing it — and a browser tooltip would in any case
@@ -3461,8 +3480,9 @@ export class UfoElement extends HTMLElement {
     this.observerMapPanel.removeAttribute("title")
     this.observerMapButton.setAttribute("aria-pressed", String(open))
     this.updateObserverMapButton()
+    if (open) this.sizeObserverMapCanvas()
+    if (changed) this.onObserverMapVisibility?.(open)
     if (!open) return
-    this.sizeObserverMapCanvas()
     void this.loadObserverMapImagery()
     this.paintObserverMap(this.currentTime)
   }
@@ -3573,6 +3593,7 @@ export class UfoElement extends HTMLElement {
     this.pictureDrag = undefined
     if (id !== undefined && this.observerPath) {
       this.observerMapAsked = true
+      this.observerMapFollowsTravel = false
       this.setObserverMapOpen(true)
       this.keepObserverMapClear()
     } else this.paintObserverMap(this.currentTime)

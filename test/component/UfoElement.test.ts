@@ -2106,6 +2106,37 @@ describe("the observer's own map", () => {
     expect(mapParts(standing).panel.hidden).toBe(true)
   })
 
+  it("puts the automatic map away after the drive, including on a direct seek into Zamora's run", async () => {
+    const { default: socorro } = await import("../../public/demo-data/observer-socorro.json")
+    const element = await mount()
+    element.sightingData = { version: 5, timeline: { keyframes: [] }, durationSeconds: socorro.durationSeconds, observerTrack: socorro.observerTrack }
+    const { button, panel } = mapParts(element)
+    const changed = vi.fn()
+    element.addEventListener("observermapchange", changed)
+    const visibility = vi.fn()
+    element.onObserverMapVisibility = visibility
+    element.currentTime = 83000
+    expect(panel.hidden).toBe(true)
+    expect(button.getAttribute("aria-pressed")).toBe("false")
+    element.currentTime = 70000
+    expect(panel.hidden).toBe(false)
+    element.currentTime = 75000
+    expect(panel.hidden).toBe(true)
+    expect(visibility.mock.calls).toEqual([[false], [true], [false]])
+    expect(changed).not.toHaveBeenCalled()
+    button.click()
+    expect(visibility).toHaveBeenLastCalledWith(true)
+    expect(changed).toHaveBeenCalledTimes(1)
+    element.currentTime = 88000
+    expect(panel.hidden).toBe(false)
+    button.click()
+    element.currentTime = 0
+    expect(panel.hidden).toBe(true)
+    element.setAttribute("show-observer-map", "")
+    element.currentTime = 86000
+    expect(panel.hidden).toBe(false)
+  })
+
   it("follows the recording's own word on the map when the page says nothing, whichever way the observer moved", async () => {
     const shown = await mount()
     shown.sightingData = { ...stationaryObserver(), observerMap: true } as never

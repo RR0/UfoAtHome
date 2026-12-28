@@ -49,6 +49,19 @@ describe("ObserverPath", () => {
     expect(ObserverPath.of(sightingWithTrack([{ t: 0, ...START }, { t: 1000, ...END }]))!.moved).toBe(true)
   })
 
+  it("finds the halt after the last drive, ignoring an earlier visit and a few steps around the site", () => {
+    const path = ObserverPath.of(sightingWithTrack([
+      { t: 0, ...END }, { t: 2000, ...END }, { t: 80000, ...START },
+      { t: 160000, ...END }, { t: 162000, ...END, headingDeg: 90 },
+      { t: 168000, ...END, lat: END.lat + 0.00015 }, { t: 175000, ...END }
+    ]))!
+    expect(path.arrivalMs).toBe(160000)
+    const flight = ObserverPath.of(sightingWithTrack([
+      { t: 0, ...START }, { t: 10000, ...END, lat: END.lat + 0.0001 }, { t: 10100, ...END }
+    ]))!
+    expect(flight.arrivalMs).toBeUndefined()
+  })
+
   it("frames a square piece of GROUND, not a square of degrees", () => {
     // The bug this exists to prevent: a box built by adding the same number of degrees on all four
     // sides is 1/cos(lat) wider than it is tall — 21% at Socorro — so a straight road drawn on a

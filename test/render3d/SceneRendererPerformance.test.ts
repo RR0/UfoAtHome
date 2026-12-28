@@ -164,6 +164,39 @@ describe("scene playback resource reuse", () => {
     expect(r.scene.children.filter((child: Object3D) => child === first)).toHaveLength(0)
   })
 
+  it("projects only the latest instant when a closed map is reopened on a paused picture", () => {
+    const r = renderer()
+    let x = 0.1
+    r.mapSubjectBounds = vi.fn(() => [{ x }])
+    r.onMapSubjectBounds = vi.fn()
+    r.observerMapOpen = false
+    r.collectMapSubjectBounds(false)
+    x = 0.8
+    r.collectMapSubjectBounds(false)
+    expect(r.mapSubjectBounds).not.toHaveBeenCalled()
+    r.observerMapOpen = true
+    expect(r.mapSubjectBounds).toHaveBeenCalledTimes(1)
+    expect(r.onMapSubjectBounds).toHaveBeenCalledWith([{ x: 0.8 }])
+    x = 0.6
+    r.collectMapSubjectBounds(false)
+    expect(r.onMapSubjectBounds).toHaveBeenLastCalledWith([{ x: 0.6 }])
+  })
+
+  it("keeps the entire exposure trail even when the map was closed as it was drawn", () => {
+    const r = renderer()
+    r.exposureSubjectBounds = []
+    r.mapSubjectBounds = vi.fn().mockReturnValueOnce([{ x: 0.1 }]).mockReturnValueOnce([{ x: 0.9 }])
+    r.onMapSubjectBounds = vi.fn()
+    r.observerMapOpen = false
+    r.collectMapSubjectBounds(false)
+    r.collectMapSubjectBounds(true)
+    r.collectMapSubjectBounds(true)
+    expect(r.exposureSubjectBounds).toEqual([{ x: 0.1 }, { x: 0.9 }])
+    r.observerMapOpen = true
+    expect(r.mapSubjectBounds).toHaveBeenCalledTimes(2)
+    expect(r.onMapSubjectBounds).not.toHaveBeenCalled()
+  })
+
   it("reports projected aircraft bounds but excludes background scenery", () => {
     const r = renderer()
     const aircraft = new Group()
@@ -714,6 +747,59 @@ describe("what keeps the animation loop running", () => {
 })
 
 describe("first frame of a replacement recording", () => {
+  it("keeps the terrain request of a reading when the account's index finishes first", async () => {
+    const r = Object.assign(renderer(), { awaitArrival: (arrival: Promise<unknown>) => arrival })
+    let finishAccount!: () => void, finishReading!: () => void
+    const account = new Promise<void>(resolve => { finishAccount = resolve })
+    const reading = new Promise<void>(resolve => { finishReading = resolve })
+    r.terrainProviders = { patches: { ready: account, loaded: false } }
+    r.setTerrainOrigin(1, 2)
+    r.terrainProviders = { patches: { ready: reading, loaded: false } }
+    r.setTerrainOrigin(3, 4)
+    const settled = vi.fn()
+    r.setTerrainOrigin(5, 6, settled)
+    r.setTerrainOrigin = vi.fn()
+    finishAccount()
+    await account
+    expect(r.setTerrainOrigin).not.toHaveBeenCalled()
+    finishReading()
+    await reading
+    expect(r.setTerrainOrigin).toHaveBeenCalledExactlyOnceWith(5, 6, settled)
+  })
+
+  it("waits for the card without blocking, drawing again or releasing a newer scene", () => {
+    vi.useFakeTimers()
+    try {
+      const gl = {
+        SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2, fenceSync: vi.fn(() => ({})),
+        clientWaitSync: vi.fn().mockReturnValueOnce(2).mockReturnValue(3), flush: vi.fn(), deleteSync: vi.fn()
+      }
+      const hold = vi.fn()
+      const r = Object.assign(renderer(), {
+        renderer: { getContext: () => gl }, onFirstFrameHold: hold, frameDirty: true, framesDriven: true,
+        skyHoldUntilMs: -1, arrivalDeadlineMs: 0, sceneVersion: 0, sceneSettled: () => true,
+        renderOnce: vi.fn(), refreshReflections: vi.fn(), render: vi.fn()
+      })
+      r.drawIfDirty()
+      expect(gl.flush).toHaveBeenCalledOnce()
+      vi.advanceTimersByTime(0)
+      expect(gl.clientWaitSync).toHaveBeenCalledWith(expect.anything(), 0, 0)
+      r.frameDirty = true
+      r.drawIfDirty()
+      expect(r.renderOnce).toHaveBeenCalledOnce()
+      expect(hold).not.toHaveBeenCalled()
+      r.holdForNewScene()
+      vi.advanceTimersByTime(10)
+      expect(hold.mock.calls).toEqual([[true]])
+      r.drawIfDirty()
+      vi.advanceTimersByTime(0)
+      expect(hold.mock.calls).toEqual([[true], [false]])
+      expect(gl.deleteSync).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("keeps the observation clock held through first drawing and pipeline preparation", () => {
     const order: string[] = []
     let elapsed = 0

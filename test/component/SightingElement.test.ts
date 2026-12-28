@@ -513,13 +513,36 @@ describe("SightingElement", () => {
     } finally { warm.mockRestore() }
   })
 
+  it("uses a single prefetched file for the chosen reading and waits for its scene before starting", async () => {
+    const element = mount()
+    const reading = new URL("reading.json", location.href).href
+    let finish!: (file: unknown) => void
+    const pending = new Promise<unknown>(resolve => { finish = resolve })
+    const read = vi.fn(async (url: string) => url === "case.json" ? { events: [
+      { ...sightingEvent("john.json"), id: "john" },
+      { type: "event", eventType: "sighting", interpretationOf: "john", title: "Later", url: "reading.json" }
+    ] } : url === reading ? pending : drawn)
+    element.readRecording = read
+    element.preloadFromSrc("case.json", undefined, "john.json", "reading.json")
+    expect(read).toHaveBeenCalledWith(reading)
+    const ready = vi.fn()
+    const loading = element.loadFromSrc("case.json").then(ready)
+    element.setAttribute("interpretation", reading)
+    await waitFor(() => element.observerUrls.length === 1)
+    expect(ready).not.toHaveBeenCalled()
+    finish({ ...drawn, id: "later", time: "1948-07-24T05:00", interpretation: { title: "Later", bodies: [] } })
+    await loading
+    expect(element.scene.ufoElement.sighting.id).toBe("later")
+    expect(read.mock.calls.filter(([url]) => url === reading)).toHaveLength(1)
+  })
+
   it("keeps the rendered frame on a poster-free switch, including manual navigation", async () => {
     const element = mount()
     element.setAttribute("no-poster", "")
     element.readRecording = async () => johnSighting
     const hold = vi.spyOn(element.scene, "holdForNewScene")
     await element.loadFromSrc("first.json")
-    expect(hold.mock.calls[0][1]).toBeUndefined()
+    expect(hold.mock.calls[0][1]).toBe("keep-frame")
     hold.mockClear()
     await element.loadFromSrc("second.json")
     expect(hold.mock.calls[0][1]).toBe("keep-frame")
@@ -625,6 +648,10 @@ describe("SightingElement", () => {
     expect([...select.options].map(option => option.textContent)).toEqual(["Sighting", "Witness interpretation", "Balloon, after Josef Allen Hynek"])
     expect(select.value).toBe("witness")
     expect(element.scene.interpretation?.title).toBe("Own")
+
+    element.setAttribute("interpretation", withId.id)
+    expect(select.value).toBe("account")
+    expect(element.scene.interpretation).toBeUndefined()
 
     select.value = "case-0"
     select.dispatchEvent(new Event("change"))

@@ -81,7 +81,7 @@ export class ReferenceSystem {
   private readonly signatures = new Map<string, string>()
   /** Each picture's own pixels, once they have arrived — the aspect a photo panel is sized from. */
   private readonly images = new Map<string, ReferencePixels>()
-  private readonly loading = new Map<string, Promise<void>>()
+  private readonly loading = new Map<string, Pick<SceneReference, "src" | "kind">>()
   /** Addresses whose bytes could not be had, and why — not asked for again every tick. */
   private readonly failed = new Map<string, PictureFailure>()
   private references: SceneReference[] = []
@@ -161,7 +161,14 @@ export class ReferenceSystem {
       }
       this.build(reference, image)
     }
-    this.follow()
+    // setTime follows with this frame's clock. Synchronising here as well seeks a playing
+    // film back to the previous tick whenever drawing a frame took longer than the seek threshold.
+  }
+
+  /** A film visible in the opening frame must reach its in-point before the clock starts. */
+  get awaitingVideo(): boolean {
+    return this.shown && this.references.some(reference => reference.kind === "video" && this.opacityOf(reference.id) > 0
+      && (this.loading.has(reference.id) || this.images.get(reference.id)?.video?.seeking))
   }
 
   /**
@@ -293,7 +300,7 @@ export class ReferenceSystem {
       return
     }
     const command = ReferenceTimeline.command(video.currentTime, seconds, this.clock.playing, ReferenceTimeline.rateOf(reference))
-    video.playbackRate = command.rate
+    if (video.playbackRate !== command.rate) video.playbackRate = command.rate
     // A jump under way is not asked for again at every tick: its end asks again (see openVideo), from wherever the timeline has got to.
     if (command.seekS !== undefined && !video.seeking) video.currentTime = command.seekS
     if (command.play && video.paused) void video.play().catch(() => undefined)
@@ -302,10 +309,17 @@ export class ReferenceSystem {
 
   private load(reference: SceneReference): void {
     const src = reference.src
-    if (this.loading.has(reference.id) || this.failed.has(src)) return
+    const pending = this.loading.get(reference.id)
+    if ((pending?.src === src && pending.kind === reference.kind) || this.failed.has(src)) return
     const isVideo = reference.kind === "video"
+    const request = { src, kind: reference.kind }
+    this.loading.set(reference.id, request)
     const arriving = isVideo ? this.loadVideo(src, () => this.onVideoFrame()) : this.loadImage(src)
-    const promise = arriving.then(image => {
+    void arriving.then(image => {
+      if (this.loading.get(reference.id) !== request) {
+        ReferenceSystem.release(image)
+        return
+      }
       this.loading.delete(reference.id)
       // The recording may have moved on while the bytes were on their way.
       const current = this.references.find(candidate => candidate.id === reference.id)
@@ -319,17 +333,19 @@ export class ReferenceSystem {
       this.follow()
       this.onImageLoaded()
     }, error => {
+      if (this.loading.get(reference.id) !== request) return
       this.loading.delete(reference.id)
       this.failed.set(src, PictureFetch.failureOf(error))
       // Told as a picture's arrival is, so that whoever shows the pictures' state can say why this one is not there.
       this.onImageLoaded()
     })
-    this.loading.set(reference.id, promise)
   }
 
   /** A video has a new frame, or has finished a jump: from where the timeline has got to meanwhile, and drawn. */
   private onVideoFrame(): void {
-    this.follow()
+    // When playing, the next tick has the up-to-date clock. A paused seek can finish after
+    // another scrub, in which case there is no tick left to fetch the requested frame.
+    if (!this.clock.playing) this.follow()
     this.onFrame?.()
   }
 
@@ -510,6 +526,7 @@ export class ReferenceSystem {
   }
 
   disposeAll(): void {
+    this.loading.clear()
     for (const mesh of this.meshes.values()) this.dispose(mesh)
     this.meshes.clear()
     this.signatures.clear()

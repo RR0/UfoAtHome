@@ -1009,6 +1009,7 @@ export class SceneElement extends HTMLElement {
     const { interpretation: expanded, kindOf } = InterpretationKinds.expandWithKinds(interpretation, kinds, { obstacles, wind: this.sceneWind() })
     this.interpretationAsked = interpretation
     this.interpretationShown = expanded
+    this.sceneRenderer.bodyLightTracks = expanded?.bodies
     this.computedKinds = kindOf
     this.loadComputedKindTexts()
     if (InterpretationKinds.loaded(interpretation, kinds)) return
@@ -1450,6 +1451,9 @@ export class SceneElement extends HTMLElement {
    * Player tick and every seek, mirroring <video>'s timeupdate) instead of running a second,
    * separate animation loop just for astronomy. */
   private readonly handleTimeUpdate = (event: Event) => {
+    // Loading the overlay emits a seek to zero before the new interpretation,
+    // frame and requested start are known. Only prepare the actual opening view.
+    if (this.installingRecording) return
     this.lastTimeMs = (event as CustomEvent<{ time: number }>).detail.time
     this.syncAnimationsToPlayback()
     this.updateAstronomy(this.lastTimeMs)
@@ -1597,6 +1601,8 @@ export class SceneElement extends HTMLElement {
       if ((event as ToggleEvent).newState === "open") SceneCredits.fill(creditsList, this)
     })
     this.sceneRenderer.onMapSubjectBounds = bounds => this.ufoElement.setMapSubjectBounds(bounds)
+    this.sceneRenderer.observerMapOpen = this.ufoElement.observerMapOpen
+    this.ufoElement.onObserverMapVisibility = open => { this.sceneRenderer.observerMapOpen = open }
     // A body whose model could not be had is said, not drawn as a shape it is not (see BodySystem.modelFailures).
     this.sceneRenderer.onBodyModelFailures = failures => this.ufoElement.showModelFailures(failures.map(({ bodyId, retryable }) => ({
       title: this.interpretationShown?.bodies.find(body => body.id === bodyId)?.title ?? bodyId, retryable
@@ -2097,7 +2103,7 @@ export class SceneElement extends HTMLElement {
       this.transitionCover.remove()
       this.transitionCover = undefined
     }
-    this.loader.hidden = !holding || covered || !!this.transitionCover
+    this.loader.hidden = !holding || covered || this.transitionCover instanceof HTMLImageElement
     // Nothing of the scene under the black screen or the cover is named: not an object's tooltip, not the account's first moment
     if (holding || covered) this.hoverTooltip.hidden = true
     this.ufoElement.namesHeld = holding || covered
@@ -2117,7 +2123,12 @@ export class SceneElement extends HTMLElement {
    * the one on show: an edit is seen as it is made.
    */
   holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement | "keep-frame"): void {
+    const delayFrom = cover === "keep-frame" && (this.loader.hidden || !this.loader.classList.contains("delayed"))
+      ? performance.now() : undefined
     if (arrival) {
+      // Repeated holds (case, witness, terrain) share the same animation and deadline.
+      this.loader.classList.toggle("delayed", cover === "keep-frame")
+      this.loader.style.animationDelay = ""
       if (cover === "keep-frame") {
         // A second selection during a hold still has the same outgoing frame.
         if (!this.transitionCover) this.transitionCover = this.keepFrame()
@@ -2131,6 +2142,12 @@ export class SceneElement extends HTMLElement {
       }
     }
     this.sceneRenderer.holdForNewScene(arrival)
+    if (delayFrom !== undefined) {
+      // Start the CSS delay at the request. Preparing the new pose can take hundreds
+      // of milliseconds before the browser gets its next opportunity to paint.
+      const fade = this.loader.getAnimations?.().find(animation => (animation as CSSAnimation).animationName === "scene-loader-appear")
+      if (fade) fade.startTime = delayFrom
+    }
   }
 
   /** Changing the recording's aspect ratio clears the WebGL canvas. Redraw and
@@ -2177,12 +2194,24 @@ export class SceneElement extends HTMLElement {
   }
 
   set sightingData(readable: SightingRecordingJson) {
+    this.setRecording(readable)
+  }
+
+  private installingRecording = false
+
+  /** Install a recording directly at its requested in-point, including its initial terrain. */
+  setRecording(readable: SightingRecordingJson, startMs = 0): void {
     // One version of the format is read, and a file of any other is refused rather than misread (see FormatVersion).
     const json = FormatVersion.recording(readable)
     // The title of the interpretation the previous recording was played as is not this one's: a carousel's rocket was called after the
     // lanterns shown before it. Cleared before the recording is set, which draws its title.
     this.ufoElement.playerTitle = undefined
-    this.ufoElement.sightingData = json
+    this.installingRecording = true
+    try {
+      this.ufoElement.sightingData = json
+    } finally {
+      this.installingRecording = false
+    }
     this.requireModules(json.modules)
     this.requireLiveScenery()
     this.upperAirHeardLive = undefined
@@ -2193,14 +2222,19 @@ export class SceneElement extends HTMLElement {
     this.showInterpretation(this.inTheRound ? this.ufoElement.sighting.interpretation : undefined)
     this.syncAccountHidden()
     // A loaded recording may have been made through something with a format of its own.
-    this.applyFrameFormat()
-    this.lastTimeMs = 0
+    this.applyFrameFormat(Math.min(startMs, this.ufoElement.seekableDuration))
     // A recording is a new set of shaders (its clouds, its optics, its stars): compiled off the
     // thread before the first frame rather than on it, so a page mounting scenes as it scrolls
     // keeps scrolling — see SceneRenderer.compileNextFrameOffThread.
     this.sceneRenderer.compileNextFrameOffThread()
-    // Also resolves+applies weather at t=0 — see updateAstronomy's own doc comment.
-    this.updateAstronomy(0)
+    if (startMs > 0) {
+      this.ufoElement.currentTime = startMs
+    } else {
+      this.lastTimeMs = 0
+      this.syncAnimationsToPlayback()
+      this.updateAstronomy(0)
+      this.ufoElement.repaintChrome()
+    }
   }
 
   /**

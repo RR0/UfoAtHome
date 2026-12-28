@@ -531,6 +531,17 @@ describe("a scene out of sight", () => {
     expect(update).toHaveBeenCalled()
   })
 
+  it("prepares the requested opening pose without computing the scene at zero first", () => {
+    const element = mount()
+    const update = vi.spyOn(element as unknown as { updateAstronomy(t: number): void }, "updateAstronomy")
+    element.setRecording({ ...rainyJson, timeline: { keyframes: [{ t: 5000, shapes: [] }] } }, 3200)
+    expect(element.ufoElement.currentTime).toBe(3200)
+    expect(update.mock.calls).toEqual([[3200]])
+    update.mockClear()
+    element.sightingData = rainyJson
+    expect(update.mock.calls).toEqual([[0]])
+  })
+
   it("holds the clock behind the loader and starts a replay from where it was", async () => {
     const element = mount()
     element.ufoElement.togglePlayPause()
@@ -565,8 +576,13 @@ describe("a scene out of sight", () => {
     expect(shadow.querySelector(".scene-transition")).toBe(retained)
     expect(retained.width).toBe(800)
     expect(renderer.framesDrawn).toBe(2)
-    expect(shadow.getElementById("scene-loader")!.hidden).toBe(true)
+    const loader = shadow.getElementById("scene-loader")!
+    expect(loader.parentElement).toBe(retained.parentElement)
+    expect(loader.hidden).toBe(false)
+    expect(loader.classList.contains("delayed")).toBe(true)
+    expect(shadow.querySelector("style")!.textContent).toMatch(/\.scene-loader\.delayed \{[^}]*animation-delay: 1s/)
     renderer.onFirstFrameHold(false)
+    expect(loader.hidden).toBe(true)
     expect(retained.isConnected).toBe(false)
   })
 

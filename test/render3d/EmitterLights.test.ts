@@ -33,6 +33,21 @@ describe("EmitterLights", () => {
     expect(slots[0].intensity).toBeCloseTo(50)
   })
 
+  it("prepares a later glow without lighting the opening scene or recompiling at ignition", () => {
+    const lights = new EmitterLights(new Group(), () => 1)
+    lights.prepareNear(false, [{ track: [{ t: 0, appearance: { luminanceCdM2: 0 } }] }])
+    expect(lights.all).toHaveLength(0)
+    lights.prepareNear(false, [{ track: [{ t: 0, present: false }, { t: 30, present: true, appearance: { luminanceCdM2: 10 } }] }])
+    lights.cast(new Vector3())
+    const slots = lights.all
+    expect(slots).toHaveLength(EmitterLights.NEAR)
+    expect(slots.every(light => light.intensity === 0)).toBe(true)
+    lights.set("body", [{ position: new Vector3(1, 0, 0), candela: 5, colour: [1, 1, 1] }])
+    lights.cast(new Vector3())
+    expect(lights.all[0]).toBe(slots[0])
+    expect(slots[0].intensity).toBe(5)
+  })
+
   it("lights the near emitters that light the observer most, with their luminous intensity", () => {
     const scene = new Group()
     const lights = new EmitterLights(scene, () => 0.5)

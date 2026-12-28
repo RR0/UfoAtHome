@@ -7,10 +7,10 @@
     "misidentification"
   ],
   "description": {
-    "en": "Twenty minutes after sunset over the plains of eastern New Mexico: a stratospheric balloon floating at 30 km and a weather balloon nearing its burst, both still in the Sun while the ground is in the dusk. Place, date and balloons assumed.",
-    "fr": "Vingt minutes après le coucher du Soleil sur les plaines de l'est du Nouveau-Mexique : un ballon stratosphérique qui flotte à 30 km et un ballon-sonde près d'éclater, tous deux encore au Soleil alors que le sol est dans le crépuscule. Lieu, date et ballons supposés.",
-    "es": "Veinte minutos después de la puesta del Sol sobre las llanuras del este de Nuevo México: un globo estratosférico que flota a 30 km y un globo sonda a punto de estallar, ambos todavía al Sol mientras el suelo está en el crepúsculo. Lugar, fecha y globos supuestos.",
-    "it": "Venti minuti dopo il tramonto sulle pianure del Nuovo Messico orientale: un pallone stratosferico che galleggia a 30 km e un pallone sonda prossimo a scoppiare, entrambi ancora al Sole mentre il suolo è nel crepuscolo. Luogo, data e palloni ipotizzati."
+    "en": "Twenty minutes after sunset in eastern New Mexico, two white points still catch the sunlight. The simulation zooms in first on a stratospheric balloon floating at 30 km, then on a weather balloon climbing until it bursts. Place, date and balloons assumed.",
+    "fr": "Vingt minutes après le coucher du Soleil, dans l’est du Nouveau-Mexique, deux points blancs captent encore sa lumière. La simulation zoome sur un ballon stratosphérique qui flotte à 30 km d’altitude, puis sur un ballon-sonde qui monte jusqu’à éclater. Lieu, date et ballons supposés.",
+    "es": "Veinte minutos después de la puesta del Sol en el este de Nuevo México, dos puntos blancos aún reflejan su luz. La simulación amplía primero un globo estratosférico que flota a 30 km de altitud y luego un globo sonda que asciende hasta estallar. Lugar, fecha y globos supuestos.",
+    "it": "Venti minuti dopo il tramonto nel Nuovo Messico orientale, due punti bianchi riflettono ancora la luce del Sole. La simulazione ingrandisce prima un pallone stratosferico che galleggia a 30 km di quota, poi un pallone sonda che sale fino a scoppiare. Luogo, data e palloni ipotizzati."
   },
   "time": "2026-09-16T19:20:00",
   "utcOffsetHours": -6,
@@ -63,6 +63,280 @@
     "keyframes": [
       {
         "t": 0,
+        "pose": {
+          "lat": 34.4,
+          "lng": -103.2,
+          "elevationM": 0,
+          "headingDeg": 58,
+          "pitchDeg": 25,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 1800,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77482,
+          "pitchDeg": 35.52474,
+          "fovDeg": 15
+        }
+      },
+      {
+        "t": 2800,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77442,
+          "pitchDeg": 35.52542,
+          "fovDeg": 3
+        }
+      },
+      {
+        "t": 3800,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77388,
+          "pitchDeg": 35.52637,
+          "fovDeg": 0.6
+        }
+      },
+      {
+        "t": 5000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77308,
+          "pitchDeg": 35.52784,
+          "fovDeg": 0.14
+        }
+      },
+      {
+        "t": 6500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77185,
+          "pitchDeg": 35.53023,
+          "fovDeg": 0.095
+        }
+      },
+      {
+        "t": 7500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.77092,
+          "pitchDeg": 35.53211,
+          "fovDeg": 0.45
+        }
+      },
+      {
+        "t": 8500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.7699,
+          "pitchDeg": 35.5342,
+          "fovDeg": 3
+        }
+      },
+      {
+        "t": 9100,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.76926,
+          "pitchDeg": 35.53554,
+          "fovDeg": 10
+        }
+      },
+      {
+        "t": 10000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 57,
+          "pitchDeg": 34,
+          "fovDeg": 22
+        }
+      },
+      {
+        "t": 11000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.94648,
+          "pitchDeg": 33.54144,
+          "fovDeg": 9
+        }
+      },
+      {
+        "t": 12000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.93971,
+          "pitchDeg": 33.55474,
+          "fovDeg": 1.5
+        }
+      },
+      {
+        "t": 13000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.93281,
+          "pitchDeg": 33.56802,
+          "fovDeg": 0.23
+        }
+      },
+      {
+        "t": 14000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.9257,
+          "pitchDeg": 33.58126,
+          "fovDeg": 0.05
+        }
+      },
+      {
+        "t": 15500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.91471,
+          "pitchDeg": 33.60102,
+          "fovDeg": 0.024
+        }
+      },
+      {
+        "t": 16500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.90733,
+          "pitchDeg": 33.61419,
+          "fovDeg": 0.042
+        }
+      },
+      {
+        "t": 17500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.90001,
+          "pitchDeg": 33.62727,
+          "fovDeg": 0.2
+        }
+      },
+      {
+        "t": 18500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.89284,
+          "pitchDeg": 33.64021,
+          "fovDeg": 1.4
+        }
+      },
+      {
+        "t": 19500,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.88573,
+          "pitchDeg": 33.6531,
+          "fovDeg": 10
+        }
+      },
+      {
+        "t": 21000,
+        "pose": {
+          "lat": 34.4,
+          "lng": -103.2,
+          "elevationM": 0,
+          "headingDeg": 58,
+          "pitchDeg": 25,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 45000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.6908,
+          "pitchDeg": 33.97482,
+          "fovDeg": 13
+        }
+      },
+      {
+        "t": 60000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.57601,
+          "pitchDeg": 34.16974,
+          "fovDeg": 1.5
+        }
+      },
+      {
+        "t": 69000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.50276,
+          "pitchDeg": 34.29281,
+          "fovDeg": 0.25
+        }
+      },
+      {
+        "t": 75000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.45572,
+          "pitchDeg": 34.3761,
+          "fovDeg": 0.08
+        }
+      },
+      {
+        "t": 78100,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 44.43208,
+          "pitchDeg": 34.41861,
+          "fovDeg": 0.045
+        }
+      },
+      {
+        "t": 80301,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 57,
+          "pitchDeg": 34,
+          "fovDeg": 22
+        }
+      },
+      {
+        "t": 100000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.47351,
+          "pitchDeg": 36.01689,
+          "fovDeg": 6
+        }
+      },
+      {
+        "t": 120000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.38979,
+          "pitchDeg": 36.12855,
+          "fovDeg": 0.8
+        }
+      },
+      {
+        "t": 135000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.32495,
+          "pitchDeg": 36.21153,
+          "fovDeg": 0.18
+        }
+      },
+      {
+        "t": 142000,
+        "pose": {
+          "elevationM": 0,
+          "headingDeg": 69.29387,
+          "pitchDeg": 36.25014,
+          "fovDeg": 2
+        }
+      },
+      {
+        "t": 150000,
         "pose": {
           "lat": 34.4,
           "lng": -103.2,
@@ -153,6 +427,72 @@
       }
     ]
   },
+  "sway": 0,
+  "milestones": [
+    {
+      "t": 0,
+      "label": {
+        "en": "Dusk on the ground",
+        "fr": "Crépuscule au sol",
+        "es": "Crepúsculo en tierra",
+        "it": "Crepuscolo a terra"
+      }
+    },
+    {
+      "t": 1800,
+      "label": {
+        "en": "Zoom on the stratospheric balloon",
+        "fr": "Zoom sur le ballon stratosphérique",
+        "es": "Zoom al globo estratosférico",
+        "it": "Zoom sul pallone stratosferico"
+      }
+    },
+    {
+      "t": 10000,
+      "label": {
+        "en": "Zoom on the weather balloon",
+        "fr": "Zoom sur le ballon-sonde",
+        "es": "Zoom al globo sonda",
+        "it": "Zoom sul pallone sonda"
+      }
+    },
+    {
+      "t": 21000,
+      "label": {
+        "en": "Both balloons are still in sunlight",
+        "fr": "Le Soleil éclaire encore les deux ballons",
+        "es": "El Sol aún ilumina los dos globos",
+        "it": "Il Sole illumina ancora i due palloni"
+      }
+    },
+    {
+      "t": 45000,
+      "label": {
+        "en": "The weather balloon rises",
+        "fr": "Le ballon-sonde monte",
+        "es": "El globo sonda asciende",
+        "it": "Il pallone sonda sale"
+      }
+    },
+    {
+      "t": 78101,
+      "label": {
+        "en": "The weather balloon bursts",
+        "fr": "Le ballon-sonde éclate",
+        "es": "El globo sonda estalla",
+        "it": "Il pallone sonda scoppia"
+      }
+    },
+    {
+      "t": 80301,
+      "label": {
+        "en": "The stratospheric balloon drifts at 30 km",
+        "fr": "Le ballon stratosphérique dérive à 30 km d’altitude",
+        "es": "El globo estratosférico deriva a 30 km de altitud",
+        "it": "Il pallone stratosferico va alla deriva a 30 km di quota"
+      }
+    }
+  ],
   "snapshots": {
     "crops": {
       "src": "sky-test-balloons-dusk.crops.json",
