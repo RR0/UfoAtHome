@@ -191,6 +191,17 @@ function surroundings() {
     return { ...building, heightM: r1(building.heightM + riseM), roof: { shape: "gable" as const, riseM, color: "#5b5550" }, facade: { color: "#d9d2c3" } }
   })
   const { planted } = SurveyedDecor.of("ms-buildings", { trees: [], buildings, bridges: [], lines: [] }, { kept: [], kindName: () => "Building" })
+  // TopoBuildings gives the houses nearest first. The reconstruction puts the light beyond the
+  // first house on the left looking down Grove Street. Cutler did not describe the crossing.
+  const ahead = towards(LOOKS.find(look => look.id === "road")!.azimuthDeg, 0, 1)
+  const house = planted.find(({ eastM, northM }) =>
+    eastM * ahead.eastM + northM * ahead.northM > 0 && eastM * ahead.northM - northM * ahead.eastM < 0)
+  if (!house) throw new Error("Missing foreground house on Grove Street")
+  house.occludesSourceIds = [LIGHT]
+  house.note = {
+    en: "In this reconstruction, the light passes behind the house as it moves left.",
+    fr: "Dans cette reconstitution, la lumière passe derrière la maison en se déplaçant vers la gauche."
+  }
   let n = 0
   return planted.map(object => ({ ...object, title: { en: `House ${++n}`, fr: `Maison ${n}`, es: `Casa ${n}`, it: `Casa ${n}` }, origin: "ms-buildings" }))
 }

@@ -30,7 +30,7 @@ export interface Demo {
   /** A separate reading file. Set explicitly to feature it instead of the default witness reading. */
   readonly readingSrc?: string
   /** A cut for the carousel only, in seconds on the recording's timeline. The cover and full replay keep their own starts. */
-  readonly preview?: { readonly start: number, readonly end: number }
+  readonly preview?: { readonly start: number, readonly end: number, readonly speed?: number }
   readonly title: Said<string>
   /**
    * Whether the title is a NAME — a place, people — whose capital stays wherever the title goes.
@@ -177,7 +177,7 @@ export class DemoCatalogue {
         },
         {
           id: "maffliers",
-          preview: { start: 16, end: 20.5 },
+          preview: { start: 2.2, end: 6.5 },
           src: "/demo-data/observer-maffliers.json",
           title: { en: "Maffliers, 2012", fr: "Maffliers, 2012", es: "Maffliers, 2012", it: "Maffliers, 2012" },
           titleIsName: true,
@@ -263,8 +263,8 @@ export class DemoCatalogue {
         },
         {
           id: "montclair",
-          // The light holds for five minutes before fading in one second.
-          preview: { start: 418.5, end: 422 },
+          // The witness's light crosses the gap between the houses before the nearer gable hides it.
+          preview: { start: 211, end: 271, speed: 15 },
           src: "/demo-data/observer-montclair-2024-11-30-road.json",
           // The case, for the player: both nights "Friday night" may be, both ways he may have looked, and the readings of the Metabunk thread.
           playSrc: "/demo-data/case-montclair.json",
@@ -279,6 +279,7 @@ export class DemoCatalogue {
         },
         {
           id: "pr135",
+          showObservation: true,
           preview: { start: 5.5, end: 26 },
           src: "/demo-data/observer-pr135.json",
           // The case, for the player: the video's own account and both readings, the crew's spheres and the article's birds.
@@ -294,7 +295,8 @@ export class DemoCatalogue {
         },
         {
           id: "gavarnie-2026",
-          preview: { start: 0, end: 4 },
+          // After the initial head turn, follow the slow traverse across the mountains.
+          preview: { start: 45, end: 245, speed: 40 },
           src: "/demo-data/observer-gavarnie-2026.json",
           // Drafted by AI in the observation editor from the GEIPAN's published documents; the case adds the reading they give.
           playSrc: "/demo-data/case-gavarnie-2026.json",
@@ -866,6 +868,7 @@ export class DemoCatalogue {
         },
         {
           id: "csg2",
+          preview: { start: 177, end: 182 },
           src: "/demo-data/observer-csg2-nassau.json",
           // The case, for the player: the same upper stage at its launch and at its end, an hour and a half and 2 500 km apart.
           playSrc: "/demo-data/case-csg2.json",

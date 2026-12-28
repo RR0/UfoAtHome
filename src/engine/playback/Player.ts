@@ -25,6 +25,8 @@ export class Player {
    * Manually dragging the seek bar always jumps directly regardless of this rate.
    */
   playbackRate = 1
+  /** Viewing speed only. The conversion from authored to reported time is unchanged. */
+  viewingSpeed = 1
 
   /** When true, playback restarts from 0 instead of stopping once it reaches the end. */
   loop = false
@@ -78,7 +80,7 @@ export class Player {
       // this callback by several milliseconds without delaying the refresh.
       // The first timestamp can predate play(), e.g. after another callback.
       const now = Math.max(this.lastWallTime, frameTime)
-      this.currentT += (now - this.lastWallTime) * this.playbackRate
+      this.currentT += (now - this.lastWallTime) * this.playbackRate * this.viewingSpeed
       this.lastWallTime = now
       if (this.currentT >= this.seekableDuration) {
         if (this.loop && this.seekableDuration > 0) {

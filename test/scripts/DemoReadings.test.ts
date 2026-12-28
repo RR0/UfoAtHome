@@ -67,7 +67,7 @@ describe("Catalogue playback", () => {
   })
 
   it.each([
-    ["duboc", "duboc"], ["airships-1897", "davis-street"]
+    ["duboc", "duboc"], ["airships-1897", "davis-street"], ["pr135", "turret"]
   ])("opens the observation for %s even with other readings on offer", (id, event) => {
     const item = demo(id)
     expect(item.openEvents).toBe(event)
@@ -84,7 +84,20 @@ describe("Catalogue playback", () => {
     expect(start).toBeGreaterThanOrEqual(0)
     expect(end).toBeGreaterThan(start)
     expect(end * 1000).toBeLessThanOrEqual(duration)
-    expect(end - start).toBeLessThanOrEqual(25)
+    const speed = item.preview!.speed ?? 1
+    expect(speed).toBeGreaterThanOrEqual(1)
+    expect((end - start) / speed).toBeLessThanOrEqual(25)
+  })
+
+  it("shows the path and the turn at Maffliers, and keeps the tracked CSG-2 ascent short", () => {
+    const turn = demo("maffliers").preview!
+    expect(turn.start).toBeLessThan(3.6)
+    expect(turn.end).toBeGreaterThan(4.9)
+    expect(turn.end).toBeLessThanOrEqual(6.9)
+    const ascent = demo("csg2").preview!
+    expect(ascent.end - ascent.start).toBeLessThanOrEqual(5)
+    expect(ascent.start).toBeLessThan(180)
+    expect(ascent.end).toBeGreaterThan(180)
   })
 
   it("opens at the launch off the Canaries and shows the departure at Valensole", () => {
@@ -102,6 +115,15 @@ describe("Catalogue playback", () => {
     expect(item.readingSrc).toBe("/demo-data/interpretation-mont-rainier-aaf.json")
     expect(new HomePage(catalogue).script("fr")).toContain(`"interpretation":"${item.readingSrc}"`)
     expect(() => readings.resolve({ ...item, readingSrc: "/wrong.json" })).toThrow("not a reading")
+  })
+
+  it("shows Cutler’s drone while it is still visible beside the house", () => {
+    const item = demo("montclair")
+    expect(item.openEvents).toMatch(/^interpretation-montclair-2024-11-30-road-/)
+    expect(item.showObservation).not.toBe(true)
+    expect(read(item.src).witnessReading.bodies[0].id).toBe("drone")
+    expect(item.preview!.start).toBeLessThan(222)
+    expect(item.preview!.end).toBeGreaterThan(250)
   })
 
   it("favours the witness over the flight analysis and the GEPAN by default", () => {

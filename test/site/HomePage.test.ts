@@ -139,6 +139,30 @@ describe("HomePage carousel", () => {
     expect(picker.selectedIndex).toBe(1)
   })
 
+  it("labels accelerated previews and restores normal speed on interaction and on the next slide", async () => {
+    const { picker, player, stage } = mount("fr")
+    await vi.advanceTimersByTimeAsync(0)
+    const gavarnie = catalogue.demos.find(demo => demo.id === "gavarnie-2026")!
+    const title = document.getElementById("hero-title")!
+    const select = async () => {
+      picker.selectedIndex = [...picker.options].findIndex(option => option.text.endsWith(gavarnie.title.fr))
+      picker.dispatchEvent(new Event("change"))
+      await vi.advanceTimersByTimeAsync(0)
+      expect(player).toHaveProperty("viewingSpeed", 40)
+      expect(title.textContent).toContain("×40")
+    }
+    await select()
+    stage.dispatchEvent(new Event("pointerdown"))
+    expect(player).toHaveProperty("viewingSpeed", 1)
+    expect(title.textContent).toBe(gavarnie.title.fr)
+    await select()
+    player.currentTime = gavarnie.preview!.end * 1000
+    player.dispatchEvent(new Event("timeupdate"))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(player).toHaveProperty("viewingSpeed", 1)
+    expect(title.textContent).not.toContain("×40")
+  })
+
   it("honours a zero start even on a long recording with a later cover", async () => {
     const { picker, player } = mount("fr")
     await vi.advanceTimersByTimeAsync(0)

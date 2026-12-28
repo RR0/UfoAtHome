@@ -124,7 +124,7 @@ const show = async next => {
   index = (next + slides.length) % slides.length
   const slide = slides[index]
   title.href = slide.href
-  title.textContent = slide.title
+  title.textContent = slide.title + (slide.preview?.speed ? " (×" + slide.preview.speed + ")" : "")
   caption.textContent = slide.blurb
   position.textContent = (index + 1) + " / " + slides.length
   picker.selectedIndex = index
@@ -155,6 +155,8 @@ const show = async next => {
       player.autoReplayEnabled = false
       // Nobody asked for these recordings one by one: the controls come with a touch, not with each start.
       player.quietControls = true
+      player.viewingSpeed = auto ? slide.preview?.speed ?? 1 : 1
+      if (!auto) title.textContent = slide.title
       // Explicit cuts can start at zero. Other long recordings open just before their cover moment.
       const highlight = (stage.sightingData?.summaryTime ?? 0) * 1000
       if (slide.preview) {
@@ -244,6 +246,9 @@ stage.addEventListener("ended", () => {
 
 const takeOver = () => {
   auto = false
+  const player = ufo()
+  if (player) player.viewingSpeed = 1
+  title.textContent = slides[index].title
   clearTimeout(slideTimer)
   clearTimeout(resumeTimer)
   resumeTimer = setTimeout(() => {

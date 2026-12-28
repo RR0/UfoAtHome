@@ -1709,6 +1709,15 @@ export class UfoElement extends HTMLElement {
     return this.player.playbackRate
   }
 
+  /** A time-lapse preview can run faster without altering the recording or its clock labels. */
+  set viewingSpeed(speed: number) {
+    this.player.viewingSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1
+  }
+
+  get viewingSpeed(): number {
+    return this.player.viewingSpeed
+  }
+
   get selectedSourceIds(): ReadonlySet<string> {
     return this.highlightedSourceIds
   }

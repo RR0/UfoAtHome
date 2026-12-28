@@ -126,6 +126,19 @@ describe("Player", () => {
       expect(player.time).toBe(32)
     })
 
+    it("can speed up the preview independently of the timeline scale and seek position", () => {
+      const player = new Player(buildTimeline(), vi.fn())
+      player.playbackRate = 0.5
+      player.viewingSpeed = 4
+      player.play()
+      frame?.(1020)
+      expect(player.time).toBe(40)
+      player.viewingSpeed = 1
+      frame?.(1040)
+      expect(player.time).toBe(50)
+      expect(player.playbackRate).toBe(0.5)
+    })
+
     it("playbackRate scales how fast currentT advances relative to wall-clock time", () => {
       const timeline = buildTimeline() // duration 100
       const player = new Player(timeline, vi.fn())
