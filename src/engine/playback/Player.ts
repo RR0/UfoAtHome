@@ -28,6 +28,11 @@ export class Player {
   /** Viewing speed only. The conversion from authored to reported time is unchanged. */
   viewingSpeed = 1
 
+  /** Timeline milliseconds per wall-clock millisecond, including any preview acceleration. */
+  get effectivePlaybackRate(): number {
+    return this.playbackRate * this.viewingSpeed
+  }
+
   /** When true, playback restarts from 0 instead of stopping once it reaches the end. */
   loop = false
 
@@ -80,7 +85,7 @@ export class Player {
       // this callback by several milliseconds without delaying the refresh.
       // The first timestamp can predate play(), e.g. after another callback.
       const now = Math.max(this.lastWallTime, frameTime)
-      this.currentT += (now - this.lastWallTime) * this.playbackRate * this.viewingSpeed
+      this.currentT += (now - this.lastWallTime) * this.effectivePlaybackRate
       this.lastWallTime = now
       if (this.currentT >= this.seekableDuration) {
         if (this.loop && this.seekableDuration > 0) {

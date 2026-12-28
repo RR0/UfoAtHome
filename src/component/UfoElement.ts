@@ -334,7 +334,7 @@ export class UfoElement extends HTMLElement {
    */
   steadyObserver = false
   /**
-   * The slowest a replay may run for the observer's body still to move the view (see Stance): its
+   * The fastest a replay may run for the observer's body still to move the view (see Stance): its
    * waves are a few tenths of a hertz in the observation's own time, so a replay run faster than this
    * turns them into a tremor.
    */
@@ -346,7 +346,7 @@ export class UfoElement extends HTMLElement {
    * Derived each time and never recorded, so nothing in the file says it.
    */
   get steadyBody(): boolean {
-    return this.steadyObserver || this.player.playbackState !== "playing" || this.player.playbackRate > UfoElement.LIVE_BODY_MAX_RATE
+    return this.steadyObserver || this.player.playbackState !== "playing" || this.player.effectivePlaybackRate > UfoElement.LIVE_BODY_MAX_RATE
   }
   /**
    * Whether the look is shown as the recording states it, without what a driver adds to it down the road (see DriverLook): in an editor that

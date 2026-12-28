@@ -324,6 +324,21 @@ describe("UfoElement", () => {
     expect(element.steadyBody).toBe(true)
     player.playbackRate = rate
 
+    // The carousel accelerates the preview without changing the recorded duration.
+    element.viewingSpeed = 40
+    expect(element.steadyBody).toBe(true)
+    element.viewingSpeed = 1
+    expect(element.steadyBody).toBe(false)
+
+    // The threshold follows the same clock as the animation, including a stretched recording.
+    player.playbackRate = 0.5
+    element.viewingSpeed = 4
+    expect(element.steadyBody).toBe(false)
+    element.viewingSpeed = 5
+    expect(element.steadyBody).toBe(true)
+    element.viewingSpeed = 1
+    player.playbackRate = rate
+
     // An editor keeps it still under the author's pointer, playing or not.
     element.steadyObserver = true
     expect(element.steadyBody).toBe(true)
