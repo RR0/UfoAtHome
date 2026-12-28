@@ -24,9 +24,10 @@ describe("HomePage carousel", () => {
       player.dispatchEvent(new Event("playbackchange"))
     })
     const preload = vi.fn()
-    Object.assign(stage, { preloadFromSrc: preload, loadFromSrc: load, scene: { ufoElement: player }, sightingData: { summaryTime: 59 } })
+    const immediate = vi.fn()
+    Object.assign(stage, { preloadFromSrc: preload, loadFromSrc: load, scene: { ufoElement: player, requestImmediateLoader: immediate }, sightingData: { summaryTime: 59 } })
     new Function("IntersectionObserver", page.script(language))(class { observe() {} })
-    return { stage, picker, player, load, preload }
+    return { stage, picker, player, load, preload, immediate }
   }
 
   afterEach(() => {
@@ -151,11 +152,14 @@ describe("HomePage carousel", () => {
   it("keeps the last choice when a case is still loading and wraps both ways", async () => {
     let finish!: () => void
     const load = vi.fn(async (_src: string) => {}).mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve }))
-    const { picker, player } = mount("fr", load)
+    const { picker, player, immediate } = mount("fr", load)
+    expect(immediate).not.toHaveBeenCalled()
     const previous = document.querySelector<HTMLButtonElement>(".is-prev")!
     previous.click()
+    expect(immediate).toHaveBeenCalledOnce()
     expect(picker.selectedIndex).toBe(catalogue.demos.length - 1)
     document.querySelector<HTMLButtonElement>(".is-next")!.click()
+    expect(immediate).toHaveBeenCalledTimes(2)
     expect(picker.selectedIndex).toBe(0)
     previous.click()
     finish()

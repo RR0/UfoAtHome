@@ -2099,6 +2099,7 @@ export class SceneElement extends HTMLElement {
   private applyHold(): void {
     const holding = this.holding
     const covered = this.poster.up
+    if (!holding) this.loader.classList.remove("immediate")
     if (!holding && this.transitionCover) {
       this.transitionCover.remove()
       this.transitionCover = undefined
@@ -2117,21 +2118,28 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.holdClock(holding)
   }
 
+  /** Give a manual selection immediate feedback for the current or upcoming hold.
+   * Never show anything once the picture is ready, even on a synchronous switch. */
+  requestImmediateLoader(): void {
+    this.loader.classList.add("immediate")
+  }
+
   /**
    * Shows the loader, and keeps the frame on screen, until the recording about to be set is drawn
    * whole — see SceneRenderer.holdForNewScene. For loading a new recording, never for an edit of
    * the one on show: an edit is seen as it is made.
    */
   holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement | "keep-frame"): void {
-    const delayFrom = cover === "keep-frame" && (this.loader.hidden || !this.loader.classList.contains("delayed"))
+    const immediate = this.loader.classList.contains("immediate")
+    const delayFrom = cover === "keep-frame" && !immediate && (this.loader.hidden || !this.loader.classList.contains("delayed"))
       ? performance.now() : undefined
     if (arrival) {
       // Repeated holds (case, witness, terrain) share the same animation and deadline.
-      this.loader.classList.toggle("delayed", cover === "keep-frame")
+      this.loader.classList.toggle("delayed", cover === "keep-frame" && !immediate)
       this.loader.style.animationDelay = ""
       if (cover === "keep-frame") {
         // A second selection during a hold still has the same outgoing frame.
-        if (!this.transitionCover) this.transitionCover = this.keepFrame()
+        if (!immediate && !this.transitionCover) this.transitionCover = this.keepFrame()
       } else {
         this.transitionCover?.remove()
         this.transitionCover = cover

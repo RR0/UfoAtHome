@@ -556,6 +556,32 @@ describe("a scene out of sight", () => {
     expect(element.ufoElement.playbackState).toBe("playing")
   })
 
+  it("shows a manual switch at once, skips the outgoing copy and delays the next automatic hold again", () => {
+    const element = mount()
+    const loader = element.shadowRoot!.getElementById("scene-loader")!
+    const renderer = (element as unknown as { sceneRenderer: {
+      framesDrawn: number, frame(): void, onFirstFrameHold(holding: boolean): void
+    } }).sceneRenderer
+    renderer.framesDrawn = 1
+    renderer.frame = vi.fn()
+    element.requestImmediateLoader()
+    expect(loader.hidden).toBe(true)
+    element.holdForNewScene(Promise.resolve(), "keep-frame")
+    renderer.onFirstFrameHold(true)
+    expect(loader.hidden).toBe(false)
+    expect(loader.classList.contains("immediate")).toBe(true)
+    expect(renderer.frame).not.toHaveBeenCalled()
+    renderer.onFirstFrameHold(false)
+    expect(loader.hidden).toBe(true)
+    expect(loader.classList.contains("immediate")).toBe(false)
+    element.holdForNewScene(Promise.resolve(), "keep-frame")
+    renderer.onFirstFrameHold(true)
+    expect(loader.classList.contains("delayed")).toBe(true)
+    element.requestImmediateLoader()
+    expect(loader.classList.contains("immediate")).toBe(true)
+    renderer.onFirstFrameHold(false)
+  })
+
   it("retains the outgoing picture outside the resizing frame until the next render", () => {
     const element = mount()
     const shadow = element.shadowRoot!

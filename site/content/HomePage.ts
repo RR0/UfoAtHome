@@ -262,7 +262,11 @@ const selectPreview = next => {
   show(next)
 }
 for (const button of carousel.querySelectorAll("[data-step]")) {
-  button.addEventListener("click", () => selectPreview(index + Number(button.dataset.step)))
+  button.addEventListener("click", () => {
+    // An arrow needs feedback now, even while a previous choice is still arriving.
+    stage.scene?.requestImmediateLoader?.()
+    selectPreview(index + Number(button.dataset.step))
+  })
 }
 picker.addEventListener("change", () => selectPreview(picker.selectedIndex))
 

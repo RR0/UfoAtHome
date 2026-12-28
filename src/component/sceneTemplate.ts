@@ -202,6 +202,10 @@ export const css = `
   animation-delay: 1s;
   z-index: 2;
 }
+.scene-loader.immediate {
+  animation: none;
+  z-index: 2;
+}
 .scene-loader-logo {
   display: block;
   width: 64px;
