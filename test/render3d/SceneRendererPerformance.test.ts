@@ -3,6 +3,8 @@ import { GroundCover } from "../../src/render3d/terrain/TerrainSurfaceDetail.js"
 import { describe, expect, it, vi } from "vitest"
 import { BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, Raycaster, Sprite, Texture, Vector3, WebGLCubeRenderTarget } from "three"
 import * as gltf from "../../src/render3d/decor/loadGltfScene.js"
+import { CloudDimming } from "../../src/render3d/CloudDimming.js"
+import type { VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
 import { DecorSystem } from "../../src/render3d/DecorSystem.js"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
@@ -41,6 +43,41 @@ function renderer() {
 }
 
 describe("scene playback resource reuse", () => {
+  it("retires the searchlights and their contributions when the next sky has none", () => {
+    const r = renderer()
+    const dispose = vi.fn()
+    r.skyEventLayers.set("searchlights", { kind: {}, events: [{}], simulation: { dispose } })
+    r.skyEventLight = vi.fn()
+    r.skyEventGlare = vi.fn()
+    r.skyEventCloudLight = vi.fn()
+    r.setSkyEvents({ searchlights: [] })
+    r.setSkyEvents(undefined)
+    expect(r.skyEventLayers.size).toBe(0)
+    expect(dispose).toHaveBeenCalledOnce()
+    for (const clear of [r.skyEventLight, r.skyEventGlare, r.skyEventCloudLight]) {
+      expect(clear).toHaveBeenCalledExactlyOnceWith("searchlights", [])
+    }
+  })
+
+  it("releases cloud programs on a new deck and rebinds its uniforms without a unique shader per scene", () => {
+    const layer = () => ({ mesh: new Mesh(), uniforms: { baseM: { value: 100 } } }) as unknown as VolumetricCloudLayer
+    const a = layer(), b = layer(), material = new MeshBasicMaterial()
+    const dispose = vi.spyOn(material, "dispose")
+    CloudDimming.apply(material, [a])
+    const key = material.customProgramCacheKey()
+    CloudDimming.apply(material, [a])
+    expect(dispose).not.toHaveBeenCalled()
+    CloudDimming.apply(material, [b])
+    expect(dispose).toHaveBeenCalledOnce()
+    expect(material.customProgramCacheKey()).toBe(key)
+    const uniforms: Record<string, unknown> = {}
+    material.onBeforeCompile({ uniforms, vertexShader: "", fragmentShader: "" } as never, undefined as never)
+    expect(uniforms.dim0_baseM).toBe(b.uniforms.baseM)
+    CloudDimming.apply(material, [])
+    expect(dispose).toHaveBeenCalledTimes(2)
+    expect(material.customProgramCacheKey()).not.toBe(key)
+  })
+
   it("uses the current instrument and restores the visual model on leaving the objective view", () => {
     const r = renderer()
     r.render = vi.fn()

@@ -197,7 +197,17 @@ export class PointLayerPass {
    */
   take(host: PointLayerHost): boolean {
     this.maskBounds = undefined
-    this.hidden = host.points().filter(points => PointLayerPass.shown(points) && PointLayerPass.holdsPoints(points.geometry))
+    const sources = host.points()
+    // A ribbon can still have a parent inside a group detached from the sky. Check actual
+    // membership, even on an empty frame when placeProxies won't run. Keep hidden sources
+    // that are still registered, so they can be shown again without rebuilding their proxies.
+    for (const [points, proxy] of this.proxies) {
+      proxy.visible = false
+      if (sources.includes(points)) continue
+      this.scene.remove(proxy)
+      this.proxies.delete(points)
+    }
+    this.hidden = sources.filter(points => PointLayerPass.shown(points) && PointLayerPass.holdsPoints(points.geometry))
     // Once a ribbon needs subpixel coverage, keep the multisample buffer even if it
     // leaves and re-enters the view. Never reallocate on each change of visibility.
     if (!this.target.samples && this.hidden.some(object => object instanceof Mesh)) {
@@ -424,18 +434,12 @@ export class PointLayerPass {
       proxy.matrixWorldNeedsUpdate = true
       proxy.visible = true
     }
-    for (const [points, proxy] of this.proxies) {
-      if (this.hidden.includes(points)) continue
-      proxy.visible = false
-      // A point source that left the scene leaves this one too.
-      if (!points.parent) {
-        this.scene.remove(proxy)
-        this.proxies.delete(points)
-      }
-    }
   }
 
   dispose(): void {
+    this.hidden = []
+    this.proxies.clear()
+    this.scene.clear()
     this.target.dispose()
     this.occlusion.dispose()
     this.solidOcclusion?.dispose()

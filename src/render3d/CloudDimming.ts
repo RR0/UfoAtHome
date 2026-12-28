@@ -18,8 +18,11 @@ export class CloudDimming {
   static apply(material: Material, layers: readonly VolumetricCloudLayer[]): void {
     const signature = layers.map(layer => layer.mesh.uuid).join(",")
     if (material.userData[CloudDimming.KEY] === signature) return
+    // Three retains every program variant of a live material. Rebind the uniforms on a
+    // change of deck, even when the new deck uses the same shader as its predecessor.
+    if (material.userData[CloudDimming.KEY] !== undefined) material.dispose()
     material.userData[CloudDimming.KEY] = signature
-    material.customProgramCacheKey = () => `cloud-dimming|${signature}`
+    material.customProgramCacheKey = () => `cloud-dimming|${layers.length}`
     material.onBeforeCompile = shader => {
       if (layers.length === 0) return
       shader.vertexShader = "varying vec3 dimmedPoint;\n" + shader.vertexShader.replace("#include <project_vertex>",

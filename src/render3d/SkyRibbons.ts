@@ -52,7 +52,14 @@ export class SkyRibbons {
     }
     twin.customProgramCacheKey = () => "sky-ribbon-output-cut"
     SkyRibbons.twins.set(material, twin)
+    material.addEventListener("dispose", SkyRibbons.disposeTwin)
     return twin
+  }
+
+  private static disposeTwin({ target }: { target: MeshBasicMaterial }): void {
+    target.removeEventListener("dispose", SkyRibbons.disposeTwin)
+    SkyRibbons.twins.get(target)?.dispose()
+    SkyRibbons.twins.delete(target)
   }
 
   /** Each vertex where the picture has it, and the way it is seen, for the fragments between them to be hidden one by one (see patchOutputFragment). */

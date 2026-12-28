@@ -3572,18 +3572,18 @@ export class SceneRenderer {
     if (events === this.skyEventsStated && !force) return
     this.skyEventsStated = events
     let reachChanged = false
-    const known = new Set<string>()
+    const active = new Set<string>()
     for (const source of SKY_EVENT_SOURCES) {
       const kind = SkyEventKinds.of(source)
-      known.add(kind.key)
       const stated = SkyEventKinds.eventsOf(events, kind)
+      if (stated.length === 0) continue
+      active.add(kind.key)
       let layer = this.skyEventLayers.get(kind.key)
       if (layer?.kind !== kind && layer) {
         // The same key, now drawn by another kind's code (a module replaced): the old drawing goes.
         this.disposeSkyEventLayer(kind.key, layer)
         layer = undefined
       }
-      if (!layer && stated.length === 0) continue
       if (!layer) {
         layer = { kind, events: stated }
         this.skyEventLayers.set(kind.key, layer)
@@ -3592,9 +3592,10 @@ export class SceneRenderer {
       reachChanged ||= kind.reachM !== undefined
       this.loadSkyEventSimulation(layer)
     }
-    // A kind no longer in the registry is no longer drawn.
+    // Even an empty simulation would keep adapting its materials to every subsequent sky.
+    // Drop its lights and GPU buffers, and invalidate any pending import by removing the layer.
     for (const [key, layer] of this.skyEventLayers) {
-      if (known.has(key)) continue
+      if (active.has(key)) continue
       this.disposeSkyEventLayer(key, layer)
       reachChanged ||= layer.kind.reachM !== undefined
     }
