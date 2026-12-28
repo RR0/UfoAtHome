@@ -679,10 +679,11 @@ export class EquidistantProjectionPass {
     const forward = EquidistantProjectionPass.forwardScratch.set(0, 0, -1).applyQuaternion(rotation)
     const reach = EquidistantProjectionPass.cornerHalfAngleDeg(fovDeg, aspect, kind)
     return bounds.map((bound, face) => {
-      // A face the grid missed entirely may still hold a sliver of the picture between two samples:
-      // keep the full fallback for projections without a continuous visible boundary.
-      if (bound.minX > bound.maxX) {
-        if (!EquidistantProjectionPass.faceSeen(faceCameras[face], forward, reach)) return undefined
+      // Isolated grid hits at the two corners of a face give no neighbouring
+      // pair to measure a margin from. Trace the boundary just as for a
+      // sliver missed by the grid, retaining any hits we already have.
+      if (bound.step === 0) {
+        if (bound.minX > bound.maxX && !EquidistantProjectionPass.faceSeen(faceCameras[face], forward, reach)) return undefined
         if (typeof kind !== "object" || reach > 115) return { x: 0, y: 0, width: faceSize, height: faceSize }
         // A face entered between samples must cross the picture boundary. Trace
         // it more finely, retaining a band on both sides of each cube seam.
@@ -707,7 +708,7 @@ export class EquidistantProjectionPass {
         if (bound.minX > bound.maxX) return undefined
         bound.step = faceSize * pad
       }
-      const margin = bound.step > 0 ? bound.step + 2 : faceSize
+      const margin = bound.step + 2
       const x = Math.max(0, Math.floor(bound.minX - margin))
       const y = Math.max(0, Math.floor(bound.minY - margin))
       const right = Math.min(faceSize, Math.ceil(bound.maxX + margin))

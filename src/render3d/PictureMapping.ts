@@ -23,18 +23,22 @@ export class PictureMapping {
     return t * t * (3 - 2 * t)
   }
 
-  /** Compress the grid as the gaze rises, before parallels crowd together at the
-   * top of the frame. Keep the horizon on one row until it leaves the picture,
-   * then ease the tilt back to the camera axis. At the pole only the radial map remains. */
+  /** Keep the horizon on one row until it leaves the picture. Release the grid
+   * and the tilt together over the next 30° in either direction. */
+  private static horizonWeight(half: number, pitchRad: number): number {
+    return this.fade(Math.abs(pitchRad) * 180 / Math.PI - Math.min(half * 180 / Math.PI, 50), 30)
+  }
+
   private static eyeParameters(half: number, aspect: number, pitchRad: number) {
     const halfDeg = half * 180 / Math.PI
     const elevation = Math.abs(pitchRad) * 180 / Math.PI
     const field = this.fade(halfDeg * Math.max(Math.hypot(aspect, 1), 2) - 70, 66)
-    const grid = this.fade(elevation - 15, 65)
-    const tilt = this.fade(elevation - Math.min(halfDeg, 50), 30)
+    const tilt = this.horizonWeight(half, pitchRad)
+    const grid = this.fade(elevation - 15, 65) * tilt
     // Fade the edge correction once with the grid. Raising the fade to the
     // fourth power too would push the corners outside the usual 60° source.
-    return { k: field * grid, pitch: pitchRad * tilt * Math.min(1, 2 * field), edge: this.EDGE * field ** 4 * grid }
+    return { k: field * grid, pitch: pitchRad * tilt * Math.min(1, 2 * field),
+      edge: this.EDGE * field ** 4 * grid, bend: Math.sqrt(1 - tilt) / 2 }
   }
 
   /** 0 radial, 1 cylindrical, 4 plus signed elevation for an eye, including at −π/2. */
@@ -58,10 +62,24 @@ export class PictureMapping {
       const length = Math.hypot(1, up)
       return { x: Math.sin(turn) / length, y: up / length, z: -Math.cos(turn) / length }
     }
-    const ax = ndcX * aspect * halfFovRad
-    const ay = ndcY * halfFovRad
+    let ax = ndcX * aspect * halfFovRad
+    let ay = ndcY * halfFovRad
     if (typeof kind === "object") {
-      const { k, pitch, edge } = this.eyeParameters(halfFovRad, aspect, kind.pitchRad)
+      const { k, pitch, edge, bend } = this.eyeParameters(halfFovRad, aspect, kind.pitchRad)
+      // r / h = tan(bend · θ) / tan(bend · h). At zero bend this is the
+      // original grid. At ½ it is stereographic, so a small disc anywhere
+      // in the sky stays round. Both ends retain the vertical field.
+      if (bend === .5) {
+        const unit = Math.tan(halfFovRad / 2) / halfFovRad
+        const x = ax * unit, y = ay * unit, scale = 2 / (1 + x * x + y * y)
+        return { x: x * scale, y: y * scale, z: 1 - scale }
+      }
+      if (bend > 0) {
+        const r = Math.hypot(ax, ay)
+        const scale = r ? Math.atan(r * Math.tan(bend * halfFovRad) / halfFovRad) / (r * bend) : 1
+        ax *= scale
+        ay *= scale
+      }
       if (k > 0.0001) {
         const u = ax * k
         const lat = (ay + pitch) * k / (1 + edge * ax ** 4)
@@ -92,26 +110,38 @@ export class PictureMapping {
       return { ndcX: Math.atan2(direction.x, -direction.z) / (aspect * tanHalf), ndcY: direction.y / level / tanHalf }
     }
     if (length === 0 || direction.z >= length) return undefined
-    const theta = Math.acos(Math.min(1, -direction.z / length))
-    const sin = Math.sin(theta)
-    if (typeof kind === "object") {
-      const { k, pitch, edge } = this.eyeParameters(halfFovRad, aspect, kind.pitchRad)
-      if (k > 0.0001) {
-        const straight = (-direction.z * Math.cos(pitch) - direction.y * Math.sin(pitch)) / length
-        const height = (direction.y * Math.cos(pitch) - direction.z * Math.sin(pitch)) / length
-        const side = direction.x / length
-        const radius = Math.hypot(side, height)
-        const arc = k === 1 ? 0 : k * Math.atan2(radius, straight)
-        const scale = k === 1 ? 1 : radius > 1e-9 ? Math.sin(arc) / radius : k
-        const x = side * scale, up = height * scale, level = k === 1 ? straight : Math.cos(arc)
-        const parallel = Math.hypot(x, level)
-        const ax = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel)) / k
-        const ay = Math.atan2(up, parallel) * (1 + edge * ax ** 4) / k - pitch
-        return { ndcX: ax / (aspect * halfFovRad), ndcY: ay / halfFovRad }
-      }
+    const eye = typeof kind === "object" ? this.eyeParameters(halfFovRad, aspect, kind.pitchRad) : undefined
+    if (eye?.bend === .5) {
+      const scale = 1 / ((length - direction.z) * Math.tan(halfFovRad / 2))
+      return { ndcX: direction.x * scale / aspect, ndcY: direction.y * scale }
     }
-    const stretch = sin < 1e-9 ? 1 : theta / sin
-    return { ndcX: ((direction.x / length) * stretch) / (aspect * halfFovRad), ndcY: ((direction.y / length) * stretch) / halfFovRad }
+    let ax: number, ay: number
+    if (eye && eye.k > 0.0001) {
+      const { k, pitch, edge } = eye
+      const straight = (-direction.z * Math.cos(pitch) - direction.y * Math.sin(pitch)) / length
+      const height = (direction.y * Math.cos(pitch) - direction.z * Math.sin(pitch)) / length
+      const side = direction.x / length
+      const radius = Math.hypot(side, height)
+      const arc = k === 1 ? 0 : k * Math.atan2(radius, straight)
+      const scale = k === 1 ? 1 : radius > 1e-9 ? Math.sin(arc) / radius : k
+      const x = side * scale, up = height * scale, level = k === 1 ? straight : Math.cos(arc)
+      const parallel = Math.hypot(x, level)
+      ax = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel)) / k
+      ay = Math.atan2(up, parallel) * (1 + edge * ax ** 4) / k - pitch
+    } else {
+      const radius = Math.hypot(direction.x, direction.y)
+      const stretch = radius ? Math.atan2(radius, -direction.z) / radius : 1
+      ax = direction.x * stretch
+      ay = direction.y * stretch
+    }
+    if (eye && eye.bend > 0) {
+      const theta = Math.hypot(ax, ay)
+      if (theta * eye.bend >= Math.PI / 2) return undefined
+      const scale = theta ? Math.tan(eye.bend * theta) * halfFovRad / (theta * Math.tan(eye.bend * halfFovRad)) : 1
+      ax *= scale
+      ay *= scale
+    }
+    return { ndcX: ax / (aspect * halfFovRad), ndcY: ay / halfFovRad }
   }
 
   /**
@@ -119,8 +149,16 @@ export class PictureMapping {
    * diagonal, 61 degrees for a 60 degree vertical field on 16:9; on a cylinder, the corner turned the most and raised the most.
    */
   static cornerHalfAngleDeg(kind: ResampledKind, fovDeg: number, aspect: number): number {
-    if (typeof kind === "object" && this.eyeParameters(fovDeg * Math.PI / 360, aspect, kind.pitchRad).k > 0.0001) {
+    if (typeof kind === "object") {
       const half = fovDeg * Math.PI / 360
+      const { k, bend } = this.eyeParameters(half, aspect, kind.pitchRad)
+      // On very wide displays the diagonal can extend past 180°. Taking
+      // acos of its ray there would fold the reach back towards the viewer.
+      if (k <= 0.0001) {
+        const diagonal = Math.hypot(aspect, 1)
+        const angle = bend ? Math.atan(Math.tan(bend * half) * diagonal) / bend : half * diagonal
+        return angle * 180 / Math.PI
+      }
       const top = this.direction(kind, 1, 1, half, aspect)!
       const bottom = this.direction(kind, 1, -1, half, aspect)!
       return Math.acos(-Math.max(top.z, bottom.z)) * 180 / Math.PI
@@ -160,18 +198,22 @@ export class PictureMapping {
   /** Half the picture's height, in the tangent a pinhole measures at the centre: the radians it holds there, `tan` of them on a cylinder,
    * whose vertical is a pinhole's. Over a source's own half-height in the same units, the source's pixels per picture pixel there. */
   static centreHalfHeight(kind: ResampledKind, halfFovRad: number): number {
+    if (typeof kind === "object") {
+      const bend = Math.sqrt(1 - this.horizonWeight(halfFovRad, kind.pitchRad)) / 2
+      return bend ? Math.tan(halfFovRad * bend) / bend : halfFovRad
+    }
     return kind === "cylindrical" ? Math.tan(halfFovRad) : halfFovRad
   }
 
   static readonly EYE_GLSL = `
-vec3 eyeParameters(float halfField, float aspect, float projection) {
+vec4 eyeParameters(float halfField, float aspect, float projection) {
   float pitch = projection - 4.0;
   float halfDeg = degrees(halfField);
   float elevation = degrees(abs(pitch));
   float field = smoothstep(0.0, 66.0, 136.0 - halfDeg * max(length(vec2(aspect, 1.0)), 2.0));
-  float grid = smoothstep(0.0, 65.0, 80.0 - elevation);
   float tilt = smoothstep(0.0, 30.0, min(halfDeg, 50.0) + 30.0 - elevation);
-  return vec3(field * grid, pitch * tilt * min(1.0, 2.0 * field), ${this.EDGE} * field * field * field * field * grid);
+  float grid = smoothstep(0.0, 65.0, 80.0 - elevation) * tilt;
+  return vec4(field * grid, pitch * tilt * min(1.0, 2.0 * field), ${this.EDGE} * field * field * field * field * grid, 0.5 * sqrt(1.0 - tilt));
 }
 float parallelScale(float radius) { return 1.0 - ${this.PARALLEL} * (1.0 - radius); }
 float edgeScale(float ax, float edge) { return 1.0 + edge * ax * ax * ax * ax; }
@@ -182,7 +224,17 @@ ${this.EYE_GLSL}
 vec3 pictureDirection(vec2 ndc, float halfFovRad, float aspect, float projection) {
   vec2 angle = vec2(ndc.x * aspect, ndc.y) * halfFovRad;
   if (projection > 1.5) {
-    vec3 eye = eyeParameters(halfFovRad, aspect, projection);
+    vec4 eye = eyeParameters(halfFovRad, aspect, projection);
+    float bend = eye.w;
+    if (bend == 0.5) {
+      vec2 p = angle * (tan(0.5 * halfFovRad) / halfFovRad);
+      float scale = 2.0 / (1.0 + dot(p, p));
+      return vec3(p * scale, 1.0 - scale);
+    }
+    if (bend > 0.0) {
+      float r = length(angle);
+      if (r > 0.0) angle *= atan(r * tan(bend * halfFovRad) / halfFovRad) / (r * bend);
+    }
     float k = eye.x;
     if (k > 0.0001) {
       float pitch = eye.y;

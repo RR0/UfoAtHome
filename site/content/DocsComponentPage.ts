@@ -240,7 +240,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>canvasElement</code> / <code>renderer</code></td><td>property (read)</td><td>The <code>&lt;canvas&gt;</code>, and the renderer painting on it</td></tr>
       <tr><td><code>enableClickToPlay</code></td><td>property</td><td>Whether a click toggles playback and a double-click toggles fullscreen (both, or neither). The double-click also puts playback back as it was before its first click. Set false where the canvas is yours for something else</td></tr>
       <tr><td><code>fullscreenTarget</code></td><td>property</td><td>Which element the fullscreen button expands. <code>&lt;rr0-scene&gt;</code> sets it to its own stage, so the sky goes fullscreen and not just the overlay. Where the browser offers no fullscreen (an iPhone, an iframe without <code>allow="fullscreen"</code>), the element fills the window instead, and Escape leaves it all the same</td></tr>
-      <tr><td><code>show-observer-map</code></td><td>attribute</td><td>Whether the map of where the witness stood starts open: present opens it, <code>"false"</code> keeps it closed. Absent, the recording decides: its own <code>observerMap</code> when it states one, else open when the witness went somewhere (a walk across a field, a drive, a flight), closed when they stayed where they were. It decides the map's <em>starting state</em>, not whether it exists: the button is there for every recording that states a place</td></tr>
+      <tr><td><code>show-observer-map</code></td><td>attribute</td><td>Whether the map of where the witness stood starts open: present opens it, <code>"false"</code> keeps it closed. Absent, the recording decides: its own <code>observerMap</code> when it states one, else open when the witness went somewhere (a walk across a field, a drive, a flight), closed when they stayed where they were. A map opened automatically for a journey closes when the witness stops at the destination and returns on rewind. You can always open or close it yourself if the recording gives a location</td></tr>
       <tr><td><code>toggleObserverMap()</code></td><td>method</td><td>What that button does. On the map itself the wheel zooms around the pointer, a drag moves the ground, and its own buttons zoom and go back to the whole path. Zoomed in, it recentres on the witness whenever they reach its edge, so that they never leave it</td></tr>
       <tr><td><code>observerPlacing</code></td><td>property</td><td>Whether a click on bare ground of the map fires <code>observerplace</code> with <code>{ lat, lng }</code> — off by default, since where the witness stood is the recording's to say. The editor turns it on and writes the position at the playhead</td></tr>
       <tr><td><code>hide-milestones</code></td><td>attribute</td><td>Take the account's named moments off — the ticks along the bar, the caption naming the one being played, and the lettered points on the map. They are on wherever a recording names any, so this is the only way to say otherwise</td></tr>
@@ -295,8 +295,10 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>For a naked-eye observation, the player projects directions in the sky onto a flat picture. The default view
       keeps the horizon level and limits stretching near the edges. At a vertical field of 100° on a 16∶9 display,
       looking up by 50° puts the horizon along the bottom edge. Hills and buildings still follow the terrain.
-      The correction fades as you look towards the zenith or widen the field further.</p>
-    <p>At 60° over 720 pixels, one degree spans 12 pixels along the central vertical. The scale varies elsewhere.
+      As you look towards the zenith, the projection gradually changes so that a small disc stays round
+      even at the edge of the picture.</p>
+    <p>Looking straight ahead at the horizon, with a 60° field over 720 pixels, one degree spans 12 pixels
+      along the central vertical. The scale varies elsewhere.
       Compare objects by their angular dimensions in the recording. Zooming changes their size on screen.</p>
     <p>The <strong>Display</strong> button turns on a
       <strong>Real-scale view</strong>, where one degree of the witness's sky takes up one degree of your own view. Say there whether your
@@ -363,7 +365,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>canvasElement</code> / <code>renderer</code></td><td>propriété (lecture)</td><td>Le <code>&lt;canvas&gt;</code>, et ce qui peint dessus</td></tr>
       <tr><td><code>enableClickToPlay</code></td><td>propriété</td><td>Si un clic bascule la lecture et un double-clic le plein écran (les deux, ou aucun). Le double-clic remet aussi la lecture dans l'état où elle était avant son premier clic. À mettre à false là où le canevas vous sert à autre chose</td></tr>
       <tr><td><code>fullscreenTarget</code></td><td>propriété</td><td>Quel élément le bouton plein écran agrandit. <code>&lt;rr0-scene&gt;</code> y met sa propre scène, pour que ce soit le ciel qui s'agrandisse et non la seule surcouche. Là où le navigateur n'offre pas de plein écran (un iPhone, une iframe sans <code>allow="fullscreen"</code>), l'élément remplit la fenêtre à la place, et Échap en sort de même</td></tr>
-      <tr><td><code>show-observer-map</code></td><td>attribut</td><td>Si la carte de l'endroit où se tenait le témoin est ouverte au départ : présent, l'attribut l'ouvre, <code>"false"</code> la garde fermée. Absent, l'enregistrement décide : son propre <code>observerMap</code> s'il en énonce un, sinon ouverte quand le témoin s'est déplacé (une marche à travers champ, un trajet en voiture, un vol), fermée quand il est resté sur place. Il décide de l'état de <em>départ</em> de la carte, pas de son existence : le bouton est là pour tout enregistrement qui énonce un lieu</td></tr>
+      <tr><td><code>show-observer-map</code></td><td>attribut</td><td>Si la carte de l'endroit où se tenait le témoin est ouverte au départ : présent, l'attribut l'ouvre, <code>"false"</code> la garde fermée. Absent, l'enregistrement décide : son propre <code>observerMap</code> s'il en énonce un, sinon ouverte quand le témoin s'est déplacé (une marche à travers champ, un trajet en voiture, un vol), fermée quand il est resté sur place. Une carte ouverte automatiquement pour un trajet se ferme à l’arrivée du témoin et réapparaît si on revient en arrière. On peut toujours l’ouvrir ou la fermer soi-même si l’enregistrement indique un lieu</td></tr>
       <tr><td><code>toggleObserverMap()</code></td><td>méthode</td><td>Ce que fait ce bouton. Sur la carte elle-même, la molette zoome autour du pointeur, un glisser déplace le terrain, et ses propres boutons zooment et reviennent au trajet entier. Zoomée, elle se recentre sur le témoin dès qu'il en atteint le bord, pour qu'il n'en sorte jamais</td></tr>
       <tr><td><code>observerPlacing</code></td><td>propriété</td><td>Si un clic sur le sol de la carte émet <code>observerplace</code> avec <code>{ lat, lng }</code> — désactivé par défaut, car où se tenait le témoin, c'est à l'enregistrement de le dire. L'éditeur l'active et écrit la position à la tête de lecture</td></tr>
       <tr><td><code>hide-milestones</code></td><td>attribut</td><td>Retirer les moments nommés du récit — les repères sur la barre, la légende qui nomme celui qu'on joue, et les points lettrés sur la carte. Ils sont là partout où un enregistrement en nomme, donc c'est la seule façon de dire le contraire</td></tr>
@@ -422,9 +424,10 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Pour une observation à l’œil nu, le lecteur projette les directions du ciel sur une image plane.
       La vue par défaut garde l’horizon horizontal et limite l’étirement des objets en bordure.
       Sur un écran 16/9, avec un champ vertical de 100° et le regard relevé de 50°, l’horizon se place au bas
-      de l’image. Le relief et les bâtiments conservent leur silhouette. La correction s’atténue quand le regard
-      se rapproche du zénith ou que le champ s’élargit davantage.</p>
-    <p>Avec un champ vertical de 60° sur 720 pixels de haut, un degré occupe 12 pixels sur la verticale centrale.
+      de l’image. Le relief et les bâtiments conservent leur silhouette. À mesure que le regard s’élève
+      vers le zénith, la projection change pour qu’un petit disque reste rond même au bord de l’image.</p>
+    <p>Le regard à l’horizon, avec un champ vertical de 60° sur 720 pixels de haut, un degré occupe 12 pixels
+      sur la verticale centrale.
       Ailleurs, l’échelle varie. Pour comparer deux objets, utilisez leurs dimensions angulaires dans l’enregistrement.
       Le zoom modifie leur taille à l’écran.</p>
     <p>Le bouton <strong>Affichage</strong> active une <strong>Vue à
@@ -492,7 +495,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>canvasElement</code> / <code>renderer</code></td><td>propiedad (lectura)</td><td>El <code>&lt;canvas&gt;</code>, y el renderizador que pinta en él</td></tr>
       <tr><td><code>enableClickToPlay</code></td><td>propiedad</td><td>Si un clic alterna la reproducción y un doble clic alterna la pantalla completa (ambas cosas, o ninguna). El doble clic también devuelve la reproducción al estado en que estaba antes de su primer clic. Ponlo a false donde el lienzo te sirva para otra cosa</td></tr>
       <tr><td><code>fullscreenTarget</code></td><td>propiedad</td><td>Qué elemento amplía el botón de pantalla completa. <code>&lt;rr0-scene&gt;</code> lo fija en su propio escenario, para que sea el cielo lo que pase a pantalla completa y no solo la capa superpuesta. Donde el navegador no ofrece pantalla completa (un iPhone, un iframe sin <code>allow="fullscreen"</code>), el elemento llena la ventana en su lugar, y Escape sale de ella igualmente</td></tr>
-      <tr><td><code>show-observer-map</code></td><td>atributo</td><td>Si el mapa de dónde se encontraba el testigo empieza abierto: presente, lo abre; <code>"false"</code> lo mantiene cerrado. Ausente, decide la grabación: su propio <code>observerMap</code> si lo indica, y si no abierto cuando el testigo se desplazó (un paseo por un campo, un trayecto en coche, un vuelo), cerrado cuando se quedó donde estaba. Decide el <em>estado inicial</em> del mapa, no si existe: el botón está ahí para toda grabación que indique un lugar</td></tr>
+      <tr><td><code>show-observer-map</code></td><td>atributo</td><td>Si el mapa de dónde se encontraba el testigo empieza abierto: presente, lo abre; <code>"false"</code> lo mantiene cerrado. Ausente, decide la grabación: su propio <code>observerMap</code> si lo indica, y si no abierto cuando el testigo se desplazó (un paseo por un campo, un trayecto en coche, un vuelo), cerrado cuando se quedó donde estaba. El mapa abierto automáticamente para un trayecto se cierra al llegar el testigo y reaparece al rebobinar. Siempre se puede abrir o cerrar si la grabación indica un lugar</td></tr>
       <tr><td><code>toggleObserverMap()</code></td><td>método</td><td>Lo que hace ese botón. En el propio mapa, la rueda amplía alrededor del puntero, un arrastre desplaza el terreno, y sus propios botones amplían y vuelven al trayecto completo. Ampliado, se recentra en el testigo cada vez que este llega a su borde, para que nunca salga de él</td></tr>
       <tr><td><code>observerPlacing</code></td><td>propiedad</td><td>Si un clic en el suelo despejado del mapa emite <code>observerplace</code> con <code>{ lat, lng }</code> — desactivado por defecto, ya que decir dónde se encontraba el testigo corresponde a la grabación. El editor lo activa y escribe la posición en el cabezal de reproducción</td></tr>
       <tr><td><code>hide-milestones</code></td><td>atributo</td><td>Quita los momentos con nombre del relato — las marcas a lo largo de la barra, el rótulo que nombra el que se está reproduciendo y los puntos con letra del mapa. Aparecen allí donde una grabación nombra alguno, así que esta es la única manera de indicar lo contrario</td></tr>
@@ -548,9 +551,10 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>En una observación a simple vista, el reproductor proyecta las direcciones del cielo sobre una imagen plana.
       La vista predeterminada mantiene el horizonte horizontal y limita el estiramiento en los bordes.
       En una pantalla de formato 16/9, con un campo vertical de 100° y la mirada elevada 50°, el horizonte queda
-      en el borde inferior. El relieve y los edificios conservan su silueta. La corrección disminuye al acercar
-      la mirada al cenit o ampliar aún más el campo.</p>
-    <p>Con un campo vertical de 60° y 720 píxeles de altura, un grado ocupa 12 píxeles en la vertical central.
+      en el borde inferior. El relieve y los edificios conservan su silueta. Al acercar la mirada al cenit,
+      la proyección cambia poco a poco para que un disco pequeño siga siendo redondo incluso en el borde de la imagen.</p>
+    <p>Con la mirada en el horizonte, un campo vertical de 60° y 720 píxeles de altura, un grado ocupa
+      12 píxeles en la vertical central.
       La escala varía en el resto de la imagen. Para comparar objetos, use sus dimensiones angulares en el registro.
       El zoom modifica su tamaño en pantalla.</p>
     <p>El botón <strong>Visualización</strong> activa
@@ -618,7 +622,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>canvasElement</code> / <code>renderer</code></td><td>proprietà (lettura)</td><td>Il <code>&lt;canvas&gt;</code>, e il renderer che ci dipinge sopra</td></tr>
       <tr><td><code>enableClickToPlay</code></td><td>proprietà</td><td>Se un clic avvia o ferma la riproduzione e un doppio clic attiva o disattiva lo schermo intero (entrambe le cose, o nessuna). Il doppio clic riporta anche la riproduzione allo stato in cui era prima del suo primo clic. Impostala a false dove il canvas ti serve per altro</td></tr>
       <tr><td><code>fullscreenTarget</code></td><td>proprietà</td><td>Quale elemento viene ingrandito dal pulsante schermo intero. <code>&lt;rr0-scene&gt;</code> la imposta sul proprio palco, così che sia il cielo ad andare a schermo intero e non solo il livello sovrapposto. Dove il browser non offre lo schermo intero (un iPhone, un iframe senza <code>allow="fullscreen"</code>), l'elemento riempie invece la finestra, ed Esc ne esce allo stesso modo</td></tr>
-      <tr><td><code>show-observer-map</code></td><td>attributo</td><td>Se la mappa del punto in cui si trovava il testimone parte aperta: presente la apre, <code>"false"</code> la tiene chiusa. Assente, decide la registrazione: il suo <code>observerMap</code> se lo indica, altrimenti aperta quando il testimone si è spostato (una camminata in un campo, un tragitto in auto, un volo), chiusa quando è rimasto dov'era. Decide lo <em>stato iniziale</em> della mappa, non se esista: il pulsante c'è per ogni registrazione che indica un luogo</td></tr>
+      <tr><td><code>show-observer-map</code></td><td>attributo</td><td>Se la mappa del punto in cui si trovava il testimone parte aperta: presente la apre, <code>"false"</code> la tiene chiusa. Assente, decide la registrazione: il suo <code>observerMap</code> se lo indica, altrimenti aperta quando il testimone si è spostato (una camminata in un campo, un tragitto in auto, un volo), chiusa quando è rimasto dov'era. La mappa aperta automaticamente per un tragitto si chiude all’arrivo del testimone e riappare se si torna indietro. Si può sempre aprire o chiudere se la registrazione indica un luogo</td></tr>
       <tr><td><code>toggleObserverMap()</code></td><td>metodo</td><td>Ciò che fa quel pulsante. Sulla mappa stessa la rotella ingrandisce attorno al puntatore, un trascinamento sposta il terreno, e i suoi pulsanti ingrandiscono e tornano al percorso intero. Ingrandita, si ricentra sul testimone ogni volta che questi ne raggiunge il bordo, perché non ne esca mai</td></tr>
       <tr><td><code>observerPlacing</code></td><td>proprietà</td><td>Se un clic sul suolo libero della mappa emette <code>observerplace</code> con <code>{ lat, lng }</code> — disattivata per impostazione predefinita, perché dire dove si trovava il testimone spetta alla registrazione. L'editor la attiva e scrive la posizione alla testina di riproduzione</td></tr>
       <tr><td><code>hide-milestones</code></td><td>attributo</td><td>Toglie i momenti nominati del resoconto — le tacche lungo la barra, la didascalia che nomina quello in riproduzione e i punti con lettera sulla mappa. Compaiono ovunque una registrazione ne nomini qualcuno, quindi questo è l'unico modo di dire il contrario</td></tr>
@@ -675,9 +679,10 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Per le osservazioni a occhio nudo, il lettore proietta le direzioni del cielo su un’immagine piana.
       La vista predefinita mantiene l’orizzonte orizzontale e limita la deformazione degli oggetti ai bordi.
       Su uno schermo 16/9, con un campo verticale di 100° e lo sguardo alzato di 50°, l’orizzonte coincide
-      con il bordo inferiore. I rilievi e gli edifici conservano il loro profilo. La correzione diminuisce
-      avvicinando lo sguardo allo zenit o ampliando ulteriormente il campo.</p>
-    <p>Con un campo verticale di 60° su 720 pixel di altezza, un grado occupa 12 pixel sulla verticale centrale.
+      con il bordo inferiore. I rilievi e gli edifici conservano il loro profilo. Avvicinando lo sguardo allo zenit,
+      la proiezione cambia gradualmente affinché un piccolo disco resti rotondo anche ai bordi dell’immagine.</p>
+    <p>Con lo sguardo all’orizzonte e un campo verticale di 60° su 720 pixel di altezza, un grado occupa
+      12 pixel sulla verticale centrale.
       Altrove la scala varia. Per confrontare gli oggetti, usate le loro dimensioni angolari nella registrazione.
       Lo zoom ne modifica le dimensioni sullo schermo.</p>
     <p>Il pulsante

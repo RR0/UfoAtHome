@@ -56,7 +56,7 @@ describe("EquidistantProjectionPass.faceRegions", () => {
 
   it("covers the seams of pitched wide views without drawing a hidden hemisphere", () => {
     const size = 1024, aspect = 16 / 9
-    for (const [field, pitch] of [[65, -12], [65, 50], [75, 20], [85, 38], [100, 50], [100, 85]]) {
+    for (const [field, pitch] of [[65, -12], [65, 50], [75, 20], [85, 38], [85, -63], [100, 50], [100, 85]]) {
       const rotation = new Quaternion().setFromEuler(new Euler(pitch * Math.PI / 180, .6, 0, "YXZ"))
       const cameras = faceCameras(rotation)
       const kind = PictureMapping.eye(rotation)
@@ -213,17 +213,37 @@ describe("an eye on a flat display", () => {
     }
   })
 
-  it("rotates the sky without changing its shape at either pole", () => {
-    const aspect = 16 / 9, field = 65
-    for (const pitch of [-90, -87, 87, 90]) {
-      const kind = eye(pitch)
+  it("keeps a small disc round across the picture at either pole and eases into it during the climb", () => {
+    const aspect = 16 / 9, step = 1e-5
+    for (const [field, pitch] of [[65, 55], [65, 87], [65, -90], [100, -87], [100, 90]]) {
+      const kind = eye(pitch), half = field * rad / 2
+      const ray = (x: number, y: number) => {
+        const d = PictureMapping.direction(kind, x, y, half, aspect)!
+        return new Vector3(d.x, d.y, d.z)
+      }
+      // The extreme corner used to stretch by 26% at 65° and 82% at 100°.
+      // Equal pixel steps should span equal angles in every direction.
+      for (const [x, y] of [[0, 0], [.5, 0], [0, .5 * aspect], [-.72, .86], [1, -1], [1, 1]]) {
+        const dx = ray(x + step / aspect, y).sub(ray(x - step / aspect, y))
+        const dy = ray(x, y + step).sub(ray(x, y - step))
+        const tolerance = pitch === 55 ? .07 : 1e-8
+        expect(Math.abs(dx.length() / dy.length() - 1)).toBeLessThan(tolerance)
+        expect(Math.abs(dx.normalize().dot(dy.normalize()))).toBeLessThan(tolerance)
+      }
+    }
+  })
+
+  it("rotates the sky at the poles and keeps the central scale and source bounds in step with the rays", () => {
+    const aspect = 16 / 9
+    for (const pitch of [-90, -87, -53, 38, 55, 87, 90]) for (const field of [60, 65, 100]) {
+      const kind = eye(pitch), half = field * rad / 2
       expect(PictureMapping.shaderCode(kind)).toBeGreaterThan(1.5)
-      for (const [x, y] of [[.5, 0], [0, .5 * aspect], [-.72, .86], [1, -1]]) {
-        const d = PictureMapping.direction(kind, x, y, field * rad / 2, aspect)!
-        const radial = directionFor(x, y, field, aspect)
-        expect(d.x).toBeCloseTo(radial.x, 9)
-        expect(d.y).toBeCloseTo(radial.y, 9)
-        expect(d.z).toBeCloseTo(radial.z, 9)
+      const ray = (x: number, y: number) => PictureMapping.direction(kind, x, y, half, aspect)!
+      expect(Math.asin(ray(0, 1).y)).toBeCloseTo(half, 9)
+      expect(ray(0, 1e-5).y / 1e-5).toBeCloseTo(PictureMapping.centreHalfHeight(kind, half), 8)
+      if (Math.abs(pitch) >= 87) {
+        expect(ray(.5, 0).x).toBeCloseTo(ray(0, .5 * aspect).y, 9)
+        expect(Math.acos(-ray(1, 1).z) / rad).toBeCloseTo(PictureMapping.cornerHalfAngleDeg(kind, field, aspect), 9)
       }
     }
   })

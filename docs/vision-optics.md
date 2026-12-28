@@ -24,12 +24,24 @@ The shader, pointer picking and [point sources](../src/render3d/PointSources.ts)
 ### Mapping a pixel to a direction
 
 Let `x, y` be screen coordinates from −1 to 1, positive right and up, `a` the width divided by
-the height, `h` half the vertical field in radians and `p` the effective upward tilt. The field
-weight `f` and the elevation weight `g` compress the angles before mapping them to a sphere.
+the height, `h` half the vertical field in radians and `p` the effective upward tilt. The horizon
+weight `w` starts at 1 and fades smoothly to zero over 30° once the absolute pitch reaches
+the smaller of the vertical half-field and 50°. For example, the 65° field in Lubbock starts
+this transition at 32.5°. The effective tilt equals the pitch times `w min(1, 2f)`, where `f`
+is the field weight below.
+
+Start with `X = a h x`, `Y = h y`. As the horizon leaves the picture, apply a radial adjustment
+to these two coordinates together. For `b = √(1 − w) / 2` and radius `r = √(X² + Y²)`, multiply
+both coordinates by `atan(r tan(b h) / h) / (b r)` when `b` and `r` are nonzero. This leaves the
+central vertical half-field unchanged. At `w = 0` the projection is stereographic. It preserves
+local angles, so a small disc stays round even in a corner. The scale varies with distance
+from the centre, and the corners cover less sky than with an equidistant lens.
+
+The field weight `f` and the elevation weight `g` compress the adjusted angles before mapping them to a sphere.
 With a nonzero combined weight `k = f g`, compute
 
-    u = f a h x
-    latitude = k (h y + p) / (1 + 0.19 g u⁴)
+    u = f X
+    latitude = k (Y + p) / (1 + 0.19 g u⁴)
     longitude = g u / (0.4 + 0.6 cos(latitude))
 
 Convert these angles to a unit vector, expand its angular distance from the forward horizon
@@ -41,15 +53,10 @@ from the centre. The mapping does not preserve all shapes or distances.
 
 [PictureMapping.eyeParameters](../src/render3d/PictureMapping.ts) uses the larger of the diagonal
 half-field and vertical field in degrees. The field weight falls smoothly from 1 at 70° to 0 at
-136°. The elevation weight falls from 1 at 15° of absolute pitch to 0 at 80°. This limits
-horizontal stretching near the top of the picture as the observer looks up. The same rule
-applies at the bottom when looking down.
-
-The effective tilt starts at the camera pitch multiplied by min(1, 2f). It fades to zero over
-30° starting when the horizon leaves the frame, or at 50° of absolute pitch for wider fields.
-For example, the 65° field in Lubbock starts this transition at 32.5°. At zero combined weight
-the projection is radial and equidistant, so turning while looking straight up preserves the
-shape of the formation.
+136°. The elevation weight is `w` times a smooth fall from 1 at 15° of absolute pitch to 0 at
+80°. This limits horizontal stretching near the top of the picture as the observer looks up.
+The same rule applies at the bottom when looking down. At zero combined weight the direction
+is radial, at angle `√(X² + Y²)` from the camera axis.
 
 ### Source images and display modes
 
@@ -80,7 +87,7 @@ to the apparent angular separation E between the direction of a scene point and 
     MAR(E) = 1′ × (1 + E / 2°)
     MAR(48°) = 1′ × (1 + 48 / 2) = 25′
 
-In a 1,080-pixel-high naked-eye view spanning 60° vertically, the scale along the central vertical is
+In a level, 1,080-pixel-high naked-eye view spanning 60° vertically, the scale along the central vertical is
 18 pixels per degree. One resolution element at 48° then spans 25/60 × 18 = **7.5 pixels**.
 This length describes the model’s detail scale. Using it as a blur radius would overstate the effect.
 The estimate cannot establish what a particular person recognised at 48°. The model omits crowding,

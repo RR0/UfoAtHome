@@ -180,7 +180,7 @@ export class PointSources {
 
   /**
    * The vertex shader of a point drawn into the eye's picture: the same light and the same disc as
-   * patch() gives it, put where `r = f·θ` puts its direction (see EquidistantProjectionPass), and
+   * patch() gives it, put where PictureMapping.ndc places its direction, and
    * lit by the pixel the picture has rather than the pixel of a pinhole render.
    */
   static patchOutput(vertexShader: string, scintillates = true): string {
@@ -243,12 +243,12 @@ varying vec3 vSkyDirection;`
     // puts it at an angle from the axis proportional to that angle, whichever way it lies.
     vec3 viewDirection = normalize(mvPosition.xyz);
     float lateral = length(viewDirection.xy);
-    float theta = acos(clamp(-viewDirection.z, -1.0, 1.0));
+    float theta = atan(lateral, -viewDirection.z);
     vec2 angle = lateral < 1e-6 ? vec2(0.0) : viewDirection.xy / lateral * theta;
     vec2 placed = vec2(angle.x / (uOutputHalfFovRad * uOutputAspect), angle.y / uOutputHalfFovRad);
     // A curved screen's picture (see PictureMapping): across by the turn about the vertical, up by the tangent of the height.
     if (uOutputProjection > 1.5) {
-      vec3 eye = eyeParameters(uOutputHalfFovRad, uOutputAspect, uOutputProjection);
+      vec4 eye = eyeParameters(uOutputHalfFovRad, uOutputAspect, uOutputProjection);
       float k = eye.x;
       if (k > 0.0001) {
         float pitch = eye.y;
@@ -264,8 +264,16 @@ varying vec3 vSkyDirection;`
         float parallel = length(vec2(xy.x, level));
         float ax = atan(xy.x, level) * parallelScale(parallel) / k;
         float ay = atan(up, parallel) * edgeScale(ax, eye.z) / k - pitch;
-        placed = vec2(ax, ay) / (uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
+        angle = vec2(ax, ay);
       }
+      float bend = eye.w;
+      if (bend == 0.5) {
+        angle = viewDirection.xy * uOutputHalfFovRad / (max(1.0 - viewDirection.z, 1e-6) * tan(uOutputHalfFovRad * 0.5));
+      } else if (bend > 0.0) {
+        float radius = length(angle);
+        if (radius > 0.0) angle *= tan(bend * radius) * uOutputHalfFovRad / (radius * tan(bend * uOutputHalfFovRad));
+      }
+      placed = angle / (uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
     } else if (uOutputProjection > 0.5) {
       float tanHalf = tan(uOutputHalfFovRad);
       placed = vec2(atan(viewDirection.x, -viewDirection.z) / (tanHalf * uOutputAspect), viewDirection.y / max(length(viewDirection.xz), 1e-6) / tanHalf);
