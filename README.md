@@ -5,18 +5,106 @@
 **UFO@home** lets a UFO observer record the shape, appearance and movement of what they saw, and replay it
 against the real sky, weather and place of the observation, instead of relying only on a written or spoken account.
 
-Everything about **using** it lives on **[ufoathome.org](https://ufoathome.org)**, which is built from this
-repository (see [The site](#the-site)) so that it always describes the version it ships with:
+Its Web Components show or edit such a reconstruction in any web page, whatever the framework, if any:
 
-- [Demos](https://ufoathome.org/demos/): every published reconstruction, running.
-- [Player](https://ufoathome.org/play/) and [editor](https://ufoathome.org/edit/).
-- [Documentation](https://ufoathome.org/docs/): embedding the components (`<rr0-sighting>`, `<rr0-scene>`,
-  `<rr0-sighting-editor>`), the recording format, the data sources, sharing a recording.
-- [Roadmap](https://ufoathome.org/roadmap/) and [FAQ](https://ufoathome.org/faq/).
+```html
+<script type="module" src="https://ufoathome.org/lib/rr0-sighting.mjs"></script>
+<rr0-sighting src="https://ufoathome.org/demo-data/observer-socorro.json"></rr0-sighting>
+```
 
-The components are published on npm as [`@rr0/ufoathome`](https://www.npmjs.com/package/@rr0/ufoathome).
-This README only covers what a **contributor** needs: installing, fetching the data, testing, debugging, releasing.
-The project's history, from the 2003 Java applet to this rewrite, is on [ufoathome.org/history](https://ufoathome.org/history/).
+[![npm](https://img.shields.io/npm/v/@rr0/ufoathome)](https://www.npmjs.com/package/@rr0/ufoathome)
+
+**[Demos](https://ufoathome.org/demos/)** · **[Editor](https://ufoathome.org/edit/)** ·
+**[Documentation](https://ufoathome.org/docs/)** · [Roadmap](https://ufoathome.org/roadmap/) ·
+[FAQ](https://ufoathome.org/faq/) · [History](https://ufoathome.org/history/), from the 2003 Java applet to this rewrite
+
+## What it reproduces
+
+- **The phenomenon**: its shape, colours, halo, movement and sound, as the witness described them.
+- **The sky** of that date, time and place: Sun, Moon, planets, stars, comets, satellites, re-entries, aurorae.
+- **The weather**: volumetric clouds, rain, storm and wind, from the records of that day when there are some.
+- **The place**: relief, roads, railways, water, buildings and vegetation, with what hides the phenomenon.
+- **The witness's view**: on foot, in a vehicle or in flight, with the naked eye or through a camera and its optics.
+- **Other readings** of the same sighting (an aircraft, a balloon, a planet, a re-entry…), to compare with the account.
+
+## Installation
+
+Either load a component from ufoathome.org as above, or install the package to bundle and host it yourself:
+
+```bash
+npm install @rr0/ufoathome
+```
+
+Then import the component you need. It registers its own tags, there is nothing else to call:
+
+```js
+import "@rr0/ufoathome/sighting"
+```
+
+| Import | Tags | Purpose | Entry size (gzipped) |
+|---|---|---|---|
+| `@rr0/ufoathome/sighting` | `<rr0-sighting>`, `<rr0-case>` | Play a sighting, or a whole case with its witnesses and readings | 830 kB |
+| `@rr0/ufoathome/scene` | `<rr0-scene>` | The scene alone, without the information about the sighting | 750 kB |
+| `@rr0/ufoathome/editor` | `<rr0-sighting-editor>`, `<rr0-case-editor>` | Reconstruct a sighting, assemble a case | 1.1 MB |
+| `@rr0/ufoathome/interview` | `<rr0-interview>` | The transcript of a witness's interview, in step with the player | 35 kB |
+| `@rr0/ufoathome/app` | `<rr0-ufoathome>` | The whole application, which loads its reader and its editor on demand | 42 kB |
+
+Things to know:
+
+- There is no root export: `import "@rr0/ufoathome"` fails, import one of the paths above.
+- Components need a browser: with server-side rendering, import them on the client only (`await import(…)`).
+- The scene needs WebGL. Other parts, star catalogues and models are fetched when a recording needs them.
+- Depending on the recording, the page can query third-party services (map tiles, relief, weather…):
+  see the [list of sources](https://ufoathome.org/docs/format/sources/).
+
+## Usage
+
+`src` is the address of a JSON file: a [sighting](https://ufoathome.org/docs/format/), or a
+[case](https://ufoathome.org/docs/case/) that gathers several of them. The simplest way to create one is the
+[editor](https://ufoathome.org/edit/): the file remains yours, no account is needed. If it is on another site than the
+page, that site has to allow cross-origin requests.
+
+```html
+<rr0-sighting src="sighting.json" start-time="1:30" show-labels></rr0-sighting>
+```
+
+| Attribute of `<rr0-sighting>` | Effect |
+|---|---|
+| `src` | The sighting or the case to play |
+| `start-time` | Where it opens, from its start: `125` (seconds), `1:30` or `PT1M30S` |
+| `start-clock` | Where it opens, as a local time: `02:33:15` |
+| `show-labels` | Shows the date, position, weather, etc. under the picture |
+| `show-observer-map` | Opens the map of where the witness stood (`"false"` keeps it closed) |
+| `hide-milestones` | Hides the named moments of the account |
+| `compare-account` | Shows the witness's account beside the reading chosen |
+
+Playback can be controlled by script:
+
+```js
+const sighting = document.querySelector("rr0-sighting")
+const player = sighting.scene.ufoElement
+player.play()
+player.pause()
+sighting.addEventListener("ended", () => console.log("Played to its end"))
+```
+
+The [documentation of the components](https://ufoathome.org/docs/format/components/) lists all their attributes, properties,
+methods and events. You can also add your own weather source, sky phenomena, imagery or 3D models with
+[modules](https://ufoathome.org/docs/modules/).
+
+## Recent changes
+
+- **0.259**: three.js 0.188.
+- **0.258**: all the witnesses' readings are listed as soon as a case opens in the editor; crops drawn as plants;
+  mountains around a witness on a plain; no more black picture on iPhone with very bright lights.
+- **0.257**: `U` hides the controls; old maps and aerial photographs under the witness's map in the editor; smoother
+  fullscreen pans; the inspection widens beyond the witness's field of view.
+
+See [all changes](https://github.com/RR0/UfoAtHome/commits/master).
+
+---
+
+The rest of this README is for **contributors**: installing the sources, fetching the data, testing, debugging, releasing.
 
 ## Setup
 
@@ -192,17 +280,19 @@ render contract and past findings.
 ## Building
 
 ```bash
-npm run build:all        # schema, engine demo, and the three embeds
+npm run build:all        # schema, engine demo, and the five embeds
 npm run build:site       # the embeds, then ufoathome.org into dist-site/
 ```
 
 | Bundle | Config | Output | Registers |
 |---|---|---|---|
-| `@rr0/ufoathome/sighting` | `vite.embed-sighting.config.ts` | `dist-embed-sighting/rr0-sighting.mjs` | `<rr0-sighting>` (+ `<rr0-scene>`) |
+| `@rr0/ufoathome/sighting` | `vite.embed-sighting.config.ts` | `dist-embed-sighting/rr0-sighting.mjs` | `<rr0-sighting>`, `<rr0-case>` (+ `<rr0-scene>`) |
 | `@rr0/ufoathome/scene` | `vite.embed-scene.config.ts` | `dist-embed-scene/rr0-scene.mjs` | `<rr0-scene>` |
-| `@rr0/ufoathome/editor` | `vite.embed-sighting-editor.config.ts` | `dist-embed-sighting-editor/rr0-sighting-editor.mjs` | `<rr0-sighting-editor>` (+ `<rr0-scene>`) |
+| `@rr0/ufoathome/editor` | `vite.embed-sighting-editor.config.ts` | `dist-embed-sighting-editor/rr0-sighting-editor.mjs` | `<rr0-case-editor>`, `<rr0-sighting-editor>` (+ `<rr0-scene>`) |
+| `@rr0/ufoathome/interview` | `vite.embed-interview.config.ts` | `dist-embed-interview/rr0-interview.mjs` | `<rr0-interview>` |
+| `@rr0/ufoathome/app` | `vite.embed-ufoathome.config.ts` | `dist-embed-ufoathome/rr0-ufoathome.mjs` | `<rr0-ufoathome>` |
 
-Each is self-contained (three.js and a star catalogue each) and self-registers on import. Heavy optional parts
+Each is self-contained (three.js and a star catalogue each, but for the interview) and self-registers on import. Heavy optional parts
 (the body editor, the JSON editor) are dynamic imports: check they stay separate chunks.
 
 ### The site
@@ -228,8 +318,9 @@ headed Chromium, hence outside the sandbox. Change the interface, retake the sho
 
 1. `npm test`, then `npm run build:site` and check the result with `npm run site:serve`.
 2. `npm version <patch|minor> --no-git-tag-version`, commit the bump as `<version>`.
-3. `npm publish` (`prepublishOnly` rebuilds the schema and the three embeds, and runs the tests).
-4. `git push`, then `npm run deploy:site`: the site is built locally and uploaded to ufoathome.org (Netlify's git
+3. `git push`, then push the tag of the version (`git tag v<version> && git push origin v<version>`): the
+   [`publish.yml`](.github/workflows/publish.yml) workflow builds and publishes the package on npm.
+4. `npm run deploy:site`: the site is built locally and uploaded to ufoathome.org (Netlify's git
    builds are stopped, so a push alone deploys nothing). Needs `netlify login` or `NETLIFY_AUTH_TOKEN`.
 5. If demo recordings changed, `npm run sync:cases` and deploy rr0.org.
 
