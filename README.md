@@ -94,6 +94,7 @@ methods and events. You can also add your own weather source, sky phenomena, ima
 
 ## Recent changes
 
+- **0.259.1**: each reading says what it shows, the next one of a carousel is prepared ahead, and scenes release the resources they no longer use.
 - **0.259**: three.js 0.188.
 - **0.258**: all the witnesses' readings are listed as soon as a case opens in the editor; crops drawn as plants;
   mountains around a witness on a plain; no more black picture on iPhone with very bright lights.
