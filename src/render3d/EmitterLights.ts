@@ -67,7 +67,11 @@ export interface FarShadow {
  * The brightest far emitter casts a shadow, as the Sun does: a far light is a directional one, so its shadow is the scene drawn once more,
  * not six times as a point light's is — and a bolide brighter than the Sun swings every shadow round as it crosses the sky (Chelyabinsk). Its
  * shadow is always there, for the same reason as the lights (turning one on recompiles the scene), but drawn only while something far is
- * alight. The near ones cast none yet: each would be a cube of six more drawings.
+ * alight.
+ *
+ * The near one that lights the observer most casts one too: a craft's light goes out on the road and on a car's bonnet as the pines come before it.
+ * All round it would be a cube of six more drawings: its shadow is one, of what stands between it and the observer's surroundings
+ * (NEAR_SHADOW_REACH_M), and past them it lights without a shadow. The other near ones cast none.
  */
 export class EmitterLights {
   /** How many near emitters light the scene at once: the ones that light the observer most. Past them, a further one lights it a hundredth as much. */
@@ -118,6 +122,17 @@ export class EmitterLights {
     SatelliteField: "none: a satellite is a speck of reflected sunlight, far too faint to light anything"
   }
 
+  /** How far round the observer the shadow of the near emitter that lights them most is drawn, metres. */
+  private static readonly NEAR_SHADOW_REACH_M = 120
+  /** The widest its map looks, half the angle, radians: past it, a texel would be too coarse. */
+  private static readonly NEAR_SHADOW_MAX_HALF_ANGLE = Math.PI / 3
+  /** Nothing nearer to an emitter than this share of its distance to the observer shades them: what it is on, or in, is there. */
+  private static readonly NEAR_SHADOW_CLEAR_SHARE = 0.15
+  /** Near emitters no farther apart than this share of their distance light the observer as one: a craft and the flame under it. */
+  private static readonly NEAR_TOGETHER_SHARE = 0.2
+
+  /** The near light that casts a shadow, when the scene has a box for one: a spot light opened all round, whose shadow alone is a cone. */
+  private shadowed?: SpotLight
   private near?: PointLight[]
   private facing?: SpotLight[]
   private far?: DirectionalLight[]
@@ -161,7 +176,60 @@ export class EmitterLights {
   }
 
   private reserveNear(): PointLight[] {
+    if (!this.near && this.shadow.mapSize > 0) {
+      // Open to the whole sphere (its cone's cosine is -1), so that what is outside its shadow's map is lit as by a point light.
+      const light = this.shadowed = this.build(1, () => new SpotLight(0xffffff, 0, 0, Math.PI, 0.01, 2))[0]
+      light.castShadow = true
+      light.shadow.mapSize.set(this.shadow.mapSize, this.shadow.mapSize)
+      light.shadow.normalBias = this.shadow.normalBiasM
+      light.shadow.bias = -0.0005
+      light.shadow.autoUpdate = false
+      // Even at zero intensity the shadow sampler needs a valid depth texture.
+      light.shadow.needsUpdate = true
+    }
     return this.near ??= this.build(EmitterLights.NEAR, () => new PointLight(0xffffff, 0, 0, 2))
+  }
+
+  /** Lights the scene, shadows included, with the emitters that light `eye` most, gathered as one, and returns the others. */
+  private castShadowed(ranked: readonly NearEmitter[], eye: Vector3 | undefined, perLux: number): readonly NearEmitter[] {
+    const light = this.shadowed
+    if (!light) return ranked
+    const lead = ranked[0]
+    // A lamp shut in a cabin lights its walls, and needs no shadow to stay there.
+    const alight = !!eye && !!lead && lead.reachM === undefined
+    light.shadow.autoUpdate = alight
+    if (!alight) {
+      light.intensity = 0
+      return ranked
+    }
+    const distance = lead.position.distanceTo(eye)
+    const together = ranked.filter(({ position, reachM }) => reachM === undefined && position.distanceTo(lead.position) <= distance * EmitterLights.NEAR_TOGETHER_SHARE)
+    const colour = [0, 0, 0]
+    let candela = 0
+    light.position.set(0, 0, 0)
+    for (const emitter of together) {
+      candela += emitter.candela
+      light.position.addScaledVector(emitter.position, emitter.candela)
+      const luminance = EmitterLights.luminanceOf(emitter.colour)
+      emitter.colour.forEach((value, channel) => colour[channel] += value / luminance * emitter.candela)
+    }
+    light.position.divideScalar(candela)
+    light.color.setRGB(colour[0] / candela, colour[1] / candela, colour[2] / candela)
+    light.intensity = candela * perLux
+    light.target.position.copy(eye)
+    light.target.updateMatrixWorld()
+    const away = Math.max(light.position.distanceTo(eye), 0.1)
+    const halfAngle = Math.min(EmitterLights.NEAR_SHADOW_MAX_HALF_ANGLE, Math.atan(EmitterLights.NEAR_SHADOW_REACH_M / away))
+    // three takes the map's angle as a share of the light's own, which is all round.
+    light.shadow.focus = halfAngle / light.angle
+    const { camera } = light.shadow
+    const [nearM, farM] = [Math.max(0.2, away * EmitterLights.NEAR_SHADOW_CLEAR_SHARE), away + 2 * EmitterLights.NEAR_SHADOW_REACH_M]
+    if (camera.near !== nearM || camera.far !== farM) {
+      camera.near = nearM
+      camera.far = farM
+      camera.updateProjectionMatrix()
+    }
+    return ranked.filter(emitter => !together.includes(emitter))
   }
 
   /** Lights the scene with what every source gives out, the near ones that light `eye` most first. */
@@ -189,8 +257,9 @@ export class EmitterLights {
     }
     const all = near.filter(emitter => !emitter.facing)
     if (all.length > 0 || this.near) {
-      const ranked = all.sort((a, b) => atEye(b) - atEye(a))
-      this.reserveNear().forEach((light, index) => {
+      const lights = this.reserveNear()
+      const ranked = this.castShadowed(all.sort((a, b) => atEye(b) - atEye(a)), eye, perLux)
+      lights.forEach((light, index) => {
         const emitter = ranked[index]
         if (!emitter) {
           light.intensity = 0
@@ -269,7 +338,7 @@ export class EmitterLights {
 
   /** The lights, for what has to leave them out (none until something glowed). */
   get all(): readonly (PointLight | SpotLight | DirectionalLight)[] {
-    return [...(this.near ?? []), ...(this.facing ?? []), ...(this.far ?? [])]
+    return [...(this.shadowed ? [this.shadowed] : []), ...(this.near ?? []), ...(this.facing ?? []), ...(this.far ?? [])]
   }
 
   /** Reserve the lights before the first frame when a scheduled meteor will need them.

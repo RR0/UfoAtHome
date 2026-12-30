@@ -99,7 +99,7 @@ export class WitnessLinks {
   static apply(sighting: Sighting, observations: CaseObservations): boolean {
     let changed = false
     sighting.decor = sighting.decor.map((object, i) => {
-      if (object.kind !== "observer" || !object.sighting) return object
+      if (object.kind !== "observer" || !object.sighting || object.aboard) return object
       const other = observations(object.sighting)
       if (!other || other === sighting) return object
       const looking = WitnessLinks.placementOf(sighting, other)

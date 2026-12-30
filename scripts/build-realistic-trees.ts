@@ -1,9 +1,10 @@
 /**
- * Splits three collections of trees found on Sketchfab (CC BY 4.0) into one light glTF per tree, and writes
+ * Splits four collections of trees found on Sketchfab (CC BY 4.0) into one light glTF per tree, and writes
  * them to public/models/<directory>/ with the catalogue entries to paste in index.json:
  * - "Realistic Trees Collection" by Jungle Jim (`realistic`, public/models/jungle-jim-realistic-trees/);
  * - "Mountain Trees" by Jagobo (`mountain`, public/models/jagobo-mountain-trees/);
- * - "Low Poly Trees Free" by Nicholas-3D (`lowpoly`, public/models/nicholas-3d-low-poly-trees/).
+ * - "Low Poly Trees Free" by Nicholas-3D (`lowpoly`, public/models/nicholas-3d-low-poly-trees/);
+ * - "Coniferous Forest Assets Pack" by Dari (`conifers`, public/models/dari-coniferous-forest/).
  *
  * The source is one scene of seven trees standing side by side, 11 MB of geometry and 21 PNGs of 1024 px
  * (twenty of which are the same four pictures: one bark, three leaf sheets). A decor object is one tree
@@ -17,7 +18,7 @@
  * - the textures are shrunk once (bark 256 px, leaf sheets 512 px, by `sips`, which only macOS has: pass the
  *   directory of the shrunk pictures as the third argument), and the normal maps are dropped.
  *
- * Run with: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly> <collection dir> <out dir> <shrunk textures dir>
+ * Run with: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers> <collection dir> <out dir> <shrunk textures dir>
  * where the shrunk dir holds the pictures each tree names (bark.png, leaves-A.png ... for the first collection;
  * for the second, the names of the Sketchfab files at 256 or 512 px: aspen_bark_baseColor.png, ...).
  */
@@ -51,6 +52,13 @@ interface TreeSpec {
   leafFile: string
   /** The height of the tree in metres, when the file's unit does not say it. */
   heightM?: number
+  /**
+   * How much of its trunk is taken away, metres of the stated height: the tree is lowered by as much and what is then under the ground is cut, so that its
+   * branches begin at the ground. A conifer inside a wood loses its lower branches for want of light; at the edge of one, along a road, it keeps them.
+   */
+  loweredM?: number
+  /** How many triangles its branches keep, when fewer than the others' do. */
+  branchTriangles?: number
   /** Whether it is a conifer: named in the catalogue as such, and never drawn by default. */
   conifer?: boolean
 }
@@ -203,7 +211,19 @@ class TreeBuilder {
         part.positions[i + 2] = (part.positions[i + 2] - cz) * scale
       }
     }
-    return joined
+    const { loweredM } = this.spec
+    return loweredM ? { branches: TreeBuilder.lowered(joined.branches, loweredM), leaves: TreeBuilder.lowered(joined.leaves, loweredM) } : joined
+  }
+
+  /** The part, lower by so much, without its triangles that are then under the ground; those that cross it are laid on it. */
+  private static lowered(part: Part, byM: number): Part {
+    const positions = part.positions.map((value, i) => i % 3 === 1 ? value - byM : value)
+    const kept: number[] = []
+    for (let i = 0; i < part.indices.length; i += 3) {
+      const triangle = [...part.indices.subarray(i, i + 3)]
+      if (triangle.some(vertex => positions[vertex * 3 + 1] > 0)) kept.push(...triangle)
+    }
+    return { ...part, positions: positions.map((value, i) => i % 3 === 1 ? Math.max(value, 0) : value), indices: new Uint32Array(kept) }
   }
 
   private read(primitive: GltfPrimitive, m: number[]): Part {
@@ -451,17 +471,30 @@ Collections.LOW_POLY = {
   ]
 }
 
+/** Dari's pine and fir, without the bare foot of their trunks: conifers of the edge of a wood, whose few large boughs close it. */
+Collections.CONIFERS = {
+  idPrefix: "dari-tree",
+  directory: "dari-coniferous-forest",
+  title: "Coniferous Forest Assets Pack",
+  author: "Dari",
+  sourceUrl: "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  trees: () => [
+    { slug: "pine-edge", name: "Pine, branches down to the ground", branches: ["Object_7"], leaves: ["Object_8"], barkFile: "BarkMat_diffuse.png", leafFile: "BranchMat_diffuse.png", heightM: 25, loweredM: 7.5, branchTriangles: 700, conifer: true },
+    { slug: "fir-edge", name: "Fir, branches down to the ground", branches: ["Object_4"], leaves: ["Object_5"], barkFile: "BarkMat_diffuse.png", leafFile: "BranchMat_diffuse.png", heightM: 24, loweredM: 5.8, branchTriangles: 700, conifer: true }
+  ]
+}
+
 async function main(): Promise<void> {
   const [which, collectionDir, outDir, texturesDir] = process.argv.slice(2)
-  const spec = which === "realistic" ? Collections.REALISTIC : which === "mountain" ? Collections.MOUNTAIN : which === "lowpoly" ? Collections.LOW_POLY : undefined
-  if (!spec || !collectionDir || !outDir || !texturesDir) throw new Error("Usage: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly> <collection dir> <out dir> <shrunk textures dir>")
+  const spec = which === "realistic" ? Collections.REALISTIC : which === "mountain" ? Collections.MOUNTAIN : which === "lowpoly" ? Collections.LOW_POLY : which === "conifers" ? Collections.CONIFERS : undefined
+  if (!spec || !collectionDir || !outDir || !texturesDir) throw new Error("Usage: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers> <collection dir> <out dir> <shrunk textures dir>")
   await MeshoptSimplifier.ready
   mkdirSync(outDir, { recursive: true })
   const collection = new Collection(collectionDir)
   const entries = []
   for (const tree of spec.trees(collection)) {
     const raw = new TreeBuilder(collection, tree).parts()
-    const parts = { branches: Decimator.reduce(raw.branches, BRANCH_TRIANGLES), leaves: Decimator.reduce(raw.leaves, LEAF_TRIANGLES) }
+    const parts = { branches: Decimator.reduce(raw.branches, tree.branchTriangles ?? BRANCH_TRIANGLES), leaves: Decimator.reduce(raw.leaves, LEAF_TRIANGLES) }
     const file = `${tree.slug}.glb`
     const { sizeM, triangles } = writeTree(spec, tree, parts, texturesDir, path.join(outDir, file))
     console.log(`${tree.slug}: ${raw.branches.indices.length / 3 + raw.leaves.indices.length / 3} -> ${triangles} triangles, ${sizeM.widthM} x ${sizeM.lengthM} x ${sizeM.heightM} m`)

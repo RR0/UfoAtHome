@@ -82,6 +82,11 @@ class Road {
     return way.at(-1)!.e
   }
 
+  /** Where the road's middle is where they stop to watch it leave. */
+  static get stop(): Point {
+    return { e: Road.middle(STOP_2_N), n: STOP_2_N }
+  }
+
   /** Where the car's middle is, `n` metres north, driving south: the lane on the right is the western one. */
   static lane(n: number): Point {
     return { e: Road.middle(n) - Road.LANE_M, n }
@@ -103,6 +108,9 @@ const FLAME = { lengthM: 17, widthM: 3.2 }
  */
 const LEAVES_DEG = 202
 const DURATION_S = 150
+/** Where they stop again, and how far the ground is open there, west of the road. */
+const STOP_2_N = -690
+const OPENING_M = 170
 
 /** When the flame burns, s: at its arrival, three times over the road, and the last, which it leaves on. */
 const BURSTS = [[0, 23], [34, 40], [54, 60], [74, 80], [96, 112]] as const
@@ -159,7 +167,7 @@ interface Witness {
 }
 
 /** The car's middle as it goes: metres north, along its lane. */
-const CAR = [[0, 0], [13, -260], [16, -310], [19, STOP_N], [106, STOP_N], [110, -365], [115, -440], [124, -602], [129, -672], [133, -690], [DURATION_S, -690]] as const
+const CAR = [[0, 0], [13, -260], [16, -310], [19, STOP_N], [106, STOP_N], [110, -365], [115, -440], [124, -602], [129, -672], [133, STOP_2_N], [DURATION_S, STOP_2_N]] as const
 
 class Car {
   static middle(s: number): Point {
@@ -212,10 +220,13 @@ const COLBY: Witness = {
 }
 /** Where his eye is off the front passenger's, metres: standing behind and leaning in between the two front seats (upright behind them, the
  * roof would hide the phenomenon he says he saw best from there), hidden on the floor, and peeking from there. */
-const CHILD = { standing: { x: -0.2, y: -0.12, z: 0.16 }, hidden: { x: -0.05, y: -0.5, z: 0.15 }, peeking: { x: -0.05, y: -0.27, z: 0.2 } }
+const CHILD = { standing: { x: -0.2, y: -0.12, z: 0.16 }, hidden: { x: -0.28, y: -0.5, z: 0.15 }, peeking: { x: -0.28, y: -0.27, z: 0.2 } }
 type Posture = keyof typeof CHILD
 const POSTURES: [number, Posture][] = [[0, "standing"], [25, "hidden"], [36, "peeking"], [41, "hidden"], [46, "peeking"], [56, "hidden"], [70, "peeking"], [78, "hidden"], [88, "peeking"], [108, "standing"]]
 const postureAt = (s: number): Posture => POSTURES.findLast(([from]) => s >= from)![1]
+
+/** ASSUMED, as their whole looks are. */
+const COSTUMES: Record<string, string> = { betty: "#5a4030", vickie: "#7d8894" }
 
 /** The car's front doors: Betty Cash shuts hers and finds its handle hot; Vickie Landrum stands behind hers, open. */
 const DOORS = [
@@ -260,6 +271,19 @@ const INTERVIEW = {
       transcription: { method: "automatic", engine: "YouTube", note: `Excerpts only, of the interview by Martin Willis, Chris Lambright and Curt Collins: ${PODCAST("").url}` },
       segments: this.excerpts.map(([start, text, at]) => ({ speaker: "colby", start, text, refs: [{ at }] }))
     }
+  }
+}
+
+/** The tree cover of 1985 round there (USFS NLCD TCC, 30 m a cell, in percent), as the recording's own snapshot of the ground holds it. */
+class Survey {
+  private static readonly GRID = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "woodland-1985.json"), "utf8")) as { lat: number, lng: number, cellM: number, rows: string[] }
+
+  static coverAt(at: Point): number {
+    const { lat, lng, cellM, rows } = Survey.GRID
+    const middle = Road.point(lat, lng)
+    const col = Math.floor((at.e - middle.e) / cellM + rows.length / 2), row = Math.floor((middle.n - at.n) / cellM + rows.length / 2)
+    const cover = parseInt(rows[row]?.slice(col * 2, col * 2 + 2) || "0", 16)
+    return cover <= 100 ? cover : 0
   }
 }
 
@@ -390,23 +414,69 @@ class CashLandrumCase {
     }
   }
 
+  /** One of the two conifers, pines mostly, and how wide it is for its height. */
+  private static conifer(draw: number): { id: string, spread: number } {
+    return draw < 0.6 ? { id: "dari-tree-pine-edge", spread: 0.72 } : { id: "dari-tree-fir-edge", spread: 0.6 }
+  }
+
+  /**
+   * The wood on both sides: the photographs of the road taken for the inquiry (MUFON's figure 7, and the one of the road between its trees) show no trunk
+   * nor any light under the crowns, whose branches go down to the grass verge. ASSUMED: each tree's place and size.
+   */
   private trees() {
     const random = CashLandrumCase.random(1980)
     const trees = []
     for (const side of [-1, 1]) {
       for (const [row, awayM] of [15.5, 23].entries()) {
-        for (let n = 45; n > -575; n -= 9.5) {
-          const at = { n: n - row * 4.7 + (random() - 0.5) * 5, e: 0 }
+        for (let n = 45; n > -950; n -= row ? 16 : 9) {
+          const at = { n: n - row * 4.5 + (random() - 0.5) * 5, e: 0 }
           at.e = Road.middle(at.n) + side * (awayM + (random() - 0.3) * 4)
           const heightM = 17 + random() * 7
-          const [headingDeg, pine] = [Math.floor(random() * 360), random() < 0.5 ? "a" : "b"]
-          if (Math.abs(at.n - INLAND.n) < 11) continue
-          const widthM = round(heightM * 0.5 * (0.9 + random() * 0.25), 1)
-          trees.push({ id: `pine-${side < 0 ? "w" : "e"}${row + 1}-${trees.length + 1}`, kind: "tree", ...this.local(at), headingDeg, sizeM: { widthM, lengthM: widthM, heightM: round(heightM, 1) }, model: { id: `jagobo-tree-pine-${pine}` } })
+          const [headingDeg, model] = [Math.floor(random() * 360), CashLandrumCase.conifer(random())]
+          if (Math.abs(at.n - INLAND.n) < 11 || this.open(at)) continue
+          const widthM = round(heightM * model.spread * (0.9 + random() * 0.25), 1)
+          trees.push({ id: `pine-${side < 0 ? "w" : "e"}${row + 1}-${trees.length + 1}`, kind: "tree", ...this.local(at), headingDeg, sizeM: { widthM, lengthM: widthM, heightM: round(heightM, 1) }, model: { id: model.id } })
         }
       }
     }
-    return trees
+    return [...trees, ...this.forest()]
+  }
+
+  /** Whether a place is in the opening from which they watch it leave (see forest). */
+  private open(at: Point) {
+    return at.e < Road.middle(at.n) && Math.hypot(at.e - Road.stop.e, at.n - Road.stop.n) < OPENING_M
+  }
+
+  /**
+   * The forest further south, where they stop to watch it leave: pines where the tree cover survey of 1985 has some, one deep on each
+   * line of sight from there, those behind being hidden by them. ASSUMED: each tree's place, and the opening west of the road where they stop, since they
+   * told that they saw it go from there, all twenty-three helicopters round it, which pines beside the road would have hidden.
+   */
+  private forest() {
+    const random = CashLandrumCase.random(1985)
+    const stop = Road.stop
+    const wooded = (at: Point) => !this.open(at) && Math.abs(at.e - Road.middle(at.n)) > 30 && Survey.coverAt(at) > 30 + random() * 25
+    const trees: { at: Point, tree: object }[] = []
+    const places: Point[] = []
+    for (let n = -575; n > -1150; n -= 7) for (let e = -260; e < 200; e += 7) places.push({ n: n + (random() - 0.5) * 5, e: stop.e + e + (random() - 0.5) * 5 })
+    const awayOf = (at: Point) => Math.hypot(at.e - stop.e, at.n - stop.n)
+    for (const at of places.sort((a, b) => awayOf(a) - awayOf(b))) {
+      if (!wooded(at)) continue
+      const away = awayOf(at)
+      const [east, south] = [(at.e - stop.e) / away, (at.n - stop.n) / away]
+      // Hidden by those nearer to them: one already on the same line of sight, whose crown is some ten metres wide.
+      const hidden = trees.some(({ at: other }) => {
+        const [e, n] = [other.e - stop.e, other.n - stop.n]
+        return e * east + n * south < away && e * east + n * south > 0 && Math.abs(e * south - n * east) < 3
+      })
+      const tooNear = trees.some(({ at: other }) => Math.hypot(other.e - at.e, other.n - at.n) < 6.5)
+      if (tooNear || hidden) continue
+      const heightM = round(17 + random() * 7, 1)
+      const model = CashLandrumCase.conifer(random())
+      const widthM = round(heightM * model.spread * (0.9 + random() * 0.25), 1)
+      trees.push({ at, tree: { id: `pine-s-${trees.length + 1}`, kind: "tree", ...this.local(at), headingDeg: Math.floor(random() * 360), sizeM: { widthM, lengthM: widthM, heightM }, model: { id: model.id } } })
+    }
+    return trees.map(({ tree }) => tree)
   }
 
   /**
@@ -456,11 +526,34 @@ class CashLandrumCase {
     return POSTURES.map(([s, posture]) => ({ t: s * 1000, ...seat, eyeOffsetM: CHILD[posture] }))
   }
 
+  /**
+   * Those in the car, on their seats: the two women while they are in it, and the child, behind the front seats, then on the floor in front, between
+   * them. Their figures are set by their eyes, which are where each one's own recording has them.
+   */
+  private aboard() {
+    const woman = { eyeM: 0.874, eyeAheadM: -0.325, heightM: 0.991 }
+    const women = [BETTY, VICKIE].map(({ key, title, seat, outS, inS }) => ({
+      id: `${key}-seated`, kind: "observer", title, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)),
+      aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - woman.eyeAheadM, 3), heightM: round(1.15 - woman.eyeM, 3) },
+      sizeM: { heightM: woman.heightM }, model: { id: key === "betty" ? "makehuman-seated-woman-driving" : "makehuman-seated-woman-car" }, modelParameters: { costumeColor: COSTUMES[key] },
+      insideKeyframes: [{ t: 0, inside: true }, { t: (outS + 0.9) * 1000, inside: false }, { t: (inS - 0.9) * 1000, inside: true }]
+    }))
+    const [down, up] = [25000, 108000]
+    const child = ([
+      ["colby-behind", { acrossM: 0, forwardM: -0.62, heightM: 0.5 }, [{ t: 0, inside: true }, { t: down, inside: false }, { t: up, inside: true }]],
+      ["colby-floor", { acrossM: 0.09, forwardM: 0.2, heightM: 0.31 }, [{ t: 0, inside: false }, { t: down, inside: true }, { t: up, inside: false }]]
+    ] as const).map(([id, at, insideKeyframes]) => ({
+      id, kind: "observer", title: COLBY.title, ...this.local(Car.beside(0, at.acrossM, at.forwardM)), aboard: { id: "car", ...at },
+      sizeM: { heightM: 0.688 }, model: { id: "makehuman-seated-boy-heels" }, modelParameters: { costumeColor: "#46536b" }, insideKeyframes
+    }))
+    return [...women, ...child].filter(({ id }) => !id.startsWith(this.witness.key))
+  }
+
   /** The two women, seen by the others once they are out of the car: each where her own account has her. */
   private others() {
     return [BETTY, VICKIE].filter(({ key }) => key !== this.witness.key).map(({ key, title, seat, outS, inS, walk }) => ({
       id: key, kind: "observer", title, sighting: key, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)), headingDeg: 180,
-      sizeM: { heightM: 1.65 }, model: { id: "makehuman-woman" }, modelParameters: { costumeColor: key === "betty" ? "#5a4030" : "#7d8894" },
+      sizeM: { heightM: 1.65 }, model: { id: "makehuman-woman" }, modelParameters: { costumeColor: COSTUMES[key] },
       insideKeyframes: [{ t: 0, inside: true }, { t: (outS + 0.9) * 1000, inside: false }, { t: (inS - 0.9) * 1000, inside: true }],
       track: walk.map(stand => ({ t: stand.s * 1000, ...this.local(stand.at), headingDeg: stand.headingDeg }))
     }))
@@ -485,7 +578,7 @@ class CashLandrumCase {
       note: { en: "On the investigators' photograph of the site. Its place along the road is assumed.", fr: "Sur la photographie du lieu prise par les enquêteurs. Sa place le long de la route est supposée.", es: "En la fotografía del lugar tomada por los investigadores. Su posición en la carretera es supuesta.", it: "Nella fotografia del luogo scattata dagli inquirenti. La sua posizione lungo la strada è supposta." },
       ...this.local({ e: Road.middle(-300) - 6, n: -300 }), headingDeg: 0, sign: { face: "other", code: "US:R2-1[45]" }
     }
-    return [car, sign, ...this.others(), ...this.trees(), ...this.helicopters()]
+    return [car, sign, ...this.others(), ...this.aboard(), ...this.trees(), ...this.helicopters()]
   }
 
   private soundTrack() {

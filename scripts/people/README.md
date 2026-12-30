@@ -90,6 +90,12 @@ about any witness.
 coveralls") is the man of 2 July 1965 with his suit's texture replaced by off-white cloth, written into the .glb
 directly. Run it with `python3 scripts/people/derive_socorro_figure.py` (ImageMagick for the cloth).
 
+## Who sits
+
+`build_seated.py` builds those who sit, as its own header says: the four men of Lubbock on their garden chairs, and the occupants of a car (`CAR`, `HEELS`),
+who come without a seat, to be set on a vehicle's with `aboard`: a woman, a woman driving, a boy of 7 on his heels. It prints where their eyes are, above
+the lowest point and from the middle of the box, to set them by the eye of the seat. Their ages, builds, clothes and postures are ASSUMED.
+
 ## The captain of flight AF 3532
 
 `build_pilot.py` builds `scripts/people/duboc-slumped-headset.glb` (kept here: it is the source of the file served, which has a head that turns, see below), Captain Jean-Charles Duboc seated at the left seat of an A320 flight deck, after the

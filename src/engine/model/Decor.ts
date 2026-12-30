@@ -644,7 +644,8 @@ export interface DecorObject {
   sighting?: string
   /**
    * For kind "observer" only: when they are inside something that hides them (a car they get out of), sorted by t. They are not drawn while they
-   * are, a standing figure being none that sits. Absent means they stand in the open all along.
+   * are, a standing figure being none that sits. Absent means they stand in the open all along. With `aboard`, it is the other way round: the figure
+   * is that of the person sitting inside, drawn only while they are.
    */
   insideKeyframes?: { t: number, inside: boolean }[]
   /** Kind "vehicle": per-side window opacity, 0 (fully open — the pane is invisible, and DecorSystem.addRoom's own
@@ -757,9 +758,10 @@ export interface DecorObject {
    */
   lamp?: StreetLampSpec
   /**
-   * Kind "lamp" only: the vehicle that carries it, by its `id`, and where it is in it, metres from the middle of the vehicle on the ground: `acrossM`
-   * to the right of someone facing forward, `forwardM` ahead, `heightM` up. A car's dome light, a reading lamp, a phone's screen: it goes where the
-   * vehicle goes, and lights its cabin. Its own `eastM`/`northM` and `track` are then not read.
+   * Kinds "lamp" and "observer" only: the vehicle that carries it, by its `id`, and where it is in it, metres from the middle of the vehicle on the
+   * ground: `acrossM` to the right of someone facing forward, `forwardM` ahead, `heightM` up. A car's dome light, a reading lamp, a phone's screen:
+   * it goes where the vehicle goes, and lights its cabin. A person on one of its seats (the middle of their figure, and its lowest point). Its own
+   * `eastM`/`northM` and `track` are then not read.
    */
   aboard?: { id: string, acrossM?: number, forwardM?: number, heightM?: number }
   /** Kind "roadsign" only: what its face says. Absent is a sign whose face is not known. */
@@ -1065,6 +1067,11 @@ export function isDecorInsideAt(decor: DecorObject, t: number): boolean {
     latest = keyframe
   }
   return latest.inside
+}
+
+/** Whether `insideKeyframes` leaves a figure undrawn at `t`: who stands is hidden while they are inside, who sits `aboard` while they are not. */
+export function isDecorAwayAt(decor: DecorObject, t: number): boolean {
+  return !!decor.insideKeyframes?.length && isDecorInsideAt(decor, t) !== (decor.aboard !== undefined)
 }
 
 /**

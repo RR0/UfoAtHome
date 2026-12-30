@@ -1,5 +1,5 @@
 """
-Builds men seated on a garden chair, as one GLB each (public/models/makehuman-people/<id>.glb), from MPFB and the MakeHuman system assets (CC0),
+Builds people who sit: men on a garden chair, and the occupants of a car, without a seat of their own (`CAR`), as one GLB each (public/models/makehuman-people/<id>.glb), from MPFB and the MakeHuman system assets (CC0),
 like the other people of build_people.py, whose helpers it uses, and posed as the captain of build_pilot.py is.
 
 They are the four Texas Tech professors of the Lubbock case (see scripts/data/cases/lubbock/build_lubbock.ts), sitting in a back yard over tea on
@@ -55,22 +55,44 @@ SEATED = [
          eyebrows="eyebrow001", eyelashes=None, greyHair=True),
 ]
 
+# In a low car: the back leaning on the seat's, the knees a little higher than the hips, the feet ahead. ASSUMED, from the room between the seat and
+# the floor of a sedan of the 1980s.
+CAR = dict(hip=104, knee=56, lean=20)
+# On his heels, on the floor of the car, his hands on his thighs.
+HEELS = dict(hip=90, knee=165, lean=0)
+WOMAN = dict(gender=0.0, age=0.6, weight=0.5, muscle=0.4, heightM=1.65, skin="middleage_caucasian_female", clothes=["female_countrysuit01"],
+             shoes="shoes02", hair="ponytail01", eyebrows="eyebrow004", eyelashes="eyelashes01")
+SEATED += [
+    dict(WOMAN, id="seated-woman-car", name="Woman seated in a car", posture=CAR),
+    dict(WOMAN, id="seated-woman-driving", name="Woman driving", posture=dict(CAR, wheel=True)),
+    # 1.22 m is a boy of 7's middle height; MPFB's age macro is 0.1875 at 11 years and 0 at 1.
+    dict(id="seated-boy-heels", name="Boy of 7 on his heels", gender=1.0, age=0.1125, weight=0.45, muscle=0.35, heightM=1.22,
+         skin="young_caucasian_male", clothes=["male_kidsuit01"], shoes="shoes03", hair="short02", eyebrows="eyebrow001", eyelashes=None, posture=HEELS),
+]
 
-def sit(rig):
+
+def sit(rig, posture):
     """Seated: the character faces -Y in Blender, so the thighs swing forward by a turn about X of -HIP_DEG and the shins come back down by
     KNEE_DEG; the forearms rest on the thighs, the hands near the knees."""
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="POSE")
+    lean = posture.get("lean", LEAN_BACK_DEG)
     for side in ("L", "R"):
-        pilot.world_rotate(rig.pose.bones["upperleg01." + side], "X", -HIP_DEG)
-        pilot.world_rotate(rig.pose.bones["lowerleg01." + side], "X", KNEE_DEG)
-    pilot.world_rotate(rig.pose.bones["spine05"], "X", -LEAN_BACK_DEG)
-    pilot.world_rotate(rig.pose.bones["neck01"], "X", LEAN_BACK_DEG)
+        pilot.world_rotate(rig.pose.bones["upperleg01." + side], "X", -posture.get("hip", HIP_DEG))
+        pilot.world_rotate(rig.pose.bones["lowerleg01." + side], "X", posture.get("knee", KNEE_DEG))
+        if posture is HEELS:
+            # The toes point back, the top of the foot on the floor.
+            pilot.world_rotate(rig.pose.bones["foot." + side], "X", 60)
+    pilot.world_rotate(rig.pose.bones["spine05"], "X", -lean)
+    pilot.world_rotate(rig.pose.bones["neck01"], "X", lean)
     for side, sign in (("L", 1), ("R", -1)):
         knee = rig.pose.bones["lowerleg01." + side].head.copy()
         hip = rig.pose.bones["upperleg01." + side].head.copy()
         # the wrist two thirds of the way from the hip to the knee, on top of the thigh, a little outside it
         wrist_at = hip + (knee - hip) * 0.62 + Vector((sign * 0.03, 0, 0.11))
+        if posture.get("wheel"):
+            # On the rim of the steering wheel, a little under its middle, above the knees.
+            wrist_at = Vector((sign * 0.17, knee.y - 0.05, knee.z + 0.22))
         pilot.reach(rig, side, wrist_at, Vector((sign * 1.0, 0.6, -0.3)))
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -180,14 +202,23 @@ def keep_bones(rig):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def standing_height(objects):
+    """How tall they are as they stand, over all of `objects`: under some clothes the skin is cut away, and is not the whole of them."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    heights = []
+    for obj in objects:
+        rest = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
+        heights += [(obj.matrix_world @ v.co).z for v in rest.vertices]
+        bpy.data.meshes.remove(rest)
+    return max(heights) - min(heights)
+
+
 def build(spec, data, out_dir):
     people.clear_scene()
     basemesh, rig = people.create_person(spec, data)
     family = [basemesh] + [o for o in set(basemesh.children_recursive) | set(rig.children_recursive) if o is not basemesh]
-    rest = bpy.data.meshes.new_from_object(basemesh.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    standing = max(v.co.z for v in rest.vertices) - min(v.co.z for v in rest.vertices)
-    bpy.data.meshes.remove(rest)
-    sit(rig)
+    standing = standing_height([basemesh] if "posture" not in spec else [o for o in family if o.type == "MESH" and not o.hide_viewport])
+    sit(rig, spec.get("posture", {}))
     people.make_opaque()
     if spec.get("greyHair"):
         grey_hair()
@@ -217,13 +248,15 @@ def build(spec, data, out_dir):
         for group in obj.vertex_groups:
             if group.name == "root":
                 group.name = "hips"
-    # The chair: under the thighs and behind the back of his clothes, since under a suit the skin is only a head and hands.
-    clothes = [v.co for o in meshes if people.thing_of(o) == "clothes" for v in o.data.vertices]
-    seat_z = min(p.z for p in clothes if knee_y + 0.12 < p.y < hip_y - 0.03) + 0.005
-    back_y = max(p.y for p in clothes if seat_z < p.z < seat_z + 0.5)
-    front_y = max(p.y for p in clothes if p.z < seat_z - 0.12) + 0.03
-    seat = chair(seat_z, front_y, back_y, 0.24, bpy.context.collection)
-    everything = meshes + [seat]
+    everything = list(meshes)
+    if "posture" not in spec:
+        # The chair: under the thighs and behind the back of his clothes, since under a suit the skin is only a head and hands.
+        clothes = [v.co for o in meshes if people.thing_of(o) == "clothes" for v in o.data.vertices]
+        seat_z = min(p.z for p in clothes if knee_y + 0.12 < p.y < hip_y - 0.03) + 0.005
+        back_y = max(p.y for p in clothes if seat_z < p.z < seat_z + 0.5)
+        front_y = max(p.y for p in clothes if p.z < seat_z - 0.12) + 0.03
+        seat = chair(seat_z, front_y, back_y, 0.24, bpy.context.collection)
+        everything.append(seat)
     bpy.context.view_layer.update()
     bounds = [pilot.bounds_of(obj) for obj in everything]
     low = Vector(min(b[0][i] for b in bounds) for i in range(3))
@@ -237,7 +270,7 @@ def build(spec, data, out_dir):
                               export_image_format="JPEG", export_jpeg_quality=85, export_skins=True, export_def_bones=False, export_animations=False)
     return {"file": os.path.basename(path), "bytes": os.path.getsize(path),
             "sizeM": {"widthM": round(high.x - low.x, 3), "lengthM": round(high.y - low.y, 3), "heightM": round(high.z - low.z, 3)},
-            "eyeAboveFeet": round(eyes_at.z, 3), "eyeFromCentreAlong_gltfZ": round(-(eyes_at.y - (low.y + high.y) / 2), 3), "seatZ": round(seat_z, 3)}
+            "eyeAboveFeet": round(eyes_at.z, 3), "eyeFromCentreAlong_gltfZ": round(-(eyes_at.y - (low.y + high.y) / 2), 3)}
 
 
 def main():

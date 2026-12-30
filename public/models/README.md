@@ -146,7 +146,9 @@ A tree that names no model is drawn as one of thirteen broadleaf trees, picked b
 (`jungle-jim-realistic-trees/`) and four (two maples, two aspens) of Jagobo's "Mountain Trees"
 (`jagobo-mountain-trees/`) and three of Nicholas-3D's "Low Poly Trees Free" (`nicholas-3d-low-poly-trees/`, 450 triangles each), all CC BY 4.0. The same Mountain Trees hold two pines and a juniper, which are
 in the catalogue and drawn only when a recording names them: a conifer says so by naming one
-(`jagobo-tree-pine-a`, `jagobo-tree-pine-b`, `jagobo-tree-juniper`). The bush of the
+(`jagobo-tree-pine-a`, `jagobo-tree-pine-b`, `jagobo-tree-juniper`). They have six metres of bare
+trunk, as inside a wood; at the edge of one, `dari-tree-pine-edge` and `dari-tree-fir-edge` have branches down to the ground: the pine and the fir of
+Dari's "Coniferous Forest Assets Pack" (`dari-coniferous-forest/`, CC BY 4.0), without the bare foot of their trunks, under 2 000 triangles each. The bush of the
 first collection is a `shrub` of the catalogue, drawn by nobody until a recording names it.
 
 Four shrubs of PlantCatalog's "Realistic HD Rosemary willow" series (`plantcatalog-rosemary-willow/`, CC BY 4.0) are `shrub`s of the

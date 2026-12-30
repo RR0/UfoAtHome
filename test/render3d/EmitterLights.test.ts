@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { DirectionalLight, Group, PointLight, Vector3 } from "three"
+import { DirectionalLight, Group, PointLight, Vector3, SpotLight } from "three"
 import { EmitterLights } from "../../src/render3d/EmitterLights.js"
 
 /** Every file of the renderer, by name, without loading any (see Vite's import.meta.glob). */
@@ -150,4 +150,30 @@ it("prepares a scheduled meteor's shadow once and keeps the same programs when i
   lights.cast(new Vector3())
   expect(shadow.autoUpdate).toBe(false)
   expect(reserved[0].intensity).toBe(0)
+})
+
+it("draws one shadow of what stands between the observer and the near light that lights them most, its flame with it", () => {
+  const lights = new EmitterLights(new Group(), () => 1, { halfExtentM: 50, depthHalfRangeM: 100, biasM: 0.1, normalBiasM: 0, mapSize: 1024 })
+  const eye = new Vector3(0, 1.6, 0)
+  const near = (y: number, z: number, candela: number, reachM?: number) =>
+    ({ position: new Vector3(0, y, z), candela, colour: [1, 1, 1] as const, ...(reachM ? { reachM } : {}) })
+  lights.set("bodies", [near(24, -40, 3000), near(18, -40, 1000), near(3, 30, 10)])
+  lights.cast(eye)
+  const reserved = lights.all
+  const [shadowed, ...others] = reserved
+  expect(shadowed).toBeInstanceOf(SpotLight)
+  expect(shadowed.castShadow).toBe(true)
+  expect(shadowed.intensity).toBeCloseTo(4000, 6)
+  expect(shadowed.position.y).toBeCloseTo(22.5, 6)
+  // Lit all round, as by a point light: nothing is outside its cone.
+  expect(Math.cos((shadowed as SpotLight).angle)).toBeCloseTo(-1, 9)
+  expect((shadowed as SpotLight).shadow.autoUpdate).toBe(true)
+  expect(others.filter(light => light.intensity > 0).map(light => light.intensity)).toEqual([10])
+  // A lamp shut in the cabin needs none, and nothing is drawn for it, nor any light added that would compile the scene again.
+  lights.set("bodies", [near(1.2, -0.5, 5, 2)])
+  lights.cast(eye)
+  expect((shadowed as SpotLight).shadow.autoUpdate).toBe(false)
+  expect(shadowed.intensity).toBe(0)
+  expect(others[0].intensity).toBe(5)
+  expect(lights.all).toHaveLength(reserved.length)
 })

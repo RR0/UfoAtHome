@@ -191,7 +191,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { FigureGaze } from "./FigureGaze.js"
-import { isDecorInsideAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
+import { isDecorAwayAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
@@ -1435,6 +1435,8 @@ export class SceneRenderer {
     // from shadowing itself in stripes (acne) without detaching a shadow from its caster.
     this.celestialLight.shadow.bias = -SHADOW_BIAS_M / (2 * SHADOW_DEPTH_HALF_RANGE_M)
     this.celestialLight.shadow.normalBias = SHADOW_NORMAL_BIAS_M
+    // Drawn once whatever the hour: even at zero intensity the shadow sampler needs a valid depth texture.
+    this.celestialLight.shadow.needsUpdate = true
     this.celestialLight.target = this.celestialLightTarget
     this.lightningLight.color.copy(LIGHTNING_COLOR)
     this.scene.add(this.celestialLight, this.celestialLightTarget, this.skyLight, this.lightningLight)
@@ -4242,7 +4244,9 @@ export class SceneRenderer {
     const seat = inhabited && this.seatOf(inhabited, offset, t)
     // Where the eye is, off the place the track gives: a step's own sway, and the way between a car's seat and the ground (see Boarding).
     const outside = inhabited ? undefined : this.comingThroughDoor(offset, t)
-    const aside = seat ? { eastM: -seat.shift.x * seat.leaving, northM: seat.shift.z * seat.leaving, upM: 0 }
+    // Who rides is where the vehicle has them, and the ground goes by with the scenery: placed by their own track, which is not read between two
+    // instants as the vehicle's is, it slid five metres under the trees each time a car set off or stopped.
+    const aside = seat ? { eastM: -seat.shift.x, northM: seat.shift.z, upM: 0 }
       : { eastM: this.gaitOffset.eastM + (outside?.eastM ?? 0), northM: this.gaitOffset.northM + (outside?.northM ?? 0), upM: this.gaitOffset.upM + (outside?.upM ?? 0) }
     // Terrain and scenery share the eye's horizontal displacement. Otherwise every footstep
     // slides the plants over the height field and needlessly deforms the entire crop geometry.
@@ -4388,7 +4392,7 @@ export class SceneRenderer {
       const presence = this.decorPresence.get(object.id)
       const absent = presence !== undefined && (t < presence.fromMs || t > presence.untilMs)
       if (presence) visible = !absent
-      if (object.insideKeyframes && isDecorInsideAt(object, t)) visible = false
+      if (isDecorAwayAt(object, t)) visible = false
       // What the place mesh shows already, when the recording says so (see Sighting.placeMeshHides).
       const underMesh = this.hiddenUnderPlaceMesh(object)
       group.userData.underPlaceMesh = underMesh
@@ -4419,7 +4423,7 @@ export class SceneRenderer {
         if (distanceM < SceneRenderer.trafficModelRangeM(object) && this.pendingTrafficModels.delete(object.id)) void this.loadDecorModel(object, this.decorModelToken)
       }
     }
-    // Once every vehicle stands where it is now: a lamp carried aboard one goes with it (see carryAboard).
+    // Once every vehicle stands where it is now: a lamp or a person carried aboard one goes with it (see carryAboard).
     for (const object of this.decorObjects) {
       const group = object.aboard && this.decorGroups.get(object.id)
       if (group) this.carryAboard(object, group)
@@ -4452,7 +4456,7 @@ export class SceneRenderer {
 
   /**
    * The seat the witness is in, as the eye finds it at `t`: where it is in the vehicle's own frame, where the vehicle stands, and by how much the scene
-   * is shifted for the eye to be there. `leaving`, from 0 in the seat to 1 in the doorway, is how far they are on their way out, or in.
+   * is shifted for the eye to be there.
    */
   private seatOf(inhabited: DecorObject, offset: { x: number, z: number }, t: number) {
     // Where the object IS at this instant, not where it was first put: a car that drives carries
@@ -4463,7 +4467,6 @@ export class SceneRenderer {
     // In a model that says where the eye is at this seat, it is there (see DecorSystem.modelRoom).
     const seatEye = this.decorGroups.get(inhabited.id)?.getObjectByName(DecorSystem.ROOM_NAME)?.userData.seatEye as [number, number, number] | undefined
     if (seatEye) [view.x, view.eyeY, view.z] = seatEye
-    let leaving = 0
     if (inhabited.observerKeyframes) {
       const lean = Boarding.eyeOffsetAt(inhabited, t)
       view.x += lean.x
@@ -4471,7 +4474,8 @@ export class SceneRenderer {
       view.z -= lean.z
       const crossing = Boarding.crossingAt(inhabited, t)
       if (crossing) {
-        leaving = Math.min(1, crossing.share * 2)
+        // From 0 in the seat to 1 in the doorway: how far they are on their way out, or in.
+        const leaving = Math.min(1, crossing.share * 2)
         const doorway = DecorSystem.doorway(inhabited, crossing.side)
         view.x += (doorway.x - view.x) * leaving
         view.eyeY += (doorway.eyeY - view.eyeY) * leaving
@@ -4480,7 +4484,7 @@ export class SceneRenderer {
     }
     const anchor = { x: placed.eastM + offset.x, z: -placed.northM + offset.z }
     const at = SceneRenderer.inWorld(view, placed.headingDeg)
-    return { placed, view, anchor, leaving, shift: { x: -(anchor.x + at.x), z: -(anchor.z + at.z) } }
+    return { placed, view, anchor, shift: { x: -(anchor.x + at.x), z: -(anchor.z + at.z) } }
   }
 
   /**
@@ -5430,7 +5434,7 @@ export class SceneRenderer {
   }
 
   /**
-   * Puts a lamp where the vehicle that carries it is (see DecorObject.aboard), turned as it is: once the vehicle is placed for this instant, or a
+   * Puts a lamp, or a person seated, where the vehicle that carries it is (see DecorObject.aboard), turned as it is: once the vehicle is placed for this instant, or a
    * lamp in a car that drives would follow it a frame late.
    */
   private carryAboard(object: DecorObject, group: Group): void {
@@ -6371,6 +6375,8 @@ export class SceneRenderer {
     this.sceneSunBeam = lighting === astronomy.sun ? [beam[0], beam[1], beam[2]] : [0, 0, 0]
     if ((!useSun && !useMoon) || reaching <= 0) {
       this.celestialLight.intensity = 0
+      // Its shadow stays, or every material would be compiled again, but is not drawn: at night the whole decor was, each frame, for no light.
+      this.celestialLight.shadow.autoUpdate = false
       return
     }
     const { x, y, z } = horizontalToCartesian(lighting.altitudeDeg, lighting.azimuthDeg, 1)
@@ -6385,6 +6391,7 @@ export class SceneRenderer {
     const peak = Math.max(beam[0], beam[1], beam[2], 1e-30)
     this.celestialLight.color.setRGB(beam[0] / peak, beam[1] / peak, beam[2] / peak)
     this.celestialLight.intensity = peak
+    this.celestialLight.shadow.autoUpdate = peak > 0
     this.celestialLight.castShadow = this.decorGroups.size > 0 || this.bodySystem.any
   }
 
