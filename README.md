@@ -94,6 +94,7 @@ methods and events. You can also add your own weather source, sky phenomena, ima
 
 ## Recent changes
 
+- **0.259.2**: dependencies updated to versions without known vulnerabilities.
 - **0.259.1**: each reading says what it shows, the next one of a carousel is prepared ahead, and scenes release the resources they no longer use.
 - **0.259**: three.js 0.188.
 - **0.258**: all the witnesses' readings are listed as soon as a case opens in the editor; crops drawn as plants;
