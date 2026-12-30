@@ -94,6 +94,7 @@ methods and events. You can also add your own weather source, sky phenomena, ima
 
 ## Recent changes
 
+- **0.261.0** shows a witness getting in and out of a car and those seated in it, casts shadows from a near phenomenon's light, and reconstructs the Cash-Landrum encounter (1980).
 - **0.260.0** adds editable surface materials for scenery and reconstructs the Trans-en-Provence buildings and terraces from the 1984 FR3 report.
 
 - **0.259.3**: uses `@rr0/place` 0.6, which no longer stores what Google Maps returns.
