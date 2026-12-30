@@ -6,7 +6,8 @@ Ddiaz Design (https://sketchfab.com/ddiaz-design), licensed under Creative Commo
 
 Changes (`scripts/extract-pontiac-gto.py`): scaled to the GTO's real length (5.243 m), turned so that its front is towards -z, centred on
 its box with the wheels on y = 0; its windows declared clear glass (KHR_materials_transmission) instead of a black film a quarter opaque.
-No vertex is moved.
+Its two doors are
+cut out of the body along the shut lines of its panels and hung on their hinges, so that they open. No vertex is moved.
 
 What the catalogue says of its inside (`cabin` in public/models/index.json: the box, the six windows as flat quads, the eye at each seat)
 is read off the file: the windows' triangles grouped by the side they face; the driver's eye 0.38 m left of the middle, 1.15 m above the

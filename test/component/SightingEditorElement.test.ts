@@ -6229,6 +6229,30 @@ describe("SightingEditorElement place search", () => {
     expect((field(element, "placeName") as HTMLInputElement).value).toBe("Socorro, New Mexico, United States")
   })
 
+  it("keeps the name of a place the witness does not set off from, until they are moved", async () => {
+    const reverse = vi.fn().mockResolvedValue(VALENSOLE)
+    const element = await mountWith({ attribution: { text: "©", url: "https://example.org" }, search: () => Promise.resolve([]), reverse })
+    // A drive: the car sets off 340 m up the road from where what was seen was met.
+    element.sightingData = {
+      version: 5,
+      place: { name: "Cash-Landrum", locations: [{ lat: 30.092, lng: -95.1109 }] },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 30.0951, lng: -95.1109, elevationM: 0, headingDeg: 180, pitchDeg: 0, fovDeg: 60 } }] },
+      timeline: { keyframes: [] }
+    }
+    const change = async (id: string, value: string) => {
+      const input = field(element, id) as HTMLInputElement
+      input.value = value
+      input.dispatchEvent(new Event("input"))
+      await new Promise(resolve => setTimeout(resolve, 1100))
+    }
+    await change("heading", "170")
+    expect(reverse).not.toHaveBeenCalled()
+    expect(element.sightingData.place?.name).toBe("Cash-Landrum")
+
+    await change("lat", "30.2")
+    expect(reverse).toHaveBeenCalled()
+  })
+
   it("searches only when asked, never as the name is typed", async () => {
     const search = vi.fn().mockResolvedValue([VALENSOLE])
     const element = await mountWith({ attribution: { text: "©", url: "https://example.org" }, search, reverse: () => Promise.resolve(undefined) })

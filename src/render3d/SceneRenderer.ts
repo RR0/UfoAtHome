@@ -188,9 +188,10 @@ import { GlassMaterial } from "./GlassMaterial.js"
 import { CabinMask } from "./CabinMask.js"
 import { SurveyEra } from "./terrain/SurveyEra.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
+import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { FigureGaze } from "./FigureGaze.js"
-import { resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
+import { isDecorInsideAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
@@ -4238,10 +4239,15 @@ export class SceneRenderer {
         ? geoToLocalMeters(referencePose.lat, referencePose.lng, currentPose.lat, currentPose.lng)
         : { x: 0, z: 0 }
     const inhabited = this.decorObjects.find(object => object.observerSide !== undefined && canHoldObserver(object.kind))
+    const seat = inhabited && this.seatOf(inhabited, offset, t)
+    // Where the eye is, off the place the track gives: a step's own sway, and the way between a car's seat and the ground (see Boarding).
+    const outside = inhabited ? undefined : this.comingThroughDoor(offset, t)
+    const aside = seat ? { eastM: -seat.shift.x * seat.leaving, northM: seat.shift.z * seat.leaving, upM: 0 }
+      : { eastM: this.gaitOffset.eastM + (outside?.eastM ?? 0), northM: this.gaitOffset.northM + (outside?.northM ?? 0), upM: this.gaitOffset.upM + (outside?.upM ?? 0) }
     // Terrain and scenery share the eye's horizontal displacement. Otherwise every footstep
     // slides the plants over the height field and needlessly deforms the entire crop geometry.
     if (this.terrainMesh && currentPose?.lat !== undefined && currentPose.lng !== undefined) {
-      this.placeTerrain(currentPose.lat, currentPose.lng, inhabited ? 0 : this.gaitOffset.eastM, inhabited ? 0 : this.gaitOffset.northM)
+      this.placeTerrain(currentPose.lat, currentPose.lng, aside.eastM, aside.northM)
       // A carriageway is part of the ground it is laid on, so it rides with the patch rather than
       // being rebuilt: the ribbons are built in the patch's OWN frame (see drapeRoads), which is
       // what makes carrying its position over enough. Without this, a observer who walks eleven
@@ -4261,9 +4267,9 @@ export class SceneRenderer {
       // Small enough to look pointless and it is not: this is the whole of the parallax that
       // separates near scenery from far, and it is near scenery that carries it. The rise below
       // moves a hedge two metres off by about a degree, and the horizon by nothing at all.
-      offset.x -= this.gaitOffset.eastM
-      offset.z += this.gaitOffset.northM
-      this.camera.position.y = this.poseCameraY + this.gaitOffset.upM
+      offset.x -= aside.eastM
+      offset.z += aside.northM
+      this.camera.position.y = this.poseCameraY + aside.upM
       // The sky rides with the eye rather than against it: everything in celestialGroup sits on a
       // shell around the observer, and a body's own three centimetres must not give the stars a
       // parallax that a hundred kilometres of the Earth's own motion would barely give them.
@@ -4272,26 +4278,11 @@ export class SceneRenderer {
     const shift = { x: 0, z: 0 }
     let furthestDecorM = 0
     let seatEyeY: number | undefined
-    if (inhabited) {
-      // Where the object IS at this instant, not where it was first put: a car that drives carries
-      // its occupant with it, and its heading turns the view (see DecorObject.observerKeyframes).
-      // Read off eastM/northM/headingDeg, this was only ever right for a car that stands.
-      const placed = resolveDecorPlacementAt(inhabited, t)
-      const view = DecorSystem.occupantView(inhabited, placed.headingDeg)
-      // In a model that says where the eye is at this seat, it is there (see DecorSystem.modelRoom).
-      const seatEye = this.decorGroups.get(inhabited.id)?.getObjectByName(DecorSystem.ROOM_NAME)?.userData.seatEye as [number, number, number] | undefined
-      if (seatEye) [view.x, view.eyeY, view.z] = seatEye
-      // Rotates the occupant's own LOCAL (x,z) by the inhabited object's world rotation (same
-      // "-headingDeg, clockwise from north" convention DecorSystem.build applies to the whole
-      // group) to get the world-space delta from that object's own anchor point to its exact
-      // standing spot — same rotation math setObserverPose/DecorSystem.build both already use.
-      const rotationRad = -(placed.headingDeg ?? 0) * DEG_TO_RAD
-      const worldDx = view.x * Math.cos(rotationRad) + view.z * Math.sin(rotationRad)
-      const worldDz = -view.x * Math.sin(rotationRad) + view.z * Math.cos(rotationRad)
-      const anchorX = placed.eastM + offset.x
-      const anchorZ = -placed.northM + offset.z
-      shift.x = -(anchorX + worldDx)
-      shift.z = -(anchorZ + worldDz)
+    if (inhabited && seat) {
+      const { view, placed } = seat
+      const { x: anchorX, z: anchorZ } = seat.anchor
+      shift.x = seat.shift.x
+      shift.z = seat.shift.z
       // Above the ground the object itself stands on, not above the observer's own — see
       // groundYUnder. A observer sitting in a car parked on a rise looks out from that rise, and one
       // sitting in an aircraft from the height it flies at, as the aircraft itself is drawn there.
@@ -4326,7 +4317,7 @@ export class SceneRenderer {
       // a metre too low until the next tick (and for good on a paused one).
       if (this.poseAltitudeM !== undefined) this.poseElevationM = Math.max(0, this.poseAltitudeM - this.siteElevationM - this.groundYUnder(0, 0))
       this.poseCameraY = this.groundYUnder(0, 0) + 1.6 + this.poseElevationM
-      this.camera.position.y = this.poseCameraY + this.gaitOffset.upM
+      this.camera.position.y = this.poseCameraY + aside.upM
       this.celestialGroup.position.y = this.camera.position.y
     }
     for (const object of this.decorObjects) {
@@ -4397,6 +4388,7 @@ export class SceneRenderer {
       const presence = this.decorPresence.get(object.id)
       const absent = presence !== undefined && (t < presence.fromMs || t > presence.untilMs)
       if (presence) visible = !absent
+      if (object.insideKeyframes && isDecorInsideAt(object, t)) visible = false
       // What the place mesh shows already, when the recording says so (see Sighting.placeMeshHides).
       const underMesh = this.hiddenUnderPlaceMesh(object)
       group.userData.underPlaceMesh = underMesh
@@ -4408,6 +4400,7 @@ export class SceneRenderer {
       if (gaze !== undefined) FigureGaze.apply(group, placement.headingDeg ?? 0, {
         azimuthDeg: gaze, upDeg: resolveDecorGazeElevationAt(object, t) ?? 0, bodyAzimuthDeg: resolveDecorBodyAzimuthAt(object, t)
       })
+      if (object.kind === "vehicle") DecorSystem.moveDoors(group, object, t)
       if (object.kind === "crop" && group.visible) {
         const terrain = this.terrainMesh
         const key = [terrain?.geometry.uuid, x - (terrain?.position.x ?? 0),
@@ -4455,6 +4448,70 @@ export class SceneRenderer {
       this.camera.far = needed
       this.camera.updateProjectionMatrix()
     }
+  }
+
+  /**
+   * The seat the witness is in, as the eye finds it at `t`: where it is in the vehicle's own frame, where the vehicle stands, and by how much the scene
+   * is shifted for the eye to be there. `leaving`, from 0 in the seat to 1 in the doorway, is how far they are on their way out, or in.
+   */
+  private seatOf(inhabited: DecorObject, offset: { x: number, z: number }, t: number) {
+    // Where the object IS at this instant, not where it was first put: a car that drives carries
+    // its occupant with it, and its heading turns the view (see DecorObject.observerKeyframes).
+    // Read off eastM/northM/headingDeg, this was only ever right for a car that stands.
+    const placed = resolveDecorPlacementAt(inhabited, t)
+    const view = DecorSystem.occupantView(inhabited, placed.headingDeg)
+    // In a model that says where the eye is at this seat, it is there (see DecorSystem.modelRoom).
+    const seatEye = this.decorGroups.get(inhabited.id)?.getObjectByName(DecorSystem.ROOM_NAME)?.userData.seatEye as [number, number, number] | undefined
+    if (seatEye) [view.x, view.eyeY, view.z] = seatEye
+    let leaving = 0
+    if (inhabited.observerKeyframes) {
+      const lean = Boarding.eyeOffsetAt(inhabited, t)
+      view.x += lean.x
+      view.eyeY += lean.y
+      view.z -= lean.z
+      const crossing = Boarding.crossingAt(inhabited, t)
+      if (crossing) {
+        leaving = Math.min(1, crossing.share * 2)
+        const doorway = DecorSystem.doorway(inhabited, crossing.side)
+        view.x += (doorway.x - view.x) * leaving
+        view.eyeY += (doorway.eyeY - view.eyeY) * leaving
+        view.z += (doorway.z - view.z) * leaving
+      }
+    }
+    const anchor = { x: placed.eastM + offset.x, z: -placed.northM + offset.z }
+    const at = SceneRenderer.inWorld(view, placed.headingDeg)
+    return { placed, view, anchor, leaving, shift: { x: -(anchor.x + at.x), z: -(anchor.z + at.z) } }
+  }
+
+  /**
+   * How far from the place the track gives the eye still is, once out of a vehicle and until it stands there, or from when it leaves it to get in:
+   * from the doorway (see DecorSystem.doorway) to the place. Undefined when the witness is not on that way.
+   */
+  private comingThroughDoor(offset: { x: number, z: number }, t: number): { eastM: number, northM: number, upM: number } | undefined {
+    for (const object of this.decorObjects) {
+      const crossing = object.observerKeyframes && Boarding.crossingAt(object, t)
+      if (!crossing) continue
+      const placed = resolveDecorPlacementAt(object, t)
+      const doorway = DecorSystem.doorway(object, crossing.side)
+      const at = SceneRenderer.inWorld(doorway, placed.headingDeg)
+      const x = placed.eastM + offset.x + at.x
+      const z = -placed.northM + offset.z + at.z
+      // A track that has them elsewhere at once says nothing of how they got there.
+      if (Math.hypot(x, z) > SceneRenderer.BESIDE_CAR_M) return undefined
+      const left = 2 - 2 * crossing.share
+      const groundY = this.decorGroups.get(object.id)?.position.y ?? this.poseCameraY - 1.6
+      return { eastM: x * left, northM: -z * left, upM: (groundY + doorway.eyeY - this.poseCameraY) * left }
+    }
+    return undefined
+  }
+
+  /** The farthest from a car's doorway a witness is taken to have stepped as they got out of it. */
+  private static readonly BESIDE_CAR_M = 5
+
+  /** A place in an object's own frame, turned as the object is: "-headingDeg, clockwise from north", as DecorSystem.build turns its group. */
+  private static inWorld(local: { x: number, z: number }, headingDeg: number | undefined): { x: number, z: number } {
+    const rotationRad = -(headingDeg ?? 0) * DEG_TO_RAD
+    return { x: local.x * Math.cos(rotationRad) + local.z * Math.sin(rotationRad), z: -local.x * Math.sin(rotationRad) + local.z * Math.cos(rotationRad) }
   }
 
   /** The height of a vehicle's floor over its own, and of its body under the windows (which let the sky through): a saloon's. */
@@ -5795,6 +5852,9 @@ export class SceneRenderer {
     if (this.bodiesScale !== this.relativeScale) {
       this.placeBodies(astronomy, this.magnitudeLimitOf(astronomy))
       this.applyDazzleStrength()
+      // So are the bodies of an interpretation, their glare and their flames: after a jump into a scene they light, paused, they kept the
+      // glare of the eye as it was in the dark before, a white frame.
+      if (this.lastBodies) this.setBodies(...this.lastBodies)
       // The halos and the bows are the bodies' light too (see bentLight): drawn at a stale scale,
       // a halo worked out before the sky was first read back came out four thousand times too
       // bright, and the eye measured on it adapted to a sky of three million candela.

@@ -72,7 +72,7 @@ One or more models for every decor kind, realistic where one has been found:
 
 | Kind | Entries | Source |
 | --- | --- | --- |
-| vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins), VAZ-2107 | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0), Arkady Gribachev (CC BY 4.0) |
+| vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins), VAZ-2107, Buick Regal Limited 1981 (with its cabin) | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0), Arkady Gribachev (CC BY 4.0), hasslehaas (CC BY 4.0) |
 | building | wooden farmhouse with a porch (realistic) | Mehdi Shahsavan (CC BY 4.0) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
 | shrub | rosemary willow shrubs, two in leaf and two leafless (see "The trees" below) | PlantCatalog (CC BY 4.0) |
@@ -82,6 +82,8 @@ One or more models for every decor kind, realistic where one has been found:
 | observer, entity | five realistic people in plain country clothes, drawn by default (an observer or an entity that names no model is one of them, picked by its id: never a built-in shape) | MakeHuman system assets (CC0), built by `scripts/people/build_people.py` |
 | entity | the Valensole man (2 July 1965) and being (18 August 1965), one per procès-verbal | MakeHuman system assets (CC0), built by `scripts/people/build_people.py` |
 | aircraft | the Socorro craft, a stand-in after Lonnie Zamora's account, with either insignia | UFO@home (CC0), built by `scripts/build-socorro-craft.ts` |
+| aircraft | the Cash-Landrum craft, a stand-in after Betty Cash's and Vickie Landrum's accounts | UFO@home (CC0), built by `scripts/build-cash-landrum-craft.ts` |
+| aircraft | CH-47 Chinook, its blades drawn as the disc they sweep | Artjomka81 (CC BY 4.0), taken by `scripts/extract-chinook.py` |
 
 Every one of them is a placeholder and the picker says so: right KIND, no particular model, make or
 year. What they buy is a silhouette that reads as what it is at forty metres in evening light, where
@@ -90,7 +92,7 @@ a rectangular prism reads as a building — which was the complaint that started
 Each is kept in its own directory, because a kit's models reference a texture SHARED across the
 kit (`Textures/colormap.png`), and two kits' colormaps are different files under the same name.
 
-The Socorro craft is the one model here that was MADE rather than taken: nothing published follows
+The Socorro craft was MADE rather than taken, as the Cash-Landrum one was: nothing published follows
 the account rather than a later illustration of it, so it is built by a script from the Blue Book
 file (its size, its height on its legs, the four imprints its feet stand in, its insignia, where its
 flame comes out, which is a node named `exhaust`), and says in that script which of its details are

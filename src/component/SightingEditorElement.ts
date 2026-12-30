@@ -662,6 +662,8 @@ export class SightingEditorElement extends HTMLElement {
   /** The coordinates the displayed name is known to describe — what tells a real move apart from
    * this element writing back the coordinates it just resolved (see applyPlaceMatch). */
   private namedCoordinates?: { lat: number; lng: number }
+  /** Where the witness set off from when a recording brought its place's name, which may be some way off the place itself: a drive ends there. */
+  private namedStart?: { lat: number; lng: number }
   private readonly latInput: HTMLInputElement
   private readonly lngInput: HTMLInputElement
   private readonly headingInput: HTMLInputElement
@@ -4960,6 +4962,7 @@ export class SightingEditorElement extends HTMLElement {
     // Recorded before updateObserver() runs, so the coordinate change this is about to make isn't
     // mistaken for the observer moving and answered with a reverse lookup of the name we just used.
     this.namedCoordinates = { lat: match.lat, lng: match.lng }
+    this.namedStart = undefined
     this.updateObserver()
     this.sayPlaceFound(match)
   }
@@ -5043,10 +5046,9 @@ export class SightingEditorElement extends HTMLElement {
     const start = this.plantingCentre()
     if (!start) return
     const { lat, lng } = start
-    if (Math.abs(lat - this.namedCoordinates.lat) < SAME_PLACE_DEG && Math.abs(lng - this.namedCoordinates.lng) < SAME_PLACE_DEG) {
-      return
-    }
+    const isAt = (spot?: { lat: number, lng: number }) => !!spot && Math.abs(lat - spot.lat) < SAME_PLACE_DEG && Math.abs(lng - spot.lng) < SAME_PLACE_DEG
     clearTimeout(this.placeReverseTimer)
+    if (isAt(this.namedCoordinates) || isAt(this.namedStart)) return
     this.placeReverseTimer = setTimeout(() => void this.reversePlace(lat, lng), PLACE_REVERSE_DEBOUNCE_MS)
   }
 
@@ -5115,6 +5117,7 @@ export class SightingEditorElement extends HTMLElement {
     }
     if (token !== this.placeSearchToken) return
     this.namedCoordinates = { lat, lng }
+    this.namedStart = undefined
     this.placeNameInput.value = match?.name ?? ""
     this.placeNameInput.title = match?.name ?? ""
     // Candidates from an earlier search answered a different question, and the picker would
@@ -7838,6 +7841,7 @@ export class SightingEditorElement extends HTMLElement {
     // A loaded recording's name already describes its own coordinates — that pairing is what the
     // file states, and re-deriving it would only replace the author's wording with a gazetteer's.
     this.namedCoordinates = place && name ? { lat: place.lat, lng: place.lng } : undefined
+    this.namedStart = this.namedCoordinates && this.plantingCentre()
     this.placeMatches = []
     this.placeMatchRow.hidden = true
     this.placeStatusText.textContent = ""

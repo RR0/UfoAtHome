@@ -176,6 +176,22 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "cash-landrum",
+          // Betty Cash out of the car, before the form, as it throws its flame.
+          preview: { start: 50, end: 64 },
+          src: "/demo-data/observer-cash-landrum-betty.json",
+          // The case, for the player: Vickie and Colby Landrum's accounts are beside Betty Cash's.
+          playSrc: "/demo-data/case-cash-landrum.json",
+          title: { en: "Cash-Landrum, 1980", fr: "Cash-Landrum, 1980", es: "Cash-Landrum, 1980", it: "Cash-Landrum, 1980" },
+          titleIsName: true,
+          blurb: {
+            en: "Night, 21:05, a road through the Texas pines. A blinding diamond above the road throws flames down at it, then leaves among helicopters: 23 for Betty Cash, 10 to 12 for Vickie Landrum. Three accounts from the same car: the two women in front, and Colby Landrum, 7, on its floor.",
+            fr: "Nuit, 21:05, une route dans les pins du Texas. Un losange aveuglant au-dessus de la route lance des flammes vers elle, puis repart parmi des hélicoptères\u00a0: 23 pour Betty Cash, 10 à 12 pour Vickie Landrum. Trois témoignages depuis la même voiture\u00a0: les deux femmes à l'avant, et Colby Landrum, 7 ans, au plancher.",
+            es: "Noche, 21:05, una carretera entre los pinos de Texas. Un rombo cegador sobre la carretera lanza llamas hacia ella y luego se va entre helicópteros: 23 para Betty Cash, de 10 a 12 para Vickie Landrum. Tres testimonios desde el mismo coche: las dos mujeres delante, y Colby Landrum, de 7 años, en el suelo.",
+            it: "Notte, 21:05, una strada tra i pini del Texas. Una losanga accecante sopra la strada lancia fiamme verso di essa, poi riparte tra gli elicotteri: 23 per Betty Cash, da 10 a 12 per Vickie Landrum. Tre testimonianze dalla stessa auto: le due donne davanti, e Colby Landrum, 7 anni, sul pavimento."
+          }
+        },
+        {
           id: "maffliers",
           preview: { start: 2.2, end: 6.5 },
           src: "/demo-data/observer-maffliers.json",

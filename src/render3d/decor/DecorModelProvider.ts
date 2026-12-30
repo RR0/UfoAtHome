@@ -53,6 +53,8 @@ export interface ModelCabin {
   panes: { side: DecorSide, center: Triple, normal: Triple, u: Triple, v: Triple }[]
   /** Where the eye of whom sits at each seat is. */
   eyes: Partial<Record<DecorSide, Triple>>
+  /** Its doors that open, each by the seat it is beside: the node that turns about its own origin, which is on the hinge, and how far, degrees. */
+  doors?: Partial<Record<DecorSide, { node: string, openDeg: number }>>
   /** What its inside gives back of the light on it, on the whole, its surfaces each as much as it is large. Absent: a car's (see DecorSystem.CAR_CABIN_ALBEDO). */
   albedo?: number
 }

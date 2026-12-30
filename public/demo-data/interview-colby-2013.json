@@ -1,0 +1,122 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-colby-2013",
+ "interviewOf": "colby",
+ "time": "2013",
+ "medium": "video",
+ "title": {
+  "en": "Colby Landrum on Podcast UFO",
+  "fr": "Colby Landrum dans Podcast UFO",
+  "es": "Colby Landrum en Podcast UFO",
+  "it": "Colby Landrum a Podcast UFO"
+ },
+ "summary": {
+  "en": "33 years after, he tells it in his own words: standing behind the seats as they came near, then on the floor, peeking out; a bright orange diamond, more glowing than on fire; 23 helicopters with two rotors, there from the start. Differs from what the two women told: his grandmother stays in the car, and the phenomenon comes from the left of the road.",
+  "fr": "33 ans après, il raconte avec ses propres mots : debout derrière les sièges à l'approche, puis au plancher, à jeter des coups d'œil ; un losange d'un orangé vif, plus luisant qu'en feu ; 23 hélicoptères à deux rotors, là dès le début. Ce qui diffère du récit des deux femmes : sa grand-mère reste dans la voiture, et le phénomène vient de la gauche de la route."
+ },
+ "speakers": {
+  "colby": {
+   "role": "witness",
+   "title": "Colby Landrum",
+   "of": "colby"
+  }
+ },
+ "transcription": {
+  "method": "automatic",
+  "engine": "YouTube",
+  "note": "Excerpts only, of the interview by Martin Willis, Chris Lambright and Curt Collins: https://www.youtube.com/watch?v=pguNgh2F924"
+ },
+ "segments": [
+  {
+   "speaker": "colby",
+   "start": 645,
+   "text": "a bright object coming from the left side of the road",
+   "refs": [
+    {
+     "at": 5
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 682,
+   "text": "I crawled in the floorboard",
+   "refs": [
+    {
+     "at": 25
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 822,
+   "text": "it was like a diamond shape with flames coming out the bottom",
+   "refs": [
+    {
+     "at": 50
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 835,
+   "text": "it was more glowing than on fire",
+   "refs": [
+    {
+     "at": 50
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 1004,
+   "text": "I'd peek out every now and then",
+   "refs": [
+    {
+     "at": 46
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 1043,
+   "text": "we stood up in back of the seats",
+   "refs": [
+    {
+     "at": 15
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 1121,
+   "text": "I come up out the seat once we got some distance",
+   "refs": [
+    {
+     "at": 108
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 1129,
+   "text": "you could feel the heat off of it even inside the car",
+   "refs": [
+    {
+     "at": 60
+    }
+   ]
+  },
+  {
+   "speaker": "colby",
+   "start": 1902,
+   "text": "there was 23 Shinook helicopters",
+   "refs": [
+    {
+     "at": 135
+    }
+   ]
+  }
+ ]
+}

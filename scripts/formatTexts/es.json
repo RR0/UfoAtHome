@@ -876,5 +876,10 @@
  "How much of it shows over the map, 0 to 1.": "Cuánto se ve de ella sobre el mapa, de 0 a 1.",
  "Who made it and on what terms, listed with the credits.": "Quién la hizo y en qué condiciones, en la lista de los créditos.",
  "For one the recording itself describes (`maps.sources`), what it said of it when it was kept: what the annex holds is read by it.": "Para uno que la propia grabación describe (`maps.sources`), lo que decía de él cuando se conservó: lo que contiene el anexo se lee según eso.",
- "Maps and photographs of other times, offered under the witness's map beside those of UFO@home.": "Mapas y fotografías de otras épocas, ofrecidos bajo el mapa del testigo junto a los de UFO@home."
+ "Maps and photographs of other times, offered under the witness's map beside those of UFO@home.": "Mapas y fotografías de otras épocas, ofrecidos bajo el mapa del testigo junto a los de UFO@home.",
+ "For kind \"observer\" only: when they are inside something that hides them (a car they get out of), sorted by t.": "Solo para el tipo «observer»: cuándo está dentro de algo que lo oculta (un coche del que sale), ordenado por t.",
+ "How far their eye is from the seat's own, metres, x to the right, y up, z towards the front: somebody in the middle of a bench, a child, who sits lower, or one crouched on the floor.": "Distancia de su ojo al del asiento, en metros, x hacia la derecha, y hacia arriba, z hacia delante: alguien en medio de un asiento corrido, un niño, sentado más bajo, o agachado en el suelo.",
+ "Its doors that open, each by the seat it is beside: the node that turns about its own origin, which is on the hinge, and how far, degrees.": "Sus puertas que se abren, cada una por el asiento que tiene al lado: el nodo que gira sobre su propio origen, situado en la bisagra, y cuántos grados.",
+ "The doors of a vehicle opened and shut, sorted by t: the door beside a seat, from the instant it starts to move.": "Las puertas de un vehículo, abiertas y cerradas, ordenadas por t: la que está junto a un asiento, desde el instante en que empieza a moverse.",
+ "The seat it is beside.": "El asiento junto al que está."
 }

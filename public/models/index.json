@@ -109,10 +109,11 @@
           { "side": "front-right", "center": [0.736, 1.115, -0.405], "normal": [0.954, 0.301, 0], "u": [0, 0, 0.425], "v": [-0.0565, 0.179, 0] },
           { "side": "behind-right", "center": [0.736, 1.1215, 0.395], "normal": [0.954, 0.301, 0], "u": [0, 0, 0.375], "v": [-0.055, 0.1745, 0] }
         ],
+        "doors": { "front-left": { "node": "Door_left", "openDeg": 55 }, "front-right": { "node": "Door_right", "openDeg": 55 } },
         "eyes": { "front-left": [-0.38, 1.15, -0.05], "front-right": [0.38, 1.15, -0.05], "behind-left": [-0.4, 1.12, 0.8], "behind-right": [0.4, 1.12, 0.8] }
       },
       "credit": {
-        "title": "1965 Pontiac GTO (scaled to the real size, windows glazed)",
+        "title": "1965 Pontiac GTO (scaled to the real size, windows glazed, doors cut out)",
         "author": "Ddiaz Design",
         "license": "CC BY-NC-SA 4.0",
         "sourceUrl": "https://sketchfab.com/3d-models/1965-pontiac-gto-b70ebfcb415146c7b8442ea2877af7ad"
@@ -4965,6 +4966,279 @@
         "author": "UFO@home",
         "license": "CC0 1.0",
         "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-ships.ts"
+      }
+    },
+    {
+      "id": "ufoathome-cash-landrum-craft",
+      "kind": "aircraft",
+      "name": "Cash-Landrum craft, after Betty Cash's and Vickie Landrum's accounts (stand-in)",
+      "parameters": {
+        "sound": "silent",
+        "lights": false
+      },
+      "file": "ufoathome-cash-landrum-craft/craft.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 11.1,
+        "lengthM": 4.44,
+        "heightM": 15.5
+      },
+      "credit": {
+        "title": "Cash-Landrum craft, a stand-in after the witnesses' accounts",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-cash-landrum-craft.ts"
+      }
+    },
+    {
+      "id": "hasslehaas-buick-regal-1981",
+      "kind": "vehicle",
+      "name": "Buick Regal Limited, 1981 (coupé, vinyl half roof: seats, dashboard, headliner)",
+      "file": "hasslehaas-buick-regal-1981/car.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 2.126,
+        "lengthM": 5.107,
+        "heightM": 1.385
+      },
+      "parameters": {
+        "lightRigs": [
+          "car-headlights",
+          "car-hazards"
+        ],
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "paintColor",
+            "fallback": "#1c2a44",
+            "label": {
+              "en": "Paint colour",
+              "fr": "Couleur de la peinture",
+              "es": "Color de la pintura",
+              "it": "Colore della vernice"
+            },
+            "hint": {
+              "en": "The colour of the body, over the model's own two browns: the vinyl half roof, the windows, the chrome, the lights and the inside keep theirs.",
+              "fr": "La couleur de la carrosserie, sur les deux bruns du modèle : le demi-toit de vinyle, les vitres, les chromes, les feux et l'intérieur gardent les leurs.",
+              "es": "El color de la carrocería, sobre los dos marrones del modelo: el medio techo de vinilo, las ventanillas, los cromados, las luces y el interior conservan los suyos.",
+              "it": "Il colore della carrozzeria, sopra i due marroni del modello: il mezzo tetto in vinile, i vetri, le cromature, le luci e l'interno mantengono i loro."
+            }
+          }
+        ],
+        "bindings": {
+          "paintColor": {
+            "materials": [
+              "^(Espresso|Champagne)$"
+            ]
+          }
+        }
+      },
+      "cabin": {
+        "box": {
+          "min": [
+            -0.7,
+            0.33,
+            -0.7
+          ],
+          "max": [
+            0.7,
+            1.32,
+            1.2
+          ]
+        },
+        "panes": [
+          {
+            "side": "front",
+            "center": [
+              0,
+              1.12,
+              -0.49
+            ],
+            "normal": [
+              0,
+              0.85,
+              -0.527
+            ],
+            "u": [
+              0.75,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              0.18,
+              0.29
+            ]
+          },
+          {
+            "side": "behind",
+            "center": [
+              0,
+              1.125,
+              1.325
+            ],
+            "normal": [
+              0,
+              0.638,
+              0.77
+            ],
+            "u": [
+              0.69,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              0.175,
+              -0.145
+            ]
+          },
+          {
+            "side": "front-left",
+            "center": [
+              -0.757,
+              1.115,
+              -0.07
+            ],
+            "normal": [
+              -0.951,
+              0.308,
+              0
+            ],
+            "u": [
+              0,
+              0,
+              0.52
+            ],
+            "v": [
+              0.06,
+              0.185,
+              0
+            ]
+          },
+          {
+            "side": "behind-left",
+            "center": [
+              -0.757,
+              1.115,
+              0.72
+            ],
+            "normal": [
+              -0.951,
+              0.308,
+              0
+            ],
+            "u": [
+              0,
+              0,
+              0.13
+            ],
+            "v": [
+              0.06,
+              0.185,
+              0
+            ]
+          },
+          {
+            "side": "front-right",
+            "center": [
+              0.757,
+              1.115,
+              -0.07
+            ],
+            "normal": [
+              0.951,
+              0.308,
+              0
+            ],
+            "u": [
+              0,
+              0,
+              0.52
+            ],
+            "v": [
+              -0.06,
+              0.185,
+              0
+            ]
+          },
+          {
+            "side": "behind-right",
+            "center": [
+              0.757,
+              1.115,
+              0.72
+            ],
+            "normal": [
+              0.951,
+              0.308,
+              0
+            ],
+            "u": [
+              0,
+              0,
+              0.13
+            ],
+            "v": [
+              -0.06,
+              0.185,
+              0
+            ]
+          }
+        ],
+        "doors": {
+          "front-left": { "node": "Door_FL_3", "openDeg": 52 },
+          "front-right": { "node": "Door_FR_4", "openDeg": 52 }
+        },
+        "eyes": {
+          "front-left": [
+            -0.37,
+            1.14,
+            0.2
+          ],
+          "front-right": [
+            0.37,
+            1.14,
+            0.2
+          ],
+          "behind-left": [
+            -0.37,
+            1.1,
+            0.95
+          ],
+          "behind-right": [
+            0.37,
+            1.1,
+            0.95
+          ]
+        }
+      },
+      "credit": {
+        "title": "1981 Buick Regal Limited | Two-Tone Coupe (turned, windows glazed, CD player removed, plate blanked)",
+        "author": "hasslehaas",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/1981-buick-regal-limited-two-tone-coupe-f0967bde991c417682d10d8a45837caa"
+      }
+    },
+    {
+      "id": "artjomka81-ch47-chinook",
+      "kind": "aircraft",
+      "name": "CH-47 Chinook, heavy helicopter with two rotors in tandem, turning",
+      "file": "artjomka81-ch47-chinook/helicopter.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 18.3,
+        "lengthM": 30.2,
+        "heightM": 6.27
+      },
+      "parameters": {
+        "sound": "helicopter-heavy"
+      },
+      "credit": {
+        "title": "CH-47-Chinook (scaled to the real size, blades replaced by the disc they sweep, triangles thinned)",
+        "author": "Artjomka81",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/ch-47-chinook-a2816e4437f64892af66cac9ba194f48"
       }
     }
   ]

@@ -132,6 +132,7 @@ import type { DecorObject, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorSystem } from "../render3d/DecorSystem.js"
 import { Obstacles } from "../modules/interpretations/Obstacles.js"
 import type { SceneWind } from "../modules/interpretations/Obstacles.js"
+import { Boarding } from "../engine/place/Boarding.js"
 import { DecorAircraft, resolveDecorLitAt, resolveDecorPlacementAt, resolveDecorSeatAt } from "../engine/model/Decor.js"
 import { ObserverRide } from "../engine/place/ObserverRide.js"
 import { SightingPositions } from "../engine/persistence/SightingPositions.js"
@@ -3376,14 +3377,14 @@ export class SceneElement extends HTMLElement {
     if (!decor.some(object => object.observerKeyframes?.length)) return decor
     const seats = decor.map(object => {
       if (!object.observerKeyframes?.length) return ""
-      const seat = resolveDecorSeatAt(object, t)
+      const seat = Boarding.seatAt(object, t)
       return `${seat.side ?? "-"}/${seat.facing ?? "-"}`
     }).join("|")
     const memo = this.seatedMemo
     if (memo && memo.base === decor && memo.seats === seats) return memo.seated
     const seated = decor.map(object => {
       if (!object.observerKeyframes?.length) return object
-      const seat = resolveDecorSeatAt(object, t)
+      const seat = Boarding.seatAt(object, t)
       return { ...object, observerSide: seat.side, observerFacing: seat.facing }
     })
     this.seatedMemo = { base: decor, seats, seated }

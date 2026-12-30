@@ -1,0 +1,9955 @@
+{
+ "version": 5,
+ "id": "1980-12-29-LandrumVickie",
+ "time": {
+  "value": "1980-12-29T21:05:00",
+  "basis": "stated",
+  "rationale": {
+   "en": "\"around 9-9:15 PM\": the middle is not said, five past is taken",
+   "fr": "« vers 21 h à 21 h 15 » : 21 h 05 est retenu"
+  },
+  "source": {
+   "document": {
+    "en": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, April 1981",
+    "fr": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, avril 1981"
+   },
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+  }
+ },
+ "utcOffsetHours": -6,
+ "timeZone": "America/Chicago",
+ "durationSeconds": {
+  "value": 150,
+  "basis": "assumed",
+  "rationale": {
+   "en": "told in 150 s: the pace of the scenes and the number of flames are supposed",
+   "fr": "raconté en 150 s : le rythme des scènes et le nombre de flammes sont supposés"
+  }
+ },
+ "durationText": {
+  "value": "PT10M/PT17M",
+  "basis": "stated",
+  "rationale": {
+   "en": "10 to 17 minutes in all, of which 5 to 10 watching it leave",
+   "fr": "de 10 à 17 minutes en tout, dont 5 à 10 à le regarder partir"
+  },
+  "source": {
+   "document": {
+    "en": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, April 1981",
+    "fr": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, avril 1981"
+   },
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+  }
+ },
+ "place": {
+  "value": {
+   "name": "Cash-Landrum",
+   "locations": [
+    {
+     "lat": 30.0920028,
+     "lng": -95.1109392
+    }
+   ]
+  },
+  "basis": "derived",
+  "rationale": {
+   "en": "on the road from New Caney to Huffman, Texas (FM 1485), closer to New Caney (Hendry); near Inland Road, where the investigators searched with Vickie Landrum on 28 February 1981. The exact spot was never fixed",
+   "fr": "sur la route de New Caney à Huffman, au Texas (FM 1485), plus près de New Caney (Hendry) ; près d'Inland Road, où les enquêteurs ont cherché avec Vickie Landrum le 28 février 1981. L'endroit exact n'a jamais été fixé"
+  },
+  "source": {
+   "document": {
+    "en": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, April 1981",
+    "fr": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, avril 1981"
+   },
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+  }
+ },
+ "observer": {
+  "id": "LandrumVickie",
+  "title": {
+   "en": "Vickie Landrum, 57, front passenger",
+   "fr": "Vickie Landrum, 57 ans, passagère avant",
+   "es": "Vickie Landrum, 57 años, pasajera delantera",
+   "it": "Vickie Landrum, 57 anni, passeggera anteriore"
+  }
+ },
+ "description": {
+  "en": "Vickie Landrum sits beside Betty Cash, her grandson Colby against her. A blinding form, oblong, its bottom pointed, hangs over the road and throws flames down. She stands behind the open right-hand door for two or three minutes, one hand on the roof, then gets back in because the child is screaming. She thinks the world is ending. The heat is strong. It rises and goes off to the right; at least ten to twelve helicopters go with it.",
+  "fr": "Vickie Landrum est assise à côté de Betty Cash, son petit-fils Colby contre elle. Une forme aveuglante, oblongue, au bas pointu, est suspendue au-dessus de la route et lance des flammes vers le bas. Elle se tient deux ou trois minutes derrière la portière droite ouverte, une main sur le toit, puis remonte parce que l'enfant hurle. Elle croit à la fin du monde. La chaleur est forte. Le phénomène monte et part vers la droite ; au moins dix à douze hélicoptères l'accompagnent.",
+  "es": "Vickie Landrum va sentada junto a Betty Cash, con su nieto Colby pegado a ella. Una forma cegadora, oblonga, con la parte inferior en punta, está suspendida sobre la carretera y lanza llamas hacia abajo. Permanece dos o tres minutos tras la puerta derecha abierta, con una mano en el techo, y vuelve a entrar porque el niño grita. Cree que es el fin del mundo. El calor es fuerte. El fenómeno sube y se va hacia la derecha; al menos diez o doce helicópteros lo acompañan.",
+  "it": "Vickie Landrum siede accanto a Betty Cash, con il nipote Colby stretto a lei. Una forma accecante, oblunga, con il fondo appuntito, è sospesa sopra la strada e lancia fiamme verso il basso. Resta due o tre minuti dietro la portiera destra aperta, una mano sul tetto, poi risale perché il bambino urla. Crede che sia la fine del mondo. Il calore è forte. Il fenomeno sale e se ne va verso destra; almeno dieci o dodici elicotteri lo accompagnano."
+ },
+ "tags": [
+  "close encounter",
+  "aircraft",
+  "electromagnetic effect",
+  "trace"
+ ],
+ "sources": [
+  {
+   "title": "A preliminary report on the Cash/Landrum New Caney CEII case",
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/",
+   "authors": [
+    "Allan Hendry"
+   ],
+   "publication": {
+    "publisher": "CUFOS",
+    "time": "1981-04"
+   }
+  },
+  {
+   "title": "Bergstrom AFB Interview of Betty Cash, Vickie & Colby Landrum",
+   "url": "https://www.cufon.org/cufon/cashlani.htm",
+   "publication": {
+    "publisher": "CUFON",
+    "time": "1981-08-17"
+   }
+  }
+ ],
+ "instrument": "eye",
+ "summaryTime": 56,
+ "weatherSource": {
+  "id": "era5",
+  "name": "ERA5 (Open-Meteo)",
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=30.092&longitude=-95.111&start_date=1980-12-30&end_date=1980-12-30&hourly=cloud_cover%2Ccloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%2Cprecipitation%2Cwind_speed_10m%2Cwind_direction_10m%2Ctemperature_2m%2Crelative_humidity_2m&timezone=UTC"
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0.93,
+      "basis": "established",
+      "rationale": {
+       "en": "ERA5 at 21:00: 93 % of cloud, none of it low, no rain. J. Schuessler has drizzle earlier in the evening and about 40 °F",
+       "fr": "ERA5 à 21 h : 93 % de nuages, aucun bas, pas de pluie. J. Schuessler parle de bruine plus tôt dans la soirée et d'environ 4 °C"
+      }
+     },
+     "lowerCloudCover": 0.9,
+     "highCloudCover": 0.86,
+     "cloudDarkness": 0.3,
+     "cloudBaseM": 3000,
+     "relativeHumidity": 0.69,
+     "temperatureC": 12.7,
+     "precipitationType": "none",
+     "precipitationIntensity": 0,
+     "windDirectionDeg": 160,
+     "windSpeed": 4.5,
+     "storm": false
+    }
+   }
+  ]
+ },
+ "account": {
+  "observerAgeYears": 57,
+  "physicalTraces": []
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": 30.0950718,
+     "lng": -95.1109043,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 13000,
+    "pose": {
+     "lat": 30.0927263,
+     "lng": -95.1109323,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 8,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 16000,
+    "pose": {
+     "lat": 30.0922752,
+     "lng": -95.1109409,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 10,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 19000,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 31300,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 32000,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 255,
+     "pitchDeg": -16,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 32800,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 235,
+     "pitchDeg": -12,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 33600,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 180,
+     "pitchDeg": 24,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 56200,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 180,
+     "pitchDeg": 24,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 56800,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 210,
+     "pitchDeg": -14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 57800,
+    "pose": {
+     "lat": 30.0920028,
+     "lng": -95.1109543,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 4,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 58800,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 95000,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 103000,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 184,
+     "pitchDeg": 16,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 106000,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 184,
+     "pitchDeg": 10,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 110000,
+    "pose": {
+     "lat": 30.0917791,
+     "lng": -95.1109438,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 115000,
+    "pose": {
+     "lat": 30.0911025,
+     "lng": -95.1109462,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 124000,
+    "pose": {
+     "lat": 30.089641,
+     "lng": -95.1109511,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 129000,
+    "pose": {
+     "lat": 30.0890096,
+     "lng": -95.1109533,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 133000,
+    "pose": {
+     "lat": 30.0888472,
+     "lng": -95.1109538,
+     "elevationM": 0,
+     "headingDeg": 188,
+     "pitchDeg": 9,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 137000,
+    "pose": {
+     "lat": 30.0888472,
+     "lng": -95.1109538,
+     "elevationM": 0,
+     "headingDeg": 196,
+     "pitchDeg": 10,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 150000,
+    "pose": {
+     "lat": 30.0888472,
+     "lng": -95.1109538,
+     "elevationM": 0,
+     "headingDeg": 198,
+     "pitchDeg": 9,
+     "fovDeg": 75
+    }
+   }
+  ]
+ },
+ "timeline": {
+  "keyframes": [
+   {
+    "t": 0,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 192.52,
+        "altitudeDeg": 13.49
+       },
+       "angular": {
+        "widthDeg": 0.63,
+        "heightDeg": 0.85
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 192.52,
+        "altitudeDeg": 12.59
+       },
+       "angular": {
+        "widthDeg": 0.18,
+        "heightDeg": 0.94
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 10000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 191.76,
+        "altitudeDeg": 13.79
+       },
+       "angular": {
+        "widthDeg": 1.86,
+        "heightDeg": 2.52
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 191.76,
+        "altitudeDeg": 11.12
+       },
+       "angular": {
+        "widthDeg": 0.54,
+        "heightDeg": 2.82
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 13000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 190.53,
+        "altitudeDeg": 15.78
+       },
+       "angular": {
+        "widthDeg": 2.96,
+        "heightDeg": 3.98
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 190.53,
+        "altitudeDeg": 11.53
+       },
+       "angular": {
+        "widthDeg": 0.87,
+        "heightDeg": 4.52
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 16000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 184.97,
+        "altitudeDeg": 21.03
+       },
+       "angular": {
+        "widthDeg": 6.49,
+        "heightDeg": 8.46
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 184.97,
+        "altitudeDeg": 11.7
+       },
+       "angular": {
+        "widthDeg": 1.97,
+        "heightDeg": 10.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 17000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 178.2,
+        "altitudeDeg": 24.33
+       },
+       "angular": {
+        "widthDeg": 9.58,
+        "heightDeg": 12.17
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 178.2,
+        "altitudeDeg": 10.47
+       },
+       "angular": {
+        "widthDeg": 2.99,
+        "heightDeg": 15.53
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 19000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "value": {
+         "azimuthDeg": 177.22,
+         "altitudeDeg": 35.68
+        },
+        "basis": "derived",
+        "rationale": {
+         "en": "130 feet away, 60 to 80 feet over the road, estimated on the spot by day with the witnesses: 70 feet taken",
+         "fr": "à 130 pieds, de 60 à 80 pieds au-dessus de la route, estimés sur place de jour avec les témoins : 70 pieds retenus"
+        },
+        "source": {
+         "document": {
+          "en": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, April 1981",
+          "fr": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, avril 1981"
+         },
+         "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+        }
+       },
+       "angular": {
+        "value": {
+         "widthDeg": 12.68,
+         "heightDeg": 14.36
+        },
+        "basis": "derived",
+        "rationale": {
+         "en": "a hand held out at arm's length \"would not begin\" to match it: more than some 17 degrees. The height is taken from the drawing, where it is 0.74 of the gap under it",
+         "fr": "une main tendue à bout de bras était loin de suffire : plus de 17 degrés environ. La hauteur est prise sur le dessin, où elle fait 0,74 fois l'espace en dessous"
+        },
+        "source": {
+         "document": {
+          "en": "Drawing and photograph of the site, from the investigation",
+          "fr": "Dessin et photographie du lieu, issus de l'enquête"
+         },
+         "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+        }
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 17.68
+       },
+       "angular": {
+        "widthDeg": 4.32,
+        "heightDeg": 21.63
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 23000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 39.24
+       },
+       "angular": {
+        "widthDeg": 12.09,
+        "heightDeg": 13.06
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 22.56
+       },
+       "angular": {
+        "widthDeg": 4.18,
+        "heightDeg": 20.31
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 29000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 33.77
+       },
+       "angular": {
+        "widthDeg": 12.98,
+        "heightDeg": 15.04
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 15.15
+       },
+       "angular": {
+        "widthDeg": 4.38,
+        "heightDeg": 22.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 32000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 33.47
+       },
+       "angular": {
+        "widthDeg": 13.07,
+        "heightDeg": 15.2
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 14.68
+       },
+       "angular": {
+        "widthDeg": 4.41,
+        "heightDeg": 22.37
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 33600,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 33.47
+       },
+       "angular": {
+        "widthDeg": 13.07,
+        "heightDeg": 15.2
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 14.68
+       },
+       "angular": {
+        "widthDeg": 4.41,
+        "heightDeg": 22.37
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 34000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 33.47
+       },
+       "angular": {
+        "widthDeg": 13.07,
+        "heightDeg": 15.2
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 14.68
+       },
+       "angular": {
+        "widthDeg": 4.41,
+        "heightDeg": 22.37
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 40000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 39.84
+       },
+       "angular": {
+        "widthDeg": 12.02,
+        "heightDeg": 12.88
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 23.33
+       },
+       "angular": {
+        "widthDeg": 4.17,
+        "heightDeg": 20.14
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 47000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 33.47
+       },
+       "angular": {
+        "widthDeg": 13.07,
+        "heightDeg": 15.2
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 14.68
+       },
+       "angular": {
+        "widthDeg": 4.41,
+        "heightDeg": 22.37
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 54000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 33.47
+       },
+       "angular": {
+        "widthDeg": 13.07,
+        "heightDeg": 15.2
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 14.68
+       },
+       "angular": {
+        "widthDeg": 4.41,
+        "heightDeg": 22.37
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 56200,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 35.58
+       },
+       "angular": {
+        "widthDeg": 12.73,
+        "heightDeg": 14.45
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 175.67,
+        "altitudeDeg": 17.48
+       },
+       "angular": {
+        "widthDeg": 4.34,
+        "heightDeg": 21.74
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 58000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 37.5
+       },
+       "angular": {
+        "widthDeg": 12.38,
+        "heightDeg": 13.7
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 20.15
+       },
+       "angular": {
+        "widthDeg": 4.25,
+        "heightDeg": 20.99
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 60000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 39.24
+       },
+       "angular": {
+        "widthDeg": 12.09,
+        "heightDeg": 13.06
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 22.56
+       },
+       "angular": {
+        "widthDeg": 4.18,
+        "heightDeg": 20.31
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 67000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 33.77
+       },
+       "angular": {
+        "widthDeg": 12.98,
+        "heightDeg": 15.04
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 15.15
+       },
+       "angular": {
+        "widthDeg": 4.38,
+        "heightDeg": 22.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 74000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 33.77
+       },
+       "angular": {
+        "widthDeg": 12.98,
+        "heightDeg": 15.04
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 15.15
+       },
+       "angular": {
+        "widthDeg": 4.38,
+        "heightDeg": 22.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 80000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 40.08
+       },
+       "angular": {
+        "widthDeg": 11.94,
+        "heightDeg": 12.75
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 23.73
+       },
+       "angular": {
+        "widthDeg": 4.14,
+        "heightDeg": 19.96
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 87000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 33.77
+       },
+       "angular": {
+        "widthDeg": 12.98,
+        "heightDeg": 15.04
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 15.15
+       },
+       "angular": {
+        "widthDeg": 4.38,
+        "heightDeg": 22.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 96000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 33.77
+       },
+       "angular": {
+        "widthDeg": 12.98,
+        "heightDeg": 15.04
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 177.22,
+        "altitudeDeg": 15.15
+       },
+       "angular": {
+        "widthDeg": 4.38,
+        "heightDeg": 22.2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 104000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 185.39,
+        "altitudeDeg": 40.89
+       },
+       "angular": {
+        "widthDeg": 8.1,
+        "heightDeg": 8.55
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 185.39,
+        "altitudeDeg": 30.54
+       },
+       "angular": {
+        "widthDeg": 2.67,
+        "heightDeg": 12.15
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 106000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 189.95,
+        "altitudeDeg": 36.59
+       },
+       "angular": {
+        "widthDeg": 6.3,
+        "heightDeg": 7.06
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 189.95,
+        "altitudeDeg": 28.41
+       },
+       "angular": {
+        "widthDeg": 1.99,
+        "heightDeg": 9.28
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 110000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 197.71,
+        "altitudeDeg": 37.49
+       },
+       "angular": {
+        "widthDeg": 4.98,
+        "heightDeg": 5.52
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 1,
+       "brightness": 1,
+       "transparency": 0,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 197.71,
+        "altitudeDeg": 31.22
+       },
+       "angular": {
+        "widthDeg": 1.55,
+        "heightDeg": 7.03
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 112000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 204.15,
+        "altitudeDeg": 42.08
+       },
+       "angular": {
+        "widthDeg": 4.93,
+        "heightDeg": 5.11
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 204.15,
+        "altitudeDeg": 36.22
+       },
+       "angular": {
+        "widthDeg": 1.55,
+        "heightDeg": 6.61
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 115000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 210.48,
+        "altitudeDeg": 34.82
+       },
+       "angular": {
+        "widthDeg": 3.79,
+        "heightDeg": 4.34
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 210.48,
+        "altitudeDeg": 30
+       },
+       "angular": {
+        "widthDeg": 1.15,
+        "heightDeg": 5.3
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 120000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 217.79,
+        "altitudeDeg": 29.43
+       },
+       "angular": {
+        "widthDeg": 2.8,
+        "heightDeg": 3.41
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 217.79,
+        "altitudeDeg": 25.72
+       },
+       "angular": {
+        "widthDeg": 0.84,
+        "heightDeg": 4
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 124000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 219.95,
+        "altitudeDeg": 24.09
+       },
+       "angular": {
+        "widthDeg": 2.22,
+        "heightDeg": 2.83
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 219.95,
+        "altitudeDeg": 21.05
+       },
+       "angular": {
+        "widthDeg": 0.65,
+        "heightDeg": 3.24
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 129000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 219.39,
+        "altitudeDeg": 19.11
+       },
+       "angular": {
+        "widthDeg": 1.68,
+        "heightDeg": 2.22
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 219.39,
+        "altitudeDeg": 16.74
+       },
+       "angular": {
+        "widthDeg": 0.49,
+        "heightDeg": 2.5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 133000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 216.16,
+        "altitudeDeg": 15.56
+       },
+       "angular": {
+        "widthDeg": 1.32,
+        "heightDeg": 1.78
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 216.16,
+        "altitudeDeg": 13.67
+       },
+       "angular": {
+        "widthDeg": 0.38,
+        "heightDeg": 1.99
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 135000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "value": {
+         "azimuthDeg": 214.48,
+         "altitudeDeg": 14.09
+        },
+        "basis": "assumed",
+        "rationale": {
+         "en": "it leaves to the south-southwest here; Betty Cash and Vickie Landrum also said towards Houston Intercontinental Airport, west-southwest, which the pines beside the road would have hidden from them. No height is told",
+         "fr": "il part ici vers le sud-sud-ouest ; Betty Cash et Vickie Landrum ont dit aussi vers l'aéroport intercontinental de Houston, à l'ouest-sud-ouest, que les pins au bord de la route leur auraient caché. Aucune hauteur n'est dite"
+        },
+        "source": {
+         "document": {
+          "en": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, April 1981",
+          "fr": "A. Hendry, A preliminary report on the Cash/Landrum New Caney CEII case, CUFOS, avril 1981"
+         },
+         "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/CashLandrum/"
+        }
+       },
+       "angular": {
+        "widthDeg": 1.18,
+        "heightDeg": 1.59
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 214.48,
+        "altitudeDeg": 12.41
+       },
+       "angular": {
+        "widthDeg": 0.34,
+        "heightDeg": 1.77
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 150000,
+    "shapes": [
+     {
+      "sourceId": "ufo-1",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 5,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 6.1,
+         "y": 10
+        },
+        {
+         "x": 3.9000000000000004,
+         "y": 10
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#fff3d6",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The luminous phenomenon over the road",
+        "fr": "Le phénomène lumineux au-dessus de la route",
+        "es": "El fenómeno luminoso sobre la carretera",
+        "it": "Il fenomeno luminoso sopra la strada"
+       },
+       "haloScale": 1.5,
+       "brightness": 1,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 207.82,
+        "altitudeDeg": 9.98
+       },
+       "angular": {
+        "widthDeg": 0.56,
+        "heightDeg": 0.77
+       }
+      }
+     },
+     {
+      "sourceId": "flame",
+      "shape": {
+       "kind": "polygon",
+       "points": [
+        {
+         "x": 3.8,
+         "y": 0
+        },
+        {
+         "x": 6.2,
+         "y": 0
+        },
+        {
+         "x": 10,
+         "y": 4
+        },
+        {
+         "x": 7,
+         "y": 7.5
+        },
+        {
+         "x": 5,
+         "y": 10
+        },
+        {
+         "x": 3,
+         "y": 7.5
+        },
+        {
+         "x": 0,
+         "y": 4
+        }
+       ],
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#ff9a3c",
+       "angle": 0,
+       "selected": false,
+       "title": {
+        "en": "The flame underneath",
+        "fr": "La flamme en dessous",
+        "es": "La llama de debajo",
+        "it": "La fiamma sottostante"
+       },
+       "haloScale": 0,
+       "brightness": 0,
+       "transparency": 1,
+       "blur": 0.35,
+       "aim": {
+        "azimuthDeg": 207.82,
+        "altitudeDeg": 9.17
+       },
+       "angular": {
+        "widthDeg": 0.16,
+        "heightDeg": 0.85
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "order": [
+   "flame",
+   "ufo-1"
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": "none",
+     "volume": 0,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 12000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.5,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 17000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.9,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 23000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.4,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 34000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.9,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 40000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.4,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 54000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.9,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 60000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.4,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 74000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.9,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 80000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.4,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 96000,
+    "sound": {
+     "kind": "rumble",
+     "volume": 0.9,
+     "pitchHz": 110
+    }
+   },
+   {
+    "t": 100000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.9,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 112000,
+    "sound": {
+     "kind": "whistle",
+     "volume": 0.3,
+     "pitchHz": 2200
+    }
+   },
+   {
+    "t": 122000,
+    "sound": {
+     "kind": "none",
+     "volume": 0,
+     "pitchHz": 2200
+    }
+   }
+  ]
+ },
+ "milestones": [
+  {
+   "t": 0,
+   "label": "A",
+   "note": {
+    "en": "The whole sky is bright ahead, somewhat to the right.",
+    "fr": "Tout le ciel est clair devant eux, un peu à droite.",
+    "es": "Todo el cielo está claro delante, algo a la derecha.",
+    "it": "Tutto il cielo è chiaro davanti a loro, un po' a destra."
+   }
+  },
+  {
+   "t": 19000,
+   "label": "B",
+   "note": {
+    "en": "The car stops some 130 feet away. The engine dies, she tells A. Hendry; she had told others that she stopped it.",
+    "fr": "La voiture s'arrête à une quarantaine de mètres. Le moteur cale, dit Betty Cash à A. Hendry ; elle avait dit à d'autres l'avoir arrêtée.",
+    "es": "El coche se detiene a unos cuarenta metros. El motor se cala, dice Betty Cash a A. Hendry; a otros les había dicho que lo detuvo ella.",
+    "it": "L'auto si ferma a una quarantina di metri. Il motore si spegne, dice Betty Cash ad A. Hendry; ad altri aveva detto di averla fermata lei."
+   }
+  },
+  {
+   "t": 32000,
+   "label": "C",
+   "note": {
+    "en": "She stands behind the open right-hand door, one hand on the roof.",
+    "fr": "Elle se tient derrière la portière droite ouverte, une main sur le toit.",
+    "es": "Se queda tras la puerta derecha abierta, con una mano en el techo.",
+    "it": "Sta dietro la portiera destra aperta, una mano sul tetto."
+   }
+  },
+  {
+   "t": 58000,
+   "label": "D",
+   "note": {
+    "en": "She gets back in, 2 or 3 minutes later: the child is screaming.",
+    "fr": "Elle remonte, 2 ou 3 minutes plus tard : l'enfant hurle.",
+    "es": "Vuelve a entrar, 2 o 3 minutos después: el niño grita.",
+    "it": "Risale, 2 o 3 minuti dopo: il bambino urla."
+   }
+  },
+  {
+   "t": 104000,
+   "label": "E",
+   "note": {
+    "en": "It has begun to leave. The car starts again.",
+    "fr": "Le phénomène a commencé à s'éloigner. La voiture redémarre.",
+    "es": "El fenómeno ha empezado a alejarse. El coche arranca de nuevo.",
+    "it": "Il fenomeno ha cominciato ad allontanarsi. L'auto riparte."
+   }
+  },
+  {
+   "t": 133000,
+   "label": "F",
+   "note": {
+    "en": "Further down the road, they watch it go with the helicopters: at least 10 to 12, she says.",
+    "fr": "Plus loin sur la route, elles le regardent partir avec les hélicoptères : au moins 10 à 12, dit-elle.",
+    "es": "Más adelante en la carretera, lo ven alejarse con los helicópteros: al menos 10 o 12, dice.",
+    "it": "Più avanti sulla strada, lo guardano andarsene con gli elicotteri: almeno 10 o 12, dice."
+   }
+  }
+ ],
+ "decor": [
+  {
+   "id": "car",
+   "kind": "vehicle",
+   "title": {
+    "en": "Betty Cash's Oldsmobile Cutlass Supreme",
+    "fr": "L'Oldsmobile Cutlass Supreme de Betty Cash",
+    "es": "El Oldsmobile Cutlass Supreme de Betty Cash",
+    "it": "La Oldsmobile Cutlass Supreme di Betty Cash"
+   },
+   "note": {
+    "en": "A 1981 Buick Regal, built on the same platform, stands in for her 1980 Cutlass Supreme.",
+    "fr": "Une Buick Regal de 1981, construite sur la même plate-forme, tient lieu de sa Cutlass Supreme de 1980.",
+    "es": "Un Buick Regal de 1981, construido sobre la misma plataforma, ocupa el lugar de su Cutlass Supreme de 1980.",
+    "it": "Una Buick Regal del 1981, costruita sulla stessa piattaforma, fa le veci della sua Cutlass Supreme del 1980."
+   },
+   "eastM": 0.37,
+   "northM": -0.2,
+   "headingDeg": 181,
+   "lit": true,
+   "headlights": "dipped",
+   "sizeM": {
+    "widthM": 2.126,
+    "lengthM": 5.107,
+    "heightM": 1.385
+   },
+   "model": {
+    "id": "hasslehaas-buick-regal-1981"
+   },
+   "modelParameters": {
+    "paintColor": "#1c2a44"
+   },
+   "windows": {
+    "front": 12,
+    "behind": 12,
+    "front-left": 12,
+    "front-right": 12,
+    "behind-left": 12,
+    "behind-right": 12
+   },
+   "engine": {
+    "kind": "car",
+    "keyframes": [
+     {
+      "t": 0,
+      "running": true
+     },
+     {
+      "t": 19500,
+      "running": false
+     },
+     {
+      "t": 104000,
+      "running": true
+     }
+    ]
+   },
+   "track": [
+    {
+     "t": 0,
+     "eastM": 0.37,
+     "northM": -0.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 13000,
+     "eastM": -2.32,
+     "northM": -260.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 16000,
+     "eastM": -3.16,
+     "northM": -310.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 19000,
+     "eastM": -3.36,
+     "northM": -340.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 106000,
+     "eastM": -3.36,
+     "northM": -340.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 110000,
+     "eastM": -3.43,
+     "northM": -365.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 115000,
+     "eastM": -3.66,
+     "northM": -440.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 124000,
+     "eastM": -4.14,
+     "northM": -602.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 129000,
+     "eastM": -4.34,
+     "northM": -672.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 133000,
+     "eastM": -4.4,
+     "northM": -690.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    },
+    {
+     "t": 150000,
+     "eastM": -4.4,
+     "northM": -690.2,
+     "altitudeM": 0,
+     "headingDeg": 181
+    }
+   ],
+   "observerFacing": "front",
+   "observerKeyframes": [
+    {
+     "t": 0,
+     "side": "front-right",
+     "facing": "front"
+    },
+    {
+     "t": 32000
+    },
+    {
+     "t": 58000,
+     "side": "front-right",
+     "facing": "front"
+    }
+   ],
+   "doorKeyframes": [
+    {
+     "t": 31500,
+     "side": "front-left",
+     "open": true
+    },
+    {
+     "t": 31500,
+     "side": "front-right",
+     "open": true
+    },
+    {
+     "t": 35000,
+     "side": "front-left",
+     "open": false
+    },
+    {
+     "t": 58100,
+     "side": "front-right",
+     "open": false
+    },
+    {
+     "t": 91300,
+     "side": "front-left",
+     "open": true
+    },
+    {
+     "t": 95100,
+     "side": "front-left",
+     "open": false
+    }
+   ]
+  },
+  {
+   "id": "speed-limit",
+   "kind": "roadsign",
+   "title": {
+    "en": "Speed limit 45 mph",
+    "fr": "Limitation à 45 mph (72 km/h)",
+    "es": "Límite de 45 mph (72 km/h)",
+    "it": "Limite di 45 mph (72 km/h)"
+   },
+   "note": {
+    "en": "On the investigators' photograph of the site. Its place along the road is assumed.",
+    "fr": "Sur la photographie du lieu prise par les enquêteurs. Sa place le long de la route est supposée.",
+    "es": "En la fotografía del lugar tomada por los investigadores. Su posición en la carretera es supuesta.",
+    "it": "Nella fotografia del luogo scattata dagli inquirenti. La sua posizione lungo la strada è supposta."
+   },
+   "eastM": -7.29,
+   "northM": -300.2,
+   "headingDeg": 0,
+   "sign": {
+    "face": "other",
+    "code": "US:R2-1[45]"
+   }
+  },
+  {
+   "id": "betty",
+   "kind": "observer",
+   "title": {
+    "en": "Betty Cash, 51, driving",
+    "fr": "Betty Cash, 51 ans, au volant",
+    "es": "Betty Cash, 51 años, al volante",
+    "it": "Betty Cash, 51 anni, al volante"
+   },
+   "sighting": "betty",
+   "eastM": 0.74,
+   "northM": 0,
+   "headingDeg": 180,
+   "sizeM": {
+    "heightM": 1.65
+   },
+   "model": {
+    "id": "makehuman-woman"
+   },
+   "modelParameters": {
+    "costumeColor": "#5a4030"
+   },
+   "insideKeyframes": [
+    {
+     "t": 0,
+     "inside": true
+    },
+    {
+     "t": 32900,
+     "inside": false
+    },
+    {
+     "t": 94100,
+     "inside": true
+    }
+   ],
+   "track": [
+    {
+     "t": 33600,
+     "eastM": -1.91,
+     "northM": -340.2,
+     "headingDeg": 180
+    },
+    {
+     "t": 35000,
+     "eastM": -1.21,
+     "northM": -339.45,
+     "headingDeg": 178
+    },
+    {
+     "t": 37500,
+     "eastM": -1.36,
+     "northM": -342,
+     "headingDeg": 180
+    },
+    {
+     "t": 41000,
+     "eastM": -2.76,
+     "northM": -345.4,
+     "headingDeg": 180
+    },
+    {
+     "t": 86000,
+     "eastM": -2.76,
+     "northM": -345.4,
+     "headingDeg": 180
+    },
+    {
+     "t": 87200,
+     "eastM": -2.36,
+     "northM": -344.6,
+     "headingDeg": 60
+    },
+    {
+     "t": 89400,
+     "eastM": -1.36,
+     "northM": -342,
+     "headingDeg": 350
+    },
+    {
+     "t": 90800,
+     "eastM": -1.21,
+     "northM": -339.45,
+     "headingDeg": 290
+    },
+    {
+     "t": 92000,
+     "eastM": -1.26,
+     "northM": -339.5,
+     "headingDeg": 270
+    },
+    {
+     "t": 93300,
+     "eastM": -1.91,
+     "northM": -340.2,
+     "headingDeg": 205
+    }
+   ]
+  },
+  {
+   "id": "pine-w1-1",
+   "kind": "tree",
+   "eastM": -15.38,
+   "northM": 42.32,
+   "headingDeg": 345,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 20.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-2",
+   "kind": "tree",
+   "eastM": -14.42,
+   "northM": 36.79,
+   "headingDeg": 118,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 22.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-3",
+   "kind": "tree",
+   "eastM": -13.94,
+   "northM": 27.3,
+   "headingDeg": 137,
+   "sizeM": {
+    "widthM": 8.8,
+    "lengthM": 8.8,
+    "heightM": 17.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-4",
+   "kind": "tree",
+   "eastM": -13.98,
+   "northM": 16.7,
+   "headingDeg": 339,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 23.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-5",
+   "kind": "tree",
+   "eastM": -12.38,
+   "northM": 6.6,
+   "headingDeg": 151,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 21.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-6",
+   "kind": "tree",
+   "eastM": -12.9,
+   "northM": -1.21,
+   "headingDeg": 12,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 22.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-7",
+   "kind": "tree",
+   "eastM": -15.26,
+   "northM": -11.57,
+   "headingDeg": 240,
+   "sizeM": {
+    "widthM": 12.1,
+    "lengthM": 12.1,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-8",
+   "kind": "tree",
+   "eastM": -15.69,
+   "northM": -21.34,
+   "headingDeg": 143,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 23.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-9",
+   "kind": "tree",
+   "eastM": -14.94,
+   "northM": -33.35,
+   "headingDeg": 221,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 23.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-10",
+   "kind": "tree",
+   "eastM": -15.28,
+   "northM": -39.86,
+   "headingDeg": 94,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 20.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-11",
+   "kind": "tree",
+   "eastM": -12.9,
+   "northM": -51.58,
+   "headingDeg": 11,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 19
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-12",
+   "kind": "tree",
+   "eastM": -16.17,
+   "northM": -61.48,
+   "headingDeg": 115,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 22
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-13",
+   "kind": "tree",
+   "eastM": -15.33,
+   "northM": -67,
+   "headingDeg": 277,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-14",
+   "kind": "tree",
+   "eastM": -14.16,
+   "northM": -78.2,
+   "headingDeg": 327,
+   "sizeM": {
+    "widthM": 12.3,
+    "lengthM": 12.3,
+    "heightM": 22.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-15",
+   "kind": "tree",
+   "eastM": -13.84,
+   "northM": -86.91,
+   "headingDeg": 73,
+   "sizeM": {
+    "widthM": 13.5,
+    "lengthM": 13.5,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-16",
+   "kind": "tree",
+   "eastM": -13.41,
+   "northM": -95.52,
+   "headingDeg": 232,
+   "sizeM": {
+    "widthM": 8.3,
+    "lengthM": 8.3,
+    "heightM": 18.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-17",
+   "kind": "tree",
+   "eastM": -15.65,
+   "northM": -108.33,
+   "headingDeg": 278,
+   "sizeM": {
+    "widthM": 12.2,
+    "lengthM": 12.2,
+    "heightM": 21.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-18",
+   "kind": "tree",
+   "eastM": -16.84,
+   "northM": -115.16,
+   "headingDeg": 50,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 23.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-19",
+   "kind": "tree",
+   "eastM": -17.25,
+   "northM": -126.98,
+   "headingDeg": 143,
+   "sizeM": {
+    "widthM": 11.6,
+    "lengthM": 11.6,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-20",
+   "kind": "tree",
+   "eastM": -16.52,
+   "northM": -137.24,
+   "headingDeg": 240,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-21",
+   "kind": "tree",
+   "eastM": -15.56,
+   "northM": -146.55,
+   "headingDeg": 267,
+   "sizeM": {
+    "widthM": 9.1,
+    "lengthM": 9.1,
+    "heightM": 17.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-22",
+   "kind": "tree",
+   "eastM": -14.62,
+   "northM": -153.61,
+   "headingDeg": 314,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-23",
+   "kind": "tree",
+   "eastM": -15.97,
+   "northM": -162.01,
+   "headingDeg": 193,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 18.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-24",
+   "kind": "tree",
+   "eastM": -15.21,
+   "northM": -172.56,
+   "headingDeg": 328,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-25",
+   "kind": "tree",
+   "eastM": -17.18,
+   "northM": -202.21,
+   "headingDeg": 185,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 22.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-26",
+   "kind": "tree",
+   "eastM": -17.19,
+   "northM": -211.19,
+   "headingDeg": 300,
+   "sizeM": {
+    "widthM": 11.7,
+    "lengthM": 11.7,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-27",
+   "kind": "tree",
+   "eastM": -17.85,
+   "northM": -223.18,
+   "headingDeg": 184,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 19.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-28",
+   "kind": "tree",
+   "eastM": -14.97,
+   "northM": -228.64,
+   "headingDeg": 46,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 22.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-29",
+   "kind": "tree",
+   "eastM": -15.77,
+   "northM": -237.8,
+   "headingDeg": 170,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 19.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-30",
+   "kind": "tree",
+   "eastM": -18.23,
+   "northM": -247.89,
+   "headingDeg": 220,
+   "sizeM": {
+    "widthM": 13.1,
+    "lengthM": 13.1,
+    "heightM": 23.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-31",
+   "kind": "tree",
+   "eastM": -16.43,
+   "northM": -257.8,
+   "headingDeg": 174,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 18.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-32",
+   "kind": "tree",
+   "eastM": -15.41,
+   "northM": -267.19,
+   "headingDeg": 133,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 19.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-33",
+   "kind": "tree",
+   "eastM": -17.26,
+   "northM": -276.35,
+   "headingDeg": 338,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 17.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-34",
+   "kind": "tree",
+   "eastM": -17.71,
+   "northM": -289.86,
+   "headingDeg": 257,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-35",
+   "kind": "tree",
+   "eastM": -16.74,
+   "northM": -299.43,
+   "headingDeg": 154,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 20.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-36",
+   "kind": "tree",
+   "eastM": -17.24,
+   "northM": -308.97,
+   "headingDeg": 80,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 17.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-37",
+   "kind": "tree",
+   "eastM": -17.01,
+   "northM": -314.46,
+   "headingDeg": 269,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 19.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-38",
+   "kind": "tree",
+   "eastM": -15.97,
+   "northM": -327.56,
+   "headingDeg": 113,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 21.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-39",
+   "kind": "tree",
+   "eastM": -16.87,
+   "northM": -332.92,
+   "headingDeg": 49,
+   "sizeM": {
+    "widthM": 11.6,
+    "lengthM": 11.6,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-40",
+   "kind": "tree",
+   "eastM": -16.33,
+   "northM": -343.29,
+   "headingDeg": 204,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-41",
+   "kind": "tree",
+   "eastM": -17.6,
+   "northM": -352.14,
+   "headingDeg": 52,
+   "sizeM": {
+    "widthM": 8.2,
+    "lengthM": 8.2,
+    "heightM": 17.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-42",
+   "kind": "tree",
+   "eastM": -18.01,
+   "northM": -364.5,
+   "headingDeg": 112,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 21.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-43",
+   "kind": "tree",
+   "eastM": -18.97,
+   "northM": -375.63,
+   "headingDeg": 243,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-44",
+   "kind": "tree",
+   "eastM": -18.02,
+   "northM": -383.84,
+   "headingDeg": 68,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 22.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-45",
+   "kind": "tree",
+   "eastM": -19.69,
+   "northM": -394.63,
+   "headingDeg": 40,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 18.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-46",
+   "kind": "tree",
+   "eastM": -17.3,
+   "northM": -399.23,
+   "headingDeg": 241,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 18.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-47",
+   "kind": "tree",
+   "eastM": -17.06,
+   "northM": -412.75,
+   "headingDeg": 223,
+   "sizeM": {
+    "widthM": 10.6,
+    "lengthM": 10.6,
+    "heightM": 19.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-48",
+   "kind": "tree",
+   "eastM": -16.78,
+   "northM": -420.58,
+   "headingDeg": 286,
+   "sizeM": {
+    "widthM": 10.7,
+    "lengthM": 10.7,
+    "heightM": 22.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-49",
+   "kind": "tree",
+   "eastM": -17.67,
+   "northM": -428.82,
+   "headingDeg": 357,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 21.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-50",
+   "kind": "tree",
+   "eastM": -19.16,
+   "northM": -439.58,
+   "headingDeg": 205,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 18.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-51",
+   "kind": "tree",
+   "eastM": -20.18,
+   "northM": -447.38,
+   "headingDeg": 219,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 22.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-52",
+   "kind": "tree",
+   "eastM": -18.4,
+   "northM": -458.72,
+   "headingDeg": 294,
+   "sizeM": {
+    "widthM": 8.3,
+    "lengthM": 8.3,
+    "heightM": 17.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-53",
+   "kind": "tree",
+   "eastM": -20.1,
+   "northM": -469.41,
+   "headingDeg": 163,
+   "sizeM": {
+    "widthM": 9.1,
+    "lengthM": 9.1,
+    "heightM": 18.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-54",
+   "kind": "tree",
+   "eastM": -18.8,
+   "northM": -478.97,
+   "headingDeg": 138,
+   "sizeM": {
+    "widthM": 9.5,
+    "lengthM": 9.5,
+    "heightM": 18.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-55",
+   "kind": "tree",
+   "eastM": -19.37,
+   "northM": -485.24,
+   "headingDeg": 67,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 21.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-56",
+   "kind": "tree",
+   "eastM": -19.42,
+   "northM": -495.01,
+   "headingDeg": 12,
+   "sizeM": {
+    "widthM": 9,
+    "lengthM": 9,
+    "heightM": 18.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-57",
+   "kind": "tree",
+   "eastM": -17.07,
+   "northM": -504.74,
+   "headingDeg": 269,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 21.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-58",
+   "kind": "tree",
+   "eastM": -20.31,
+   "northM": -515.01,
+   "headingDeg": 157,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 19.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-59",
+   "kind": "tree",
+   "eastM": -17.62,
+   "northM": -524.13,
+   "headingDeg": 356,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 17.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-60",
+   "kind": "tree",
+   "eastM": -19.68,
+   "northM": -536.09,
+   "headingDeg": 5,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 19.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-61",
+   "kind": "tree",
+   "eastM": -18.91,
+   "northM": -542.28,
+   "headingDeg": 105,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 21.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-62",
+   "kind": "tree",
+   "eastM": -16.84,
+   "northM": -555.24,
+   "headingDeg": 225,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 21.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w1-63",
+   "kind": "tree",
+   "eastM": -19.12,
+   "northM": -563,
+   "headingDeg": 76,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 21.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w1-64",
+   "kind": "tree",
+   "eastM": -20.07,
+   "northM": -574.12,
+   "headingDeg": 127,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 21.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-65",
+   "kind": "tree",
+   "eastM": -20.73,
+   "northM": 38.41,
+   "headingDeg": 197,
+   "sizeM": {
+    "widthM": 8.8,
+    "lengthM": 8.8,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-66",
+   "kind": "tree",
+   "eastM": -22.72,
+   "northM": 32.2,
+   "headingDeg": 288,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 19.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-67",
+   "kind": "tree",
+   "eastM": -20.62,
+   "northM": 21.53,
+   "headingDeg": 150,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 22.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-68",
+   "kind": "tree",
+   "eastM": -20.52,
+   "northM": 12.76,
+   "headingDeg": 266,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 21.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-69",
+   "kind": "tree",
+   "eastM": -20.73,
+   "northM": 1.65,
+   "headingDeg": 82,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 17.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-70",
+   "kind": "tree",
+   "eastM": -21.39,
+   "northM": -5.7,
+   "headingDeg": 356,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 22.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-71",
+   "kind": "tree",
+   "eastM": -20.05,
+   "northM": -17.52,
+   "headingDeg": 226,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-72",
+   "kind": "tree",
+   "eastM": -21.08,
+   "northM": -28.75,
+   "headingDeg": 300,
+   "sizeM": {
+    "widthM": 12.7,
+    "lengthM": 12.7,
+    "heightM": 23.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-73",
+   "kind": "tree",
+   "eastM": -20.57,
+   "northM": -35.19,
+   "headingDeg": 292,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-74",
+   "kind": "tree",
+   "eastM": -21.24,
+   "northM": -45.4,
+   "headingDeg": 155,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-75",
+   "kind": "tree",
+   "eastM": -23.84,
+   "northM": -56.85,
+   "headingDeg": 276,
+   "sizeM": {
+    "widthM": 9,
+    "lengthM": 9,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-76",
+   "kind": "tree",
+   "eastM": -23.88,
+   "northM": -65.48,
+   "headingDeg": 339,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 20.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-77",
+   "kind": "tree",
+   "eastM": -22.5,
+   "northM": -75.14,
+   "headingDeg": 133,
+   "sizeM": {
+    "widthM": 10.7,
+    "lengthM": 10.7,
+    "heightM": 23.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-78",
+   "kind": "tree",
+   "eastM": -22.36,
+   "northM": -85.45,
+   "headingDeg": 146,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 17.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-79",
+   "kind": "tree",
+   "eastM": -22.46,
+   "northM": -94.97,
+   "headingDeg": 133,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 17.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-80",
+   "kind": "tree",
+   "eastM": -21.31,
+   "northM": -101.32,
+   "headingDeg": 189,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 21.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-81",
+   "kind": "tree",
+   "eastM": -22.73,
+   "northM": -113.26,
+   "headingDeg": 252,
+   "sizeM": {
+    "widthM": 10.3,
+    "lengthM": 10.3,
+    "heightM": 22
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-82",
+   "kind": "tree",
+   "eastM": -21.46,
+   "northM": -120.92,
+   "headingDeg": 328,
+   "sizeM": {
+    "widthM": 11.5,
+    "lengthM": 11.5,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-83",
+   "kind": "tree",
+   "eastM": -22.6,
+   "northM": -132.4,
+   "headingDeg": 230,
+   "sizeM": {
+    "widthM": 12.1,
+    "lengthM": 12.1,
+    "heightM": 22.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-84",
+   "kind": "tree",
+   "eastM": -22.62,
+   "northM": -141.47,
+   "headingDeg": 179,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 18.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-85",
+   "kind": "tree",
+   "eastM": -21.67,
+   "northM": -150.33,
+   "headingDeg": 280,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 20.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-86",
+   "kind": "tree",
+   "eastM": -23.72,
+   "northM": -157.28,
+   "headingDeg": 36,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 23.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-87",
+   "kind": "tree",
+   "eastM": -23.85,
+   "northM": -168.96,
+   "headingDeg": 289,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 21.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-88",
+   "kind": "tree",
+   "eastM": -23.15,
+   "northM": -176.12,
+   "headingDeg": 131,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 23.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-89",
+   "kind": "tree",
+   "eastM": -24.36,
+   "northM": -208.8,
+   "headingDeg": 120,
+   "sizeM": {
+    "widthM": 12.2,
+    "lengthM": 12.2,
+    "heightM": 22.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-90",
+   "kind": "tree",
+   "eastM": -22.7,
+   "northM": -217.86,
+   "headingDeg": 148,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-91",
+   "kind": "tree",
+   "eastM": -22.08,
+   "northM": -224.04,
+   "headingDeg": 352,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 18.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-92",
+   "kind": "tree",
+   "eastM": -23.56,
+   "northM": -235.57,
+   "headingDeg": 119,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 21.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-93",
+   "kind": "tree",
+   "eastM": -24.61,
+   "northM": -244.9,
+   "headingDeg": 196,
+   "sizeM": {
+    "widthM": 8.7,
+    "lengthM": 8.7,
+    "heightM": 18.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-94",
+   "kind": "tree",
+   "eastM": -24.77,
+   "northM": -254.57,
+   "headingDeg": 120,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 23.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-95",
+   "kind": "tree",
+   "eastM": -25.22,
+   "northM": -263.82,
+   "headingDeg": 227,
+   "sizeM": {
+    "widthM": 8.4,
+    "lengthM": 8.4,
+    "heightM": 17.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-96",
+   "kind": "tree",
+   "eastM": -25.42,
+   "northM": -274.72,
+   "headingDeg": 60,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 18.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-97",
+   "kind": "tree",
+   "eastM": -25.61,
+   "northM": -284.15,
+   "headingDeg": 53,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 19.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-98",
+   "kind": "tree",
+   "eastM": -26.4,
+   "northM": -291.53,
+   "headingDeg": 299,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 18.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-99",
+   "kind": "tree",
+   "eastM": -25.47,
+   "northM": -301.42,
+   "headingDeg": 265,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 22.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-100",
+   "kind": "tree",
+   "eastM": -24.78,
+   "northM": -312,
+   "headingDeg": 64,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 22.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-101",
+   "kind": "tree",
+   "eastM": -23.8,
+   "northM": -320.43,
+   "headingDeg": 24,
+   "sizeM": {
+    "widthM": 9.1,
+    "lengthM": 9.1,
+    "heightM": 20.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-102",
+   "kind": "tree",
+   "eastM": -27.06,
+   "northM": -329.95,
+   "headingDeg": 159,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 18.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-103",
+   "kind": "tree",
+   "eastM": -25.08,
+   "northM": -337.7,
+   "headingDeg": 343,
+   "sizeM": {
+    "widthM": 12.1,
+    "lengthM": 12.1,
+    "heightM": 21.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-104",
+   "kind": "tree",
+   "eastM": -26.4,
+   "northM": -347.43,
+   "headingDeg": 302,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 22.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-105",
+   "kind": "tree",
+   "eastM": -23.7,
+   "northM": -357.83,
+   "headingDeg": 205,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 22.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-106",
+   "kind": "tree",
+   "eastM": -25.42,
+   "northM": -367.58,
+   "headingDeg": 203,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 19.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-107",
+   "kind": "tree",
+   "eastM": -24.32,
+   "northM": -376.12,
+   "headingDeg": 75,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 17.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-108",
+   "kind": "tree",
+   "eastM": -26.73,
+   "northM": -388.18,
+   "headingDeg": 290,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 23
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-109",
+   "kind": "tree",
+   "eastM": -26.1,
+   "northM": -398.4,
+   "headingDeg": 119,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-110",
+   "kind": "tree",
+   "eastM": -25.21,
+   "northM": -408.61,
+   "headingDeg": 238,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-111",
+   "kind": "tree",
+   "eastM": -24.03,
+   "northM": -417.81,
+   "headingDeg": 330,
+   "sizeM": {
+    "widthM": 11.5,
+    "lengthM": 11.5,
+    "heightM": 21.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-112",
+   "kind": "tree",
+   "eastM": -24.62,
+   "northM": -427.07,
+   "headingDeg": 3,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 23.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-113",
+   "kind": "tree",
+   "eastM": -27.01,
+   "northM": -437.14,
+   "headingDeg": 107,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 18.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-114",
+   "kind": "tree",
+   "eastM": -26.53,
+   "northM": -443.24,
+   "headingDeg": 277,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 17.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-115",
+   "kind": "tree",
+   "eastM": -25.14,
+   "northM": -453.89,
+   "headingDeg": 6,
+   "sizeM": {
+    "widthM": 8.9,
+    "lengthM": 8.9,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-116",
+   "kind": "tree",
+   "eastM": -24.58,
+   "northM": -465.73,
+   "headingDeg": 30,
+   "sizeM": {
+    "widthM": 12.5,
+    "lengthM": 12.5,
+    "heightM": 23.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-117",
+   "kind": "tree",
+   "eastM": -27.7,
+   "northM": -474.16,
+   "headingDeg": 140,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 21.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-118",
+   "kind": "tree",
+   "eastM": -25.94,
+   "northM": -481.98,
+   "headingDeg": 120,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-119",
+   "kind": "tree",
+   "eastM": -26.1,
+   "northM": -490.02,
+   "headingDeg": 292,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 19.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-120",
+   "kind": "tree",
+   "eastM": -27.03,
+   "northM": -502.47,
+   "headingDeg": 33,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 17
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-121",
+   "kind": "tree",
+   "eastM": -25.52,
+   "northM": -509.03,
+   "headingDeg": 354,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 18.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-122",
+   "kind": "tree",
+   "eastM": -27.24,
+   "northM": -519.54,
+   "headingDeg": 121,
+   "sizeM": {
+    "widthM": 8.4,
+    "lengthM": 8.4,
+    "heightM": 17.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-123",
+   "kind": "tree",
+   "eastM": -25.31,
+   "northM": -528.03,
+   "headingDeg": 220,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 22.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-124",
+   "kind": "tree",
+   "eastM": -25.82,
+   "northM": -539.84,
+   "headingDeg": 209,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-125",
+   "kind": "tree",
+   "eastM": -25.96,
+   "northM": -547.3,
+   "headingDeg": 83,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-w2-126",
+   "kind": "tree",
+   "eastM": -27.63,
+   "northM": -558.55,
+   "headingDeg": 272,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 21.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-127",
+   "kind": "tree",
+   "eastM": -24.78,
+   "northM": -569.83,
+   "headingDeg": 79,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 22.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-w2-128",
+   "kind": "tree",
+   "eastM": -24.97,
+   "northM": -576.82,
+   "headingDeg": 336,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 21.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-129",
+   "kind": "tree",
+   "eastM": 20.41,
+   "northM": 42.47,
+   "headingDeg": 64,
+   "sizeM": {
+    "widthM": 11.6,
+    "lengthM": 11.6,
+    "heightM": 22.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-130",
+   "kind": "tree",
+   "eastM": 19.51,
+   "northM": 33.86,
+   "headingDeg": 116,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-131",
+   "kind": "tree",
+   "eastM": 19.36,
+   "northM": 28.22,
+   "headingDeg": 69,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 20.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-132",
+   "kind": "tree",
+   "eastM": 18.89,
+   "northM": 15.9,
+   "headingDeg": 13,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 19
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-133",
+   "kind": "tree",
+   "eastM": 18.31,
+   "northM": 6.02,
+   "headingDeg": 252,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 20.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-134",
+   "kind": "tree",
+   "eastM": 16.94,
+   "northM": -3.77,
+   "headingDeg": 219,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-135",
+   "kind": "tree",
+   "eastM": 17.25,
+   "northM": -9.7,
+   "headingDeg": 340,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-136",
+   "kind": "tree",
+   "eastM": 18.3,
+   "northM": -22.46,
+   "headingDeg": 95,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 20.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-137",
+   "kind": "tree",
+   "eastM": 19.24,
+   "northM": -29.54,
+   "headingDeg": 93,
+   "sizeM": {
+    "widthM": 10.1,
+    "lengthM": 10.1,
+    "heightM": 18.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-138",
+   "kind": "tree",
+   "eastM": 19.36,
+   "northM": -39.72,
+   "headingDeg": 143,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 18.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-139",
+   "kind": "tree",
+   "eastM": 18.61,
+   "northM": -49.17,
+   "headingDeg": 235,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 21.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-140",
+   "kind": "tree",
+   "eastM": 19.33,
+   "northM": -58.88,
+   "headingDeg": 278,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 21.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-141",
+   "kind": "tree",
+   "eastM": 18.66,
+   "northM": -67.8,
+   "headingDeg": 162,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 18.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-142",
+   "kind": "tree",
+   "eastM": 19.68,
+   "northM": -78.34,
+   "headingDeg": 144,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 17.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-143",
+   "kind": "tree",
+   "eastM": 17.72,
+   "northM": -89.91,
+   "headingDeg": 345,
+   "sizeM": {
+    "widthM": 10.6,
+    "lengthM": 10.6,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-144",
+   "kind": "tree",
+   "eastM": 19.06,
+   "northM": -99.32,
+   "headingDeg": 40,
+   "sizeM": {
+    "widthM": 7.9,
+    "lengthM": 7.9,
+    "heightM": 17.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-145",
+   "kind": "tree",
+   "eastM": 19.22,
+   "northM": -108.78,
+   "headingDeg": 138,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-146",
+   "kind": "tree",
+   "eastM": 15.61,
+   "northM": -115.34,
+   "headingDeg": 95,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-147",
+   "kind": "tree",
+   "eastM": 17.66,
+   "northM": -123.91,
+   "headingDeg": 185,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 22
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-148",
+   "kind": "tree",
+   "eastM": 17.3,
+   "northM": -137.69,
+   "headingDeg": 50,
+   "sizeM": {
+    "widthM": 10.6,
+    "lengthM": 10.6,
+    "heightM": 22.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-149",
+   "kind": "tree",
+   "eastM": 18.33,
+   "northM": -143.65,
+   "headingDeg": 312,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 21.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-150",
+   "kind": "tree",
+   "eastM": 19.11,
+   "northM": -154.64,
+   "headingDeg": 325,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 20.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-151",
+   "kind": "tree",
+   "eastM": 17.33,
+   "northM": -162.44,
+   "headingDeg": 114,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 18.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-152",
+   "kind": "tree",
+   "eastM": 16.67,
+   "northM": -171.22,
+   "headingDeg": 92,
+   "sizeM": {
+    "widthM": 9,
+    "lengthM": 9,
+    "heightM": 17.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-153",
+   "kind": "tree",
+   "eastM": 16.5,
+   "northM": -209.85,
+   "headingDeg": 264,
+   "sizeM": {
+    "widthM": 13,
+    "lengthM": 13,
+    "heightM": 23.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-154",
+   "kind": "tree",
+   "eastM": 17.34,
+   "northM": -218.93,
+   "headingDeg": 7,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-155",
+   "kind": "tree",
+   "eastM": 15.36,
+   "northM": -233.09,
+   "headingDeg": 226,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 20.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-156",
+   "kind": "tree",
+   "eastM": 17,
+   "northM": -239.77,
+   "headingDeg": 62,
+   "sizeM": {
+    "widthM": 11.6,
+    "lengthM": 11.6,
+    "heightM": 20.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-157",
+   "kind": "tree",
+   "eastM": 14,
+   "northM": -251.55,
+   "headingDeg": 208,
+   "sizeM": {
+    "widthM": 12.2,
+    "lengthM": 12.2,
+    "heightM": 23.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-158",
+   "kind": "tree",
+   "eastM": 14.03,
+   "northM": -258.38,
+   "headingDeg": 181,
+   "sizeM": {
+    "widthM": 12.8,
+    "lengthM": 12.8,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-159",
+   "kind": "tree",
+   "eastM": 17.21,
+   "northM": -266.97,
+   "headingDeg": 344,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-160",
+   "kind": "tree",
+   "eastM": 14.5,
+   "northM": -280.33,
+   "headingDeg": 34,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 19.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-161",
+   "kind": "tree",
+   "eastM": 16.56,
+   "northM": -288.64,
+   "headingDeg": 103,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 18.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-162",
+   "kind": "tree",
+   "eastM": 15.43,
+   "northM": -295.02,
+   "headingDeg": 32,
+   "sizeM": {
+    "widthM": 11.7,
+    "lengthM": 11.7,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-163",
+   "kind": "tree",
+   "eastM": 14.54,
+   "northM": -306.24,
+   "headingDeg": 168,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 19.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-164",
+   "kind": "tree",
+   "eastM": 14.77,
+   "northM": -318.42,
+   "headingDeg": 85,
+   "sizeM": {
+    "widthM": 11.2,
+    "lengthM": 11.2,
+    "heightM": 22.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-165",
+   "kind": "tree",
+   "eastM": 15.47,
+   "northM": -325.88,
+   "headingDeg": 100,
+   "sizeM": {
+    "widthM": 8.4,
+    "lengthM": 8.4,
+    "heightM": 17.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-166",
+   "kind": "tree",
+   "eastM": 14.09,
+   "northM": -333.11,
+   "headingDeg": 48,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 22.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-167",
+   "kind": "tree",
+   "eastM": 13.13,
+   "northM": -343.3,
+   "headingDeg": 30,
+   "sizeM": {
+    "widthM": 11.3,
+    "lengthM": 11.3,
+    "heightM": 23.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-168",
+   "kind": "tree",
+   "eastM": 15.72,
+   "northM": -353.76,
+   "headingDeg": 270,
+   "sizeM": {
+    "widthM": 8,
+    "lengthM": 8,
+    "heightM": 17.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-169",
+   "kind": "tree",
+   "eastM": 14.8,
+   "northM": -361.8,
+   "headingDeg": 323,
+   "sizeM": {
+    "widthM": 8.7,
+    "lengthM": 8.7,
+    "heightM": 18.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-170",
+   "kind": "tree",
+   "eastM": 15.87,
+   "northM": -374.96,
+   "headingDeg": 355,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 18
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-171",
+   "kind": "tree",
+   "eastM": 13.42,
+   "northM": -381.15,
+   "headingDeg": 104,
+   "sizeM": {
+    "widthM": 12,
+    "lengthM": 12,
+    "heightM": 22.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-172",
+   "kind": "tree",
+   "eastM": 13.82,
+   "northM": -392.2,
+   "headingDeg": 126,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-173",
+   "kind": "tree",
+   "eastM": 13.63,
+   "northM": -402.65,
+   "headingDeg": 252,
+   "sizeM": {
+    "widthM": 12.3,
+    "lengthM": 12.3,
+    "heightM": 23.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-174",
+   "kind": "tree",
+   "eastM": 13.04,
+   "northM": -410.37,
+   "headingDeg": 5,
+   "sizeM": {
+    "widthM": 9.2,
+    "lengthM": 9.2,
+    "heightM": 19.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-175",
+   "kind": "tree",
+   "eastM": 12.63,
+   "northM": -419.09,
+   "headingDeg": 75,
+   "sizeM": {
+    "widthM": 10.3,
+    "lengthM": 10.3,
+    "heightM": 18
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-176",
+   "kind": "tree",
+   "eastM": 16.33,
+   "northM": -428.07,
+   "headingDeg": 304,
+   "sizeM": {
+    "widthM": 8.8,
+    "lengthM": 8.8,
+    "heightM": 17.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-177",
+   "kind": "tree",
+   "eastM": 12.81,
+   "northM": -437.24,
+   "headingDeg": 294,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 21.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-178",
+   "kind": "tree",
+   "eastM": 14.86,
+   "northM": -449.56,
+   "headingDeg": 52,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 19
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-179",
+   "kind": "tree",
+   "eastM": 12.53,
+   "northM": -459.22,
+   "headingDeg": 270,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-180",
+   "kind": "tree",
+   "eastM": 15.67,
+   "northM": -470.13,
+   "headingDeg": 81,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-181",
+   "kind": "tree",
+   "eastM": 14.12,
+   "northM": -477.71,
+   "headingDeg": 142,
+   "sizeM": {
+    "widthM": 9.5,
+    "lengthM": 9.5,
+    "heightM": 18.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-182",
+   "kind": "tree",
+   "eastM": 13.39,
+   "northM": -489.45,
+   "headingDeg": 6,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 20.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-183",
+   "kind": "tree",
+   "eastM": 13.17,
+   "northM": -499,
+   "headingDeg": 296,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 22.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-184",
+   "kind": "tree",
+   "eastM": 12.77,
+   "northM": -505.82,
+   "headingDeg": 125,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 22.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-185",
+   "kind": "tree",
+   "eastM": 14.54,
+   "northM": -516.29,
+   "headingDeg": 27,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-186",
+   "kind": "tree",
+   "eastM": 13.85,
+   "northM": -523.53,
+   "headingDeg": 236,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 18.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e1-187",
+   "kind": "tree",
+   "eastM": 13.07,
+   "northM": -534.7,
+   "headingDeg": 216,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 18.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-188",
+   "kind": "tree",
+   "eastM": 12.36,
+   "northM": -544,
+   "headingDeg": 52,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-189",
+   "kind": "tree",
+   "eastM": 14.34,
+   "northM": -552.95,
+   "headingDeg": 198,
+   "sizeM": {
+    "widthM": 13.2,
+    "lengthM": 13.2,
+    "heightM": 24
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-190",
+   "kind": "tree",
+   "eastM": 13.09,
+   "northM": -564.97,
+   "headingDeg": 270,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e1-191",
+   "kind": "tree",
+   "eastM": 15.53,
+   "northM": -570.72,
+   "headingDeg": 306,
+   "sizeM": {
+    "widthM": 11.6,
+    "lengthM": 11.6,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-192",
+   "kind": "tree",
+   "eastM": 27.1,
+   "northM": 41.12,
+   "headingDeg": 147,
+   "sizeM": {
+    "widthM": 9,
+    "lengthM": 9,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-193",
+   "kind": "tree",
+   "eastM": 27.86,
+   "northM": 28.3,
+   "headingDeg": 66,
+   "sizeM": {
+    "widthM": 10.3,
+    "lengthM": 10.3,
+    "heightM": 20.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-194",
+   "kind": "tree",
+   "eastM": 26.75,
+   "northM": 18.96,
+   "headingDeg": 163,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 20.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-195",
+   "kind": "tree",
+   "eastM": 25.48,
+   "northM": 12.28,
+   "headingDeg": 127,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 19.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-196",
+   "kind": "tree",
+   "eastM": 24.13,
+   "northM": 1.19,
+   "headingDeg": 57,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 22.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-197",
+   "kind": "tree",
+   "eastM": 27.32,
+   "northM": -9.35,
+   "headingDeg": 243,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 17.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-198",
+   "kind": "tree",
+   "eastM": 27.39,
+   "northM": -17.36,
+   "headingDeg": 278,
+   "sizeM": {
+    "widthM": 12,
+    "lengthM": 12,
+    "heightM": 21.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-199",
+   "kind": "tree",
+   "eastM": 27.64,
+   "northM": -27.97,
+   "headingDeg": 119,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 17.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-200",
+   "kind": "tree",
+   "eastM": 23.65,
+   "northM": -35.53,
+   "headingDeg": 191,
+   "sizeM": {
+    "widthM": 8.5,
+    "lengthM": 8.5,
+    "heightM": 17.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-201",
+   "kind": "tree",
+   "eastM": 23.59,
+   "northM": -47.16,
+   "headingDeg": 295,
+   "sizeM": {
+    "widthM": 8.2,
+    "lengthM": 8.2,
+    "heightM": 17
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-202",
+   "kind": "tree",
+   "eastM": 25.39,
+   "northM": -52.68,
+   "headingDeg": 182,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 19.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-203",
+   "kind": "tree",
+   "eastM": 25.11,
+   "northM": -63.82,
+   "headingDeg": 357,
+   "sizeM": {
+    "widthM": 10.7,
+    "lengthM": 10.7,
+    "heightM": 20.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-204",
+   "kind": "tree",
+   "eastM": 25.54,
+   "northM": -74.88,
+   "headingDeg": 99,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-205",
+   "kind": "tree",
+   "eastM": 26.11,
+   "northM": -81.49,
+   "headingDeg": 104,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 21.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-206",
+   "kind": "tree",
+   "eastM": 23.29,
+   "northM": -94.95,
+   "headingDeg": 273,
+   "sizeM": {
+    "widthM": 8.8,
+    "lengthM": 8.8,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-207",
+   "kind": "tree",
+   "eastM": 25.47,
+   "northM": -100,
+   "headingDeg": 39,
+   "sizeM": {
+    "widthM": 13.4,
+    "lengthM": 13.4,
+    "heightM": 23.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-208",
+   "kind": "tree",
+   "eastM": 26.7,
+   "northM": -109.42,
+   "headingDeg": 276,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 18.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-209",
+   "kind": "tree",
+   "eastM": 26.69,
+   "northM": -123.81,
+   "headingDeg": 184,
+   "sizeM": {
+    "widthM": 7.8,
+    "lengthM": 7.8,
+    "heightM": 17.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-210",
+   "kind": "tree",
+   "eastM": 24.18,
+   "northM": -129.52,
+   "headingDeg": 1,
+   "sizeM": {
+    "widthM": 11.8,
+    "lengthM": 11.8,
+    "heightM": 22.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-211",
+   "kind": "tree",
+   "eastM": 22.91,
+   "northM": -140.43,
+   "headingDeg": 234,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 17.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-212",
+   "kind": "tree",
+   "eastM": 25.79,
+   "northM": -151.8,
+   "headingDeg": 229,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 23
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-213",
+   "kind": "tree",
+   "eastM": 25.58,
+   "northM": -159.04,
+   "headingDeg": 216,
+   "sizeM": {
+    "widthM": 10.2,
+    "lengthM": 10.2,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-214",
+   "kind": "tree",
+   "eastM": 23.44,
+   "northM": -167.9,
+   "headingDeg": 255,
+   "sizeM": {
+    "widthM": 8.6,
+    "lengthM": 8.6,
+    "heightM": 18.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-215",
+   "kind": "tree",
+   "eastM": 26.17,
+   "northM": -178.16,
+   "headingDeg": 187,
+   "sizeM": {
+    "widthM": 11.7,
+    "lengthM": 11.7,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-216",
+   "kind": "tree",
+   "eastM": 25.36,
+   "northM": -207.06,
+   "headingDeg": 282,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 23
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-217",
+   "kind": "tree",
+   "eastM": 24.77,
+   "northM": -215.03,
+   "headingDeg": 216,
+   "sizeM": {
+    "widthM": 10,
+    "lengthM": 10,
+    "heightM": 20.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-218",
+   "kind": "tree",
+   "eastM": 24.89,
+   "northM": -226.78,
+   "headingDeg": 3,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 21.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-219",
+   "kind": "tree",
+   "eastM": 23.37,
+   "northM": -234.31,
+   "headingDeg": 20,
+   "sizeM": {
+    "widthM": 9.1,
+    "lengthM": 9.1,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-220",
+   "kind": "tree",
+   "eastM": 22.98,
+   "northM": -243.47,
+   "headingDeg": 151,
+   "sizeM": {
+    "widthM": 9.3,
+    "lengthM": 9.3,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-221",
+   "kind": "tree",
+   "eastM": 23.09,
+   "northM": -255.87,
+   "headingDeg": 224,
+   "sizeM": {
+    "widthM": 8.8,
+    "lengthM": 8.8,
+    "heightM": 19.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-222",
+   "kind": "tree",
+   "eastM": 22.46,
+   "northM": -266.16,
+   "headingDeg": 59,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 17.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-223",
+   "kind": "tree",
+   "eastM": 22.98,
+   "northM": -273.41,
+   "headingDeg": 290,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 21
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-224",
+   "kind": "tree",
+   "eastM": 21.29,
+   "northM": -284.24,
+   "headingDeg": 40,
+   "sizeM": {
+    "widthM": 11.4,
+    "lengthM": 11.4,
+    "heightM": 23.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-225",
+   "kind": "tree",
+   "eastM": 24.41,
+   "northM": -293.09,
+   "headingDeg": 182,
+   "sizeM": {
+    "widthM": 12,
+    "lengthM": 12,
+    "heightM": 23.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-226",
+   "kind": "tree",
+   "eastM": 22.68,
+   "northM": -303.59,
+   "headingDeg": 114,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 18.2
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-227",
+   "kind": "tree",
+   "eastM": 21.38,
+   "northM": -311.21,
+   "headingDeg": 149,
+   "sizeM": {
+    "widthM": 12.1,
+    "lengthM": 12.1,
+    "heightM": 22.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-228",
+   "kind": "tree",
+   "eastM": 23.04,
+   "northM": -319.45,
+   "headingDeg": 238,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 21.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-229",
+   "kind": "tree",
+   "eastM": 21.49,
+   "northM": -330.58,
+   "headingDeg": 317,
+   "sizeM": {
+    "widthM": 10.7,
+    "lengthM": 10.7,
+    "heightM": 22.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-230",
+   "kind": "tree",
+   "eastM": 23.32,
+   "northM": -340.85,
+   "headingDeg": 117,
+   "sizeM": {
+    "widthM": 9.6,
+    "lengthM": 9.6,
+    "heightM": 17.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-231",
+   "kind": "tree",
+   "eastM": 23.89,
+   "northM": -350.12,
+   "headingDeg": 199,
+   "sizeM": {
+    "widthM": 12,
+    "lengthM": 12,
+    "heightM": 23.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-232",
+   "kind": "tree",
+   "eastM": 20.25,
+   "northM": -360.8,
+   "headingDeg": 14,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 20
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-233",
+   "kind": "tree",
+   "eastM": 21.02,
+   "northM": -370.79,
+   "headingDeg": 116,
+   "sizeM": {
+    "widthM": 10.4,
+    "lengthM": 10.4,
+    "heightM": 19.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-234",
+   "kind": "tree",
+   "eastM": 23.88,
+   "northM": -379.48,
+   "headingDeg": 97,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 19.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-235",
+   "kind": "tree",
+   "eastM": 23.91,
+   "northM": -389.88,
+   "headingDeg": 154,
+   "sizeM": {
+    "widthM": 12.4,
+    "lengthM": 12.4,
+    "heightM": 22.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-236",
+   "kind": "tree",
+   "eastM": 21.86,
+   "northM": -396.95,
+   "headingDeg": 277,
+   "sizeM": {
+    "widthM": 9.7,
+    "lengthM": 9.7,
+    "heightM": 17.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-237",
+   "kind": "tree",
+   "eastM": 23,
+   "northM": -404.34,
+   "headingDeg": 244,
+   "sizeM": {
+    "widthM": 11.1,
+    "lengthM": 11.1,
+    "heightM": 20.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-238",
+   "kind": "tree",
+   "eastM": 22.7,
+   "northM": -415.38,
+   "headingDeg": 53,
+   "sizeM": {
+    "widthM": 12.5,
+    "lengthM": 12.5,
+    "heightM": 23.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-239",
+   "kind": "tree",
+   "eastM": 22.94,
+   "northM": -427.61,
+   "headingDeg": 59,
+   "sizeM": {
+    "widthM": 10.9,
+    "lengthM": 10.9,
+    "heightM": 19.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-240",
+   "kind": "tree",
+   "eastM": 21.88,
+   "northM": -434.73,
+   "headingDeg": 145,
+   "sizeM": {
+    "widthM": 9.4,
+    "lengthM": 9.4,
+    "heightM": 18.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-241",
+   "kind": "tree",
+   "eastM": 21.73,
+   "northM": -443.11,
+   "headingDeg": 354,
+   "sizeM": {
+    "widthM": 13,
+    "lengthM": 13,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-242",
+   "kind": "tree",
+   "eastM": 20.18,
+   "northM": -454.24,
+   "headingDeg": 213,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 19.3
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-243",
+   "kind": "tree",
+   "eastM": 21.8,
+   "northM": -461.39,
+   "headingDeg": 267,
+   "sizeM": {
+    "widthM": 9.8,
+    "lengthM": 9.8,
+    "heightM": 17.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-244",
+   "kind": "tree",
+   "eastM": 20.11,
+   "northM": -471.37,
+   "headingDeg": 9,
+   "sizeM": {
+    "widthM": 11,
+    "lengthM": 11,
+    "heightM": 21.9
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-245",
+   "kind": "tree",
+   "eastM": 22.03,
+   "northM": -481.68,
+   "headingDeg": 339,
+   "sizeM": {
+    "widthM": 10.5,
+    "lengthM": 10.5,
+    "heightM": 23.1
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-246",
+   "kind": "tree",
+   "eastM": 19.97,
+   "northM": -492.95,
+   "headingDeg": 250,
+   "sizeM": {
+    "widthM": 12.2,
+    "lengthM": 12.2,
+    "heightM": 24
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-247",
+   "kind": "tree",
+   "eastM": 20.08,
+   "northM": -502.16,
+   "headingDeg": 179,
+   "sizeM": {
+    "widthM": 12.5,
+    "lengthM": 12.5,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-248",
+   "kind": "tree",
+   "eastM": 21.51,
+   "northM": -512.63,
+   "headingDeg": 304,
+   "sizeM": {
+    "widthM": 12.7,
+    "lengthM": 12.7,
+    "heightM": 23.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-249",
+   "kind": "tree",
+   "eastM": 19.9,
+   "northM": -522.32,
+   "headingDeg": 345,
+   "sizeM": {
+    "widthM": 9.9,
+    "lengthM": 9.9,
+    "heightM": 17.8
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-250",
+   "kind": "tree",
+   "eastM": 20.42,
+   "northM": -532,
+   "headingDeg": 308,
+   "sizeM": {
+    "widthM": 13.2,
+    "lengthM": 13.2,
+    "heightM": 23.6
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-251",
+   "kind": "tree",
+   "eastM": 20.06,
+   "northM": -539.18,
+   "headingDeg": 75,
+   "sizeM": {
+    "widthM": 11.9,
+    "lengthM": 11.9,
+    "heightM": 23.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-252",
+   "kind": "tree",
+   "eastM": 21.91,
+   "northM": -546.88,
+   "headingDeg": 306,
+   "sizeM": {
+    "widthM": 10.7,
+    "lengthM": 10.7,
+    "heightM": 22.7
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-253",
+   "kind": "tree",
+   "eastM": 19.52,
+   "northM": -558.31,
+   "headingDeg": 266,
+   "sizeM": {
+    "widthM": 9,
+    "lengthM": 9,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-a"
+   }
+  },
+  {
+   "id": "pine-e2-254",
+   "kind": "tree",
+   "eastM": 20.39,
+   "northM": -568.73,
+   "headingDeg": 261,
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 10.8,
+    "heightM": 19.5
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "pine-e2-255",
+   "kind": "tree",
+   "eastM": 22.71,
+   "northM": -578.83,
+   "headingDeg": 257,
+   "sizeM": {
+    "widthM": 9.1,
+    "lengthM": 9.1,
+    "heightM": 19.4
+   },
+   "model": {
+    "id": "jagobo-tree-pine-b"
+   }
+  },
+  {
+   "id": "helicopter-1",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (1)",
+    "fr": "Hélicoptère à deux rotors (1)",
+    "es": "Helicóptero de dos rotores (1)",
+    "it": "Elicottero a due rotori (1)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": 237.56,
+   "northM": 5213.99,
+   "headingDeg": 182.4,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 237.56,
+     "northM": 5213.99,
+     "altitudeM": 223.8,
+     "headingDeg": 182.4
+    },
+    {
+     "t": 96000,
+     "eastM": 60.17,
+     "northM": 1067.78,
+     "altitudeM": 223.8,
+     "headingDeg": 186.5
+    },
+    {
+     "t": 120000,
+     "eastM": -116.88,
+     "northM": -487.05,
+     "altitudeM": 138.8,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -292.95,
+     "northM": -922.83,
+     "altitudeM": 158.8,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -517.71,
+     "northM": -1479.14,
+     "altitudeM": 223.8,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-2",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (2)",
+    "fr": "Hélicoptère à deux rotors (2)",
+    "es": "Helicóptero de dos rotores (2)",
+    "it": "Elicottero a due rotori (2)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": 3263.35,
+   "northM": 4249.71,
+   "headingDeg": 215.2,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 3263.35,
+     "northM": 4249.71,
+     "altitudeM": 256.5,
+     "headingDeg": 215.2
+    },
+    {
+     "t": 96000,
+     "eastM": 871.6,
+     "northM": 858.24,
+     "altitudeM": 256.5,
+     "headingDeg": 212.4
+    },
+    {
+     "t": 120000,
+     "eastM": 27.58,
+     "northM": -469.25,
+     "altitudeM": 171.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -148.49,
+     "northM": -905.03,
+     "altitudeM": 191.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -373.25,
+     "northM": -1461.34,
+     "altitudeM": 256.5,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-3",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (3)",
+    "fr": "Hélicoptère à deux rotors (3)",
+    "es": "Helicóptero de dos rotores (3)",
+    "it": "Elicottero a due rotori (3)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": 5026.77,
+   "northM": 2229.05,
+   "headingDeg": 242.6,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 5026.77,
+     "northM": 2229.05,
+     "altitudeM": 177.1,
+     "headingDeg": 242.6
+    },
+    {
+     "t": 96000,
+     "eastM": 1343.14,
+     "northM": 317.66,
+     "altitudeM": 177.1,
+     "headingDeg": 234.4
+    },
+    {
+     "t": 120000,
+     "eastM": 109.99,
+     "northM": -564.03,
+     "altitudeM": 92.1,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -66.07,
+     "northM": -999.8,
+     "altitudeM": 112.1,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -290.84,
+     "northM": -1556.12,
+     "altitudeM": 177.1,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-4",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (4)",
+    "fr": "Hélicoptère à deux rotors (4)",
+    "es": "Helicóptero de dos rotores (4)",
+    "it": "Elicottero a due rotori (4)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": 5503.28,
+   "northM": -1255.18,
+   "headingDeg": 279,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 5503.28,
+     "northM": -1255.18,
+     "altitudeM": 213.5,
+     "headingDeg": 279
+    },
+    {
+     "t": 96000,
+     "eastM": 1404.72,
+     "northM": -603.75,
+     "altitudeM": 213.5,
+     "headingDeg": 265.4
+    },
+    {
+     "t": 120000,
+     "eastM": 46.6,
+     "northM": -713.51,
+     "altitudeM": 128.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -129.46,
+     "northM": -1149.28,
+     "altitudeM": 148.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -354.23,
+     "northM": -1705.6,
+     "altitudeM": 213.5,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-5",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with one rotor (5)",
+    "fr": "Hélicoptère à un rotor (5)",
+    "es": "Helicóptero de un rotor (5)",
+    "it": "Elicottero a un rotore (5)"
+   },
+   "note": {
+    "en": "Its type is not known: an Alouette II stands in for it. Its path is assumed.",
+    "fr": "Son type n'est pas connu : une Alouette II en tient lieu. Son trajet est supposé.",
+    "es": "Su tipo no se conoce: una Alouette II ocupa su lugar. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è noto: un'Alouette II ne fa le veci. Il suo percorso è supposto."
+   },
+   "eastM": 4874.23,
+   "northM": -3288.78,
+   "headingDeg": 300.8,
+   "sizeM": {
+    "widthM": 7.81,
+    "lengthM": 11.43,
+    "heightM": 2.44
+   },
+   "model": {
+    "id": "helijah-alouette-ii"
+   },
+   "aircraftSound": "helicopter-light",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 4874.23,
+     "northM": -3288.78,
+     "altitudeM": 183.6,
+     "headingDeg": 300.8
+    },
+    {
+     "t": 96000,
+     "eastM": 1310.16,
+     "northM": -1162.78,
+     "altitudeM": 183.6,
+     "headingDeg": 285.6
+    },
+    {
+     "t": 120000,
+     "eastM": 113.02,
+     "northM": -828.39,
+     "altitudeM": 98.6,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -63.04,
+     "northM": -1264.17,
+     "altitudeM": 118.6,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -287.81,
+     "northM": -1820.48,
+     "altitudeM": 183.6,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-6",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (6)",
+    "fr": "Hélicoptère à deux rotors (6)",
+    "es": "Helicóptero de dos rotores (6)",
+    "it": "Elicottero a due rotori (6)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": 2584.88,
+   "northM": -5317.4,
+   "headingDeg": 332.3,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": 2584.88,
+     "northM": -5317.4,
+     "altitudeM": 236,
+     "headingDeg": 332.3
+    },
+    {
+     "t": 96000,
+     "eastM": 658.95,
+     "northM": -1641.35,
+     "altitudeM": 236,
+     "headingDeg": 318.7
+    },
+    {
+     "t": 120000,
+     "eastM": -44.76,
+     "northM": -840.08,
+     "altitudeM": 151,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -220.83,
+     "northM": -1275.86,
+     "altitudeM": 171,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -445.59,
+     "northM": -1832.17,
+     "altitudeM": 236,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-7",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (7)",
+    "fr": "Hélicoptère à deux rotors (7)",
+    "es": "Helicóptero de dos rotores (7)",
+    "it": "Elicottero a due rotori (7)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": -244.74,
+   "northM": -5912.59,
+   "headingDeg": 2.5,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -244.74,
+     "northM": -5912.59,
+     "altitudeM": 204.6,
+     "headingDeg": 2.5
+    },
+    {
+     "t": 96000,
+     "eastM": -62.66,
+     "northM": -1766.58,
+     "altitudeM": 204.6,
+     "headingDeg": 355.8
+    },
+    {
+     "t": 120000,
+     "eastM": -131.44,
+     "northM": -823.76,
+     "altitudeM": 119.6,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -307.51,
+     "northM": -1259.54,
+     "altitudeM": 139.6,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -532.27,
+     "northM": -1815.85,
+     "altitudeM": 204.6,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-8",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (8)",
+    "fr": "Hélicoptère à deux rotors (8)",
+    "es": "Helicóptero de dos rotores (8)",
+    "it": "Elicottero a due rotori (8)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": -3251.78,
+   "northM": -5044.58,
+   "headingDeg": 34.9,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -3251.78,
+     "northM": -5044.58,
+     "altitudeM": 266.5,
+     "headingDeg": 34.9
+    },
+    {
+     "t": 96000,
+     "eastM": -879.3,
+     "northM": -1639.61,
+     "altitudeM": 266.5,
+     "headingDeg": 39.4
+    },
+    {
+     "t": 120000,
+     "eastM": -288.32,
+     "northM": -919.99,
+     "altitudeM": 181.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -464.38,
+     "northM": -1355.76,
+     "altitudeM": 201.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -689.14,
+     "northM": -1912.07,
+     "altitudeM": 266.5,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-9",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (9)",
+    "fr": "Hélicoptère à deux rotors (9)",
+    "es": "Helicóptero de dos rotores (9)",
+    "it": "Elicottero a due rotori (9)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": -5171.66,
+   "northM": -2561.32,
+   "headingDeg": 67.1,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -5171.66,
+     "northM": -2561.32,
+     "altitudeM": 249.9,
+     "headingDeg": 67.1
+    },
+    {
+     "t": 96000,
+     "eastM": -1348.02,
+     "northM": -948.16,
+     "altitudeM": 249.9,
+     "headingDeg": 80.1
+    },
+    {
+     "t": 120000,
+     "eastM": -319.94,
+     "northM": -768.25,
+     "altitudeM": 164.9,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -496.01,
+     "northM": -1204.02,
+     "altitudeM": 184.9,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -720.77,
+     "northM": -1760.33,
+     "altitudeM": 249.9,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-10",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with one rotor (10)",
+    "fr": "Hélicoptère à un rotor (10)",
+    "es": "Helicóptero de un rotor (10)",
+    "it": "Elicottero a un rotore (10)"
+   },
+   "note": {
+    "en": "Its type is not known: an Alouette II stands in for it. Its path is assumed.",
+    "fr": "Son type n'est pas connu : une Alouette II en tient lieu. Son trajet est supposé.",
+    "es": "Su tipo no se conoce: una Alouette II ocupa su lugar. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è noto: un'Alouette II ne fa le veci. Il suo percorso è supposto."
+   },
+   "eastM": -5541.44,
+   "northM": -133.52,
+   "headingDeg": 92.5,
+   "sizeM": {
+    "widthM": 7.81,
+    "lengthM": 11.43,
+    "heightM": 2.44
+   },
+   "model": {
+    "id": "helijah-alouette-ii"
+   },
+   "aircraftSound": "helicopter-light",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -5541.44,
+     "northM": -133.52,
+     "altitudeM": 193.1,
+     "headingDeg": 92.5
+    },
+    {
+     "t": 96000,
+     "eastM": -1395.54,
+     "northM": -318.14,
+     "altitudeM": 193.1,
+     "headingDeg": 107.8
+    },
+    {
+     "t": 120000,
+     "eastM": -270.4,
+     "northM": -679.71,
+     "altitudeM": 108.1,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -446.47,
+     "northM": -1115.49,
+     "altitudeM": 128.1,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -671.23,
+     "northM": -1671.8,
+     "altitudeM": 193.1,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-11",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (11)",
+    "fr": "Hélicoptère à deux rotors (11)",
+    "es": "Helicóptero de dos rotores (11)",
+    "it": "Elicottero a due rotori (11)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": -4412.43,
+   "northM": 3138.23,
+   "headingDeg": 128.6,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -4412.43,
+     "northM": 3138.23,
+     "altitudeM": 218.5,
+     "headingDeg": 128.6
+    },
+    {
+     "t": 96000,
+     "eastM": -1168.21,
+     "northM": 550.28,
+     "altitudeM": 218.5,
+     "headingDeg": 141.8
+    },
+    {
+     "t": 120000,
+     "eastM": -314.65,
+     "northM": -535.2,
+     "altitudeM": 133.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -490.72,
+     "northM": -970.98,
+     "altitudeM": 153.5,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -715.48,
+     "northM": -1527.29,
+     "altitudeM": 218.5,
+     "headingDeg": 202
+    }
+   ]
+  },
+  {
+   "id": "helicopter-12",
+   "kind": "aircraft",
+   "title": {
+    "en": "Helicopter with two rotors (12)",
+    "fr": "Hélicoptère à deux rotors (12)",
+    "es": "Helicóptero de dos rotores (12)",
+    "it": "Elicottero a due rotori (12)"
+   },
+   "note": {
+    "en": "Its type is not established: drawn at the size of a CH-47. Its path is assumed.",
+    "fr": "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.",
+    "es": "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
+   },
+   "eastM": -2502.98,
+   "northM": 4579.68,
+   "headingDeg": 153.2,
+   "sizeM": {
+    "widthM": 18.3,
+    "lengthM": 30.2,
+    "heightM": 6.27
+   },
+   "model": {
+    "id": "artjomka81-ch47-chinook"
+   },
+   "aircraftSound": "helicopter-heavy",
+   "track": [
+    {
+     "t": 0,
+     "eastM": -2502.98,
+     "northM": 4579.68,
+     "altitudeM": 260.3,
+     "headingDeg": 153.2
+    },
+    {
+     "t": 96000,
+     "eastM": -634.35,
+     "northM": 874.18,
+     "altitudeM": 260.3,
+     "headingDeg": 162.8
+    },
+    {
+     "t": 120000,
+     "eastM": -195.13,
+     "northM": -547.9,
+     "altitudeM": 175.3,
+     "headingDeg": 202
+    },
+    {
+     "t": 135000,
+     "eastM": -371.19,
+     "northM": -983.68,
+     "altitudeM": 195.3,
+     "headingDeg": 202
+    },
+    {
+     "t": 150000,
+     "eastM": -595.96,
+     "northM": -1539.99,
+     "altitudeM": 260.3,
+     "headingDeg": 202
+    }
+   ]
+  }
+ ],
+ "witnessReading": {
+  "title": {
+   "en": "A luminous craft that hangs over the road on its flame, then leaves among helicopters",
+   "fr": "Un engin lumineux suspendu au-dessus de la route sur sa flamme, qui repart parmi des hélicoptères",
+   "es": "Una nave luminosa suspendida sobre la carretera sobre su llama, que se va entre helicópteros",
+   "it": "Un velivolo luminoso sospeso sopra la strada sulla sua fiamma, che riparte tra elicotteri"
+  },
+  "bodies": [
+   {
+    "id": "craft",
+    "title": {
+     "en": "The luminous phenomenon over the road",
+     "fr": "Le phénomène lumineux au-dessus de la route",
+     "es": "El fenómeno luminoso sobre la carretera",
+     "it": "Il fenomeno luminoso sopra la strada"
+    },
+    "explains": [
+     "ufo-1",
+     "flame"
+    ],
+    "model": {
+     "id": "ufoathome-cash-landrum-craft"
+    },
+    "outlineNode": "hull",
+    "track": [
+     {
+      "t": 0,
+      "eastM": -213.83,
+      "northM": -962.81,
+      "altitudeAboveGroundM": 230,
+      "sizeM": {
+       "widthM": 11.1,
+       "lengthM": 4.44,
+       "heightM": 15.5
+      },
+      "attitude": {
+       "headingDeg": 0
+      },
+      "appearance": {
+       "luminanceCdM2": {
+        "value": 8000,
+        "basis": "assumed",
+        "rationale": {
+         "en": "nobody measured it: a light that blinds at night, of the order of a fluorescent tube's surface",
+         "fr": "personne ne l'a mesurée : une lumière qui aveugle de nuit, de l'ordre de la surface d'un tube fluorescent"
+        }
+       },
+       "haloScale": 1
+      },
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": {
+        "value": 20000,
+        "basis": "assumed",
+        "rationale": {
+         "en": "nobody measured it: that of a bright gas flame",
+         "fr": "personne ne l'a mesurée : celle d'une vive flamme de gaz"
+        }
+       }
+      }
+     },
+     {
+      "t": 10000,
+      "eastM": -69.4,
+      "northM": -525.21,
+      "altitudeAboveGroundM": 75
+     },
+     {
+      "t": 17000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21
+     },
+     {
+      "t": 22700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 23000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 27,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 29000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21
+     },
+     {
+      "t": 33700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 34000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 39700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 40000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 28,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 47000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21
+     },
+     {
+      "t": 53700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 54000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 59700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 60000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 27,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 67000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21
+     },
+     {
+      "t": 73700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 74000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 79700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 80000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 28,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 87000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21
+     },
+     {
+      "t": 95700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 96000,
+      "eastM": -1.78,
+      "northM": -380.2,
+      "altitudeAboveGroundM": 21,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 104000,
+      "eastM": -9.27,
+      "northM": -398.74,
+      "altitudeAboveGroundM": 45
+     },
+     {
+      "t": 111700,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 20000
+      }
+     },
+     {
+      "t": 112000,
+      "eastM": -42.99,
+      "northM": -482.19,
+      "altitudeAboveGroundM": 80,
+      "flame": {
+       "lengthM": 17,
+       "widthM": 3.2,
+       "color": "#ffb84d",
+       "tipColor": "#ff4a10",
+       "raisesDust": false,
+       "luminanceCdM2": 0
+      }
+     },
+     {
+      "t": 120000,
+      "eastM": -125.4,
+      "northM": -686.17,
+      "altitudeAboveGroundM": 105
+     },
+     {
+      "t": 135000,
+      "eastM": -301.46,
+      "northM": -1121.95,
+      "altitudeAboveGroundM": 125
+     },
+     {
+      "t": 150000,
+      "eastM": -526.23,
+      "northM": -1678.26,
+      "altitudeAboveGroundM": 190
+     }
+    ]
+   }
+  ]
+ },
+ "image": "https://ufoathome.org/demo-data/share/cash-landrum-vickie.jpg",
+ "snapshots": {
+  "relief": {
+   "src": "observer-cash-landrum-vickie.relief.zip",
+   "takenOn": "2026-12-30",
+   "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+  },
+  "imagery": {
+   "observationYear": 1980,
+   "src": "observer-cash-landrum-vickie.imagery.zip",
+   "takenOn": "2026-12-30",
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · USFS NLCD TCC 1985"
+  },
+  "map": {
+   "src": "observer-cash-landrum-vickie.map.zip",
+   "takenOn": "2026-12-30",
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+  },
+  "roads": {
+   "src": "observer-cash-landrum-vickie.roads.json",
+   "playbackSrc": "playback.21909f432114be833296.json",
+   "takenOn": "2026-12-30",
+   "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+  },
+  "water": {
+   "src": "observer-cash-landrum-vickie.water.json",
+   "takenOn": "2026-12-30",
+   "attribution": "Water © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere"
+  },
+  "railways": {
+   "src": "observer-cash-landrum-vickie.railways.json",
+   "takenOn": "2026-12-30",
+   "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+  },
+  "crops": {
+   "src": "observer-cash-landrum-vickie.crops.json",
+   "takenOn": "2026-12-30",
+   "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+  }
+ }
+}

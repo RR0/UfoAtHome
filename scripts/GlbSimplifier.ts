@@ -1,5 +1,5 @@
 /**
- * Thins the triangles of a GLB whose primitives are plain (float positions, normals and texture coordinates, tightly packed, as
+ * Thins the triangles of a GLB whose primitives are plain (float positions, normals and, where it has them, texture coordinates, tightly packed, as
  * extract-ferguson-te20.py writes them), keeping every image and everything else of the file as it is.
  *
  * Each primitive is simplified by meshoptimizer to at most `ratio` of its triangles, and never past `error` (relative to the part's own
@@ -62,7 +62,8 @@ class GlbSimplifier {
   private simplify(primitive: Primitive): [number, number] {
     const positions = this.floats(primitive.attributes.POSITION)
     const normals = this.floats(primitive.attributes.NORMAL)
-    const uvs = this.floats(primitive.attributes.TEXCOORD_0)
+    const textured = primitive.attributes.TEXCOORD_0 !== undefined
+    const uvs = textured ? this.floats(primitive.attributes.TEXCOORD_0) : new Float32Array(positions.length / 3 * 2)
     const indices = this.indices(primitive.indices)
     const vertexCount = positions.length / 3
     const attributes = new Float32Array(vertexCount * 5)
@@ -86,7 +87,7 @@ class GlbSimplifier {
     primitive.attributes = {
       POSITION: this.addFloats(newPositions, "VEC3", true),
       NORMAL: this.addFloats(compact(normals, 3), "VEC3", false),
-      TEXCOORD_0: this.addFloats(compact(uvs, 2), "VEC2", false)
+      ...(textured ? { TEXCOORD_0: this.addFloats(compact(uvs, 2), "VEC2", false) } : {})
     }
     primitive.indices = this.addIndices(thinned, kept)
     return [indices.length / 3, thinned.length / 3]

@@ -1,0 +1,71 @@
+{
+  "id": "CashLandrum",
+  "title": "Cash-Landrum",
+  "time": "1980-12-29 21:05",
+  "summary": {
+    "en": "Night of 29 December 1980, a road through the pines between New Caney and Huffman, Texas. Two women and a child stop before a blinding form that throws flames down onto the road, then leaves surrounded by helicopters. In the hours that follow they fall ill. No armed service acknowledged the helicopters. The cause of their illness, and what they saw, are disputed to this day.",
+    "fr": "Nuit du 29 décembre 1980, une route à travers les pins entre New Caney et Huffman, au Texas. Deux femmes et un enfant s'arrêtent devant une forme aveuglante qui lance des flammes vers la route, puis repart entourée d'hélicoptères. Dans les heures qui suivent, ils tombent malades. Aucune armée n'a reconnu les hélicoptères. La cause de leur maladie, et ce qu'ils ont vu, sont encore discutés.",
+    "es": "Noche del 29 de diciembre de 1980, una carretera entre pinos de New Caney a Huffman, Texas. Dos mujeres y un niño se detienen ante una forma cegadora que lanza llamas hacia la carretera y luego se va rodeada de helicópteros. En las horas siguientes enferman. Ningún ejército reconoció los helicópteros. La causa de su enfermedad, y lo que vieron, siguen discutiéndose.",
+    "it": "Notte del 29 dicembre 1980, una strada tra i pini da New Caney a Huffman, Texas. Due donne e un bambino si fermano davanti a una forma accecante che lancia fiamme verso la strada, poi riparte circondata da elicotteri. Nelle ore seguenti si ammalano. Nessuna forza armata ha riconosciuto gli elicotteri. La causa della loro malattia, e ciò che videro, sono tuttora discussi."
+  },
+  "events": [
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "betty",
+      "time": "1980-12-29 21:05",
+      "title": {
+        "en": "Betty Cash, 51, driving",
+        "fr": "Betty Cash, 51 ans, au volant",
+        "es": "Betty Cash, 51 años, al volante",
+        "it": "Betty Cash, 51 anni, al volante"
+      },
+      "url": "observer-cash-landrum-betty.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "vickie",
+      "time": "1980-12-29 21:05",
+      "title": {
+        "en": "Vickie Landrum, 57, front passenger",
+        "fr": "Vickie Landrum, 57 ans, passagère avant",
+        "es": "Vickie Landrum, 57 años, pasajera delantera",
+        "it": "Vickie Landrum, 57 anni, passeggera anteriore"
+      },
+      "url": "observer-cash-landrum-vickie.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "colby",
+      "time": "1980-12-29 21:05",
+      "title": {
+        "en": "Colby Landrum, 7, in the car",
+        "fr": "Colby Landrum, 7 ans, dans la voiture",
+        "es": "Colby Landrum, 7 años, en el coche",
+        "it": "Colby Landrum, 7 anni, nell'auto"
+      },
+      "url": "observer-cash-landrum-colby.json"
+    },
+    {
+      "type": "event",
+      "eventType": "interview",
+      "id": "interview-colby-2013",
+      "interviewOf": "colby",
+      "time": "2013",
+      "medium": "video",
+      "title": {
+        "en": "Colby Landrum on Podcast UFO",
+        "fr": "Colby Landrum dans Podcast UFO",
+        "es": "Colby Landrum en Podcast UFO",
+        "it": "Colby Landrum a Podcast UFO"
+      },
+      "summary": {
+        "en": "33 years after, he tells it in his own words: standing behind the seats as they came near, then on the floor, peeking out; a bright orange diamond, more glowing than on fire; 23 helicopters with two rotors, there from the start. Differs from what the two women told: his grandmother stays in the car, and the phenomenon comes from the left of the road.",
+        "fr": "33 ans après, il raconte avec ses propres mots : debout derrière les sièges à l'approche, puis au plancher, à jeter des coups d'œil ; un losange d'un orangé vif, plus luisant qu'en feu ; 23 hélicoptères à deux rotors, là dès le début. Ce qui diffère du récit des deux femmes : sa grand-mère reste dans la voiture, et le phénomène vient de la gauche de la route."
+      },
+      "url": "interview-colby-2013.json"
+    }
+  ]
+}

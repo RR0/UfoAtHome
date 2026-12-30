@@ -642,6 +642,11 @@ export interface DecorObject {
    * hand. In place of `sightingUrl`, which named a file and not the case's own entry.
    */
   sighting?: string
+  /**
+   * For kind "observer" only: when they are inside something that hides them (a car they get out of), sorted by t. They are not drawn while they
+   * are, a standing figure being none that sits. Absent means they stand in the open all along.
+   */
+  insideKeyframes?: { t: number, inside: boolean }[]
   /** Kind "vehicle": per-side window opacity, 0 (fully open — the pane is invisible, and DecorSystem.addRoom's own
    * interior wall panel is skipped there too, same as no window at all) to 100 (fully closed — a
    * solid-looking pane). Replaces an earlier discrete "none"/"closed"/"open" choice — an "open"
@@ -700,6 +705,12 @@ export interface DecorObject {
    * who drives up to what they saw and gets out had to leave them standing beside a car they were
    * supposed to be in. */
   observerKeyframes?: DecorSeatKeyframe[]
+  /**
+   * The doors of a vehicle opened and shut, sorted by t: the door beside a seat, from the instant it starts to move. A door left open while somebody
+   * stands behind it is said here. A door with none is opened for the witness when they get out or in, and shut behind them (see Boarding).
+   * Drawn by a model whose catalogue entry says which of its parts are doors.
+   */
+  doorKeyframes?: DecorDoorKeyframe[]
   /** A vehicle heard running — see DecorEngine: its engine turning with its own `track`, heard less
    * the further it is from the observer. Absent means silent (parked, or nobody said). */
   engine?: DecorEngine
@@ -915,6 +926,19 @@ export interface DecorSeatKeyframe {
   side?: DecorSide
   /** The window they look through from this instant, when it is not the one at their seat. */
   facing?: DecorSide
+  /**
+   * How far their eye is from the seat's own, metres, x to the right, y up, z towards the front: somebody in the middle of a bench, a child, who sits
+   * lower, or one crouched on the floor. Absent: an adult sitting in the seat.
+   */
+  eyeOffsetM?: { x: number; y: number; z: number }
+}
+
+/** A vehicle's door that starts to open or to shut (see DecorObject.doorKeyframes). */
+export interface DecorDoorKeyframe {
+  t: number
+  /** The seat it is beside. */
+  side: DecorSide
+  open: boolean
 }
 
 /** Where a moving decor object is at one instant — see DecorObject.track. */
@@ -1029,6 +1053,18 @@ export function resolveDecorSeatAt(decor: DecorObject, t: number): { side?: Deco
     latest = keyframe
   }
   return { side: latest.side, facing: latest.facing }
+}
+
+/** Whether a figure is inside something that hides it at `t` (see DecorObject.insideKeyframes): as its latest keyframe says, the first before any. */
+export function isDecorInsideAt(decor: DecorObject, t: number): boolean {
+  const keyframes = decor.insideKeyframes
+  if (!keyframes?.length) return false
+  let latest = keyframes[0]
+  for (const keyframe of keyframes) {
+    if (keyframe.t > t) break
+    latest = keyframe
+  }
+  return latest.inside
 }
 
 /**

@@ -2,9 +2,10 @@ import { SurfaceTile } from "./SurfaceTile.js"
 import { RoadGrain } from "./RoadGrain.js"
 import { GrassDetail } from "./terrain/GrassDetail.js"
 import { Indicators } from "../engine/model/Indicators.js"
-import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
+import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Quaternion, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
 import { SkinnedMesh, type Material, type Object3D, type Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
+import { Boarding } from "../engine/place/Boarding.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
 import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, FacadeFace, FacadeWindow, FacadeWindowPlace, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
@@ -751,6 +752,15 @@ function buildVehicle(lit: boolean, windows: DecorObject["windows"], observerSid
 /** Natural (unstated) sizes, measured once per kind — see DecorSystem.naturalSize. */
 const NATURAL_SIZES = new Map<string, MeasuredDecorSize>()
 
+/** A door of a loaded model: the part that turns, how it stands shut, and how far it opens about what is upright where it hangs. */
+interface ModelDoor {
+  side: DecorSide
+  node: Object3D
+  shut: Quaternion
+  upright: Vector3
+  openRad: number
+}
+
 /** What applyModel needs beyond the object itself — the model file's own quirks, and what the
  * catalogue knows about the real thing it depicts. */
 export interface ApplyModelOptions {
@@ -1074,6 +1084,50 @@ export class DecorSystem {
     // primitive's own seat and the observer ended up looking out through their own door.
     const scale = this.scaleFor(object)
     return { x: x * scale.x, z: z * scale.z, eyeY: eyeY * scale.y, headingDeg: lookDeg }
+  }
+
+  /**
+   * Where the eye of a witness going through the doorway beside `side` is, in the vehicle's own frame: just outside its body, by the seat, bent
+   * under the edge of the roof.
+   */
+  static doorway(object: DecorObject, side: DecorSide): { x: number, z: number, eyeY: number } {
+    const seat = DecorSystem.occupantView({ ...object, observerSide: side, observerFacing: "front" })
+    const size = DecorSystem.sizeOf(object)
+    return { x: Math.sign(seat.x) * (size.widthM / 2 + DecorSystem.DOORWAY_CLEARANCE_M), z: seat.z, eyeY: Math.min(seat.eyeY, size.heightM * DecorSystem.DOORWAY_HEIGHT) }
+  }
+
+  /** How far out of the body the middle of a head is that has just come through a doorway. */
+  private static readonly DOORWAY_CLEARANCE_M = 0.2
+  /** A car's doorway ends at about nine tenths of its height: an eye that goes under it is some fifteen centimetres lower. */
+  private static readonly DOORWAY_HEIGHT = 0.78
+
+  /** Finds the doors of a model that has some (see ModelCabin.doors), and keeps how each stands shut. */
+  private static adoptDoors(group: Object3D, model: Object3D, cabin: ModelCabin | undefined): void {
+    const doors: ModelDoor[] = []
+    for (const [side, door] of Object.entries(cabin?.doors ?? {}) as [DecorSide, { node: string, openDeg: number }][]) {
+      const node = model.getObjectByName(door.node)
+      if (!node?.parent) continue
+      // Its hinge is upright in the car: that direction in the frame the door is turned in.
+      const upright = new Vector3(0, 1, 0).applyQuaternion(DecorSystem.turnWithin(node.parent, model).invert())
+      // The hinge is ahead: the door's free edge goes out to its own side.
+      doors.push({ side, node, shut: node.quaternion.clone(), upright, openRad: (side.endsWith("left") ? -1 : 1) * door.openDeg * DEG_TO_RAD })
+    }
+    group.userData.doors = doors
+  }
+
+  /** How `node` is turned in the frame `root` stands in. */
+  private static turnWithin(node: Object3D, root: Object3D): Quaternion {
+    const turn = node.quaternion.clone()
+    for (let above = node; above !== root && above.parent; above = above.parent) turn.premultiply(above.parent.quaternion)
+    return turn
+  }
+
+  /** Opens and shuts the doors of a vehicle as they are at `t` (see Boarding.doorAt). */
+  static moveDoors(group: Object3D, object: DecorObject, t: number): void {
+    if (!object.observerKeyframes && !object.doorKeyframes) return
+    for (const { side, node, shut, upright, openRad } of (group.userData.doors ?? []) as ModelDoor[]) {
+      node.quaternion.setFromAxisAngle(upright, openRad * Boarding.doorAt(object, side, t)).multiply(shut)
+    }
   }
 
   /** The seat behind a vehicle's wheel: front-left, or front-right in a right-hand drive one (see DecorObject.steering). */
@@ -2428,6 +2482,7 @@ for (int i = 0; i < ${count}; i++) {
       group.add(holder)
     }
     this.dispose(body)
+    DecorSystem.adoptDoors(group, model, options.cabin)
     // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), at the seat behind the wheel.
     const driverSeat = options.cabin?.eyes[DecorSystem.driverSeat(object)]
     model.updateMatrix()
