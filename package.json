@@ -75,8 +75,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
-    "@rr0/data": "^0.3.55",
-    "@rr0/place": "^0.5.5",
+    "@rr0/data": "^0.3.61",
+    "@rr0/place": "^0.5.6",
     "@rr0/time": "^2.2.0",
     "3d-tiles-renderer": "^0.5.4",
     "astronomy-engine": "^2.1.19",
@@ -107,8 +107,8 @@
     "jsdom": "^25.0.0",
     "tsx": "^4.23.5",
     "typescript": "^5.9.2",
-    "vite": "^6.3.5",
-    "vitest": "^3.0.0"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
   },
   "keywords": [
     "ufo",
@@ -118,5 +118,13 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "overrides": {
+    "@googlemaps/google-maps-services-js": {
+      "query-string": "^10.0.1"
+    },
+    "jsdom": {
+      "parse5": "^8.1.1"
+    }
   }
 }

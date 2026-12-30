@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi, type Mock } from "vitest"
 import { AroundPanel } from "../../src/component/AroundPanel.js"
 import { aroundMessages_en } from "../../src/component/messages/AroundMessages_en.js"
 import { fromSightingJson } from "../../src/engine/persistence/sightingJson.js"
@@ -9,7 +9,7 @@ const BASIS = { title: "Basis", basis: { stated: "stated", measured: "measured",
 describe("AroundPanel", () => {
   let sighting: Sighting
   let root: HTMLElement
-  let changed: ReturnType<typeof vi.fn>
+  let changed: Mock<() => void>
   let panel: AroundPanel
 
   beforeEach(() => {

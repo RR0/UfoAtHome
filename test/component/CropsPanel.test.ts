@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { beforeEach, describe, expect, test, vi, type Mock } from "vitest"
 import { CropsPanel } from "../../src/component/CropsPanel.js"
 import { cropsMessages_en } from "../../src/component/messages/CropsMessages_en.js"
 import { fromSightingJson, toSightingJson } from "../../src/engine/persistence/sightingJson.js"
@@ -9,7 +9,7 @@ const BASIS = { title: "Basis", basis: { stated: "stated", measured: "measured",
 describe("CropsPanel", () => {
   let sighting: Sighting
   let root: HTMLElement
-  let changed: ReturnType<typeof vi.fn>
+  let changed: Mock<() => void>
 
   const open = (json: Parameters<typeof fromSightingJson>[0]) => {
     sighting = fromSightingJson(json)

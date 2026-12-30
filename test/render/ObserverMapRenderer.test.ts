@@ -303,43 +303,43 @@ it("measures in the page's pixels on a dense screen, and is still pointed at in 
   expect(context.texts.find(t => t.text === "B")).toMatchObject({ x: expect.closeTo(100, 1), y: expect.closeTo(100, 1) })
   expect(renderer.hitTest(200, 200)?.label).toBe("B")
   expect(renderer.hitTest(100, 100)).toBeUndefined()
+})
 
-  describe("a picture laid over it", () => {
-    const image = { id: "plan", src: "plan.jpg", ...CENTER, widthM: 200, headingDeg: 90, opacity: 0.5 }
-    const painted = (placedPicture?: string) => {
-      const { frame, context } = frameWith({ pictures: [{ image, source: {} as CanvasImageSource, aspect: 2 }], placedPicture })
-      const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
-      renderer.paint(frame)
-      return { renderer, context, centre: context.moves[0] }
-    }
+describe("a picture laid over it", () => {
+  const image = { id: "plan", src: "plan.jpg", ...CENTER, widthM: 200, headingDeg: 90, opacity: 0.5 }
+  const painted = (placedPicture?: string) => {
+    const { frame, context } = frameWith({ pictures: [{ image, source: {} as CanvasImageSource, aspect: 2 }], placedPicture })
+    const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+    renderer.paint(frame)
+    return { renderer, context, centre: context.moves[0] }
+  }
 
-    it("is at its place, in its proportions, its top turned clockwise from north", () => {
-      const { context, centre } = painted()
-      const { width, height, x, y } = context.images[0]
-      // 200 m of the 400 m or more the 200 px of the map show.
-      expect(width).toBeGreaterThan(20)
-      expect(width).toBeLessThanOrEqual(100)
-      expect(height).toBeCloseTo(width / 2, 6)
-      expect([x, y]).toEqual([-width / 2, -height / 2])
-      expect(centre.x).toBeCloseTo(100, 0)
-      expect(context.turns).toEqual([Math.PI / 2])
-    })
+  it("is at its place, in its proportions, its top turned clockwise from north", () => {
+    const { context, centre } = painted()
+    const { width, height, x, y } = context.images[0]
+    // 200 m of the 400 m or more the 200 px of the map show.
+    expect(width).toBeGreaterThan(20)
+    expect(width).toBeLessThanOrEqual(100)
+    expect(height).toBeCloseTo(width / 2, 6)
+    expect([x, y]).toEqual([-width / 2, -height / 2])
+    expect(centre.x).toBeCloseTo(100, 0)
+    expect(context.turns).toEqual([Math.PI / 2])
+  })
 
-    it("is found under a point as it is turned, not as it is in its file", () => {
-      const { renderer, context, centre } = painted()
-      const along = context.images[0].width / 2 - 2
-      // Turned a quarter, it is taller than wide.
-      expect(renderer.pictureAt(centre.x, centre.y + along)?.id).toBe("plan")
-      expect(renderer.pictureAt(centre.x + along, centre.y)).toBeUndefined()
-    })
+  it("is found under a point as it is turned, not as it is in its file", () => {
+    const { renderer, context, centre } = painted()
+    const along = context.images[0].width / 2 - 2
+    // Turned a quarter, it is taller than wide.
+    expect(renderer.pictureAt(centre.x, centre.y + along)?.id).toBe("plan")
+    expect(renderer.pictureAt(centre.x + along, centre.y)).toBeUndefined()
+  })
 
-    it("has the corner it is sized by where that corner is once turned", () => {
-      const { renderer, context, centre } = painted("plan")
-      const { width, height } = context.images[0]
-      // The top right corner, a quarter clockwise: bottom right.
-      expect(renderer.onPictureCorner("plan", centre.x + height / 2, centre.y + width / 2)).toBe(true)
-      expect(renderer.onPictureCorner("plan", centre.x - height / 2, centre.y - width / 2)).toBe(false)
-      expect(renderer.onPictureCorner("other", centre.x + height / 2, centre.y + width / 2)).toBe(false)
-    })
+  it("has the corner it is sized by where that corner is once turned", () => {
+    const { renderer, context, centre } = painted("plan")
+    const { width, height } = context.images[0]
+    // The top right corner, a quarter clockwise: bottom right.
+    expect(renderer.onPictureCorner("plan", centre.x + height / 2, centre.y + width / 2)).toBe(true)
+    expect(renderer.onPictureCorner("plan", centre.x - height / 2, centre.y - width / 2)).toBe(false)
+    expect(renderer.onPictureCorner("other", centre.x + height / 2, centre.y + width / 2)).toBe(false)
   })
 })
