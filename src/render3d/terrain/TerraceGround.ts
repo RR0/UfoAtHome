@@ -1,3 +1,4 @@
+import type { DecorSurfaces } from "../../engine/model/Decor.js"
 import type { Color } from "three"
 
 /** A raised level in scene coordinates, including its sloping ends. */
@@ -10,6 +11,7 @@ export interface TerraceGround {
   halfLengthM: number
   levelY: number
   bankM: number
+  ground?: DecorSurfaces["ground"]
   color: Color
 }
 

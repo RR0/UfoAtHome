@@ -1,7 +1,7 @@
 import { Parameters } from "../interpretation/Parameters.js"
 import { Arounds } from "./Around.js"
 import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
-import type { DecorObject, DecorSide } from "./Decor.js"
+import type { DecorKind, DecorObject, DecorSide, DecorSurfaces } from "./Decor.js"
 import { decorSidesFor, DEFAULT_BUILDING_FLOORS, FIXED_WINDOW_MIN_OPACITY_PERCENT, isWindowOpenable } from "./Decor.js"
 import { FacadeLayout } from "./FacadeLayout.js"
 import { DecorTraits } from "./DecorTraits.js"
@@ -74,10 +74,35 @@ export class DecorParameterSets {
     if (object.kind === "lamp") parameters.push(...DecorParameterSets.lamp())
     if (object.kind === "crop") parameters.push(...DecorParameterSets.crop())
     if (object.kind === "road") parameters.push(...DecorParameterSets.road(choices.surveyedRoads))
+    if (!model) parameters.push(...DecorParameterSets.surfaces(object.kind))
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
     return { kind: `decor-${object.kind}`, title: "properties", parameters }
+  }
+
+  private static surfaces(kind: DecorKind): ChoiceParameter[] {
+    const name = (value: string) => ["dirt", "gravel", "paved"].includes(value) ? value : `finish_${value}`
+    const field = <K extends keyof DecorSurfaces>(part: K, values: NonNullable<DecorSurfaces[K]>[],
+      fallback?: NonNullable<DecorSurfaces[K]>, group?: string): ChoiceParameter => ({
+      type: "choice", key: `surfaces.${part}`, group, label: `${part}Material`,
+      empty: fallback ? DecorParameterSets.together("defaultFinish", name(fallback)) : "automaticGround",
+      choices: values.map(value => ({ value, label: name(value) }))
+    })
+    const wall = (fallback: NonNullable<DecorSurfaces["wall"]>, group?: string) =>
+      field("wall", ["plaster", "concrete", "brick", "stone"], fallback, group)
+    switch (kind) {
+      case "building": return [wall("plaster", "walls"), {
+        ...field("floor", ["concrete", "slabs", "wood"], "concrete", DecorParameterSets.INTERIOR),
+        visibleWhen: element => Parameters.read(element, "observerSide") !== undefined
+      }]
+      case "bridge": return [wall("concrete", DecorParameterSets.BRIDGE),
+        field("deck", ["paved", "gravel", "dirt"], "paved", DecorParameterSets.BRIDGE)]
+      case "wall": return [wall("stone")]
+      case "terrace": return [wall("stone"), field("ground", ["grass", "dirt", "gravel", "concrete", "slabs"])]
+      case "mound": return [field("ground", ["dirt", "gravel"], "dirt")]
+      default: return []
+    }
   }
 
   /** How much of a field stands. */

@@ -729,6 +729,8 @@ export interface DecorObject {
   }
   /** Kind "building" only: the colour of its walls, and the windows and door drawn on them. Absent is the grey box a building was before this existed. */
   facade?: DecorFacade
+  /** Surface finishes of the built-in shape. Omit for the usual materials. Models keep their own. */
+  surfaces?: DecorSurfaces
   /** Kind "building" only: the shape and colour of its roof. Absent is a flat roof the colour of the walls, which is what a building was before this existed. */
   roof?: DecorRoof
   /** Kind "bridge" only: how it is built, where that is known — see BridgeStructure. Absent means
@@ -827,6 +829,18 @@ export interface DecorObject {
    * gives off (an aircraft's engines, a lamp).
    */
   emits?: DecorEmission
+}
+
+/** Independent finishes for the parts of a primitive. Colour remains a separate tint. */
+export interface DecorSurfaces {
+  /** Exterior wall of a building (plaster), free-standing or retaining wall (stone), or bridge supports (concrete). */
+  wall?: "plaster" | "concrete" | "brick" | "stone"
+  /** Terrace top or, for dirt and gravel, a mound. An unspecified terrace retains its colour-based vegetation. */
+  ground?: "grass" | "dirt" | "gravel" | "concrete" | "slabs"
+  /** Bridge carriageway. Roads use their existing surface field. */
+  deck?: DecorRoadSurface
+  /** Floor inside a building. */
+  floor?: "concrete" | "slabs" | "wood"
 }
 
 /** How a road is built (see the "road" kind). */

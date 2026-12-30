@@ -134,16 +134,20 @@ describe("FacadeGeometry window ranks", () => {
 })
 
 describe("FacadeTexture", () => {
-  it("is four pale tiles with dark windows and a dark door, made once", () => {
+  it("is a set of pale tiles with dark windows and a dark door, made once", () => {
     const pixels = FacadeTexture.pixels()
     const size = 96
     const width = size * FacadeTexture.TILES
     const at = (tile: number, metresX: number, metresY: number): number => pixels[((Math.round(metresY * size / 3)) * width + tile * size + Math.round(metresX * size / 3)) * 4]
-    expect(at(FacadeTexture.UPPER, 0.3, 1.5)).toBe(255)
+    expect(at(FacadeTexture.UPPER, 0.3, 1.5)).toBeGreaterThan(240)
     expect(at(FacadeTexture.UPPER, 1.2, 1.5)).toBeLessThan(80)
     expect(at(FacadeTexture.GROUND_DOOR, 1.5, 1)).toBeLessThan(80)
     expect(at(FacadeTexture.GROUND_WINDOW, 1.2, 1.5)).toBeLessThan(80)
-    expect(at(FacadeTexture.PLAIN, 1.5, 1.5)).toBe(255)
+    expect(at(FacadeTexture.PLAIN, 1.5, 1.5)).toBeGreaterThan(240)
+    const brick = FacadeTexture.pixels("brick")
+    const glass = (48 * width + FacadeTexture.UPPER * size + 38) * 4
+    expect(brick.slice(glass, glass + 4)).toEqual(pixels.slice(glass, glass + 4))
+    expect(brick.some((byte, i) => byte !== pixels[i])).toBe(true)
     expect(FacadeTexture.texture()).toBe(FacadeTexture.texture())
     // The glass of a window glows where it is glass, and nowhere else.
     const glow = FacadeTexture.glow()

@@ -1,3 +1,4 @@
+import { SurfaceTile } from "./SurfaceTile.js"
 import { BoxGeometry, DataTexture, Group, LinearMipmapLinearFilter, LinearFilter, Mesh, MeshLambertMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace } from "three"
 import type { DecorObject } from "../engine/model/Decor.js"
 
@@ -28,10 +29,17 @@ export class DryStoneWall {
     const length = object.sizeM?.lengthM ?? 10
     const depth = height + DryStoneWall.FOUNDATION_M
     const geometry = new BoxGeometry(width, depth, length)
-    DryStoneWall.layStones(geometry, width, depth, length)
-    const material = new MeshLambertMaterial({ map: DryStoneWall.texture() })
+    const wall = object.surfaces?.wall ?? "stone"
+    const material = new MeshLambertMaterial()
     const mesh = new Mesh(geometry, material)
     mesh.position.y = (height - DryStoneWall.FOUNDATION_M) / 2
+    if (wall === "stone") {
+      DryStoneWall.layStones(geometry, width, depth, length)
+      material.map = DryStoneWall.texture()
+    } else {
+      material.color.setHex(wall === "brick" ? 0xa65f48 : wall === "concrete" ? 0xb4b2ac : 0xd3cab8)
+      SurfaceTile.apply(mesh, wall)
+    }
     mesh.castShadow = true
     mesh.receiveShadow = true
     mesh.userData = { emissive: false }

@@ -101,6 +101,11 @@ describe("GrassTufts", () => {
     expect(terraceY(field, 13, -10, 1)).toBeCloseTo(3)
     update(0, [field])
     expect(count(-1, 1)).toBeGreaterThan(100)
+    // An edit can change the cover without changing the level or its paint.
+    update(0, [{ ...field, ground: "concrete" }])
+    expect(count(-1, 1)).toBe(0)
+    update(0, [{ ...field, color: platform.color, ground: "grass" }])
+    expect(count(-1, 1)).toBeGreaterThan(100)
     expect(read).toHaveBeenCalledOnce()
     grass.dispose()
   })

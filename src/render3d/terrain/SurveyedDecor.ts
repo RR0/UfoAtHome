@@ -111,6 +111,8 @@ export class SurveyedDecor {
           ...(building.style === "church" || building.style === "monument" ? {} : {
             floors: building.floors ?? Math.max(1, Math.round((building.heightM - (building.roof?.riseM ?? 0)) / (building.facade?.storeyM ?? SurveyedDecor.FLOOR_HEIGHT_M)))
           }),
+          ...(building.wallMaterial === "brick" || building.wallMaterial === "concrete" || building.wallMaterial === "stone"
+            ? { surfaces: { wall: building.wallMaterial } } : {}),
           ...(building.roof ? { roof: building.roof } : {}), ...(building.facade ? { facade: building.facade } : {}), origin: providerId, ...newest(dates.map, dates.laser, building.roof?.color ? dates.photo : undefined)
         })
       }

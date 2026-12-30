@@ -6871,3 +6871,50 @@ only the lattice fix to the original player and repeating all 14 comparisons
 left ten pixels differing by one level out of 255 at 39 s and identical
 pixels everywhere else. These stills exclude the timing of the canopy fade,
 the effect of frame pacing during motion and the browser compositor.
+
+## Materials on built-in scenery
+
+Compared with `cb13be24` in headless Chrome on an Apple M3 Pro. The playback
+harness used a 1000 × 600 viewport, DPR 2, ratio 1.5, 1500 × 844 drawing
+buffer, `WAIT_READY=1 GPU_READY_FENCE=1 SECONDS_PLAYED=6 RUNS=2`, with the
+two source roots in reverse order for the second pair. Each scene loaded
+real terrain and retained the same number of decor objects. No WebGL or
+page errors occurred. The harness counted render starts, which can differ
+from presented frames. Figures are means of the two runs except for the
+combined number of gaps over 50 ms and the second pair's ready times.
+
+| Scene | Starts/s before → after | p95 gap (ms) | Gaps over 50 ms | Warm ready (ms) |
+| --- | --- | --- | --- | --- |
+| Trans-en-Provence | 51.48 → 52.96 | 40.8 → 38.9 | 8 → 12 | 970 → 939 |
+| Silly-le-Long | 56.09 → 56.73 | 24.2 → 23.6 | 0 → 0 | 1870 → 1867 |
+| Maffliers | 59.96 → 59.77 | 25.4 → 25.5 | 0 → 0 | 2147 → 2122 |
+| Valensole | 60.12 → 60.08 | 20.45 → 20.35 | 0 → 0 | 1717 → 1671 |
+
+Trans-en-Provence varied from one to seven long gaps on the reference,
+and from five to seven with the new surfaces. The longest gap across the
+two passes was 76.4 → 76.1 ms. The first pair had previously loaded the
+reference. New surfaces took 262–842 ms longer to become ready in that
+pair, with stalls on first use of shader programs. The second pair had
+both versions cached. These short runs cover the initial view and movement
+on one device. The scenes with bridges used three more shader programs.
+
+At time zero, the normalized RGB RMS difference between the second pair's
+1000 × 600 screenshots was 0.287% at Trans-en-Provence, 0.082% at
+Silly-le-Long, 0.002% at Maffliers and 0.033% at Valensole. These views
+include distant objects and the timing of overlays. A separate close-up
+of a facade, low wall and terrace used seven draw calls with either source
+tree, also when switching the new finishes to brick and paving slabs or
+stone and gravel. The measurements preceded a UV origin adjustment on
+sidewalks and a tint adjustment for wood floors.
+
+Two more pairs on the final code forced fresh fog shader sources with a
+different `FOG_SHADER_NONCE` per version and pair. Each pair loaded Silly
+first and Trans second, reversing the order of the versions in pair two.
+Silly's ready times rose from 10145 to 10596 ms and from 10162 to 10355 ms.
+The audit counted 55 → 58 fresh shaders. Render starts/s were 54.46 → 51.67
+and 54.74 → 55.01, with one gap over 50 ms across the two new runs and
+none in the reference. Trans used 33 → 34 fresh shaders and took 4593 →
+4884 ms and 4816 → 4637 ms. Starts/s were 47.66 → 46.68 and 50.30 →
+52.84. The longest gap reached 117 ms once. These trials test compilation
+with new shader sources, not a first network visit. They show a small
+startup cost on Silly and no consistent change in playback rate.

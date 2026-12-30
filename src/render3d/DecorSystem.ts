@@ -1,3 +1,5 @@
+import { SurfaceTile } from "./SurfaceTile.js"
+import { RoadGrain } from "./RoadGrain.js"
 import { GrassDetail } from "./terrain/GrassDetail.js"
 import { Indicators } from "../engine/model/Indicators.js"
 import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
@@ -227,12 +229,13 @@ const HOUSE_ROOM_COLORS: RoomColors = { wall: ROOM_WALL_COLOR, floor: ROOM_FLOOR
  * as brightly as a lit room's walls. */
 const CAR_CABIN_COLORS: RoomColors = { wall: [0.1, 0.1, 0.1], floor: [0.06, 0.06, 0.06], ceiling: [0.45, 0.44, 0.42] }
 
-function addRoomPanel(group: Group, sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor): void {
+function addRoomPanel(group: Group, sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor, floor = false): void {
   // Lit by the lamps inside as a room's walls are (see DecorSystem.roomLitMaterial), and given back by its windows' glass (see
   // SceneRenderer.reflectRoom).
   const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, BackSide))
   mesh.position.set(x, y, z)
   mesh.userData.reflected = true
+  if (floor) mesh.userData.roomFloor = true
   group.add(mesh)
 }
 
@@ -333,7 +336,7 @@ function addRoom(
   wall(behind, true, halfWidth * 2, halfDepth - ROOM_PANEL_THICKNESS)
   wall(left, false, halfDepth * 2, -halfWidth + ROOM_PANEL_THICKNESS)
   wall(right, false, halfDepth * 2, halfWidth - ROOM_PANEL_THICKNESS)
-  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, floorY + ROOM_PANEL_THICKNESS, 0, colors.floor)
+  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, floorY + ROOM_PANEL_THICKNESS, 0, colors.floor, true)
   addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, ceilingY - ROOM_PANEL_THICKNESS, 0, colors.ceiling)
 }
 
@@ -467,9 +470,13 @@ function buildShrub(): Group {
 function buildBridge(object: DecorObject): Group {
   const group = new Group()
   const parts = new BridgeGeometry(DecorSystem.sizeOf(object), object.bridge).build()
-  addPart(group, parts.concrete, [0.6, 0.6, 0.58], 0)
-  const road = addPart(group, parts.road, [0.2, 0.2, 0.21], 0)
+  const concrete = addPart(group, parts.concrete, [0.6, 0.6, 0.58], 0)
+  SurfaceTile.apply(concrete, object.surfaces?.wall ?? "concrete")
+  const deck = object.surfaces?.deck ?? "paved"
+  const road = addPart(group, parts.road, deck === "paved" ? [0.2, 0.2, 0.21] : RoadGrain.ALBEDO[deck], 0)
+  RoadGrain.install(road.material as MeshLambertMaterial, deck)
   const earth = addPart(group, parts.earth, [0.3, 0.36, 0.22], 0)
+  GrassDetail.install(earth.material as MeshLambertMaterial, true)
   for (const mesh of [road, earth]) (mesh.material as MeshLambertMaterial).side = DoubleSide
   addPart(group, parts.railing, [0.5, 0.52, 0.55], 0)
   return group
@@ -577,17 +584,21 @@ function buildMound(): Group {
 const TERRACE_WALL_COLOR: RgbColor = [0.24, 0.22, 0.18]
 const TERRACE_TOP_COLOR: RgbColor = [0.14, 0.17, 0.08]
 
-function buildTerrace(): Group {
+function buildTerrace(object: DecorObject): Group {
   const group = new Group()
   const wall = addPart(group, new BoxGeometry(1, 1, 1), TERRACE_WALL_COLOR, 0.5)
-  const top = addPart(group, new BoxGeometry(1, 0.03, 1), TERRACE_TOP_COLOR, 1.015)
+  const ground = object.surfaces?.ground ?? "grass"
+  const color: RgbColor = ground === "grass" ? TERRACE_TOP_COLOR : ground === "dirt" || ground === "gravel"
+    ? RoadGrain.ALBEDO[ground] : [0.35, 0.34, 0.31]
+  const top = addPart(group, new BoxGeometry(1, 0.03, 1), color, 1.015)
   for (const mesh of [wall, top]) (mesh.material as MeshLambertMaterial).side = DoubleSide
   // The top receives the shadow of what stands on it but throws none: a plane that is both a double-sided
   // caster and a receiver shadows itself in bands, whose width and direction follow the Sun's (shadow acne).
   // What the level throws over the one below is its wall's.
   top.castShadow = false
-  // The top is cultivated ground, grass or crop by what the witness describes: the grain of one, whatever its flat colour.
-  GrassDetail.install(top.material as MeshLambertMaterial, true)
+  SurfaceTile.apply(wall, object.surfaces?.wall ?? "stone")
+  if (ground === "grass") GrassDetail.install(top.material as MeshLambertMaterial, true)
+  else SurfaceTile.apply(top, ground, undefined, true)
   return group
 }
 
@@ -1227,6 +1238,10 @@ export class DecorSystem {
     }
     lay(meshes[0], wall)
     lay(meshes[1], top)
+    // Fitting replaces both geometries. Keep the same metre grid over the entire fitted level.
+    SurfaceTile.layOn(meshes[0].geometry, object.surfaces?.wall ?? "stone")
+    const groundFinish = object.surfaces?.ground
+    if (groundFinish && groundFinish !== "grass") SurfaceTile.layOn(meshes[1].geometry, groundFinish, undefined, undefined, true)
     group.userData.terraceColor = (meshes[1].material as MeshLambertMaterial).color
     return level
   }
@@ -1521,7 +1536,8 @@ export class DecorSystem {
       for (const source of geometry.userData.windows as FacadeWindowSource[]) source.rank /= DecorSystem.CLOSED_AT_NIGHT_SHARE
     }
     const material = new MeshLambertMaterial({
-      color: new Color(facade.color ?? DecorSystem.PLASTER), map: FacadeTexture.texture(),
+      color: new Color(facade.color ?? (object.surfaces?.wall === "brick" ? "#a65f48" : DecorSystem.PLASTER)),
+      map: FacadeTexture.texture(object.surfaces?.wall),
       // The glass glows where the window's rank is under the share of lit windows, which is nothing by day (see litWindowShare).
       emissiveMap: FacadeTexture.emissive(), emissive: new Color(1, 1, 1)
     })
@@ -1626,16 +1642,17 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const height = layout.floorM
     const depth = DecorSystem.roomDepthOf(layout, place.face)
     const t = ROOM_PANEL_THICKNESS
-    const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor, reflected = false): void => {
+    const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor, reflected = false, floor = false): void => {
       // The face of a panel that bounds the room is the one turned to it: its far face lies on the building's own shell (the ceiling of the top
       // floor on the top of the walls and the foot of the roof), where the two fought for the same depth. The wall round the window is unchanged.
       const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, reflected ? FrontSide : BackSide))
       mesh.position.set(x, y, z)
       // What the window's glass shows of the room (see SceneRenderer.reflectRoom): the wall the window is in is beside the glass, not before it.
+      SurfaceTile.apply(mesh, floor ? object.surfaces?.floor ?? "concrete" : "plaster")
       mesh.userData.reflected = reflected
       room.add(mesh)
     }
-    panel(width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR, true)
+    panel(width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR, true, true)
     panel(width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR, true)
     panel(width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR, true)
     panel(t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR, true)
@@ -2096,12 +2113,16 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
         "#include <begin_vertex>\nvRoomWorld = (uRoomMirror * modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoomNormal = mat3(uRoomMirror * modelMatrix) * objectNormal;")}`
       shader.fragmentShader = `uniform vec3 uRoomLight;\nuniform vec3 uRoomAlbedo;\nuniform vec3 uRoomLampPosition[${count}];\nuniform vec3 uRoomLampLight[${count}];\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-totalEmissiveRadiance += uRoomAlbedo * uRoomLight;
+vec3 roomAlbedo = uRoomAlbedo;
+#ifdef USE_MAP
+  roomAlbedo *= sampledDiffuseColor.rgb;
+#endif
+totalEmissiveRadiance += roomAlbedo * uRoomLight;
 vec3 roomNormal = normalize(vRoomNormal) * (gl_FrontFacing ? 1.0 : -1.0);
 for (int i = 0; i < ${count}; i++) {
   vec3 toLamp = uRoomLampPosition[i] - vRoomWorld;
   float d2 = max(dot(toLamp, toLamp), 0.01);
-  totalEmissiveRadiance += uRoomAlbedo * uRoomLampLight[i] * max(dot(roomNormal, toLamp * inversesqrt(d2)), 0.0) / (d2 * PI);
+  totalEmissiveRadiance += roomAlbedo * uRoomLampLight[i] * max(dot(roomNormal, toLamp * inversesqrt(d2)), 0.0) / (d2 * PI);
 }`)}`
     }
     material.customProgramCacheKey = () => mirrored ? "facade-room-mirrored" : "facade-room"
@@ -2144,7 +2165,7 @@ for (int i = 0; i < ${count}; i++) {
           : object.kind === "crop"
             ? buildCrop(object)
             : object.kind === "terrace"
-              ? buildTerrace()
+              ? buildTerrace(object)
             : object.kind === "mound"
               ? buildMound()
               : object.kind === "streetlight"
@@ -2175,6 +2196,17 @@ for (int i = 0; i < ${count}; i++) {
     // with the others.
     if (object.color) this.paint(body, object.color)
     const scale = this.scaleFor(object)
+    if (object.kind === "mound") {
+      SurfaceTile.apply(body.children[0] as Mesh, object.surfaces?.ground === "gravel" ? "gravel" : "dirt", scale, true)
+    } else if (object.kind === "building" && !this.hasFacade(object)) {
+      const shell = body.children[0] as Mesh
+      SurfaceTile.apply(shell, object.surfaces?.wall ?? "plaster", scale)
+      for (const panel of body.children) {
+        if (panel instanceof Mesh && panel.userData.reflected) {
+          SurfaceTile.apply(panel, panel.userData.roomFloor ? object.surfaces?.floor ?? "concrete" : "plaster", scale)
+        }
+      }
+    }
     const group = new Group()
     if (object.kind === "building" && object.roof) this.addRoof(group, object)
     body.name = DecorSystem.BODY_NAME

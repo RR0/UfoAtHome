@@ -286,7 +286,7 @@ export class GrassTufts {
     // the decor in the camera frame, without moving one relative to the other.
     const moved = terraces.length !== this.levels.length || terraces.some((t, i) => {
       const old = this.levels[i]
-      return t.color !== old.color || t.cos !== old.cos || t.sin !== old.sin ||
+      return t.ground !== old.ground || t.color !== old.color || t.cos !== old.cos || t.sin !== old.sin ||
         t.halfWidthM !== old.halfWidthM || t.halfLengthM !== old.halfLengthM ||
         Math.abs(t.x - patch.position.x - old.x) > .001 || Math.abs(t.z - patch.position.z - old.z) > .001 ||
         Math.abs(t.levelY - patch.position.y - old.levelY) > .001
@@ -392,6 +392,7 @@ export class GrassTufts {
           b = linear[pixels[k + 2]]
         // The visible level supersedes the older aerial photograph. A bare
         // earth platform also masks grass that would grow through it.
+        let ground: TerraceGround["ground"]
         if (this.levels.length) {
           const base = relief(px, pz)
           let highest = base
@@ -399,6 +400,7 @@ export class GrassTufts {
             const y = terraceY(level, px, pz, base)
             if (y < highest) continue
             highest = y
+            ground = level.ground
             r = level.color.r
             g = level.color.g
             b = level.color.b
@@ -407,7 +409,7 @@ export class GrassTufts {
         const light = r + g + b
         if (light < 0.035) continue
         const green = (2 * g - r - b) / light
-        if (green < GrassDetail.GREEN_FROM + random(i, j, 3) * (GrassDetail.GREEN_FULL - GrassDetail.GREEN_FROM)) continue
+        if (ground !== undefined ? ground !== "grass" : green < GrassDetail.GREEN_FROM + random(i, j, 3) * (GrassDetail.GREEN_FULL - GrassDetail.GREEN_FROM)) continue
         const angle = random(i, j, 4) * 2 * Math.PI
         const width = 0.205 + 0.075 * random(i, j, 5)
         const dx = width * Math.cos(angle),

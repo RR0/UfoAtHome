@@ -168,6 +168,19 @@ export interface DecorParameterTexts {
   lampshade: string
   lampshadeHint: string
   traffic: string
+  wallMaterial: string
+  groundMaterial: string
+  deckMaterial: string
+  floorMaterial: string
+  defaultFinish: string
+  automaticGround: string
+  finish_plaster: string
+  finish_concrete: string
+  finish_brick: string
+  finish_stone: string
+  finish_grass: string
+  finish_slabs: string
+  finish_wood: string
   roadSurface: string
   paved: string
   gravel: string

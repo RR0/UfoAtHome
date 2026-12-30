@@ -1,3 +1,4 @@
+import { SurfaceTile, type WallFinish } from "./SurfaceTile.js"
 import { ClampToEdgeWrapping, DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType } from "three"
 
 /**
@@ -7,7 +8,7 @@ import { ClampToEdgeWrapping, DataTexture, LinearFilter, LinearMipmapLinearFilte
  * church, pointed at the top.
  *
  * It is pale on purpose. The colour of a wall is the colour of the material it multiplies (see DecorFacade.color), so the window stays dark
- * and the wall takes the brick, the stone or the plaster it is; one picture serves every building of the scene, and one texture is one upload.
+ * and the wall takes the brick, the stone or the plaster it is; one picture serves every building with the same finish, and one texture is one upload.
  */
 export class FacadeTexture {
   /** The variants, left to right. */
@@ -44,23 +45,23 @@ export class FacadeTexture {
   }
 
   private static readonly PIXELS = 96
-  private static shared?: DataTexture
+  private static readonly shared = new Map<WallFinish, DataTexture>()
   private static sharedEmissive?: DataTexture
 
-  /** The one texture of the page, made the first time it is asked for. */
-  static texture(): DataTexture {
-    if (!FacadeTexture.shared) {
-      const texture = new DataTexture(FacadeTexture.pixels(), FacadeTexture.PIXELS * FacadeTexture.TILES, FacadeTexture.PIXELS, RGBAFormat, UnsignedByteType)
-      texture.colorSpace = SRGBColorSpace
-      texture.wrapS = ClampToEdgeWrapping
-      texture.wrapT = ClampToEdgeWrapping
-      texture.magFilter = LinearFilter
-      texture.minFilter = LinearMipmapLinearFilter
-      texture.generateMipmaps = true
-      texture.needsUpdate = true
-      FacadeTexture.shared = texture
-    }
-    return FacadeTexture.shared
+  /** One texture per wall finish, made the first time it is asked for. */
+  static texture(finish: WallFinish = "plaster"): DataTexture {
+    const known = FacadeTexture.shared.get(finish)
+    if (known) return known
+    const texture = new DataTexture(FacadeTexture.pixels(finish), FacadeTexture.PIXELS * FacadeTexture.TILES, FacadeTexture.PIXELS, RGBAFormat, UnsignedByteType)
+    texture.colorSpace = SRGBColorSpace
+    texture.wrapS = ClampToEdgeWrapping
+    texture.wrapT = ClampToEdgeWrapping
+    texture.magFilter = LinearFilter
+    texture.minFilter = LinearMipmapLinearFilter
+    texture.generateMipmaps = true
+    texture.needsUpdate = true
+    FacadeTexture.shared.set(finish, texture)
+    return texture
   }
 
   /**
@@ -125,11 +126,16 @@ export class FacadeTexture {
   }
 
   /** The picture as bytes, row after row from the bottom (so that the bottom of a tile is the floor). Exposed for tests. */
-  static pixels(): Uint8Array {
+  static pixels(finish: WallFinish = "plaster"): Uint8Array {
     const size = FacadeTexture.PIXELS
     const width = size * FacadeTexture.TILES
     const data = new Uint8Array(width * size * 4).fill(255)
     const metre = size / FacadeTexture.BAY_M
+    const wall = SurfaceTile.facade(finish, size)
+    for (let y = 0; y < size; y++) for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x)
+      data[i] = data[i + 1] = data[i + 2] = wall[y * size + x % size]
+    }
     /** Fills a rectangle of one tile, given in metres from the tile's bottom left. */
     const fill = (tile: number, x0: number, y0: number, x1: number, y1: number, rgb: [number, number, number]): void => {
       for (let y = Math.round(y0 * metre); y < Math.round(y1 * metre); y++) {

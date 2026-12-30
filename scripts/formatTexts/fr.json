@@ -1,4 +1,9 @@
 {
+ "Surface finishes of the built-in shape.": "Matériaux des surfaces de la forme intégrée.",
+ "Exterior wall of a building (plaster), free-standing or retaining wall (stone), or bridge supports (concrete).": "Mur extérieur d’un bâtiment (enduit), muret ou mur de soutènement (pierre), ou appuis d’un pont (béton).",
+ "Terrace top or, for dirt and gravel, a mound.": "Sol d’une terrasse ou, pour la terre et le gravier, surface d’une butte.",
+ "Bridge carriageway.": "Revêtement de la chaussée du pont.",
+ "Floor inside a building.": "Sol intérieur d’un bâtiment.",
  "Separate geographical trajectory in recording time, replacing the shared track and lag.": "Trajectoire géographique propre au fragment, dans le temps de la séquence. Elle remplace la trajectoire commune et le retard.",
  "Dust deposited on this fragment’s path, overriding its ablation estimate.": "Dépôt de poussières le long de la trajectoire de ce fragment, prioritaire sur l’estimation par ablation.",
  "Estimate the dust released by this fragment from its mass, material and speed.": "Estimation des poussières libérées par ce fragment selon sa masse, son matériau et sa vitesse.",

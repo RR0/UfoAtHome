@@ -199,6 +199,23 @@ describe("RoadSystem pavements", () => {
     return Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getY(i), at.getZ(i)])
   }
 
+  it("keeps the pavement texture fixed to the street as the patch moves", () => {
+    const system = new RoadSystem()
+    const street = urban(straight("a", "paved", 6, 200))
+    const sample = (lng: number) => {
+      system.set([street], LAT, lng, () => 0, false)
+      const mesh = sidewalks(system)!
+      const uv = mesh.geometry.getAttribute("uv")
+      return { u: uv.getX(0), v: uv.getY(0), map: (mesh.material as MeshLambertMaterial).map }
+    }
+    const before = sample(LNG)
+    const after = sample(LNG + .001)
+    expect(before.map).toBeTruthy()
+    expect(after.map).toBe(before.map)
+    expect(after.u).toBeCloseTo(before.u, 4)
+    expect(after.v).toBeCloseTo(before.v, 4)
+  })
+
   it("draws none for a road the map does not say is urban", () => {
     const system = new RoadSystem()
     system.set([straight("a", "paved", 7, 200)], LAT, LNG, () => 0, false)

@@ -4576,7 +4576,7 @@ export class SceneRenderer {
         group.userData.terraceLevelY = DecorSystem.fitTerrace(group, object, (lx, lz) => this.terrainYUnder(x + lx * cos + lz * sin, z - lx * sin + lz * cos))
         group.userData.terraceKey = key
       }
-      this.terraces.push({ x, z, cos, sin, color: group.userData.terraceColor as Color, halfWidthM: size.widthM / 2, halfLengthM: size.lengthM / 2, levelY: group.userData.terraceLevelY as number, bankM: Math.min(10, size.widthM / 4) })
+      this.terraces.push({ x, z, cos, sin, ground: object.surfaces?.ground, color: group.userData.terraceColor as Color, halfWidthM: size.widthM / 2, halfLengthM: size.lengthM / 2, levelY: group.userData.terraceLevelY as number, bankM: Math.min(10, size.widthM / 4) })
     }
   }
 
@@ -5526,6 +5526,7 @@ export class SceneRenderer {
     const material = source.userData.roomLit && source instanceof MeshLambertMaterial
       ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, DoubleSide, mirror)
       : source.clone()
+    if (source instanceof MeshLambertMaterial && material instanceof MeshLambertMaterial) material.map = source.map
     // Seen through its own window only (see throughPane).
     material.clippingPlanes = planes
     material.transparent = true

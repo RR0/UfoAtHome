@@ -1,9 +1,11 @@
+import { RoadGrain } from "./RoadGrain.js"
+import { SurfaceTile } from "./SurfaceTile.js"
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import { computeTerrainNormals } from "./terrain/TerrainNormals.js"
 import { NearRelief } from "./terrain/NearRelief.js"
 import type { NearLattice } from "./terrain/NearRelief.js"
 import { type GroundCover, installGroundCover } from "./terrain/TerrainSurfaceDetail.js"
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshLambertMaterial, Vector2 } from "three"
+import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshLambertMaterial, Vector2, Vector3 } from "three"
 import type { RoadSurface, RoadWay } from "./terrain/RoadProvider.js"
 import type { StatedRoad } from "../engine/model/Road.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
@@ -66,12 +68,6 @@ export class RoadSystem {
   /** The albedo of a road paint: white, weathered. */
   private static readonly MARKINGS_ALBEDO: [number, number, number] = [0.55, 0.55, 0.5]
   /**
-   * How much the grain of the surface varies its colour, by surface. Asphalt is mottled but even: its aggregate is a few millimetres, finer than any pixel past
-   * a metre, and its repairs a shade apart. At 0.8 the octaves summed to nearly twice and nearly nothing of the albedo at the observer's feet, which is a
-   * cobbled or stony track, not a street (Rue Maurice Thorez in Nanterre read as one). Gravel and dirt are as uneven as that.
-   */
-  private static readonly GRAIN_CONTRAST: Record<RoadSurface, number> = { paved: 0.25, gravel: 1.1, dirt: 1.1 }
-  /**
    * The pavements of a street: a strip this wide along each side of the carriageway, raised by a kerb. Drawn for the streets the map says are
    * urban, and where a way is not a side street's mouth (see crossesAnother).
    */
@@ -98,15 +94,6 @@ export class RoadSystem {
   /** What a contemporary road is drawn at, against a stated one's full presence — see the class
    * doc comment. Enough to place oneself by, not enough to be mistaken for what was there. */
   static readonly CONTEMPORARY_OPACITY = 0.45
-
-  /** Linear-light albedos, from what these surfaces actually are: fresh asphalt is very dark and
-   * weathers pale, desert gravel is the ground it was cut from, a dirt track is that ground wet or
-   * compacted. Lit by the scene's own lights like everything else — nothing is tinted here. */
-  private static readonly ALBEDO: Record<RoadSurface, [number, number, number]> = {
-    paved: [0.16, 0.16, 0.17],
-    gravel: [0.42, 0.38, 0.31],
-    dirt: [0.34, 0.28, 0.21]
-  }
 
   /** Where the patch's own origin stands from one fixed point of the recording, so the grain of a road is the same from one patch to the next (see GrassDetail). */
   private readonly grainOrigin = new Vector2()
@@ -213,6 +200,10 @@ export class RoadSystem {
       // street with the road seen through its kerb. The walls it runs along are of the same day and drawn solid too.
       const mesh = this.meshOf("paved", pavements, false, RoadSystem.SIDEWALK_ALBEDO, false)
       if (mesh) {
+        // The same anchor as the road, so that changing terrain patches keeps the pavement in place.
+        const origin = new Vector3(this.grainOrigin.x, 0, this.grainOrigin.y)
+        SurfaceTile.layOn(mesh.geometry, "concrete", undefined, origin)
+        mesh.material.map = SurfaceTile.texture("concrete")
         mesh.name = "roads sidewalks"
         this.surveyed.add(mesh)
       }
@@ -632,7 +623,7 @@ export class RoadSystem {
     geometry.setIndex(new BufferAttribute(new Uint32Array(batch.indices), 1))
     computeTerrainNormals(geometry)
     const track = surface !== "paved"
-    const albedo = albedoOf ?? RoadSystem.ALBEDO[surface]
+    const albedo = albedoOf ?? RoadGrain.ALBEDO[surface]
     const key = [surface, contemporary, albedo, grained, coverLiftM].join("/")
     let material = this.finishes.get(key)
     if (!material) {
@@ -648,7 +639,7 @@ export class RoadSystem {
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2
       })
-      if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], track)
+      if (grained) RoadGrain.install(material, surface, this.grainOrigin, track)
       if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin, material.transparent ? coverLiftM : 0)
       this.finishes.set(key, material)
     }
@@ -661,60 +652,6 @@ export class RoadSystem {
     // would shade the ground with the carriageway's own six centimetres.
     mesh.castShadow = false
     return mesh
-  }
-
-  /**
-   * The grain of a surface: asphalt is mottled, patched and gritty, and a lit road that is one flat colour reads as a picture lying on the ground. Read in the
-   * surface's own metres (see GrassDetail on why not the world's), so that it goes by under a moving observer as a road does, and fading with the distance, as
-   * each scale of it is let go of before it is finer than a pixel.
-   */
-  private addGrain(material: MeshLambertMaterial, contrast: number, track: boolean): void {
-    const origin = this.grainOrigin
-    material.onBeforeCompile = shader => {
-      if (track) shader.defines = { ...shader.defines, TRACK_WEAR: "" }
-      shader.uniforms.uRoadOrigin = { value: origin }
-      shader.uniforms.uRoadContrast = { value: contrast }
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vRoadXZ;\nuniform vec2 uRoadOrigin;\n#ifdef TRACK_WEAR\nattribute float trackWear;\nvarying float vWear;\n#endif")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoadXZ = position.xz + uRoadOrigin;\n#ifdef TRACK_WEAR\nvWear = trackWear;\n#endif")
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>
-varying vec2 vRoadXZ;
-uniform float uRoadContrast;
-#ifdef TRACK_WEAR
-varying float vWear;
-#endif
-float roadHash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-float roadNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(roadHash(i), roadHash(i + vec2(1.0, 0.0)), f.x), mix(roadHash(i + vec2(0.0, 1.0)), roadHash(i + vec2(1.0, 1.0)), f.x), f.y);
-}`)
-        .replace("#include <map_fragment>", `#include <map_fragment>
-{
-  float eye = length(vViewPosition);
-  // Repairs and wear in patches a few metres across, then the aggregate, then the grit under the wheels.
-  float grain = (roadNoise(vRoadXZ * 0.45) - 0.5) * 0.55 * (1.0 - smoothstep(80.0, 260.0, eye))
-    + (roadNoise(vRoadXZ * 3.1) - 0.5) * 0.5 * (1.0 - smoothstep(30.0, 110.0, eye))
-    + (roadNoise(vRoadXZ * 13.0) - 0.5) * 0.7 * (1.0 - smoothstep(9.0, 40.0, eye))
-    + (roadNoise(vRoadXZ * 47.0) - 0.5) * 0.7 * (1.0 - smoothstep(2.5, 12.0, eye));
-  diffuseColor.rgb *= 1.0 + grain * uRoadContrast;
-#ifdef TRACK_WEAR
-  // Small patches of earth showing among the blades, then a continuous bed.
-  // Keep the full mapped width at distances where the verge is lost.
-  float wear = clamp(vWear, 0., 1.);
-  float broken = wear + wear * (1. - wear) * (1.9 * grain + 1.7 * (roadNoise(vRoadXZ * 1.7) - 0.5));
-  diffuseColor.a *= mix(smoothstep(0.02, 0.93, broken), 1., smoothstep(12., 35., eye));
-#endif
-}`)
-    }
-    // A different program from every other Lambert material, which three tells apart by this key.
-    material.customProgramCacheKey = () => track ? "rr0-track-grain" : "rr0-road-grain"
   }
 
   /**

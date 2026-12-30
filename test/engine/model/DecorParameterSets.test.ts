@@ -10,7 +10,7 @@ describe("DecorParameterSets", () => {
   test("a building has floors, its walls, its roof, and its interior: which way the witness looks from their window", () => {
     // Neither the window the witness observes from nor the state of a window is a field: each is set through the menu of a window picked in the
     // scene (see SightingEditorElement.observeFromWindow and refreshContextWindowItems).
-    expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color", "observerFacing"])
+    expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color", "observerFacing", "surfaces.wall", "surfaces.floor"])
   })
 
   test("the interior asks which way the witness looks only once they are in", () => {
@@ -76,7 +76,7 @@ describe("DecorParameterSets", () => {
   })
 
   test("a bridge and an overhead line have the settings their structure takes", () => {
-    expect(keys("bridge")).toEqual(["bridge.spanM", "bridge.deckThicknessM", "bridge.railing.heightM", "bridge.railing.postSpacingM", "bridge.railing.rails"])
+    expect(keys("bridge")).toEqual(["bridge.spanM", "bridge.deckThicknessM", "bridge.railing.heightM", "bridge.railing.postSpacingM", "bridge.railing.rails", "surfaces.wall", "surfaces.deck"])
     expect(keys("wire")).toEqual(["wire.poles", "wire.diameterM", "wire.poleHeightM"])
   })
 
@@ -92,6 +92,14 @@ describe("DecorParameterSets", () => {
     expect(DecorParameterSets.of({ kind: "building", model: { id: "catalogue-house" } })).toBeUndefined()
     // A bridge's structure is its own, whatever the shape of a model that stands in for it.
     expect(keys("bridge", { model: { id: "catalogue-bridge" } })).toContain("bridge.spanM")
+  })
+
+  test("only the finishes of the built-in shape are editable", () => {
+    expect(keys("wall")).toEqual(["surfaces.wall"])
+    expect(keys("terrace")).toEqual(["surfaces.wall", "surfaces.ground"])
+    expect(keys("mound")).toEqual(["surfaces.ground"])
+    expect(keys("bridge", { model: { id: "catalogue-bridge" } })).not.toContain("surfaces.deck")
+    expect(keys("road")).toContain("surface")
   })
 
   test("what a model publishes is added to what its kind has", () => {

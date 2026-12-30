@@ -216,6 +216,24 @@ npx tsx scripts/refresh-case-weather.ts   # every recording whose weather came f
 Only `weatherTrack` and `weatherSource` are rewritten, spliced into the file's text so the diff shows nothing
 else. Run `sync:cases` afterwards.
 
+### Surface materials
+
+The editor offers independent finishes for the parts of a built-in shape. For example, a terrace
+can specify `"surfaces": { "wall": "stone", "ground": "dirt" }`. Omit a field to restore its default.
+
+| Field | Applies to | Values |
+| --- | --- | --- |
+| `surfaces.wall` | Buildings, retaining walls, free-standing walls and bridge supports | `plaster`, `concrete`, `brick`, `stone` |
+| `surfaces.ground` | Terraces | `grass`, `dirt`, `gravel`, `concrete`, `slabs` |
+| `surfaces.ground` | Mounds | `dirt`, `gravel` |
+| `surfaces.deck` | Bridge carriageways | `paved`, `gravel`, `dirt` |
+| `surfaces.floor` | Occupied buildings | `concrete`, `slabs`, `wood` |
+
+A terrace with no ground finish keeps the original colour-based placement of near grass.
+An explicit finish takes precedence over colour. Grass uses both surface detail and the existing
+nearby tufts where terrain imagery is available. Roads still use `surface`, roofs use `roof.material`,
+and imported models retain their own materials.
+
 ## Adding a parameter to an element
 
 The editor does not know the fields of the things it edits: each kind of element says what it lets an author set, and a generic form (`src/component/ParameterForm.ts`) draws it. A kind publishes a `ParameterSet` (`src/engine/interpretation/Parameters.ts`): per parameter, a `key` into the element's JSON (dotted: `plume.collarShare`), a `label` and `hint` as a `SaidText` (one string per language, English as the fallback), a `type` (`number` with required `min`, `max` and `step`, `choice`, `text`, `boolean`, `colour`), its `unit`, and optionally `effective`, the value in force when the element states none (a default, or what other values imply), which the empty field shows greyed. The form follows the project's field rules: it writes on `input`, puts the unit after the field, and holds a number to its bounds. See `LaunchParameters.ts`, `DecorParameterSets.ts`, `CloudParameterSets.ts` `BodyParameterSets.ts` and `DecorBaseParameterSets.ts` for whole kinds (a decor object's floors, windows, a bridge's railing; a catalogue model adds its own through `ModelParameters.parameters`, written under `modelParameters` and applied to the file's materials by `ModelParameters.bindings` — a figure's costume colour, a tree's foliage colour (`materials`, tinted on copies), an airliner's retracted landing gear (`nodes`, hidden) — since a model carries its own colours and the plain colour is for the built-in shapes only. `test/scripts/ModelParameters.test.ts` checks that every binding matches what the file holds; a cloud layer's coverage is stored from 0 to 1 and typed in percent through `scale`; a body's position, size and attitude at the playhead are edited as a flat view of that instant, which becomes a keyframe: `BodyKeyframes`), and `ParameterRegistry.publish` for an asset that brings its own. Adding a field to a kind is adding an entry to its description; adding a kind is a description and a part in the editor that shows it (see `LaunchEditor.ts`).
