@@ -1576,6 +1576,78 @@
       }
     },
     {
+      "id": "ufoathome-trans-en-provence-site-cabin",
+      "kind": "building",
+      "name": "Stone and rendered cabin with barred windows (Trans-en-Provence, reconstruction)",
+      "file": "ufoathome-trans-en-provence-site/cabin.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 3.775,
+        "heightM": 2.85
+      },
+      "credit": {
+        "title": "Stone and rendered cabin with barred windows, Trans-en-Provence",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-trans-en-provence-site.ts"
+      }
+    },
+    {
+      "id": "ufoathome-trans-en-provence-site-house",
+      "kind": "building",
+      "name": "Gabled house with a lean-to (Trans-en-Provence, reconstruction)",
+      "file": "ufoathome-trans-en-provence-site/house.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 10.873,
+        "lengthM": 8.99,
+        "heightM": 6
+      },
+      "credit": {
+        "title": "Gabled house with a lean-to, Trans-en-Provence",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-trans-en-provence-site.ts"
+      }
+    },
+    {
+      "id": "ufoathome-trans-en-provence-site-steps",
+      "kind": "building",
+      "name": "Lower stone steps (Trans-en-Provence, reconstruction)",
+      "file": "ufoathome-trans-en-provence-site/steps.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 1.18,
+        "lengthM": 3.66,
+        "heightM": 2.88
+      },
+      "credit": {
+        "title": "Lower stone steps, Trans-en-Provence",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-trans-en-provence-site.ts"
+      }
+    },
+    {
+      "id": "ufoathome-trans-en-provence-site-doorstep",
+      "kind": "building",
+      "name": "Upper stone steps (Trans-en-Provence, reconstruction)",
+      "file": "ufoathome-trans-en-provence-site/doorstep.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 1.18,
+        "lengthM": 2.26,
+        "heightM": 1.71
+      },
+      "credit": {
+        "title": "Upper stone steps, Trans-en-Provence",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-trans-en-provence-site.ts"
+      }
+    },
+    {
       "id": "ufoathome-trans-en-provence-craft",
       "kind": "aircraft",
       "name": "Trans-en-Provence craft, after Renato Nicolaï's account: two inverted bowls, a ledge, two feet (stand-in)",

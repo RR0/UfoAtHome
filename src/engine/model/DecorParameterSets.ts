@@ -90,7 +90,7 @@ export class DecorParameterSets {
       choices: values.map(value => ({ value, label: name(value) }))
     })
     const wall = (fallback: NonNullable<DecorSurfaces["wall"]>, group?: string) =>
-      field("wall", ["plaster", "concrete", "brick", "stone"], fallback, group)
+      field("wall", ["plaster", "concrete", "brick", "rubble", "stone"], fallback, group)
     switch (kind) {
       case "building": return [wall("plaster", "walls"), {
         ...field("floor", ["concrete", "slabs", "wood"], "concrete", DecorParameterSets.INTERIOR),
@@ -99,7 +99,7 @@ export class DecorParameterSets {
       case "bridge": return [wall("concrete", DecorParameterSets.BRIDGE),
         field("deck", ["paved", "gravel", "dirt"], "paved", DecorParameterSets.BRIDGE)]
       case "wall": return [wall("stone")]
-      case "terrace": return [wall("stone"), field("ground", ["grass", "dirt", "gravel", "concrete", "slabs"])]
+      case "terrace": return [wall("stone"), field("ground", ["grass", "leafLitter", "dirt", "gravel", "concrete", "slabs"])]
       case "mound": return [field("ground", ["dirt", "gravel"], "dirt")]
       default: return []
     }

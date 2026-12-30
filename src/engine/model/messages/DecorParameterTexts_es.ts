@@ -169,6 +169,8 @@ export const decorParameterTexts_es = {
   finish_plaster: "Enlucido",
   finish_concrete: "Hormigón",
   finish_brick: "Ladrillo",
+  finish_rubble: "Mampostería",
+  finish_leafLitter: "Hojarasca",
   finish_stone: "Piedra",
   finish_grass: "Hierba",
   finish_slabs: "Losas de piedra",

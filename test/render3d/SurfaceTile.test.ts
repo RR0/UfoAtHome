@@ -34,6 +34,22 @@ describe("primitive surfaces", () => {
     }
   })
 
+  it("shares the rubble and leaf litter maps across levels without drawing extra geometry", () => {
+    const terrace: DecorObject = { ...place, kind: "terrace", surfaces: { wall: "rubble", ground: "leafLitter" } }
+    const first = parts(terrace)
+    const second = parts({ ...terrace, id: "other" })
+    expect(first).toHaveLength(2)
+    for (const [i, finish] of (["rubble", "leafLitter"] as const).entries()) {
+      const tile = SurfaceTile.texture(finish)
+      expect(first[i].material.map).toBe(tile)
+      expect(second[i].material.map).toBe(tile)
+      expect(new Set(tile.image.data).size).toBeGreaterThan(100)
+    }
+    expect(first[1].material.userData.grassOrigin).toBeUndefined()
+    const earth = SurfaceTile.texture("dirt").image.data!
+    expect(SurfaceTile.texture("leafLitter").image.data!.some((value, i) => value !== earth[i])).toBe(true)
+  })
+
   it("keeps the ground and wall independent when a terrace is fitted again", () => {
     const terrace: DecorObject = { ...place, kind: "terrace", sizeM: { widthM: 24, lengthM: 6, heightM: 1 } }
     const [, grass] = parts(terrace)

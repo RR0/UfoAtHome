@@ -30,6 +30,7 @@ export interface GltfMaterial {
   name: string
   pbrMetallicRoughness: {
     baseColorFactor: number[]
+    baseColorTexture?: { index: number }
     metallicFactor: number
     roughnessFactor: number
   }
@@ -74,10 +75,19 @@ export class GltfWriter {
     }
     const POSITION = this.addAccessor(positions, 34962, 5126, "VEC3", position.count, { min, max })
     const NORMAL = this.addAccessor(new Float32Array(normal.array), 34962, 5126, "VEC3", normal.count)
+    const color = geometry.getAttribute("color")
+    const attributes: Record<string, number> = { POSITION, NORMAL }
+    if (color) {
+      attributes.COLOR_0 = this.addAccessor(new Float32Array(color.array), 34962, 5126, color.itemSize === 4 ? "VEC4" : "VEC3", color.count)
+    }
+    const uv = geometry.getAttribute("uv")
+    if (uv && this.materials[part.material].pbrMetallicRoughness.baseColorTexture) {
+      attributes.TEXCOORD_0 = this.addAccessor(new Float32Array(uv.array), 34962, 5126, "VEC2", uv.count)
+    }
     const index = geometry.index!
     const indices = new Uint32Array(index.array)
     const indicesAccessor = this.addAccessor(indices, 34963, 5125, "SCALAR", index.count)
-    this.meshes.push({ name: part.name, primitives: [{ attributes: { POSITION, NORMAL }, indices: indicesAccessor, material: part.material }] })
+    this.meshes.push({ name: part.name, primitives: [{ attributes, indices: indicesAccessor, material: part.material }] })
     this.nodes.push({ name: part.name, mesh: this.meshes.length - 1 })
     return this.attach(this.nodes.length - 1, parent)
   }

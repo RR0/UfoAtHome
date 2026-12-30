@@ -166,7 +166,7 @@ describe("scene playback resource reuse", () => {
     expect(freed).toHaveBeenCalledOnce()
   })
 
-  it("shares a plant file across objects and edits, then frees its buffers and maps once", async () => {
+  it.each(["tree", "shrub"])("shares a %s file across objects and edits, then frees its buffers and maps once", async kind => {
     const r = decorRenderer()
     delete r.reuseLoadedDecorModel
     const arrivals: Promise<unknown>[] = []
@@ -179,13 +179,13 @@ describe("scene playback resource reuse", () => {
     const released = [geometry, material, map].map(resource => vi.spyOn(resource, "dispose"))
     const environment = vi.spyOn(envMap, "dispose")
     const load = vi.spyOn(gltf, "loadGltfScene").mockResolvedValue(file)
-    const tree = (id: string) => ({ id, kind: "tree", model: { id: "tree-" + id }, eastM: 5, northM: 20 })
+    const plant = (id: string) => ({ id, kind, model: { id: kind + "-" + id }, eastM: 5, northM: 20 })
     try {
-      r.setDecor([tree("a"), tree("b")])
+      r.setDecor([plant("a"), plant("b")])
       await Promise.all(arrivals)
       expect(load).toHaveBeenCalledOnce()
       expect(r.loadedDecorModels.size).toBe(2)
-      r.setDecor([tree("b")])
+      r.setDecor([plant("b")])
       await Promise.resolve()
       expect(r.loadedDecorModels.size).toBe(1)
       expect(r.standInScenes.size).toBe(1)

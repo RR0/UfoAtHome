@@ -177,6 +177,8 @@ export interface DecorParameterTexts {
   finish_plaster: string
   finish_concrete: string
   finish_brick: string
+  finish_rubble: string
+  finish_leafLitter: string
   finish_stone: string
   finish_grass: string
   finish_slabs: string

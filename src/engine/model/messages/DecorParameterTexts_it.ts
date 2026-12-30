@@ -169,6 +169,8 @@ export const decorParameterTexts_it = {
   finish_plaster: "Intonaco",
   finish_concrete: "Calcestruzzo",
   finish_brick: "Mattone",
+  finish_rubble: "Pietrame",
+  finish_leafLitter: "Foglie secche",
   finish_stone: "Pietra",
   finish_grass: "Erba",
   finish_slabs: "Lastre di pietra",

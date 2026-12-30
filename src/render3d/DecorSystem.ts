@@ -588,7 +588,7 @@ function buildTerrace(object: DecorObject): Group {
   const group = new Group()
   const wall = addPart(group, new BoxGeometry(1, 1, 1), TERRACE_WALL_COLOR, 0.5)
   const ground = object.surfaces?.ground ?? "grass"
-  const color: RgbColor = ground === "grass" ? TERRACE_TOP_COLOR : ground === "dirt" || ground === "gravel"
+  const color: RgbColor = ground === "grass" ? TERRACE_TOP_COLOR : ground === "leafLitter" ? [.29, .21, .12] : ground === "dirt" || ground === "gravel"
     ? RoadGrain.ALBEDO[ground] : [0.35, 0.34, 0.31]
   const top = addPart(group, new BoxGeometry(1, 0.03, 1), color, 1.015)
   for (const mesh of [wall, top]) (mesh.material as MeshLambertMaterial).side = DoubleSide

@@ -27,6 +27,27 @@ function pattern(finish: Exclude<Finish, "slabs">, size: number): Uint8Array {
     switch (finish) {
       case "plaster": shade = .055 * speck + .026 * patch; break
       case "concrete": shade = .08 * speck + .09 * patch + .05 * fine + (speck < .012 ? .24 : 0); break
+      case "rubble": {
+        // Jittered, horizontally elongated cells. Wrap the sites, keeping distances continuous across tile edges.
+        const sx = u * 9 + .32 * (fine - .5), sy = v * 15 + .44 * (fine - .5) + .36 * patch
+        const ix = Math.floor(sx), iy = Math.floor(sy)
+        let first = Infinity, second = Infinity, tone = 0
+        for (let j = iy - 1; j <= iy + 1; j++) for (let i = ix - 1; i <= ix + 1; i++) {
+          const site = (j + 15) % 15 * 64 + (i + 9) % 9
+          const dx = i + .14 + .72 * grid[site] - sx
+          const dy = j + .14 + .72 * grid[site + 16] - sy
+          const d = dx * dx + dy * dy
+          if (d < first) {
+            second = first
+            first = d
+            tone = grid[site + 32]
+          } else if (d < second) second = d
+        }
+        const joint = Math.max(0, 1 - (second - first) / .16)
+        shade = Math.min(.9, .3 * tone + .13 * speck + .12 * fine + .17 * first + .56 * joint)
+        break
+      }
+      case "leafLitter":
       case "dirt": shade = .15 * speck + .24 * patch + .22 * fine; break
       case "gravel": shade = .34 * speck + .12 * patch + .28 * fine; break
       default: {
@@ -44,6 +65,20 @@ function pattern(finish: Exclude<Finish, "slabs">, size: number): Uint8Array {
       }
     }
     pixels[y * size + x] = Math.round(255 * (1 - shade))
+  }
+  if (finish === "leafLitter") {
+    // Bake scattered leaves into the soil once. The folded halves catch light differently.
+    const wrap = (v: number) => (v + size) % size
+    for (let i = 0; i < 1450; i++) {
+      const cx = Math.floor(random() * size), cy = Math.floor(random() * size)
+      const angle = random() * Math.PI, c = Math.cos(angle), s = Math.sin(angle)
+      const radius = (2 + 3 * random()) * size / 256, extent = Math.ceil(radius)
+      const tone = 65 + random() * 175
+      for (let y = -extent; y <= extent; y++) for (let x = -extent; x <= extent; x++) {
+        const a = (x * c + y * s) / radius, b = (y * c - x * s) / radius
+        if (a * a + 2.4 * Math.abs(b) < 1) pixels[wrap(cy + y) * size + wrap(cx + x)] = tone * (b < 0 ? .78 : 1)
+      }
+    }
   }
   return pixels
 }

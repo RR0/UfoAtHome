@@ -4064,7 +4064,7 @@ export class SceneRenderer {
       const ref = decorModelOf(object)
       if (!ref) continue
       const key = this.decorModelKey(ref)
-      const plant = object.kind === "tree" || object.kind === "crop"
+      const plant = SceneRenderer.sharedPlant(object)
       const loaded = this.loadedDecorModels.get(object.id)
       if (loaded && loaded.ref === key && loaded.shared === plant && DecorSystem.usesModel(object, loaded.cabin)) keep.add(object.id)
       if (plant) shared.add(key)
@@ -4146,7 +4146,7 @@ export class SceneRenderer {
       // A tree, or the plant of a field, is one of a few models standing a hundred times: parsed and uploaded once, cloned for each
       // (see applyLoadedDecorModel), not read again for every trunk of a wood.
       const key = this.decorModelKey(ref)
-      const shared = standIn || object.kind === "tree" || object.kind === "crop"
+      const shared = standIn || SceneRenderer.sharedPlant(object)
       const scene = shared ? await this.standInScene(url, object.kind, key) : await loadGltfScene(url)
       // The decor list may have been replaced entirely while this was in flight, and a stand-in is
       // too late once the object's own model is on its way.
@@ -4171,6 +4171,10 @@ export class SceneRenderer {
     } catch (error) {
       console.warn(`Keeping the built-in shape for decor "${object.id}":`, error)
     }
+  }
+
+  private static sharedPlant(object: DecorObject): boolean {
+    return object.kind === "tree" || object.kind === "shrub" || object.kind === "crop"
   }
 
   private standInScene(url: string, kind: DecorObject["kind"], ref: string): Promise<Object3D> {

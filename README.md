@@ -223,8 +223,8 @@ can specify `"surfaces": { "wall": "stone", "ground": "dirt" }`. Omit a field to
 
 | Field | Applies to | Values |
 | --- | --- | --- |
-| `surfaces.wall` | Buildings, retaining walls, free-standing walls and bridge supports | `plaster`, `concrete`, `brick`, `stone` |
-| `surfaces.ground` | Terraces | `grass`, `dirt`, `gravel`, `concrete`, `slabs` |
+| `surfaces.wall` | Buildings, retaining walls, free-standing walls and bridge supports | `plaster`, `concrete`, `brick`, `rubble`, `stone` |
+| `surfaces.ground` | Terraces | `grass`, `leafLitter`, `dirt`, `gravel`, `concrete`, `slabs` |
 | `surfaces.ground` | Mounds | `dirt`, `gravel` |
 | `surfaces.deck` | Bridge carriageways | `paved`, `gravel`, `dirt` |
 | `surfaces.floor` | Occupied buildings | `concrete`, `slabs`, `wood` |

@@ -169,6 +169,8 @@ export const decorParameterTexts_fr = {
   finish_plaster: "Enduit",
   finish_concrete: "Béton",
   finish_brick: "Brique",
+  finish_rubble: "Moellons",
+  finish_leafLitter: "Feuilles mortes",
   finish_stone: "Pierre",
   finish_grass: "Herbe",
   finish_slabs: "Dalles de pierre",

@@ -834,9 +834,9 @@ export interface DecorObject {
 /** Independent finishes for the parts of a primitive. Colour remains a separate tint. */
 export interface DecorSurfaces {
   /** Exterior wall of a building (plaster), free-standing or retaining wall (stone), or bridge supports (concrete). */
-  wall?: "plaster" | "concrete" | "brick" | "stone"
+  wall?: "plaster" | "concrete" | "brick" | "rubble" | "stone"
   /** Terrace top or, for dirt and gravel, a mound. An unspecified terrace retains its colour-based vegetation. */
-  ground?: "grass" | "dirt" | "gravel" | "concrete" | "slabs"
+  ground?: "grass" | "leafLitter" | "dirt" | "gravel" | "concrete" | "slabs"
   /** Bridge carriageway. Roads use their existing surface field. */
   deck?: DecorRoadSurface
   /** Floor inside a building. */
