@@ -84,6 +84,7 @@ One or more models for every decor kind, realistic where one has been found:
 | aircraft | the Socorro craft, a stand-in after Lonnie Zamora's account, with either insignia | UFO@home (CC0), built by `scripts/build-socorro-craft.ts` |
 | aircraft | the Cash-Landrum craft, a stand-in after Betty Cash's and Vickie Landrum's accounts | UFO@home (CC0), built by `scripts/build-cash-landrum-craft.ts` |
 | aircraft | CH-47 Chinook, its blades drawn as the disc they sweep | Artjomka81 (CC BY 4.0), taken by `scripts/extract-chinook.py` |
+| aircraft | Bell UH-1 "Huey", its blades drawn as the discs they sweep | Duane's Mind (CC BY 4.0), taken by `scripts/extract-huey.py` |
 
 Every one of them is a placeholder and the picker says so: right KIND, no particular model, make or
 year. What they buy is a silhouette that reads as what it is at forty metres in evening light, where

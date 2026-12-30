@@ -509,10 +509,10 @@ class CashLandrumCase {
         title: tandem ? { en: `Helicopter with two rotors (${i + 1})`, fr: `Hélicoptère à deux rotors (${i + 1})`, es: `Helicóptero de dos rotores (${i + 1})`, it: `Elicottero a due rotori (${i + 1})` }
           : { en: `Helicopter with one rotor (${i + 1})`, fr: `Hélicoptère à un rotor (${i + 1})`, es: `Helicóptero de un rotor (${i + 1})`, it: `Elicottero a un rotore (${i + 1})` },
         note: tandem ? { en: "Its type is not established: drawn at the size of a CH-47. Its path is assumed.", fr: "Son type n'est pas établi : dessiné à la taille d'un CH-47. Son trajet est supposé.", es: "Su tipo no está establecido: dibujado con el tamaño de un CH-47. Su trayecto es supuesto.", it: "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto." }
-          : { en: "Its type is not known: an Alouette II stands in for it. Its path is assumed.", fr: "Son type n'est pas connu : une Alouette II en tient lieu. Son trajet est supposé.", es: "Su tipo no se conoce: una Alouette II ocupa su lugar. Su trayecto es supuesto.", it: "Il suo tipo non è noto: un'Alouette II ne fa le veci. Il suo percorso è supposto." },
+          : { en: "Its type is not known: drawn as a Bell UH-1, the most common of the American forces' then. Its path is assumed.", fr: "Son type n'est pas connu : dessiné comme un Bell UH-1, le plus répandu dans les forces américaines de l'époque. Son trajet est supposé.", es: "Su tipo no se conoce: dibujado como un Bell UH-1, el más común en las fuerzas estadounidenses de entonces. Su trayecto es supuesto.", it: "Il suo tipo non è noto: disegnato come un Bell UH-1, il più diffuso nelle forze americane di allora. Il suo percorso è supposto." },
         eastM: track[0]!.eastM, northM: track[0]!.northM, headingDeg: track[0]!.headingDeg,
-        sizeM: tandem ? { widthM: 18.3, lengthM: 30.2, heightM: 6.27 } : { widthM: 7.81, lengthM: 11.43, heightM: 2.44 },
-        model: { id: tandem ? "artjomka81-ch47-chinook" : "helijah-alouette-ii" },
+        sizeM: tandem ? { widthM: 18.3, lengthM: 30.2, heightM: 6.27 } : { widthM: 13.41, lengthM: 15.77, heightM: 4.01 },
+        model: { id: tandem ? "artjomka81-ch47-chinook" : "duanesmind-bell-huey" },
         aircraftSound: tandem ? "helicopter-heavy" : "helicopter-light", track
       }
     })

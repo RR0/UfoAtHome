@@ -39,16 +39,18 @@ def named(gltf, start):
     return next(index for index, node in enumerate(gltf["nodes"]) if node.get("name", "").startswith(start))
 
 
-def disc(gltf, binary, middle):
-    """A flat disc of the rotor's reach about `middle`, seen from both sides."""
-    points = [middle] + [[middle[0] + ROTOR_RADIUS_M * math.cos(2 * math.pi * k / AROUND), middle[1], middle[2] + ROTOR_RADIUS_M * math.sin(2 * math.pi * k / AROUND)] for k in range(AROUND)]
+def disc(gltf, binary, middle, radius=ROTOR_RADIUS_M, axis=1):
+    """A flat disc of the rotor's reach about `middle`, across the axis it turns about (y, or x for a tail rotor), seen from both sides."""
+    turns = [2 * math.pi * k / AROUND for k in range(AROUND)]
+    offsets = [(math.cos(a) * radius, 0, math.sin(a) * radius) if axis == 1 else (0, math.cos(a) * radius, math.sin(a) * radius) for a in turns]
+    points = [list(middle)] + [[value + offset[k] for k, value in enumerate(middle)] for offset in offsets]
     indices = [i for k in range(AROUND) for i in (0, 1 + (k + 1) % AROUND, 1 + k)]
     while len(binary) % 4:
         binary.append(0)
     flat = lambda rows: struct.pack(f"<{3 * len(rows)}f", *[value for row in rows for value in row])
     position = van.append(gltf, binary, flat(points), {"componentType": 5126, "count": len(points), "type": "VEC3",
                           "min": [min(p[a] for p in points) for a in range(3)], "max": [max(p[a] for p in points) for a in range(3)]})
-    normal = van.append(gltf, binary, flat([[0, 1, 0]] * len(points)), {"componentType": 5126, "count": len(points), "type": "VEC3"})
+    normal = van.append(gltf, binary, flat([[1 if k == axis else 0 for k in range(3)]] * len(points)), {"componentType": 5126, "count": len(points), "type": "VEC3"})
     index = van.append(gltf, binary, struct.pack(f"<{len(indices)}H", *indices), {"componentType": 5123, "count": len(indices), "type": "SCALAR"})
     while len(binary) % 4:
         binary.append(0)

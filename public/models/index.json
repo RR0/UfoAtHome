@@ -5477,6 +5477,27 @@
         "license": "CC BY 4.0",
         "sourceUrl": "https://sketchfab.com/3d-models/ch-47-chinook-a2816e4437f64892af66cac9ba194f48"
       }
+    },
+    {
+      "id": "duanesmind-bell-huey",
+      "kind": "aircraft",
+      "name": "Bell UH-1 \"Huey\", utility helicopter with one rotor, turning",
+      "file": "duanesmind-bell-huey/helicopter.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 13.41,
+        "lengthM": 15.77,
+        "heightM": 4.01
+      },
+      "parameters": {
+        "sound": "helicopter-light"
+      },
+      "credit": {
+        "title": "Bell Huey helicopter (scaled to the real size, blades replaced by the discs they sweep)",
+        "author": "Duane's Mind",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/bell-huey-helicopter-755d8518a06e41b19752c1b54c0da588"
+      }
     }
   ]
 }

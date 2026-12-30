@@ -11960,21 +11960,21 @@
     "it": "Elicottero a un rotore (5)"
    },
    "note": {
-    "en": "Its type is not known: an Alouette II stands in for it. Its path is assumed.",
-    "fr": "Son type n'est pas connu : une Alouette II en tient lieu. Son trajet est supposé.",
-    "es": "Su tipo no se conoce: una Alouette II ocupa su lugar. Su trayecto es supuesto.",
-    "it": "Il suo tipo non è noto: un'Alouette II ne fa le veci. Il suo percorso è supposto."
+    "en": "Its type is not known: drawn as a Bell UH-1, the most common of the American forces' then. Its path is assumed.",
+    "fr": "Son type n'est pas connu : dessiné comme un Bell UH-1, le plus répandu dans les forces américaines de l'époque. Son trajet est supposé.",
+    "es": "Su tipo no se conoce: dibujado como un Bell UH-1, el más común en las fuerzas estadounidenses de entonces. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è noto: disegnato come un Bell UH-1, il più diffuso nelle forze americane di allora. Il suo percorso è supposto."
    },
    "eastM": 4874.23,
    "northM": -3288.78,
    "headingDeg": 300.8,
    "sizeM": {
-    "widthM": 7.81,
-    "lengthM": 11.43,
-    "heightM": 2.44
+    "widthM": 13.41,
+    "lengthM": 15.77,
+    "heightM": 4.01
    },
    "model": {
-    "id": "helijah-alouette-ii"
+    "id": "duanesmind-bell-huey"
    },
    "aircraftSound": "helicopter-light",
    "track": [
@@ -12285,21 +12285,21 @@
     "it": "Elicottero a un rotore (10)"
    },
    "note": {
-    "en": "Its type is not known: an Alouette II stands in for it. Its path is assumed.",
-    "fr": "Son type n'est pas connu : une Alouette II en tient lieu. Son trajet est supposé.",
-    "es": "Su tipo no se conoce: una Alouette II ocupa su lugar. Su trayecto es supuesto.",
-    "it": "Il suo tipo non è noto: un'Alouette II ne fa le veci. Il suo percorso è supposto."
+    "en": "Its type is not known: drawn as a Bell UH-1, the most common of the American forces' then. Its path is assumed.",
+    "fr": "Son type n'est pas connu : dessiné comme un Bell UH-1, le plus répandu dans les forces américaines de l'époque. Son trajet est supposé.",
+    "es": "Su tipo no se conoce: dibujado como un Bell UH-1, el más común en las fuerzas estadounidenses de entonces. Su trayecto es supuesto.",
+    "it": "Il suo tipo non è noto: disegnato come un Bell UH-1, il più diffuso nelle forze americane di allora. Il suo percorso è supposto."
    },
    "eastM": -5541.44,
    "northM": -133.52,
    "headingDeg": 92.5,
    "sizeM": {
-    "widthM": 7.81,
-    "lengthM": 11.43,
-    "heightM": 2.44
+    "widthM": 13.41,
+    "lengthM": 15.77,
+    "heightM": 4.01
    },
    "model": {
-    "id": "helijah-alouette-ii"
+    "id": "duanesmind-bell-huey"
    },
    "aircraftSound": "helicopter-light",
    "track": [
