@@ -94,6 +94,7 @@ methods and events. You can also add your own weather source, sky phenomena, ima
 
 ## Recent changes
 
+- **0.259.3**: uses `@rr0/place` 0.6, which no longer stores what Google Maps returns.
 - **0.259.2**: dependencies updated to versions without known vulnerabilities.
 - **0.259.1**: each reading says what it shows, the next one of a carousel is prepared ahead, and scenes release the resources they no longer use.
 - **0.259**: three.js 0.188.

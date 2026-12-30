@@ -1,7 +1,7 @@
 {
   "name": "@rr0/ufoathome",
   "type": "module",
-  "version": "0.259.2",
+  "version": "0.259.3",
   "description": "UFO@home — record and replay a UFO sighting's shape, movement and appearance",
   "author": "Jérôme Beau <rr0@rr0.org> (https://rr0.org)",
   "license": "MIT",
@@ -75,8 +75,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
-    "@rr0/data": "^0.3.61",
-    "@rr0/place": "^0.5.6",
+    "@rr0/data": "^0.3.62",
+    "@rr0/place": "^0.6.0",
     "@rr0/time": "^2.2.0",
     "3d-tiles-renderer": "^0.5.4",
     "astronomy-engine": "^2.1.19",
