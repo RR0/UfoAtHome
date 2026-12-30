@@ -29,6 +29,14 @@ const v8 = (globalThis as unknown as { process?: { getBuiltinModule?(id: string)
 v8?.setFlagsFromString("--no-maglev")
 
 /**
+ * A worker thread is given an empty workerData when vitest gave it none, as vitest 4 does: geotiff's web-worker, loaded in any thread but
+ * the main one, reads a field of it without checking it is there, and importing geotiff failed (the CI runs the tests in threads).
+ */
+const threads = (globalThis as unknown as { process?: { getBuiltinModule?(id: string): unknown } }).process?.getBuiltinModule?.("node:worker_threads") as
+  { workerData?: unknown } | undefined
+if (threads) threads.workerData ??= {}
+
+/**
  * What a test file leaves in the page is taken out at its end, so that what it built (a text editor's
  * linter has a timer, for one) is stopped while its window still exists instead of failing after it closed.
  * Files that run under Node have no page.
