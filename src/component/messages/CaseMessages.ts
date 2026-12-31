@@ -4,6 +4,9 @@ export interface CaseMessages {
   caseHeading: string
   /** Over the list of what the case holds, in the order of time: its history. */
   eventsHeading: string
+  /** Over what is open, when it is under that list rather than beside it: an observation or a reading replayed, or an interview read. */
+  renderHeading: string
+  transcriptHeading: string
   /** What kind of event a card is, on its pill. */
   kindObservations: string
   kindReadings: string

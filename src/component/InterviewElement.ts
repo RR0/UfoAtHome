@@ -9,6 +9,7 @@ import { INTERVIEW_SEEK_EVENT } from "./interviewEvents.js"
 import { InterviewFile } from "../engine/persistence/interviewJson.js"
 import type { InterviewAttachment, InterviewSegment, InterviewJson, InterviewShown, InterviewSightingRef } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
+import { SourceCitation } from "./SourceCitation.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { InterviewPlayer } from "./InterviewPlayer.js"
 
@@ -41,6 +42,11 @@ rr0-interview .rr0-interview-player .icon { width: 1em; height: 1em; }
 rr0-interview { display: block; --rr0-interview-line: color-mix(in srgb, currentColor 35%, transparent); }
 rr0-interview [hidden] { display: none !important; }
 rr0-interview .rr0-interview-status { font-size: .85em; opacity: .85; margin: 0 0 .5em; }
+/* Where the interview can be checked, over what it says. */
+rr0-interview .rr0-interview-sources { font-size: .85em; margin: 0 0 .7em; overflow-wrap: anywhere; }
+/* The colour of the text around, light or dark, unless the page gives its links one. */
+:where(rr0-interview .rr0-interview-sources a) { color: inherit; }
+rr0-interview .rr0-interview-sources ul { margin: .15em 0 0; padding: 0 0 0 1.2em; }
 /* Scrolling only where a height is asked for: a box that scrolls keeps clear of the page's floated figures for all its height. */
 rr0-interview .rr0-interview-turns { max-height: var(--rr0-interview-max-height, none); overflow-y: var(--rr0-interview-overflow, visible); }
 /* An intervention: what one speaker says before another speaks, one turn or several; pointed at as a whole. */
@@ -119,6 +125,8 @@ export class InterviewElement extends HTMLElement {
   private loading?: string
   private base?: string
   private readonly status = document.createElement("p")
+  /** Where the interview can be read or listened to as it was given (see InterviewJson.sources). */
+  private readonly sources = document.createElement("div")
   private readonly turns = document.createElement("div")
   /** The block that shows each segment (several segments taken out in a row share one), by the segment's index. */
   private readonly blocks = new Map<number, HTMLElement>()
@@ -131,6 +139,7 @@ export class InterviewElement extends HTMLElement {
     super()
     this.status.className = "rr0-interview-status"
     this.status.setAttribute("role", "status")
+    this.sources.className = "rr0-interview-sources"
     this.turns.className = "rr0-interview-turns"
   }
 
@@ -178,6 +187,7 @@ export class InterviewElement extends HTMLElement {
       }, this.messages, true)
     } else this.player.setMessages(this.messages)
     if (this.playerBox.parentElement !== this) this.insertBefore(this.playerBox, this.turns)
+    this.player.nameOf = (json, id) => this.speakerName(json, id)
     this.player.show(this.json, this.base)
     // Whether there is anything to play, for a page that shows its own Play (see togglePlay).
     this.dispatchEvent(new CustomEvent(INTERVIEW_PLAYING_EVENT, { detail: { playing: this.player.playing } }))
@@ -225,7 +235,7 @@ export class InterviewElement extends HTMLElement {
   connectedCallback(): void {
     for (const type of ["wheel", "touchmove", "keydown"]) window.addEventListener(type, this.scrolledByReader, { passive: true })
     InterviewElement.styleRoot(this.getRootNode())
-    if (!this.contains(this.turns)) this.replaceChildren(this.status, this.turns)
+    if (!this.contains(this.turns)) this.replaceChildren(this.status, this.sources, this.turns)
     void this.loadLocale()
     if (this.hasAttribute("src") && this.json === undefined && this.loading !== this.getAttribute("src")) void this.load()
   }
@@ -288,7 +298,7 @@ export class InterviewElement extends HTMLElement {
 
   /** How a speaker is named: as the transcript names them, else by their role in the reader's language. */
   private speakerName(json: InterviewJson, id: string): string {
-    const name = InterviewFile.speakerName(json, id)
+    const name = this.said.read(json.speakers?.[id]?.title) || InterviewFile.speakerName(json, id)
     const role = json.speakers?.[id]?.role
     return name === role && role in this.messages.roles ? this.messages.roles[role as keyof InterviewMessages["roles"]] : name
   }
@@ -350,11 +360,35 @@ export class InterviewElement extends HTMLElement {
     return [...template.content.childNodes]
   }
 
+  /** One source on its line, several as a list. */
+  private drawSources(): void {
+    const cited = Array.isArray(this.json?.sources) ? this.json!.sources : []
+    this.sources.hidden = cited.length === 0
+    if (cited.length === 0) {
+      this.sources.replaceChildren()
+      return
+    }
+    const label = document.createElement("strong")
+    label.textContent = `${cited.length > 1 ? this.messages.sources : this.messages.source}${this.messages.colon}`
+    if (cited.length === 1) {
+      this.sources.replaceChildren(label, ...SourceCitation.nodes(cited[0], this.said))
+      return
+    }
+    const list = document.createElement("ul")
+    for (const source of cited) {
+      const item = document.createElement("li")
+      item.append(...SourceCitation.nodes(source, this.said))
+      list.append(item)
+    }
+    this.sources.replaceChildren(label, list)
+  }
+
   private draw(): void {
     if (!this.messages) return
     this.drawPlayer()
     const m = this.messages
     const json = this.json
+    this.drawSources()
     this.blocks.clear()
     // The turns are drawn again: the replays in the old ones go with them.
     for (const replay of this.replays.values()) replay.pause()

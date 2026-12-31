@@ -7,6 +7,7 @@ import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { ReadingSensitivityElement } from "./ReadingSensitivityElement.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import type { RecordingSource } from "../engine/model/RecordingSource.js"
+import { SourceCitation } from "./SourceCitation.js"
 import { html, css } from "./sightingTemplate.js"
 import { SightingFetch } from "../engine/net/SightingFetch.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
@@ -2164,29 +2165,12 @@ export class SightingElement extends HTMLElement {
     SceneCredits.fill(this.infoCreditsList, this.sceneElement)
   }
 
-  /** A source as RR0 cites one: title (a link when it has a web address), authors, publisher and
-   * date. Only an http(s) address is made a link: a recording is somebody else's file, and a
-   * javascript: URL in it must not become a click. */
   private appendInfoSource(list: HTMLElement, label: string, source: RecordingSource): void {
     const dt = document.createElement("dt")
     dt.textContent = label
     const dd = document.createElement("dd")
     // A title in the reader's language, the source being RR0's (see RecordingSource).
-    const name = this.said.read(source.title) ?? source.url ?? ""
-    if (source.url && /^https?:\/\//i.test(source.url)) {
-      const link = document.createElement("a")
-      link.href = source.url
-      link.target = "_blank"
-      link.rel = "noopener noreferrer"
-      link.textContent = name
-      dd.appendChild(link)
-    } else {
-      dd.append(name)
-    }
-    const details = [
-      source.authors?.join(", "), source.publication?.publisher, source.publication?.time, source.index
-    ].filter(Boolean)
-    if (details.length > 0) dd.append(`, ${details.join(", ")}`)
+    dd.append(...SourceCitation.nodes(source, this.said))
     list.append(dt, dd)
   }
 

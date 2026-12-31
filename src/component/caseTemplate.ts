@@ -47,6 +47,8 @@ export const caseHtml = `
 </section>
 <!-- The grip between the two, on the history's edge: its width, dragged. -->
 <div id="column-resize" class="column-resize"></div>
+<!-- One above the other, says where the list ends and what it shows begins; side by side, the two columns say it. -->
+<h3 id="render-bar" class="events-heading render-bar"><span class="events-icon" aria-hidden="true">${caseRenderIcon}</span><span id="render-heading"></span></h3>
 <!-- What is open, in the order of time whatever the order they were opened in. -->
 <div id="open-events" class="open-events"></div>
 <!-- The analysis, where what is open was: loaded the first time it is asked for. -->
@@ -101,10 +103,15 @@ ${caseHeaderCss}
 /* One column as wide as the case, never as wide as what is in it: an implicit "auto" column grew to the player's own widest content,
    McMinnville's longest reading in its choice (228 letters), and the stage, 16:9 of that, put the photograph beyond the case's edge. */
 .open-events { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* Where the list ends and what is chosen in it is shown: a rule over the whole width of the case, and its own heading as the list has. */
+.render-bar { margin: 26px 0 12px; padding-top: 14px; border-top: 3px solid color-mix(in srgb, currentColor 45%, transparent); }
+.render-bar:has(> #render-heading:empty) > .events-icon { display: none; }
+.case-layout:has(> .open-events:is([hidden], :empty)) > .render-bar, .case-layout:has(> .case-timeline[hidden]) > .render-bar { display: none; }
 /* Given the width (the app on a computer), the chronology in a column of its own beside what is open, kept in view as that scrolls; the
    whole width to what is open when the chronology is put away. The width the case is given, never the window's. */
 @container (min-width: 760px) {
   .case-layout { display: grid; grid-template-columns: var(${ColumnResize.PROPERTY}, minmax(16rem, 1fr)) minmax(0, 2.6fr); gap: 20px; align-items: start; }
+  .case-layout > .render-bar { display: none; }
   .case-layout > .case-timeline { grid-column: 1; grid-row: 1; }
   .case-layout > .open-events { grid-column: 2; grid-row: 1; }
   .case-layout > .case-analysis { grid-column: 2; grid-row: 1; }
@@ -125,6 +132,9 @@ ${caseHeaderCss}
 }
 .case-layout:has(.case-timeline[hidden]) .open-heading { display: none; }
 .open-heading { display: flex; align-items: center; gap: 10px; }
+/* In the player's own row (see sightingTemplate's case-item-title): who and what at the left, its buttons at the right. */
+.open-item { display: grid; gap: 2px; }
+.open-item > .crumb-title:empty { display: none; }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
 .open-event > .open-title > span { opacity: .7; }

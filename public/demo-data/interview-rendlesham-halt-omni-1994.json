@@ -20,6 +20,42 @@
   "es": "Ya retirado, más de trece años después. La luz roja se vuelve ovalada, gotea como metal fundido y estalla en cinco objetos blancos; hay tres objetos al norte, a unos 20 grados de altura, donde la cinta dice dos, a 10 grados; el haz baja hasta sus pies.",
   "it": "In pensione, oltre tredici anni dopo. La luce rossa diventa ovale, gocciola come metallo fuso e scoppia in cinque oggetti bianchi; ci sono tre oggetti a nord, a circa 20 gradi di altezza, dove il nastro ne dice due, a 10 gradi; il fascio scende ai loro piedi."
  },
+ "sources": [
+  {
+   "title": "Baffled at Bentwaters",
+   "authors": [
+    "Rayl, A. J. S."
+   ],
+   "publication": {
+    "publisher": "Omni",
+    "time": "1994-04"
+   }
+  },
+  {
+   "title": {
+    "en": "French translation of the interview",
+    "fr": "Traduction française de l'interview",
+    "es": "Traducción francesa de la entrevista",
+    "it": "Traduzione francese dell'intervista"
+   },
+   "publication": {
+    "publisher": "rr0.org"
+   },
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/Bentwaters/"
+  },
+  {
+   "title": {
+    "en": "Summary and comparison with 1980-1981 (in French)",
+    "fr": "Résumé et comparaison avec 1980-1981",
+    "es": "Resumen y comparación con 1980-1981 (en francés)",
+    "it": "Riassunto e confronto con il 1980-1981 (in francese)"
+   },
+   "publication": {
+    "publisher": "rr0.org"
+   },
+   "url": "https://rr0.org/time/1/9/9/4/04/Rayl_BaffledAtBentwaters/"
+  }
+ ],
  "speakers": {
   "account": {
    "role": "note",

@@ -725,7 +725,7 @@ class RendleshamRecording {
 }
 
 /** An interview held years after, told in the third person: its words belong to who published them. Each passage is set against the moment of the scene it is about. */
-interface LaterInterview { id: string, of: string | string[], time: string, medium: string, witness: string, page: string, title: Text, summary: Text, basis: string, passages: { of?: string, at: number, text: string }[] }
+interface LaterInterview { id: string, of: string | string[], time: string, medium: string, witness: string, page: string, title: Text, summary: Text, basis: string, sources: object[], passages: { of?: string, at: number, text: string }[] }
 
 class RendleshamInterviews {
   static readonly ALL: LaterInterview[] = [
@@ -739,6 +739,11 @@ class RendleshamInterviews {
         it: "In pensione, oltre tredici anni dopo. La luce rossa diventa ovale, gocciola come metallo fuso e scoppia in cinque oggetti bianchi; ci sono tre oggetti a nord, a circa 20 gradi di altezza, dove il nastro ne dice due, a 10 gradi; il fascio scende ai loro piedi."
       },
       basis: "from the French translation held by rr0.org",
+      sources: [
+        {"title": "Baffled at Bentwaters", "authors": ["Rayl, A. J. S."], "publication": {"publisher": "Omni", "time": "1994-04"}},
+        { title: { en: "French translation of the interview", fr: "Traduction française de l'interview", es: "Traducción francesa de la entrevista", it: "Traduzione francese dell'intervista" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/science/crypto/ufo/enquete/dossier/Bentwaters/" },
+        { title: { en: "Summary and comparison with 1980-1981 (in French)", fr: "Résumé et comparaison avec 1980-1981", es: "Resumen y comparación con 1980-1981 (en francés)", it: "Riassunto e confronto con il 1980-1981 (in francese)" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/time/1/9/9/4/04/Rayl_BaffledAtBentwaters/" }
+      ],
       passages: [
         { of: "halt", at: 0, text: "He says they knew where the lighthouse's beam came from: the south-east. The red light appears to the east, oval, with a dark centre." },
         { of: "halt", at: 60, text: "It seems to drip like molten metal, then parts into five white objects." },
@@ -757,6 +762,12 @@ class RendleshamInterviews {
         it: "In linea. Colloca la luce rossa quasi allineata con una fattoria, dritto davanti: Ian Ridpath ne ha ricavato dove si trovava, e il faro su quella stessa linea. Tre oggetti a nord, e fasci vicino al deposito di armi, di cui l'uomo in servizio laggiù dice di non aver visto né sentito nulla."
       },
       basis: "from the passages quoted by Ian Ridpath, The Skeptic and Usenet, the page itself being lost",
+      sources: [
+        {"title": "The Rendlesham Forest UFO case", "authors": ["Ridpath, Ian"], "url": "https://www.ianridpath.com/ufo/rendlesham2.html"},
+        {"title": "From the archive: The Truth about Rendlesham", "publication": {"publisher": "The Skeptic", "time": "2023-01"}, "url": "https://www.skeptic.org.uk/2023/01/from-the-archive-the-truth-about-rendlesham/"},
+        {"title": "Rendlesham", "publication": {"publisher": "alt.alien.visitors"}, "url": "https://groups.google.com/g/alt.alien.visitors/c/oEWjHHRklQ4"},
+        { title: { en: "Summary and comparison with 1980-1981 (in French)", fr: "Résumé et comparaison avec 1980-1981", es: "Resumen y comparación con 1980-1981 (en francés)", it: "Riassunto e confronto con il 1980-1981 (in francese)" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/time/1/9/9/7/05/13/Halt_RaylInterview/" }
+      ],
       passages: [
         { of: "halt", at: 46, text: "The light is nearly in line with a farmhouse, straight ahead." },
         { of: "halt-sky", at: 0, text: "Three objects in the north, with lights of several colours: still at first, then fast, at sharp angles." },
@@ -774,6 +785,10 @@ class RendleshamInterviews {
         it: "Sedici anni dopo, parla di un velivolo triangolare di tre metri in una radura, a cui si avvicina e che tocca, con appunti e 36 fotografie. La sua deposizione del gennaio 1981 non lo porta a meno di 50 metri circa e non ne dice nulla: la scena si attiene alla deposizione."
       },
       basis: "from the text published by The Rendlesham Forest Incident Official Blog",
+      sources: [
+        {"title": "Salley Rayl interviewed Jim Penniston for MSN’s “Project Watchfire” in 1997", "authors": ["Rayl, A. J. S."], "publication": {"publisher": "The Rendlesham Forest Incident Official Blog", "time": "2022-04"}, "url": "https://www.therendleshamforestincident.com/2022/04/salley-ajs-rayl-interviewed-jim.html"},
+        { title: { en: "Summary and comparison with 1980-1981 (in French)", fr: "Résumé et comparaison avec 1980-1981", es: "Resumen y comparación con 1980-1981 (en francés)", it: "Riassunto e confronto con il 1980-1981 (in francese)" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/time/1/9/9/7/Penniston_RaylInterview/" }
+      ],
       passages: [
         { at: 0, text: "From the gate he takes the lights for an aircraft on fire: orange, red and bluish." },
         { at: 82, text: "He tells of walking up to a triangular craft some 3 m wide and 3 m high, dark and smooth like glass, and of touching symbols engraved on it." },
@@ -790,6 +805,10 @@ class RendleshamInterviews {
         it: "Pochi giorni dopo la pubblicazione del fascicolo del Ministero della Difesa. Il velivolo resta ora circa 45 minuti a terra, e la sua superficie è più calda dell'aria. Alla domanda se toccare i simboli gli abbia dato immagini, risponde di no: il messaggio binario di cui parlerà in seguito è reso pubblico nel 2010."
       },
       basis: "from the text published by The Rendlesham Forest Incident Official Blog, which names the interviewer",
+      sources: [
+        {"title": "A Triangle-Shaped Aerial Craft", "authors": ["Stewart, Eric"], "publication": {"publisher": "The Rendlesham Forest Incident Official Blog", "time": "2022-05"}, "url": "https://www.therendleshamforestincident.com/2022/05/rendlesham-file-triangle-shaped-aerial.html"},
+        { title: { en: "Summary and comparison with 1980-1981 (in French)", fr: "Résumé et comparaison avec 1980-1981", es: "Resumen y comparación con 1980-1981 (en francés)", it: "Riassunto e confronto con il 1980-1981 (in francese)" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/time/2/0/0/2/12/08/Penniston_StewartInterview/" }
+      ],
       passages: [
         { at: 82, text: "A triangle with straight sides, on the ground for some 45 minutes; he tells of walking all round it and touching it." },
         { at: 112, text: "The white light grows brighter; it lifts, goes 25 to 30 m through the wood, hovers, rises over the trees and is gone, without a sound." }
@@ -805,6 +824,11 @@ class RendleshamInterviews {
         it: "Alla radio, oltre 28 anni dopo. Nessuno dei tre, dice, conosceva quel bosco. Ciò che vide salì, poi tornò verso la costa; la sua deposizione del 1981 dice solo che le luci sparirono."
       },
       basis: "from the passages Ian Ridpath reports; the recording itself has not been transcribed",
+      sources: [
+        {"title": "The witness statements", "authors": ["Ridpath, Ian"], "url": "https://www.ianridpath.com/ufo/rendlesham2b.html"},
+        { title: { en: "Recording of the programme", fr: "Enregistrement de l'émission", es: "Grabación del programa", it: "Registrazione della trasmissione" }, publication: { publisher: "The Paracast", time: "2009-06-21" }, url: "https://www.theparacast.com/podcasts/paracast_090621.mp3" },
+        { title: { en: "Summary and comparison with 1980-1981 (in French)", fr: "Résumé et comparaison avec 1980-1981", es: "Resumen y comparación con 1980-1981 (en francés)", it: "Riassunto e confronto con il 1980-1981 (in francese)" }, publication: { publisher: "rr0.org" }, url: "https://rr0.org/time/2/0/0/9/06/21/Burroughs_Paracast/" }
+      ],
       passages: [
         { at: 0, text: "He had never been in that wood before, he says, and the two others knew it no better." },
         { at: 170, text: "It went up, then back towards the coast." }
@@ -820,9 +844,9 @@ class RendleshamInterviews {
   }
 
   static json(interview: LaterInterview) {
-    const { of, time, medium, title, summary, witness, page, basis, passages } = interview
+    const { of, time, medium, title, summary, witness, page, basis, sources, passages } = interview
     return {
-      version: 1, language: "en", id: `interview-${interview.id}`, interviewOf: of, time, medium, title, summary,
+      version: 1, language: "en", id: `interview-${interview.id}`, interviewOf: of, time, medium, title, summary, sources,
       speakers: { account: { role: "note", title: { en: `${witness}, in substance`, fr: `${witness}, en substance`, es: `${witness}, en sustancia`, it: `${witness}, in sostanza` } } },
       transcription: { method: "manual", note: `A summary in our own words, not a transcript, ${basis}: https://rr0.org/${page}` },
       segments: passages.map(({ of: sighting, at, text }) => ({ speaker: "account", text, refs: [{ ...(sighting ? { sighting } : {}), at }] }))

@@ -244,6 +244,9 @@ describe("<rr0-case>, a case read", () => {
     expect(root.getElementById("case-id")!.textContent).toBe("Case")
     expect(root.querySelector(".open-heading .crumb-by")!.textContent).toContain("Q. B.")
     expect(root.querySelector(".open-heading .kind-pill")!.getAttribute("data-kind")).toBe("observation")
+    // On the player's own row, beside its buttons, and under a heading of its own that tells it from the list.
+    expect(root.querySelector(".open-heading")!.closest("rr0-sighting > [slot=case-item-title]")).not.toBeNull()
+    expect(root.getElementById("render-heading")!.textContent).not.toBe("")
     expect(root.querySelector("[contenteditable]")).toBeNull()
     expect(root.getElementById("case-summary")!.textContent).toBe("A night in Normandy.")
     const cards = [...root.querySelectorAll<HTMLElement>(".event-card")]
@@ -535,6 +538,8 @@ describe("<rr0-case>, a case read", () => {
       for (let left = 200; left > 0 && !check(); left--) await new Promise(resolve => setTimeout(resolve, 5))
       expect(check()).toBe(true)
     }
+    const heading = () => root.getElementById("render-heading")!.textContent
+    expect(heading()).toBe("Simulation")
     // It opens on the first observation, and its card says so.
     expect(open()).toEqual(["0"])
     expect(cards()[0].dataset.open).toBe("")
@@ -545,6 +550,8 @@ describe("<rr0-case>, a case read", () => {
     click(2, { ctrlKey: true })
     await waitFor(() => root.querySelector(".open-event rr0-interview") !== null)
     expect(open()).toEqual(["0", "2"])
+    // A replay and a transcript together are neither.
+    expect(heading()).toBe("")
     expect(root.querySelector(".open-event rr0-interview")!.getAttribute("src")).toBe(new URL("interview.json", location.href).href)
     // The reading, added last, takes its own place in time: between the observation and the interview.
     click(1, { metaKey: true })
@@ -557,6 +564,7 @@ describe("<rr0-case>, a case read", () => {
     cards()[2].querySelector<HTMLButtonElement>(".event-open")!.click()
     await waitFor(() => open().length === 1)
     expect(open()).toEqual(["2"])
+    expect(heading()).toBe("Transcript")
     cards()[2].querySelector<HTMLButtonElement>(".event-open")!.click()
     expect(open()).toEqual(["2"])
   })

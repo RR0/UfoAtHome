@@ -1,5 +1,6 @@
 import type { InterviewSeal, SealRecipient } from "../questionnaire/QuestionnaireSeal.js"
 import type { AgentRef } from "../interpretation/Interpretation.js"
+import type { RecordingSource } from "../model/RecordingSource.js"
 import type { SaidText } from "../model/SaidText.js"
 import { FormatVersion } from "./FormatVersion.js"
 
@@ -198,6 +199,11 @@ export interface InterviewJson {
   interviewOf?: string | string[]
   /** What it established, in the languages it has. */
   summary?: SaidText
+  /**
+   * Where the interview can be read or listened to as it was given, or what tells of it, each one a source (see RecordingSource). A reader shows them
+   * over the dialogue: a transcript, and an excerpt or a summary even more, is worth what it can be checked against.
+   */
+  sources?: RecordingSource[]
   speakers: Record<string, InterviewSpeaker>
   transcription?: { method?: "automatic" | "manual", engine?: string, note?: string }
   /**

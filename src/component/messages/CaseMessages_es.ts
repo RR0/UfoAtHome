@@ -3,6 +3,8 @@ import type { CaseMessages } from "./CaseMessages.js"
 export const caseMessages_es: CaseMessages = {
   caseHeading: "Caso",
   eventsHeading: "Historial",
+  renderHeading: "Simulación",
+  transcriptHeading: "Transcripción",
   kindObservations: "Observaciones",
   kindReadings: "Lecturas",
   kindInterviews: "Entrevistas",

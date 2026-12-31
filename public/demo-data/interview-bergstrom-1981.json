@@ -31,6 +31,32 @@
    "of": "vickie"
   }
  },
+ "sources": [
+  {
+   "title": {
+    "en": "Transcript of the interview",
+    "fr": "Transcription de l'interview",
+    "es": "Transcripción de la entrevista",
+    "it": "Trascrizione dell'intervista"
+   },
+   "publication": {
+    "publisher": "CUFON"
+   },
+   "url": "https://www.cufon.org/cufon/cashlani.htm"
+  },
+  {
+   "title": {
+    "en": "The whole interview, in English and French",
+    "fr": "L'interview entière, en anglais et en français",
+    "es": "La entrevista completa, en inglés y francés",
+    "it": "L'intervista completa, in inglese e francese"
+   },
+   "publication": {
+    "publisher": "rr0.org"
+   },
+   "url": "https://rr0.org/time/1/9/8/1/08/17/Bergstrom_CashLandrum/"
+  }
+ ],
  "transcription": {
   "method": "manual",
   "note": "Excerpts only, of the transcript of the tape Betty Cash supplied, published by CUFON: https://www.cufon.org/cufon/cashlani.htm"

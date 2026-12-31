@@ -55,6 +55,9 @@ export interface InterviewMessages extends InputFileMessages {
   redacted: string
   /** A colon as the language writes one between a heading and what follows it (French puts a no-break space before it). */
   colon: string
+  /** What stands before where the interview can be read or listened to as it was given: one source, or several. */
+  source: string
+  sources: string
   proofreadAll: string
   /** `{names}` is the speakers who have not approved the transcript yet. */
   proofreadPending: string

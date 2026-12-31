@@ -72,6 +72,8 @@ export const interviewMessages_fr: InterviewMessages = {
   shownGo: "Voir cette partie de la reconstitution",
   redacted: "Passage retiré",
   colon: "\u00a0: ",
+  source: "Source",
+  sources: "Sources",
   proofreadAll: "Relu par tous les participants.",
   proofreadPending: "Pas encore relu par : {names}",
   play: "Lecture",

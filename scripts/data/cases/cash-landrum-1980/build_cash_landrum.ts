@@ -254,6 +254,8 @@ class Interview {
   constructor(
     readonly held: { id: string, interviewOf: string | string[], time: string, medium: string, title: Text, summary: Partial<Text> },
     private readonly transcription: Record<string, string>,
+    /** Where the whole of it is, and what RR0 holds of it. */
+    private readonly sources: readonly object[],
     private readonly excerpts: readonly Excerpt[]
   ) {}
 
@@ -264,6 +266,7 @@ class Interview {
     return {
       version: 1, language: "en", ...this.held,
       speakers: Object.fromEntries(witnesses.map(({ key }) => [key, { role: "witness", title: Interview.NAMES[key], of: key }])),
+      sources: this.sources,
       transcription: this.transcription,
       segments: this.excerpts.map(({ of, text, atS, startS }) => ({ speaker: of, ...(startS === undefined ? {} : { start: startS }), text, refs: [{ at: atS }] }))
     }
@@ -282,6 +285,9 @@ const INTERVIEWS = [
       fr: "Cinq semaines après, elle appelle le centre de signalement NUFORC à Seattle pour trouver de l'aide pour Betty Cash, de nouveau hospitalisée ; Robert Gribble répond. Elle parle de feu, de chaleur, d'une forme descendue presque à la cime des arbres, et de 23 hélicoptères ou plus. Elle ne dit rien encore de la poignée de porte, des marques sur le tableau de bord, ni de l'arrêt du moteur."
     }
   }, { method: "manual", note: "Excerpts only, of the recording released by Wendy Connors and transcribed by Curt Collins: https://www.blueblurrylines.com/2012/01/cash-landrum-phone-report-of-ufo.html" }, [
+    {"title": "Cash-Landrum: Phone report of UFO to NUFORC", "authors": ["Collins, Curt"], "publication": {"publisher": "Blue Blurry Lines", "time": "2012-01"}, "url": "https://www.blueblurrylines.com/2012/01/cash-landrum-phone-report-of-ufo.html"},
+    {"title": {"en": "The call summed up (in French)", "fr": "Résumé de l'appel", "es": "Resumen de la llamada (en francés)", "it": "Riassunto della telefonata (in francese)"}, "publication": {"publisher": "rr0.org"}, "url": "https://rr0.org/time/1/9/8/1/02/02/Landrum_NuforcCall/"},
+  ], [
     { of: "vickie", text: "it was like fire was coming from it", atS: 25 },
     { of: "vickie", text: "we were close enough to it that we felt a fire from it", atS: 45 },
     { of: "vickie", text: "It lit up the whole element", atS: 20 },
@@ -296,6 +302,9 @@ const INTERVIEWS = [
       fr: "Des officiers de l'armée de l'air les interrogent tous les trois dans la bibliothèque juridique de la base. Betty Cash dessine un losange, qu'elle signe avec Vickie Landrum. Les deux femmes divergent sur les hélicoptères : Betty Cash y a vu une marque de l'armée de l'air, Vickie Landrum aucune."
     }
   }, { method: "manual", note: `Excerpts only, of the transcript of the tape Betty Cash supplied, published by CUFON: ${BERGSTROM.url}` }, [
+    {"title": {"en": "Transcript of the interview", "fr": "Transcription de l'interview", "es": "Transcripción de la entrevista", "it": "Trascrizione dell'intervista"}, "publication": {"publisher": "CUFON"}, "url": "https://www.cufon.org/cufon/cashlani.htm"},
+    {"title": {"en": "The whole interview, in English and French", "fr": "L'interview entière, en anglais et en français", "es": "La entrevista completa, en inglés y francés", "it": "L'intervista completa, in inglese e francese"}, "publication": {"publisher": "rr0.org"}, "url": "https://rr0.org/time/1/9/8/1/08/17/Bergstrom_CashLandrum/"},
+  ], [
     { of: "betty", text: "it was as large, if not larger than a water tower.", atS: 45 },
     { of: "betty", text: "it was hanging down over the pine trees.", atS: 48 },
     { of: "betty", text: "I walked toward the front of the car, and the light was so bright", atS: 41 },
@@ -320,6 +329,8 @@ const INTERVIEWS = [
       fr: "33 ans après, il raconte avec ses propres mots : debout derrière les sièges à l'approche, puis au plancher, à jeter des coups d'œil ; un losange d'un orangé vif, plus luisant qu'en feu ; 23 hélicoptères à deux rotors, là dès le début. Ce qui diffère du récit des deux femmes : sa grand-mère reste dans la voiture, et le phénomène vient de la gauche de la route."
     }
   }, { method: "automatic", engine: "YouTube", note: `Excerpts only, of the interview by Martin Willis, Chris Lambright and Curt Collins: ${PODCAST("").url}` }, [
+    {"title": "Rare Live Interview with Colby Landrum, Cash-Landrum UFO Incident", "publication": {"publisher": "YouTube"}, "url": "https://www.youtube.com/watch?v=pguNgh2F924"},
+  ], [
     { of: "colby", text: "a bright object coming from the left side of the road", atS: 5, startS: 645 },
     { of: "colby", text: "I crawled in the floorboard", atS: 25, startS: 682 },
     { of: "colby", text: "it was like a diamond shape with flames coming out the bottom", atS: 50, startS: 822 },

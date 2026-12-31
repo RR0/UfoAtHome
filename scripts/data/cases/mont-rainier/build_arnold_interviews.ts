@@ -96,6 +96,8 @@ interface Account {
   file: string
   time: string
   medium: "in-person" | "letter" | "other"
+  /** The document itself, as it was published; its address is the page rr0.org has of it. */
+  source: object
   title: { en: string, fr: string }
   summary: { en: string, fr: string }
   speakers: Record<string, object>
@@ -107,6 +109,7 @@ interface Account {
 const ACCOUNTS: Account[] = [
   {
     id: "interview-arnold-radio-1947-06-25", file: "time/1/9/4/7/06/25/Arnold_Interview/index.html", time: "1947-06-25", medium: "other",
+    source: {"title": "Radio Interview with Kenneth Arnold", "authors": ["Bequette, William"], "publication": {"time": "1947-06-25"}},
     title: { en: "Radio interview with Kenneth Arnold", fr: "Interview radio de Kenneth Arnold" },
     summary: {
       en: "The day after, in a radio studio: his flight, the chain of nine \"like the tail of a Chinese kite\" across Mount Rainier, the timing between Rainier and Adams, \"like a pie plate that was cut in half with a sort of a convex triangle in the rear\", seen plainly only when they tipped and the Sun flashed on them.",
@@ -117,6 +120,7 @@ const ACCOUNTS: Account[] = [
   },
   {
     id: "interview-arnold-east-oregonian-1947-06-26", file: "time/1/9/4/7/06/26/Bequette_BoiseFlyerMaintainsHeSawEm_EastOregonian/index.html", time: "1947-06-26", medium: "in-person",
+    source: {"title": "Boise Flyer Maintains He Saw 'Em", "authors": ["Bequette, Bill"], "publication": {"publisher": "East Oregonian", "time": "1947-06-26"}},
     title: { en: "Bill Bequette's account in the East Oregonian", fr: "Le compte rendu de Bill Bequette dans l'East Oregonian" },
     summary: {
       en: "The reporter who met him in Pendleton tells what he said: the flashes \"as if someone had started an arc light\", the weaving like a Chinese kite's tail.",
@@ -127,6 +131,7 @@ const ACCOUNTS: Account[] = [
   },
   {
     id: "interview-arnold-oregon-journal-1947-06-27", file: "time/1/9/4/7/06/27/ArnoldInsistsTaleOfFlyingObjectsOK_OregonJournal/index.html", time: "1947-06-27", medium: "in-person",
+    source: {"title": "Arnold Insists Tale of Flying Objects O.K.", "publication": {"publisher": "Oregon Journal", "time": "1947-06-27"}},
     title: { en: "The Oregon Journal's account", fr: "Le compte rendu de l'Oregon Journal" },
     summary: {
       en: "A reporter's account of his telling: the objects \"weaving and ducking in and out\", as if \"rocking\".",
@@ -137,6 +142,7 @@ const ACCOUNTS: Account[] = [
   },
   {
     id: "interview-arnold-aaf-1947-07", file: "time/1/9/4/7/07/12/Arnold_Report_AAF/index.html", time: "1947-07-12", medium: "letter",
+    source: {"title": "Sighting report", "authors": ["Arnold, Kenneth E."], "publication": {"publisher": "AAF", "time": "1947-07-12"}},
     title: { en: "Kenneth Arnold's report to the Army Air Forces", fr: "Le rapport de Kenneth Arnold aux Army Air Forces" },
     summary: {
       en: "His own written account, two weeks after: the flight at 9,200 feet, the flash on his airplane, the chain of nine at about 9,500 feet, the DC-4 for scale, the clocking from Rainier to Adams in 1 min 42 s, \"just a black thin line\" when level, \"Mirror Bright\".",
@@ -147,6 +153,7 @@ const ACCOUNTS: Account[] = [
   },
   {
     id: "interview-arnold-book-1952", file: "time/1/9/5/2/Arnold_TheComingOfTheSaucers/index.html", time: "1952", medium: "other",
+    source: {"title": "The Coming of the Saucers", "authors": ["Arnold, Kenneth E.", "Palmer, Ray"], "publication": {"time": "1952"}},
     title: { en: "The Coming of the Saucers (Kenneth Arnold and Ray Palmer)", fr: "The Coming of the Saucers (Kenneth Arnold et Ray Palmer)" },
     summary: {
       en: "His telling of it five years after, in the book he wrote with Ray Palmer: a larger gap between the first four and the last five, the leader higher than the last, wings tipping alternately and blue-white flashes, his clock perhaps on Mountain time.",
@@ -182,6 +189,7 @@ for (const account of ACCOUNTS) {
     ...(account.by ? { by: account.by } : {}),
     interviewOf: "arnold",
     summary: account.summary,
+    sources: [{ ...account.source, url: `https://rr0.org/${path.dirname(account.file)}/` }],
     speakers: account.speakers,
     transcription: { method: "manual", note: `As rr0.org holds it: https://rr0.org/${path.dirname(account.file)}/` },
     segments

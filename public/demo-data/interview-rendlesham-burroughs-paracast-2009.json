@@ -17,6 +17,40 @@
   "es": "En la radio, más de 28 años después. Ninguno de los tres, dice, conocía ese bosque. Lo que vio subió y volvió hacia la costa; su declaración de 1981 solo dice que las luces desaparecieron.",
   "it": "Alla radio, oltre 28 anni dopo. Nessuno dei tre, dice, conosceva quel bosco. Ciò che vide salì, poi tornò verso la costa; la sua deposizione del 1981 dice solo che le luci sparirono."
  },
+ "sources": [
+  {
+   "title": "The witness statements",
+   "authors": [
+    "Ridpath, Ian"
+   ],
+   "url": "https://www.ianridpath.com/ufo/rendlesham2b.html"
+  },
+  {
+   "title": {
+    "en": "Recording of the programme",
+    "fr": "Enregistrement de l'émission",
+    "es": "Grabación del programa",
+    "it": "Registrazione della trasmissione"
+   },
+   "publication": {
+    "publisher": "The Paracast",
+    "time": "2009-06-21"
+   },
+   "url": "https://www.theparacast.com/podcasts/paracast_090621.mp3"
+  },
+  {
+   "title": {
+    "en": "Summary and comparison with 1980-1981 (in French)",
+    "fr": "Résumé et comparaison avec 1980-1981",
+    "es": "Resumen y comparación con 1980-1981 (en francés)",
+    "it": "Riassunto e confronto con il 1980-1981 (in francese)"
+   },
+   "publication": {
+    "publisher": "rr0.org"
+   },
+   "url": "https://rr0.org/time/2/0/0/9/06/21/Burroughs_Paracast/"
+  }
+ ],
  "speakers": {
   "account": {
    "role": "note",

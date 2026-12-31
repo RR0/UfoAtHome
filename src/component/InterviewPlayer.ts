@@ -58,6 +58,8 @@ export class InterviewPlayer {
 .recording-status.error { color: var(--error); }
 `
 
+  /** What a speaker is called: the reader around it says it in its own language. */
+  nameOf: (json: InterviewJson, speaker: string) => string = InterviewFile.speakerName
   private json?: InterviewJson
   private base?: string
   private media?: HTMLMediaElement
@@ -254,7 +256,7 @@ export class InterviewPlayer {
         this.voice.choose(speaker, select.value)
         this.render()
       })
-      label.append(this.messages.voiceOf.replace("{name}", InterviewFile.speakerName(json, speaker)), select)
+      label.append(this.messages.voiceOf.replace("{name}", this.nameOf(json, speaker)), select)
       return label
     }))
   }

@@ -125,7 +125,7 @@ export const css = `${EditorTheme.CHOICE_LABELS}
      ufoathome.org's own player wraps it in overflow:hidden, and so can any page it is embedded in. */
   padding: 3px 3px 0;
 }
-/* Inside a dossier the byline is already above this toolbar. Keep the pickers
+/* Inside a dossier this toolbar holds the byline too, given by the dossier (case-item-title). Keep the pickers
    when the list is put away, and the standalone player unchanged. */
 :host([case-named][hide-pickers]) .toolbar {
   margin-bottom: 12px; padding: 0 0 12px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);

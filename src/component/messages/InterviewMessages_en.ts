@@ -72,6 +72,8 @@ export const interviewMessages_en: InterviewMessages = {
   shownGo: "Show this part of the reconstruction",
   redacted: "Passage removed",
   colon: ": ",
+  source: "Source",
+  sources: "Sources",
   proofreadAll: "Proofread by everyone.",
   proofreadPending: "Not proofread yet by: {names}",
   play: "Play",

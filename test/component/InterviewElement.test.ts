@@ -170,6 +170,25 @@ describe("InterviewElement", () => {
     expect(element.querySelector<HTMLElement>(".rr0-interview-status")!.hidden).toBe(true)
   })
 
+  it("says where the interview can be checked: a link for a web address, no click for any other, nothing when the file does not say", async () => {
+    files["https://example.org/sources.json"] = { ...interview, speakers: { ...interview.speakers, witness: { role: "witness", title: { fr: "Un témoin", en: "A witness" } } }, sources: [
+      { title: { en: "The interview", fr: "L'entretien" }, authors: ["Rayl, A. J. S."], publication: { publisher: "Omni", time: "1994-04" }, url: "https://example.org/omni" },
+      { title: "Not a page", url: "javascript:alert(1)" }
+    ] }
+    const element = await make({ src: "https://example.org/sources.json" })
+    const sources = element.querySelector<HTMLElement>(".rr0-interview-sources")!
+    expect(sources.hidden).toBe(false)
+    const items = [...sources.querySelectorAll("li")]
+    expect(items.map(item => item.textContent)).toEqual(["The interview, Rayl, A. J. S., Omni, 1994-04", "Not a page"])
+    expect(sources.querySelectorAll("a")).toHaveLength(1)
+    expect(sources.querySelector("a")!.href).toBe("https://example.org/omni")
+    // Named in the reader's language, whichever the file gives first.
+    expect(element.querySelectorAll(".who")[1].textContent).toBe("A witness")
+    expect(sources.compareDocumentPosition(element.querySelector(".turn")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    files["https://example.org/unsourced.json"] = interview
+    expect((await make({ src: "https://example.org/unsourced.json" })).querySelector<HTMLElement>(".rr0-interview-sources")!.hidden).toBe(true)
+  })
+
   it("follows a passage to its moment: told to the page, and shown by the player it names", async () => {
     files["https://example.org/time/interview.json"] = interview
     const player = document.createElement("div") as HTMLDivElement & { seekTo: (seconds: number, sighting?: string) => void }

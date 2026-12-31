@@ -72,6 +72,8 @@ export const interviewMessages_es: InterviewMessages = {
   shownGo: "Ver esta parte de la reconstrucción",
   redacted: "Pasaje eliminado",
   colon: ": ",
+  source: "Fuente",
+  sources: "Fuentes",
   proofreadAll: "Revisado por todos.",
   proofreadPending: "Aún no revisado por: {names}",
   play: "Reproducir",

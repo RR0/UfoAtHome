@@ -716,10 +716,13 @@ export class CaseElement extends HTMLElement {
       })
       // Another reading picked in the player is another event of the case open: the share dialog and the page's address have to say it.
       player.addEventListener(INTERPRETATION_CHANGE_EVENT, () => this.follow(block, player))
+      const item = document.createElement("div")
+      item.slot = "case-item-title"
+      item.className = "open-item"
       const title = document.createElement("span")
-      title.slot = "case-item-title"
       title.className = "crumb-title"
-      player.append(title)
+      item.append(title)
+      player.append(item)
       block.append(player)
       // The hypotheses weighed for this observation by the HVS protocol, under it (see HvsElement): an evaluation is an observation's.
       const json = this.json
@@ -745,7 +748,8 @@ export class CaseElement extends HTMLElement {
     author.className = "crumb-by"
     meta.append(pill, author)
     bar.append(meta)
-    block.prepend(bar)
+    // On the player's own row, beside its buttons; an interview has no such row.
+    ;(block.querySelector(".open-item") ?? block).prepend(bar)
     this.shown.set(at, block)
     if (!refresh) return
     this.order()
@@ -997,6 +1001,9 @@ export class CaseElement extends HTMLElement {
     info.setAttribute("aria-label", m.caseSummary)
     if (summary === "") this.showSummary(false)
     this.byId("events-heading").textContent = m.eventsHeading
+    // What is open is a simulation (an observation, a reading) or a transcript; both open together, the rule alone parts them from the list.
+    const transcripts = new Set([...this.shown.keys()].map(at => this.entries[at]?.kind === "interview"))
+    this.byId("render-heading").textContent = transcripts.size !== 1 ? "" : transcripts.has(true) ? m.transcriptHeading : m.renderHeading
     this.byId("events-icon").innerHTML = Icons.FOLDER
     const history = this.byId("timeline-button")
     history.title = m.showHistory
