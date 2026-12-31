@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-halt-omni-1994",
+ "interviewOf": [
+  "halt",
+  "halt-sky"
+ ],
+ "time": "1994-04",
+ "medium": "other",
+ "title": {
+  "en": "Charles Halt to Salley Rayl, Omni",
+  "fr": "Charles Halt à Salley Rayl, Omni",
+  "es": "Charles Halt a Salley Rayl, Omni",
+  "it": "Charles Halt a Salley Rayl, Omni"
+ },
+ "summary": {
+  "en": "Retired, over thirteen years after. The red light becomes oval, dripping like molten metal, and bursts into five white objects; there are three objects in the north, about 20 degrees up, where the tape says two, at 10 degrees; the beam comes down at their feet.",
+  "fr": "À la retraite, plus de treize ans après. La lumière rouge devient ovale, laisse couler comme du métal en fusion et éclate en cinq objets blancs ; il y a trois objets au nord, à environ 20 degrés de hauteur, là où la bande en dit deux, à 10 degrés ; le faisceau descend à leurs pieds.",
+  "es": "Ya retirado, más de trece años después. La luz roja se vuelve ovalada, gotea como metal fundido y estalla en cinco objetos blancos; hay tres objetos al norte, a unos 20 grados de altura, donde la cinta dice dos, a 10 grados; el haz baja hasta sus pies.",
+  "it": "In pensione, oltre tredici anni dopo. La luce rossa diventa ovale, gocciola come metallo fuso e scoppia in cinque oggetti bianchi; ci sono tre oggetti a nord, a circa 20 gradi di altezza, dove il nastro ne dice due, a 10 gradi; il fascio scende ai loro piedi."
+ },
+ "speakers": {
+  "account": {
+   "role": "note",
+   "title": {
+    "en": "Charles Halt, in substance",
+    "fr": "Charles Halt, en substance",
+    "es": "Charles Halt, en sustancia",
+    "it": "Charles Halt, in sostanza"
+   }
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "A summary in our own words, not a transcript, from the French translation held by rr0.org: https://rr0.org/time/1/9/9/4/04/Rayl_BaffledAtBentwaters/"
+ },
+ "segments": [
+  {
+   "speaker": "account",
+   "text": "He says they knew where the lighthouse's beam came from: the south-east. The red light appears to the east, oval, with a dark centre.",
+   "refs": [
+    {
+     "sighting": "halt",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "It seems to drip like molten metal, then parts into five white objects.",
+   "refs": [
+    {
+     "sighting": "halt",
+     "at": 60
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "Three white elliptical objects in the north, about 20 degrees up.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "They turn from elliptical to round.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 24
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "The one from the south stops and sends a narrow beam down at their feet.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 76
+    }
+   ]
+  }
+ ]
+}

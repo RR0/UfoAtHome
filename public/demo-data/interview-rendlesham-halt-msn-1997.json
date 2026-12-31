@@ -1,0 +1,80 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-halt-msn-1997",
+ "interviewOf": [
+  "halt",
+  "halt-sky"
+ ],
+ "time": "1997-05-13",
+ "medium": "chat",
+ "title": {
+  "en": "Charles Halt to Salley Rayl, Microsoft Network",
+  "fr": "Charles Halt à Salley Rayl, Microsoft Network",
+  "es": "Charles Halt a Salley Rayl, Microsoft Network",
+  "it": "Charles Halt a Salley Rayl, Microsoft Network"
+ },
+ "summary": {
+  "en": "Online. He sets the red light nearly in line with a farmhouse, straight ahead: Ian Ridpath found from it where he stood, and the lighthouse in that same line. Three objects in the north, and beams near the weapons store, which the man on duty there says he never saw or heard of.",
+  "fr": "En ligne. Il situe la lumière rouge presque dans l'alignement d'une ferme, droit devant : Ian Ridpath en a retrouvé l'endroit où il se tenait, et le phare dans ce même alignement. Trois objets au nord, et des faisceaux près du dépôt d'armes, dont l'homme de service là-bas dit n'avoir rien vu ni entendu.",
+  "es": "En línea. Sitúa la luz roja casi alineada con una granja, justo delante: Ian Ridpath halló a partir de ello dónde estaba, y el faro en esa misma línea. Tres objetos al norte, y haces cerca del depósito de armas, de los que el hombre de servicio allí dice no haber visto ni oído nada.",
+  "it": "In linea. Colloca la luce rossa quasi allineata con una fattoria, dritto davanti: Ian Ridpath ne ha ricavato dove si trovava, e il faro su quella stessa linea. Tre oggetti a nord, e fasci vicino al deposito di armi, di cui l'uomo in servizio laggiù dice di non aver visto né sentito nulla."
+ },
+ "speakers": {
+  "account": {
+   "role": "note",
+   "title": {
+    "en": "Charles Halt, in substance",
+    "fr": "Charles Halt, en substance",
+    "es": "Charles Halt, en sustancia",
+    "it": "Charles Halt, in sostanza"
+   }
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "A summary in our own words, not a transcript, from the passages quoted by Ian Ridpath, The Skeptic and Usenet, the page itself being lost: https://rr0.org/time/1/9/9/7/05/13/Halt_RaylInterview/"
+ },
+ "segments": [
+  {
+   "speaker": "account",
+   "text": "The light is nearly in line with a farmhouse, straight ahead.",
+   "refs": [
+    {
+     "sighting": "halt",
+     "at": 46
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "Three objects in the north, with lights of several colours: still at first, then fast, at sharp angles.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "A round one comes from the south at high speed.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 58
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "It stops overhead; its thin beam, the same width all along, lights the ground some ten feet from them, then goes out at once.",
+   "refs": [
+    {
+     "sighting": "halt-sky",
+     "at": 76
+    }
+   ]
+  }
+ ]
+}

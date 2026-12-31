@@ -1,0 +1,64 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-penniston-msn-1997",
+ "interviewOf": "penniston",
+ "time": "1997",
+ "medium": "other",
+ "title": {
+  "en": "Jim Penniston to Salley Rayl, Project Watchfire",
+  "fr": "Jim Penniston à Salley Rayl, Project Watchfire",
+  "es": "Jim Penniston a Salley Rayl, Project Watchfire",
+  "it": "Jim Penniston a Salley Rayl, Project Watchfire"
+ },
+ "summary": {
+  "en": "Sixteen years after, he tells of a triangular craft three metres across in a clearing, which he walks up to and touches, with notes and 36 photographs. His statement of January 1981 brings him no nearer than about 50 metres and says none of this: the scene played here keeps to the statement.",
+  "fr": "Seize ans après, il parle d'un engin triangulaire de trois mètres dans une clairière, dont il s'approche et qu'il touche, avec des notes et 36 photographies. Sa déposition de janvier 1981 ne l'amène pas à moins de 50 mètres environ et n'en dit rien : la scène jouée ici s'en tient à la déposition.",
+  "es": "Dieciséis años después, habla de un aparato triangular de tres metros en un claro, al que se acerca y que toca, con notas y 36 fotografías. Su declaración de enero de 1981 no lo lleva a menos de unos 50 metros y no dice nada de esto: la escena se atiene a la declaración.",
+  "it": "Sedici anni dopo, parla di un velivolo triangolare di tre metri in una radura, a cui si avvicina e che tocca, con appunti e 36 fotografie. La sua deposizione del gennaio 1981 non lo porta a meno di 50 metri circa e non ne dice nulla: la scena si attiene alla deposizione."
+ },
+ "speakers": {
+  "account": {
+   "role": "note",
+   "title": {
+    "en": "Jim Penniston, in substance",
+    "fr": "Jim Penniston, en substance",
+    "es": "Jim Penniston, en sustancia",
+    "it": "Jim Penniston, in sostanza"
+   }
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "A summary in our own words, not a transcript, from the text published by The Rendlesham Forest Incident Official Blog: https://rr0.org/time/1/9/9/7/Penniston_RaylInterview/"
+ },
+ "segments": [
+  {
+   "speaker": "account",
+   "text": "From the gate he takes the lights for an aircraft on fire: orange, red and bluish.",
+   "refs": [
+    {
+     "at": 0
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "He tells of walking up to a triangular craft some 3 m wide and 3 m high, dark and smooth like glass, and of touching symbols engraved on it.",
+   "refs": [
+    {
+     "at": 82
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "It rises without a sound and moves slowly back between the trees, then is gone in an instant.",
+   "refs": [
+    {
+     "at": 112
+    }
+   ]
+  }
+ ]
+}

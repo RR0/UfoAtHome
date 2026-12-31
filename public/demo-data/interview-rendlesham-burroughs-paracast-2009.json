@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-burroughs-paracast-2009",
+ "interviewOf": "burroughs",
+ "time": "2009-06-21",
+ "medium": "other",
+ "title": {
+  "en": "John Burroughs on The Paracast",
+  "fr": "John Burroughs dans The Paracast",
+  "es": "John Burroughs en The Paracast",
+  "it": "John Burroughs a The Paracast"
+ },
+ "summary": {
+  "en": "On the radio, over 28 years after. None of the three had known that wood, he says. What he saw went up, then back towards the coast; his statement of 1981 only says the lights disappeared.",
+  "fr": "À la radio, plus de 28 ans après. Aucun des trois, dit-il, ne connaissait ce bois. Ce qu'il a vu est monté, puis reparti vers la côte ; sa déposition de 1981 dit seulement que les lumières disparurent.",
+  "es": "En la radio, más de 28 años después. Ninguno de los tres, dice, conocía ese bosque. Lo que vio subió y volvió hacia la costa; su declaración de 1981 solo dice que las luces desaparecieron.",
+  "it": "Alla radio, oltre 28 anni dopo. Nessuno dei tre, dice, conosceva quel bosco. Ciò che vide salì, poi tornò verso la costa; la sua deposizione del 1981 dice solo che le luci sparirono."
+ },
+ "speakers": {
+  "account": {
+   "role": "note",
+   "title": {
+    "en": "John Burroughs, in substance",
+    "fr": "John Burroughs, en substance",
+    "es": "John Burroughs, en sustancia",
+    "it": "John Burroughs, in sostanza"
+   }
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "A summary in our own words, not a transcript, from the passages Ian Ridpath reports; the recording itself has not been transcribed: https://rr0.org/time/2/0/0/9/06/21/Burroughs_Paracast/"
+ },
+ "segments": [
+  {
+   "speaker": "account",
+   "text": "He had never been in that wood before, he says, and the two others knew it no better.",
+   "refs": [
+    {
+     "at": 0
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "It went up, then back towards the coast.",
+   "refs": [
+    {
+     "at": 170
+    }
+   ]
+  }
+ ]
+}

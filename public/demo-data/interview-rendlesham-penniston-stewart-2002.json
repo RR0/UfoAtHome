@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-penniston-stewart-2002",
+ "interviewOf": "penniston",
+ "time": "2002-12-08",
+ "medium": "other",
+ "title": {
+  "en": "Jim Penniston to Eric Stewart",
+  "fr": "Jim Penniston à Eric Stewart",
+  "es": "Jim Penniston a Eric Stewart",
+  "it": "Jim Penniston a Eric Stewart"
+ },
+ "summary": {
+  "en": "Days after the Ministry of Defence released its file. The craft now stays some 45 minutes on the ground, and its surface is warmer than the air. Asked whether touching the symbols brought him images, he says no: the binary message he later told of came out in 2010.",
+  "fr": "Quelques jours après la publication du dossier du ministère de la Défense. L'engin reste désormais environ 45 minutes au sol, et sa surface est plus chaude que l'air. À la question de savoir si toucher les symboles lui a donné des images, il répond que non : le message binaire dont il parlera plus tard est rendu public en 2010.",
+  "es": "Días después de que el Ministerio de Defensa publicara su expediente. El aparato permanece ahora unos 45 minutos en tierra, y su superficie está más caliente que el aire. Preguntado si tocar los símbolos le trajo imágenes, dice que no: el mensaje binario del que hablará más tarde se hizo público en 2010.",
+  "it": "Pochi giorni dopo la pubblicazione del fascicolo del Ministero della Difesa. Il velivolo resta ora circa 45 minuti a terra, e la sua superficie è più calda dell'aria. Alla domanda se toccare i simboli gli abbia dato immagini, risponde di no: il messaggio binario di cui parlerà in seguito è reso pubblico nel 2010."
+ },
+ "speakers": {
+  "account": {
+   "role": "note",
+   "title": {
+    "en": "Jim Penniston, in substance",
+    "fr": "Jim Penniston, en substance",
+    "es": "Jim Penniston, en sustancia",
+    "it": "Jim Penniston, in sostanza"
+   }
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "A summary in our own words, not a transcript, from the text published by The Rendlesham Forest Incident Official Blog, which names the interviewer: https://rr0.org/time/2/0/0/2/12/08/Penniston_StewartInterview/"
+ },
+ "segments": [
+  {
+   "speaker": "account",
+   "text": "A triangle with straight sides, on the ground for some 45 minutes; he tells of walking all round it and touching it.",
+   "refs": [
+    {
+     "at": 82
+    }
+   ]
+  },
+  {
+   "speaker": "account",
+   "text": "The white light grows brighter; it lifts, goes 25 to 30 m through the wood, hovers, rises over the trees and is gone, without a sound.",
+   "refs": [
+    {
+     "at": 112
+    }
+   ]
+  }
+ ]
+}

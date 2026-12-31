@@ -724,6 +724,112 @@ class RendleshamRecording {
   }
 }
 
+/** An interview held years after, told in the third person: its words belong to who published them. Each passage is set against the moment of the scene it is about. */
+interface LaterInterview { id: string, of: string | string[], time: string, medium: string, witness: string, page: string, title: Text, summary: Text, basis: string, passages: { of?: string, at: number, text: string }[] }
+
+class RendleshamInterviews {
+  static readonly ALL: LaterInterview[] = [
+    {
+      id: "halt-omni-1994", of: ["halt", "halt-sky"], time: "1994-04", medium: "other", witness: "Charles Halt", page: "time/1/9/9/4/04/Rayl_BaffledAtBentwaters/",
+      title: { en: "Charles Halt to Salley Rayl, Omni", fr: "Charles Halt à Salley Rayl, Omni", es: "Charles Halt a Salley Rayl, Omni", it: "Charles Halt a Salley Rayl, Omni" },
+      summary: {
+        en: "Retired, over thirteen years after. The red light becomes oval, dripping like molten metal, and bursts into five white objects; there are three objects in the north, about 20 degrees up, where the tape says two, at 10 degrees; the beam comes down at their feet.",
+        fr: "À la retraite, plus de treize ans après. La lumière rouge devient ovale, laisse couler comme du métal en fusion et éclate en cinq objets blancs ; il y a trois objets au nord, à environ 20 degrés de hauteur, là où la bande en dit deux, à 10 degrés ; le faisceau descend à leurs pieds.",
+        es: "Ya retirado, más de trece años después. La luz roja se vuelve ovalada, gotea como metal fundido y estalla en cinco objetos blancos; hay tres objetos al norte, a unos 20 grados de altura, donde la cinta dice dos, a 10 grados; el haz baja hasta sus pies.",
+        it: "In pensione, oltre tredici anni dopo. La luce rossa diventa ovale, gocciola come metallo fuso e scoppia in cinque oggetti bianchi; ci sono tre oggetti a nord, a circa 20 gradi di altezza, dove il nastro ne dice due, a 10 gradi; il fascio scende ai loro piedi."
+      },
+      basis: "from the French translation held by rr0.org",
+      passages: [
+        { of: "halt", at: 0, text: "He says they knew where the lighthouse's beam came from: the south-east. The red light appears to the east, oval, with a dark centre." },
+        { of: "halt", at: 60, text: "It seems to drip like molten metal, then parts into five white objects." },
+        { of: "halt-sky", at: 0, text: "Three white elliptical objects in the north, about 20 degrees up." },
+        { of: "halt-sky", at: 24, text: "They turn from elliptical to round." },
+        { of: "halt-sky", at: 76, text: "The one from the south stops and sends a narrow beam down at their feet." }
+      ]
+    },
+    {
+      id: "halt-msn-1997", of: ["halt", "halt-sky"], time: "1997-05-13", medium: "chat", witness: "Charles Halt", page: "time/1/9/9/7/05/13/Halt_RaylInterview/",
+      title: { en: "Charles Halt to Salley Rayl, Microsoft Network", fr: "Charles Halt à Salley Rayl, Microsoft Network", es: "Charles Halt a Salley Rayl, Microsoft Network", it: "Charles Halt a Salley Rayl, Microsoft Network" },
+      summary: {
+        en: "Online. He sets the red light nearly in line with a farmhouse, straight ahead: Ian Ridpath found from it where he stood, and the lighthouse in that same line. Three objects in the north, and beams near the weapons store, which the man on duty there says he never saw or heard of.",
+        fr: "En ligne. Il situe la lumière rouge presque dans l'alignement d'une ferme, droit devant : Ian Ridpath en a retrouvé l'endroit où il se tenait, et le phare dans ce même alignement. Trois objets au nord, et des faisceaux près du dépôt d'armes, dont l'homme de service là-bas dit n'avoir rien vu ni entendu.",
+        es: "En línea. Sitúa la luz roja casi alineada con una granja, justo delante: Ian Ridpath halló a partir de ello dónde estaba, y el faro en esa misma línea. Tres objetos al norte, y haces cerca del depósito de armas, de los que el hombre de servicio allí dice no haber visto ni oído nada.",
+        it: "In linea. Colloca la luce rossa quasi allineata con una fattoria, dritto davanti: Ian Ridpath ne ha ricavato dove si trovava, e il faro su quella stessa linea. Tre oggetti a nord, e fasci vicino al deposito di armi, di cui l'uomo in servizio laggiù dice di non aver visto né sentito nulla."
+      },
+      basis: "from the passages quoted by Ian Ridpath, The Skeptic and Usenet, the page itself being lost",
+      passages: [
+        { of: "halt", at: 46, text: "The light is nearly in line with a farmhouse, straight ahead." },
+        { of: "halt-sky", at: 0, text: "Three objects in the north, with lights of several colours: still at first, then fast, at sharp angles." },
+        { of: "halt-sky", at: 58, text: "A round one comes from the south at high speed." },
+        { of: "halt-sky", at: 76, text: "It stops overhead; its thin beam, the same width all along, lights the ground some ten feet from them, then goes out at once." }
+      ]
+    },
+    {
+      id: "penniston-msn-1997", of: "penniston", time: "1997", medium: "other", witness: "Jim Penniston", page: "time/1/9/9/7/Penniston_RaylInterview/",
+      title: { en: "Jim Penniston to Salley Rayl, Project Watchfire", fr: "Jim Penniston à Salley Rayl, Project Watchfire", es: "Jim Penniston a Salley Rayl, Project Watchfire", it: "Jim Penniston a Salley Rayl, Project Watchfire" },
+      summary: {
+        en: "Sixteen years after, he tells of a triangular craft three metres across in a clearing, which he walks up to and touches, with notes and 36 photographs. His statement of January 1981 brings him no nearer than about 50 metres and says none of this: the scene played here keeps to the statement.",
+        fr: "Seize ans après, il parle d'un engin triangulaire de trois mètres dans une clairière, dont il s'approche et qu'il touche, avec des notes et 36 photographies. Sa déposition de janvier 1981 ne l'amène pas à moins de 50 mètres environ et n'en dit rien : la scène jouée ici s'en tient à la déposition.",
+        es: "Dieciséis años después, habla de un aparato triangular de tres metros en un claro, al que se acerca y que toca, con notas y 36 fotografías. Su declaración de enero de 1981 no lo lleva a menos de unos 50 metros y no dice nada de esto: la escena se atiene a la declaración.",
+        it: "Sedici anni dopo, parla di un velivolo triangolare di tre metri in una radura, a cui si avvicina e che tocca, con appunti e 36 fotografie. La sua deposizione del gennaio 1981 non lo porta a meno di 50 metri circa e non ne dice nulla: la scena si attiene alla deposizione."
+      },
+      basis: "from the text published by The Rendlesham Forest Incident Official Blog",
+      passages: [
+        { at: 0, text: "From the gate he takes the lights for an aircraft on fire: orange, red and bluish." },
+        { at: 82, text: "He tells of walking up to a triangular craft some 3 m wide and 3 m high, dark and smooth like glass, and of touching symbols engraved on it." },
+        { at: 112, text: "It rises without a sound and moves slowly back between the trees, then is gone in an instant." }
+      ]
+    },
+    {
+      id: "penniston-stewart-2002", of: "penniston", time: "2002-12-08", medium: "other", witness: "Jim Penniston", page: "time/2/0/0/2/12/08/Penniston_StewartInterview/",
+      title: { en: "Jim Penniston to Eric Stewart", fr: "Jim Penniston à Eric Stewart", es: "Jim Penniston a Eric Stewart", it: "Jim Penniston a Eric Stewart" },
+      summary: {
+        en: "Days after the Ministry of Defence released its file. The craft now stays some 45 minutes on the ground, and its surface is warmer than the air. Asked whether touching the symbols brought him images, he says no: the binary message he later told of came out in 2010.",
+        fr: "Quelques jours après la publication du dossier du ministère de la Défense. L'engin reste désormais environ 45 minutes au sol, et sa surface est plus chaude que l'air. À la question de savoir si toucher les symboles lui a donné des images, il répond que non : le message binaire dont il parlera plus tard est rendu public en 2010.",
+        es: "Días después de que el Ministerio de Defensa publicara su expediente. El aparato permanece ahora unos 45 minutos en tierra, y su superficie está más caliente que el aire. Preguntado si tocar los símbolos le trajo imágenes, dice que no: el mensaje binario del que hablará más tarde se hizo público en 2010.",
+        it: "Pochi giorni dopo la pubblicazione del fascicolo del Ministero della Difesa. Il velivolo resta ora circa 45 minuti a terra, e la sua superficie è più calda dell'aria. Alla domanda se toccare i simboli gli abbia dato immagini, risponde di no: il messaggio binario di cui parlerà in seguito è reso pubblico nel 2010."
+      },
+      basis: "from the text published by The Rendlesham Forest Incident Official Blog, which names the interviewer",
+      passages: [
+        { at: 82, text: "A triangle with straight sides, on the ground for some 45 minutes; he tells of walking all round it and touching it." },
+        { at: 112, text: "The white light grows brighter; it lifts, goes 25 to 30 m through the wood, hovers, rises over the trees and is gone, without a sound." }
+      ]
+    },
+    {
+      id: "burroughs-paracast-2009", of: "burroughs", time: "2009-06-21", medium: "other", witness: "John Burroughs", page: "time/2/0/0/9/06/21/Burroughs_Paracast/",
+      title: { en: "John Burroughs on The Paracast", fr: "John Burroughs dans The Paracast", es: "John Burroughs en The Paracast", it: "John Burroughs a The Paracast" },
+      summary: {
+        en: "On the radio, over 28 years after. None of the three had known that wood, he says. What he saw went up, then back towards the coast; his statement of 1981 only says the lights disappeared.",
+        fr: "À la radio, plus de 28 ans après. Aucun des trois, dit-il, ne connaissait ce bois. Ce qu'il a vu est monté, puis reparti vers la côte ; sa déposition de 1981 dit seulement que les lumières disparurent.",
+        es: "En la radio, más de 28 años después. Ninguno de los tres, dice, conocía ese bosque. Lo que vio subió y volvió hacia la costa; su declaración de 1981 solo dice que las luces desaparecieron.",
+        it: "Alla radio, oltre 28 anni dopo. Nessuno dei tre, dice, conosceva quel bosco. Ciò che vide salì, poi tornò verso la costa; la sua deposizione del 1981 dice solo che le luci sparirono."
+      },
+      basis: "from the passages Ian Ridpath reports; the recording itself has not been transcribed",
+      passages: [
+        { at: 0, text: "He had never been in that wood before, he says, and the two others knew it no better." },
+        { at: 170, text: "It went up, then back towards the coast." }
+      ]
+    }
+  ]
+
+  static file(interview: LaterInterview): string { return `interview-rendlesham-${interview.id}.json` }
+
+  static event(interview: LaterInterview) {
+    const { of, time, medium, title, summary } = interview
+    return { type: "event", eventType: "interview", id: `interview-${interview.id}`, interviewOf: of, time, medium, title, summary, url: RendleshamInterviews.file(interview) }
+  }
+
+  static json(interview: LaterInterview) {
+    const { of, time, medium, title, summary, witness, page, basis, passages } = interview
+    return {
+      version: 1, language: "en", id: `interview-${interview.id}`, interviewOf: of, time, medium, title, summary,
+      speakers: { account: { role: "note", title: { en: `${witness}, in substance`, fr: `${witness}, en substance`, es: `${witness}, en sustancia`, it: `${witness}, in sostanza` } } },
+      transcription: { method: "manual", note: `A summary in our own words, not a transcript, ${basis}: https://rr0.org/${page}` },
+      segments: passages.map(({ of: sighting, at, text }) => ({ speaker: "account", text, refs: [{ ...(sighting ? { sighting } : {}), at }] }))
+    }
+  }
+}
+
 class RendleshamCase {
   static write(): void {
     for (const account of [PENNISTON, BURROUGHS, CABANSAG, HALT, HALT_SKY]) RendleshamCase.save(`observer-rendlesham-${account.key}.json`, new RendleshamRecording(account).json())
@@ -734,6 +840,7 @@ class RendleshamCase {
       "Straight ahead of the walkers, nearly due east, and coming back every 5 s, where he says every 5 to 10. It was white, not red, and this explains neither the blue light nor a shape 50 m away. The two men with him end up identifying a lighthouse.",
       "Droit devant les marcheurs, presque plein est, et revenant toutes les 5 s, là où il dit toutes les 5 à 10. Il était blanc, pas rouge, et ceci n'explique ni la lumière bleue ni une forme à 50 m. Les deux hommes qui l'accompagnent finissent par identifier un phare."), "observer-rendlesham-penniston.json")
     RendleshamCase.save("interpretation-rendlesham-halt-sky-stars.json", RendleshamRecording.starsReading(), "observer-rendlesham-halt-sky.json")
+    for (const interview of RendleshamInterviews.ALL) writeFileSync(path.join(OUT, RendleshamInterviews.file(interview)), JSON.stringify(RendleshamInterviews.json(interview), null, 1) + "\n")
     const event = (id: string, time: string, title: Text) => ({ type: "event", eventType: "sighting", id, time, title, url: `observer-rendlesham-${id}.json` })
     writeFileSync(path.join(OUT, "case-rendlesham.json"), JSON.stringify({
       id: "Rendlesham", title: "Rendlesham / Bentwaters", time: "1980-12-26 03:10",
@@ -752,7 +859,8 @@ class RendleshamCase {
           title: reading === "stars" ? { en: "Deneb, Vega and Sirius", fr: "Deneb, Véga et Sirius", es: "Deneb, Vega y Sirio", it: "Deneb, Vega e Sirio" }
             : { en: "The lighthouse of Orfordness", fr: "Le phare d'Orfordness", es: "El faro de Orfordness", it: "Il faro di Orfordness" },
           url: `interpretation-rendlesham-${of}-${reading}.json`
-        }))
+        })),
+        ...RendleshamInterviews.ALL.map(RendleshamInterviews.event)
       ]
     }, null, 2) + "\n")
   }
