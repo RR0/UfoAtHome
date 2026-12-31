@@ -200,8 +200,8 @@ export interface InterviewJson {
   /** What it established, in the languages it has. */
   summary?: SaidText
   /**
-   * Where the interview can be read or listened to as it was given, or what tells of it, each one a source (see RecordingSource). A reader shows them
-   * over the dialogue: a transcript, and an excerpt or a summary even more, is worth what it can be checked against.
+   * Where the interview can be read or listened to as it was given, or what tells of it, each one a source (see RecordingSource). A reader has them
+   * at hand beside the dialogue: a transcript, and an excerpt or a summary even more, is worth what it can be checked against.
    */
   sources?: RecordingSource[]
   speakers: Record<string, InterviewSpeaker>

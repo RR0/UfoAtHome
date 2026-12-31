@@ -137,7 +137,7 @@ ${caseHeaderCss}
 .open-item > .crumb-title:empty { display: none; }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
-.open-event > .open-title > span { opacity: .7; }
+.open-event > .open-title > .open-name { flex: 1; min-width: 0; opacity: .7; }
 /* An interview's title holds its Play, at the right, and stays in view under the page's header while its dialogue is: what plays is stopped from there. */
 .open-event > .open-title:has(> .open-play) { position: sticky; top: var(--rr0-sticky-top, 0px); z-index: 4; display: flex; align-items: center;
   justify-content: space-between; gap: 8px; padding: 4px 0; background: var(--rr0-interview-sticky-background, Canvas); }

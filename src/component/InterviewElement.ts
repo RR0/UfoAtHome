@@ -42,11 +42,20 @@ rr0-interview .rr0-interview-player .icon { width: 1em; height: 1em; }
 rr0-interview { display: block; --rr0-interview-line: color-mix(in srgb, currentColor 35%, transparent); }
 rr0-interview [hidden] { display: none !important; }
 rr0-interview .rr0-interview-status { font-size: .85em; opacity: .85; margin: 0 0 .5em; }
-/* Where the interview can be checked, over what it says. */
-rr0-interview .rr0-interview-sources { font-size: .85em; margin: 0 0 .7em; overflow-wrap: anywhere; }
+/* Where the interview can be checked: at hand at the right of what it says, without taking its place (dicté 2026-12-31). */
+rr0-interview .rr0-interview-sources-bar { display: flex; justify-content: flex-end; margin: 0 0 .4em; }
+.rr0-interview-sources-button { flex: none; font: 600 12px/1.4 system-ui, sans-serif; letter-spacing: normal; text-transform: none; cursor: pointer; padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; background: transparent; color: inherit; }
+.rr0-interview-sources-button:hover, .rr0-interview-sources-button:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
+.rr0-interview-sources-button[hidden] { display: none; }
+rr0-interview .rr0-interview-sources { box-sizing: border-box; width: max-content; max-width: min(28em, calc(100vw - 24px)); max-height: 60vh; overflow: auto; padding: .7em 1em;
+  border: 1px solid var(--rr0-interview-line); border-radius: 8px; background: Canvas; color: CanvasText; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .25); }
+rr0-interview .rr0-interview-sources:popover-open { inset: auto; position-area: bottom span-left; margin: .35em 0 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+@supports not (position-area: bottom) { rr0-interview .rr0-interview-sources:popover-open { inset: 0; margin: auto; height: fit-content; } }
 /* The colour of the text around, light or dark, unless the page gives its links one. */
 :where(rr0-interview .rr0-interview-sources a) { color: inherit; }
-rr0-interview .rr0-interview-sources ul { margin: .15em 0 0; padding: 0 0 0 1.2em; }
+rr0-interview .rr0-interview-sources ul { margin: 0; padding: 0 0 0 1.2em; }
 /* Scrolling only where a height is asked for: a box that scrolls keeps clear of the page's floated figures for all its height. */
 rr0-interview .rr0-interview-turns { max-height: var(--rr0-interview-max-height, none); overflow-y: var(--rr0-interview-overflow, visible); }
 /* An intervention: what one speaker says before another speaks, one turn or several; pointed at as a whole. */
@@ -127,6 +136,10 @@ export class InterviewElement extends HTMLElement {
   private readonly status = document.createElement("p")
   /** Where the interview can be read or listened to as it was given (see InterviewJson.sources). */
   private readonly sources = document.createElement("div")
+  private readonly sourcesBar = document.createElement("div")
+  /** Opens them: at the right over the dialogue, or wherever a host with a title of its own puts it (see CaseElement); hidden when the file gives none. */
+  readonly sourcesButton = document.createElement("button")
+  private static sourcesCount = 0
   private readonly turns = document.createElement("div")
   /** The block that shows each segment (several segments taken out in a row share one), by the segment's index. */
   private readonly blocks = new Map<number, HTMLElement>()
@@ -140,6 +153,14 @@ export class InterviewElement extends HTMLElement {
     this.status.className = "rr0-interview-status"
     this.status.setAttribute("role", "status")
     this.sources.className = "rr0-interview-sources"
+    this.sources.id = `rr0-interview-sources-${++InterviewElement.sourcesCount}`
+    this.sources.setAttribute("popover", "")
+    this.sourcesButton.type = "button"
+    this.sourcesButton.className = "rr0-interview-sources-button"
+    this.sourcesButton.hidden = true
+    this.sourcesButton.setAttribute("popovertarget", this.sources.id)
+    this.sourcesBar.className = "rr0-interview-sources-bar"
+    this.sourcesBar.append(this.sourcesButton)
     this.turns.className = "rr0-interview-turns"
   }
 
@@ -235,7 +256,7 @@ export class InterviewElement extends HTMLElement {
   connectedCallback(): void {
     for (const type of ["wheel", "touchmove", "keydown"]) window.addEventListener(type, this.scrolledByReader, { passive: true })
     InterviewElement.styleRoot(this.getRootNode())
-    if (!this.contains(this.turns)) this.replaceChildren(this.status, this.sources, this.turns)
+    if (!this.contains(this.turns)) this.replaceChildren(this.status, this.sourcesBar, this.sources, this.turns)
     void this.loadLocale()
     if (this.hasAttribute("src") && this.json === undefined && this.loading !== this.getAttribute("src")) void this.load()
   }
@@ -360,27 +381,18 @@ export class InterviewElement extends HTMLElement {
     return [...template.content.childNodes]
   }
 
-  /** One source on its line, several as a list. */
   private drawSources(): void {
     const cited = Array.isArray(this.json?.sources) ? this.json!.sources : []
-    this.sources.hidden = cited.length === 0
-    if (cited.length === 0) {
-      this.sources.replaceChildren()
-      return
-    }
-    const label = document.createElement("strong")
-    label.textContent = `${cited.length > 1 ? this.messages.sources : this.messages.source}${this.messages.colon}`
-    if (cited.length === 1) {
-      this.sources.replaceChildren(label, ...SourceCitation.nodes(cited[0], this.said))
-      return
-    }
+    this.sourcesButton.hidden = cited.length === 0
+    this.sourcesBar.hidden = cited.length === 0 || !this.sourcesBar.contains(this.sourcesButton)
+    this.sourcesButton.textContent = cited.length === 0 ? "" : cited.length > 1 ? this.messages.sources : this.messages.source
     const list = document.createElement("ul")
     for (const source of cited) {
       const item = document.createElement("li")
       item.append(...SourceCitation.nodes(source, this.said))
       list.append(item)
     }
-    this.sources.replaceChildren(label, list)
+    this.sources.replaceChildren(...cited.length === 0 ? [] : [list])
   }
 
   private draw(): void {

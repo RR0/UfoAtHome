@@ -669,7 +669,9 @@ export class CaseElement extends HTMLElement {
         })
         const name = document.createElement("span")
         name.textContent = title.textContent
-        title.replaceChildren(name, play)
+        name.className = "open-name"
+        // Its sources at the right of its title, beside its Play: at hand without taking the dialogue's place.
+        title.replaceChildren(name, (reader as unknown as { sourcesButton: HTMLElement }).sourcesButton, play)
       }
       reader.setAttribute("src", entry.url)
       block.append(reader)

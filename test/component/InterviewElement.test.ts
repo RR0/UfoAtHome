@@ -177,16 +177,19 @@ describe("InterviewElement", () => {
     ] }
     const element = await make({ src: "https://example.org/sources.json" })
     const sources = element.querySelector<HTMLElement>(".rr0-interview-sources")!
-    expect(sources.hidden).toBe(false)
+    // At hand, not over the dialogue: a popover its button opens.
+    expect(element.sourcesButton.hidden).toBe(false)
+    expect(element.sourcesButton.textContent).toBe("Sources")
+    expect(element.sourcesButton.getAttribute("popovertarget")).toBe(sources.id)
+    expect(sources.hasAttribute("popover")).toBe(true)
     const items = [...sources.querySelectorAll("li")]
     expect(items.map(item => item.textContent)).toEqual(["The interview, Rayl, A. J. S., Omni, 1994-04", "Not a page"])
     expect(sources.querySelectorAll("a")).toHaveLength(1)
     expect(sources.querySelector("a")!.href).toBe("https://example.org/omni")
     // Named in the reader's language, whichever the file gives first.
     expect(element.querySelectorAll(".who")[1].textContent).toBe("A witness")
-    expect(sources.compareDocumentPosition(element.querySelector(".turn")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     files["https://example.org/unsourced.json"] = interview
-    expect((await make({ src: "https://example.org/unsourced.json" })).querySelector<HTMLElement>(".rr0-interview-sources")!.hidden).toBe(true)
+    expect((await make({ src: "https://example.org/unsourced.json" })).sourcesButton.hidden).toBe(true)
   })
 
   it("follows a passage to its moment: told to the page, and shown by the player it names", async () => {
