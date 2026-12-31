@@ -94,6 +94,7 @@ methods and events. You can also add your own weather source, sky phenomena, ima
 
 ## Recent changes
 
+- **0.262.0** animates people who walk and who sit down in a car, turns a lighthouse's beams, continues woods past the surveyed trees, and reconstructs the Rendlesham/Bentwaters events (1980) through their witnesses.
 - **0.261.0** shows a witness getting in and out of a car and those seated in it, casts shadows from a near phenomenon's light, and reconstructs the Cash-Landrum encounter (1980).
 - **0.260.0** adds editable surface materials for scenery and reconstructs the Trans-en-Provence buildings and terraces from the 1984 FR3 report.
 
