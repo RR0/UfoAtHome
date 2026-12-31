@@ -437,6 +437,8 @@ const RUNWAY_END: Point = { e: -300, n: -60 }
 /** The bearing of that near end of the base from the second field, degrees. */
 const BASE_DEG = 268.9
 const BASE_FROM_S = 128
+/** A track of the wood south-west of the airmen's way back, from today's OpenStreetMap: ASSUMED to be the one the police car took, and there in 1980. */
+const POLICE_TRACK: Point[] = [{ e: 1273, n: -518 }, { e: 1175, n: -382 }, { e: 1110, n: -290 }]
 const SKY_WALK: Stand[] = [0, 53, 58, 120, 160].map(s => ({ s, at: SECOND_FIELD }))
 const HALT_SKY: Account = {
   key: "halt-sky", id: "HaltCharlesI", observer: HALT_NAME, night: 2, time: "1980-12-28T03:05:00", timeWhy: { en: "\"3:05\" on the tape for the lights in the north, \"3:15\" for the one in the south, a minute later here, and four o'clock for the one over the base, two minutes later", fr: "« 3:05 » sur la bande pour les lumières au nord, « 3:15 » pour celle au sud, une minute après ici, et 4 h pour celle au-dessus de la base, deux minutes après" }, timeSource: TAPE, durationS: 160,
@@ -759,6 +761,37 @@ class RendleshamRecording {
     ])
   }
 
+  /**
+   * The police car of the first night, for the blue light of Penniston's way back: James McGaha's reading, and Ian Ridpath's. It goes along a track of the
+   * wood during all of that way back, at 10 m/s, and what stands between hides it. ASSUMED: all of its way, and how bright its lights were.
+   */
+  static policeReading(): Record<string, unknown> {
+    const recording = new RendleshamRecording(PENNISTON)
+    const [fromS, toS, speedMPerS] = [150, PENNISTON.durationS, 10]
+    const along = (m: number): Point => {
+      for (let i = 1; i < POLICE_TRACK.length; i++) {
+        const [a, b] = [POLICE_TRACK[i - 1]!, POLICE_TRACK[i]!]
+        const length = Math.hypot(b.e - a.e, b.n - a.n)
+        if (m <= length) return { e: a.e + (b.e - a.e) * m / length, n: a.n + (b.n - a.n) * m / length }
+        m -= length
+      }
+      return POLICE_TRACK[POLICE_TRACK.length - 1]!
+    }
+    const en = "James McGaha, who went over the ground and spoke to people there, recalls that a police car, a blue light on its roof and others at the back, drove the dirt roads of the wood that night. Ian Ridpath too gives a police car for the blue light of the way back. Its log has the airmen's call at 04:11, then 04:17, 04:39 and 05:13 for the patrol: 04:11 is the call, not the car in the wood. So it can only stand for the blue light seen on the left on the way back, not for the lights they had walked towards since three o'clock, before anybody called; and only if they came back late enough, an hour nobody wrote down. It was some 350 m off, behind the trees, where he says a streak of a few seconds. The two policemen reported no light but the lighthouse's, and none of the airmen's statements speaks of a police car. ASSUMED: the track, the speed, the moment, how bright the lights were and that the rear ones were red."
+    const fr = "James McGaha, qui a parcouru les lieux et interrogé des gens sur place, rappelle qu'une voiture de police, gyrophare bleu sur le toit et d'autres feux à l'arrière, a roulé cette nuit-là sur les pistes du bois. Ian Ridpath propose lui aussi une voiture de police pour la lumière bleue du retour. Le registre de la police porte l'appel des militaires à 4 h 11, puis 4 h 17, 4 h 39 et 5 h 13 pour la patrouille : 4 h 11 est l'appel, pas la voiture dans le bois. Elle ne peut donc valoir que pour la lumière bleue vue à gauche au retour, pas pour celles vers lesquelles ils marchaient depuis trois heures, avant tout appel ; et seulement s'ils sont rentrés assez tard, à une heure que personne n'a notée. Elle était à quelque 350 m, derrière les arbres, là où il dit un passage de quelques secondes. Les deux policiers n'ont signalé d'autre lumière que celle du phare, et aucune déposition des militaires ne parle d'une voiture de police. SUPPOSÉS : la piste, la vitesse, le moment, l'intensité des feux et le rouge de ceux de l'arrière."
+    const source: ValueSource = { document: { en: "Suffolk Constabulary, station record of 26 December 1980 (I. Ridpath); James McGaha, RR0 case file", fr: "Suffolk Constabulary, registre du 26 décembre 1980 (I. Ridpath) ; James McGaha, dossier RR0" }, url: `${RIDPATH}download/unusuallights.pdf` }
+    // A revolving blue lamp of the time, seen twice a second; the rear lamps are held.
+    const lamp = (id: string, title: Text, color: string, candela: number, up: number, turns: boolean) => {
+      const keys: Record<string, unknown>[] = [{ t: 0, present: false, ...recording.local(POLICE_TRACK[0]!), altitudeAboveGroundM: up, sizeM: { widthM: 0.2, lengthM: 0.2, heightM: 0.2 }, appearance: { color, luminanceCdM2: Math.round(candela / (Math.PI * 0.01)) } }]
+      for (let i = 0; fromS + i / 8 <= toS; i++) keys.push({ t: (fromS + i / 8) * 1000, present: !turns || i % 4 === 0, ...recording.local(along(i / 8 * speedMPerS)), altitudeAboveGroundM: up })
+      return { id, title, explains: ["streak"], model: { id: "sphere" }, track: said(keys, "assumed", en, fr, source) }
+    }
+    return recording.reading("police-car", { en: "The blue light of a police car in the wood", fr: "Le gyrophare bleu d'une voiture de police dans le bois", es: "La luz azul de un coche de policía en el bosque", it: "Il lampeggiante blu di un'auto della polizia nel bosco" }, [
+      lamp("police-blue", { en: "Blue light on the roof", fr: "Gyrophare bleu sur le toit", es: "Luz azul en el techo", it: "Lampeggiante blu sul tetto" }, "#3a62ff", 1000, 1.5, true),
+      lamp("police-rear", { en: "Rear lights", fr: "Feux arrière", es: "Luces traseras", it: "Luci posteriori" }, "#ff2a1c", 10, 0.8, false)
+    ])
+  }
+
   private reading(id: string, title: Text, bodies: object[]): Record<string, unknown> {
     return { ...this.base(), id: `${this.json().id}-interpretation-${id}`, interpretation: { title, bodies } }
   }
@@ -905,6 +938,7 @@ class RendleshamCase {
       "Droit devant les marcheurs, presque plein est, et revenant toutes les 5 s, là où il dit toutes les 5 à 10. Il était blanc, pas rouge, et ceci n'explique ni la lumière bleue ni une forme à 50 m. Les deux hommes qui l'accompagnent finissent par identifier un phare."), "observer-rendlesham-penniston.json")
     RendleshamCase.save("interpretation-rendlesham-halt-sky-stars.json", RendleshamRecording.starsReading(), "observer-rendlesham-halt-sky.json")
     RendleshamCase.save("interpretation-rendlesham-halt-sky-patrol-car.json", RendleshamRecording.carReading(), "observer-rendlesham-halt-sky.json")
+    RendleshamCase.save("interpretation-rendlesham-penniston-police-car.json", RendleshamRecording.policeReading(), "observer-rendlesham-penniston.json")
     for (const interview of RendleshamInterviews.ALL) writeFileSync(path.join(OUT, RendleshamInterviews.file(interview)), JSON.stringify(RendleshamInterviews.json(interview), null, 1) + "\n")
     const event = (id: string, time: string, title: Text) => ({ type: "event", eventType: "sighting", id, time, title, url: `observer-rendlesham-${id}.json` })
     writeFileSync(path.join(OUT, "case-rendlesham.json"), JSON.stringify({
@@ -925,6 +959,11 @@ class RendleshamCase {
             : { en: "The lighthouse of Orfordness", fr: "Le phare d'Orfordness", es: "El faro de Orfordness", it: "Il faro di Orfordness" },
           url: `interpretation-rendlesham-${of}-${reading}.json`
         })),
+        {
+          type: "event", eventType: "sighting", id: "penniston-police-car", interpretationOf: "penniston", by: [{ title: "James McGaha" }],
+          title: { en: "A police car in the wood", fr: "Une voiture de police dans le bois", es: "Un coche de policía en el bosque", it: "Un'auto della polizia nel bosco" },
+          url: "interpretation-rendlesham-penniston-police-car.json"
+        },
         {
           type: "event", eventType: "sighting", id: "halt-sky-patrol-car", interpretationOf: "halt-sky", time: "2003-06-30", by: [{ title: "Kevin Conde" }],
           title: { en: "A patrol car's lights, a prank", fr: "Les feux d'une voiture de patrouille, une farce", es: "Las luces de un coche patrulla, una broma", it: "Le luci di un'auto di pattuglia, uno scherzo" },

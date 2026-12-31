@@ -134,6 +134,24 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "id": "penniston-police-car",
+      "interpretationOf": "penniston",
+      "by": [
+        {
+          "title": "James McGaha"
+        }
+      ],
+      "title": {
+        "en": "A police car in the wood",
+        "fr": "Une voiture de police dans le bois",
+        "es": "Un coche de policía en el bosque",
+        "it": "Un'auto della polizia nel bosco"
+      },
+      "url": "interpretation-rendlesham-penniston-police-car.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
       "id": "halt-sky-patrol-car",
       "interpretationOf": "halt-sky",
       "time": "2003-06-30",

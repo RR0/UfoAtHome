@@ -103,14 +103,16 @@ export class Gait {
 
   /**
    * Over this it is not a walk: people break into a run at about this speed. A run is not the walking cycle scaled up (see Run),
-   * and a speed alone does not say that somebody runs: a ship or a slow car goes as fast. So it is a run only when the recording says the
-   * observer was on foot, by stating the vehicle they had got out of, or had yet to get into (see ObserverRide). Otherwise nothing is
-   * derived, rather than a body's movement given to what may have been a vehicle.
+   * and a speed alone does not say that somebody runs: a ship or a slow car goes as fast. So it is a run only on foot (see onFoot):
+   * otherwise nothing is derived, rather than a body's movement given to what may have been a vehicle.
    */
   private static readonly FASTEST_WALK_M_PER_S = Locomotions.WALK.fastestMPerS
 
   /** Over this nobody runs across open ground in their clothes: a sprinter's speed, and a path stated so is not one of footsteps. */
   private static readonly FASTEST_RUN_M_PER_S = 9
+
+  /** Higher than this over the ground, metres, they stand on something that may be what goes: a deck, a basket. */
+  private static readonly HIGHEST_ON_FOOT_M = 0.5
 
   /** Half a runner's side-to-side sway, metres: a runner's feet land almost on one line, where a walker's keep apart. An approximation. */
   private static readonly RUN_SWAY_M = 0.01
@@ -177,11 +179,12 @@ export class Gait {
     if (track.allKeyframes.length < 2) return undefined
     let cached = Gait.walks.get(track)
     const rides = sighting.decor.filter(decor => ObserverRide.isRide(decor))
-    const seats = JSON.stringify(rides.map(ride => [ride.observerSide, ride.observerKeyframes]))
+    const raised = sighting.observerTrack.allKeyframes.some(({ pose }) => pose.elevationM > Gait.HIGHEST_ON_FOOT_M)
+    const seats = JSON.stringify([raised, rides.map(ride => [ride.observerSide, ride.observerKeyframes])])
     if (!cached || cached.seats !== seats || !Gait.matches(cached.path, sighting)) {
       const path = ObserverPath.of(sighting)
       if (!path || path.points.length < 2) return undefined
-      cached = { path, seats, stretches: Gait.stretchesOf(path, rides) }
+      cached = { path, seats, stretches: Gait.stretchesOf(path, rides, Gait.onFoot(path, rides, raised)) }
       Gait.walks.set(track, cached)
     }
     return cached.stretches && new Gait(cached.stretches, 1 - (sighting.instrumentAt(tMs).stabilization ?? 0))
@@ -199,7 +202,23 @@ export class Gait {
     return i === path.points.length
   }
 
-  private static stretchesOf(path: ObserverPath, rides: readonly DecorObject[]): GaitStretch[] | undefined {
+  /**
+   * Whether what goes faster than a walk is the witness's own legs. The recording says so by stating the vehicle they had got out of, or had yet
+   * to get into (see ObserverRide). When it states none, they are on foot if they stay on the ground and nowhere outrun a runner: a path that does
+   * is that of a vehicle nobody described, all along. Their figure runs there too, for whoever watches them (see Footpath).
+   */
+  private static onFoot(path: ObserverPath, rides: readonly DecorObject[], raised: boolean): boolean {
+    if (rides.length > 0) return true
+    if (raised) return false
+    return path.points.every((to, i) => {
+      if (i === 0) return true
+      const from = path.points[i - 1]
+      const local = geoToLocalMeters(to.lat, to.lng, from.lat, from.lng)
+      return Math.hypot(local.x, local.z) <= Gait.FASTEST_RUN_M_PER_S * (to.t - from.t) / 1000
+    })
+  }
+
+  private static stretchesOf(path: ObserverPath, rides: readonly DecorObject[], onFoot: boolean): GaitStretch[] | undefined {
     const stretches: GaitStretch[] = []
     let stepsBefore = 0
     for (let index = 1; index < path.points.length; index++) {
@@ -214,7 +233,7 @@ export class Gait {
       const speedMPerS = metres / seconds
       // Seated in a vehicle, nobody steps, however slowly it goes. Out of one the recording states, they are on foot.
       const aboard = rides.some(ride => ObserverRide.isRide(ride, (from.t + to.t) / 2))
-      const runs = rides.length > 0 && !aboard && speedMPerS > Gait.FASTEST_WALK_M_PER_S && speedMPerS <= Gait.FASTEST_RUN_M_PER_S
+      const runs = onFoot && !aboard && speedMPerS > Gait.FASTEST_WALK_M_PER_S && speedMPerS <= Gait.FASTEST_RUN_M_PER_S
       const stepHz = aboard ? 0 : runs ? Locomotions.RUN.stepHz(speedMPerS) : Gait.stepHzFor(speedMPerS)
       stretches.push({
         startMs: from.t,

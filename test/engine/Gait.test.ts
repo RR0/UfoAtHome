@@ -93,10 +93,23 @@ describe("Gait", () => {
     expect(Math.max(...middle.map(offset => Math.abs(offset.eastM)))).toBeGreaterThan(0.015)
   })
 
-  it("says nothing about a observer moving faster than anyone walks", () => {
-    // Nothing says whether they ran or were carried.
-    expect(Gait.of(walking(4, 20))).toBeUndefined()
+  it("runs above a walking pace with no vehicle stated, as their figure does", () => {
+    const ups = samples(Gait.of(walking(2.6, 20))!, 5_000, 15_000, 2).map(offset => offset.upM)
+    expect(Math.max(...ups) - Math.min(...ups)).toBeCloseTo(0.08, 2)
+  })
+
+  it("says nothing about a observer moving faster than anyone runs, nor of the slower parts of that path", () => {
     expect(Gait.of(walking(20, 20))).toBeUndefined()
+    const slowing = walking(20, 20)
+    const { lat, lng } = slowing.observerTrack.allKeyframes.at(-1)!.pose
+    slowing.observerTrack.addKeyframe(30_000, { elevationM: 0, pitchDeg: 0, fovDeg: 60, lat: lat! - 40 / METRES_PER_DEG_LAT, lng })
+    expect(Gait.of(slowing)).toBeUndefined()
+  })
+
+  it("does not run on a deck: a ship goes as fast as a runner", () => {
+    const aboard = walking(6, 20)
+    for (const { pose } of aboard.observerTrack.allKeyframes) pose.elevationM = 9
+    expect(Gait.of(aboard)).toBeUndefined()
   })
 
   describe("a witness who got out of a vehicle the recording states", () => {
