@@ -1,7 +1,7 @@
 # MakeHuman people
 
-Five anonymous, realistic people in plain country clothes, built by `scripts/people/build_people.py`
-with MPFB (the MakeHuman community's Blender add-on) from the MakeHuman system assets. Their body, skin,
+Five anonymous, realistic people in plain country clothes, described in `scripts/people/build_people.py` and
+built with their joints by `scripts/people/build_walkers.py`, with MPFB (the MakeHuman community's Blender add-on) from the MakeHuman system assets. Their body, skin,
 hair, eyes, brows, clothes and shoes are all from the "MakeHuman system assets" pack, released under CC0
 1.0 (https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html); a model
 exported from MakeHuman or MPFB from those assets is itself CC0. Nothing here comes from a community
@@ -13,23 +13,23 @@ mark); every texture is reduced to 512 px; the triangles of the body, clothes an
 
 | File | Who |
 | --- | --- |
-| `farmer-40s.glb` | Man in his forties, denim shirt and jeans, black boots |
-| `man-overalls.glb` | Man in overalls |
-| `man-jacket.glb` | Man in a green jacket and jeans |
-| `old-man.glb` | Old man, striped shirt |
-| `woman.glb` | Woman, plain top and jeans |
-| `valensole-being-pv-1965-07-02.glb` | The man Maurice Masse described on 2 July 1965 (see below) |
+| `walking-farmer-40s.glb` | Man in his forties, denim shirt and jeans, black boots |
+| `walking-man-overalls.glb` | Man in overalls |
+| `walking-man-jacket.glb` | Man in a green jacket and jeans |
+| `walking-old-man.glb` | Old man, striped shirt |
+| `walking-woman.glb` | Woman, plain top and jeans |
+| `walking-valensole-being-pv-1965-07-02.glb` | The man Maurice Masse described on 2 July 1965 (see below) |
 | `valensole-being-pv-1965-08-18.glb` | The beings he described on 18 August 1965 (see below) |
-| `cussac-francois-13.glb` | François Delpeuch at 13 and a half, as the dossier's photographs show him: short dark hair, a dark top and trousers (see below) |
-| `cussac-anne-marie-9.glb` | Anne-Marie Delpeuch at 9: a bob, a dark jacket and trousers (see below) |
-| `socorro-figure.glb` | A figure in white coveralls, as Lonnie Zamora saw two of them at Socorro (see below) |
+| `walking-cussac-francois-13.glb` | François Delpeuch at 13 and a half, as the dossier's photographs show him: short dark hair, a dark top and trousers (see below) |
+| `walking-cussac-anne-marie-9.glb` | Anne-Marie Delpeuch at 9: a bob, a dark jacket and trousers (see below) |
+| `walking-socorro-figure.glb` | A figure in white coveralls, as Lonnie Zamora saw two of them at Socorro (see below) |
 
 ## The Valensole beings
 
 Two stand-ins, one per procès-verbal the gendarmerie wrote (GEIPAN, "PV n° 445" and "PV n° 145"), because
 the two statements do not describe the same being.
 
-- **2 July 1965** (`valensole-being-pv-1965-07-02.glb`): "un homme était déjà à terre", "habillé d'une
+- **2 July 1965** (`walking-valensole-being-pv-1965-07-02.glb`): "un homme était déjà à terre", "habillé d'une
   combinaison semble-t-il, tête nue, les mains vides", "d'environ un mètre, mais de corpulence assez
   importante", "de type européen". An adult man's proportions, a metre tall, stocky, an ordinary face and
   short hair, in a grey-green suit. Assumed: his age, his hair (bare-headed says no hat, not no hair), the
@@ -47,8 +47,8 @@ and tiny nose that later retellings add are in neither, and the second says the 
 ## The Socorro figure
 
 Lonnie Zamora saw "two figures in white coveralls" beside the craft, small, "possibly small adults or large
-children" (Project Blue Book's Socorro file, his own statement). `socorro-figure.glb` is the man of
-`valensole-being-pv-1965-07-02.glb`, a bare-headed adult in a one-piece suit, whose suit's texture is replaced by
+children" (Project Blue Book's Socorro file, his own statement). `walking-socorro-figure.glb` is the man of
+`walking-valensole-being-pv-1965-07-02.glb`, a bare-headed adult in a one-piece suit, whose suit's texture is replaced by
 off-white cloth by `scripts/people/derive_socorro_figure.py`. Nothing else changes, so it needs no Blender and
 no MakeHuman assets, and it stays CC0 like the file it comes from. Assumed: the whiteness of the cloth, the
 beings' age and build, their height (1.3 m, which is the recording's, not a measurement).
@@ -74,10 +74,10 @@ by davidmarton1987 (https://sketchfab.com/davidmarton1987), CC BY 4.0, cut out o
 and the boom, turned so that the cups face each other along the ears' axis, scaled to the head and put on it). The rest is CC0 as above; the file as a
 whole must credit davidmarton1987 wherever it is shared. See `davidmarton-a320-cockpit/CREDITS.md`.
 
-## chief-steward.glb
+## The chief steward of flight AF 3532
 
-The chief steward of flight AF 3532, standing in his uniform: `man-jacket.glb` (above), given a neck and head skeleton by `scripts/people/split_head.py` so that his head turns, the colour of his clothes
-stated by the recording (a navy blue). CC0 1.0 like the figure it is made from. Nothing says what he looked like: a stand-in.
+Standing in his uniform: `walking-man-jacket.glb` (above), the colour of his clothes stated by the recording (a navy blue). Nothing says what he
+looked like: a stand-in.
 
 ## seated-man-1951-a.glb, seated-man-1951-b.glb, seated-man-1951-c.glb, seated-man-1951-d.glb
 

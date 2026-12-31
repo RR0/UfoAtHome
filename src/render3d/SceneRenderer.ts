@@ -191,6 +191,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { FigureGaze } from "./FigureGaze.js"
+import { FigureSitting } from "./FigureSitting.js"
 import { FigureWalk } from "./FigureWalk.js"
 import { isDecorAwayAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
@@ -4443,11 +4444,11 @@ export class SceneRenderer {
     // Then whoever gets in or out, between the ground and that seat.
     for (const object of this.decorObjects) {
       const group = object.insideKeyframes && !object.aboard ? this.decorGroups.get(object.id) : undefined
-      const share = group?.visible ? FigureWalk.seatedShareAt(object, t) : 0
+      const share = group?.visible ? FigureSitting.shareAt(object, t) : 0
       if (!share) continue
-      const seated = FigureWalk.seatedOf(object, this.decorObjects)
+      const seated = FigureSitting.seatedOf(object, this.decorObjects)
       const seat = seated && this.decorGroups.get(seated.id)
-      if (seat) FigureWalk.sit(group!, seat, share)
+      if (seat) FigureSitting.sit(group!, seat, share)
     }
     this.shadeGroundUnderVehicles(t)
     // The seat is on the object, and the object stands where the loop above put it: on the HIGHEST

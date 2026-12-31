@@ -22,8 +22,8 @@ import sys
 from pathlib import Path
 
 PEOPLE = Path(__file__).resolve().parent.parent.parent / "public" / "models" / "makehuman-people"
-SOURCE = PEOPLE / "valensole-being-pv-1965-07-02.glb"
-OUTPUT = PEOPLE / "socorro-figure.glb"
+SOURCE = PEOPLE / "walking-valensole-being-pv-1965-07-02.glb"
+OUTPUT = PEOPLE / "walking-socorro-figure.glb"
 SUIT_IMAGE = "male_coverall01_diffuse"
 # Off-white rather than white: a pure 1.0 albedo is not a thing cloth is, and the scene's own light
 # does the rest. A little grain, as in the Valensole suits, so that it reads as cloth and not as a decal.

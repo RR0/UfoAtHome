@@ -22,8 +22,8 @@ import sys
 from pathlib import Path
 
 PEOPLE = Path(__file__).resolve().parent.parent.parent / "public" / "models" / "makehuman-people"
-SOURCE = PEOPLE / "valensole-being-pv-1965-07-02.glb"
-OUTPUT = PEOPLE / "cussac-being.glb"
+SOURCE = PEOPLE / "walking-valensole-being-pv-1965-07-02.glb"
+OUTPUT = PEOPLE / "walking-cussac-being.glb"
 BLACK = [0.04, 0.04, 0.045, 1.0]
 SILKY_ROUGHNESS = 0.45
 JSON_CHUNK = 0x4E4F534A

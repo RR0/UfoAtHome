@@ -29,6 +29,8 @@ import type { Reflector } from "./Reflections.js"
 import type { LuminanceDisplay } from "./Photometry.js"
 export type { LuminanceDisplay } from "./Photometry.js"
 import type { SmokeSource } from "../engine/interpretation/Interpretation.js"
+import { FigureSkeleton } from "./FigureSkeleton.js"
+import { FigureWalk } from "./FigureWalk.js"
 import { clone as cloneWithSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js"
 import { RenderLayers } from "./RenderLayers.js"
 
@@ -309,8 +311,11 @@ export class BodySystem {
       if (material) BodySystem.paint(material, state, display)
       BodySystem.fade(holder, state.appearance.transparency)
       if (glowing) BodySystem.light(glowing, state, display)
+      const skeleton = state.steps && FigureSkeleton.of(holder)
+      skeleton?.rest()
       if (state.turns) BodySystem.unturn(entry, holder, state.turns)
       if (entry.motions) BodySystem.move(entry.motions, state.motions ?? {})
+      if (skeleton) FigureWalk.pose(skeleton, state.steps!)
       if (state.turns) BodySystem.turn(entry, state.turns)
       if (state.lightFromBelow && entry.loaded) LightFromBelow.set(holder, this.belowOf(state.lightFromBelow))
       // What a thermal camera reads of it, relative to the air where it is (see ThermalPass's "in-air").
@@ -1367,6 +1372,7 @@ export class BodySystem {
       LitFromWithin.apply(loaded.scene)
       if (state.lightFromBelow) LightFromBelow.apply(loaded.scene)
       BodySystem.glaze(loaded.scene)
+      FigureSkeleton.read(holder, loaded.scene, loaded.headingOffsetDeg ?? state.model.headingOffsetDeg ?? 0)
       holder.add(BodySystem.fit(loaded.scene, loaded.headingOffsetDeg ?? state.model.headingOffsetDeg ?? 0, state.shadow !== false))
       BodySystem.overlay(holder)
       this.credits.set(state.id, loaded.credit)

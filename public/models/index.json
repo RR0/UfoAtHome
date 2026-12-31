@@ -1959,7 +1959,7 @@
       "id": "makehuman-farmer-40s",
       "kind": ["observer", "entity"],
       "name": "Man in his forties, denim shirt and jeans (realistic, MakeHuman)",
-      "file": "makehuman-people/farmer-40s.glb",
+      "file": "makehuman-people/walking-farmer-40s.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.74 },
       "parameters": {
@@ -1990,7 +1990,7 @@
       "id": "makehuman-man-overalls",
       "kind": ["observer", "entity"],
       "name": "Man in overalls (realistic, MakeHuman)",
-      "file": "makehuman-people/man-overalls.glb",
+      "file": "makehuman-people/walking-man-overalls.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.78 },
       "parameters": {
@@ -2021,7 +2021,7 @@
       "id": "makehuman-man-jacket",
       "kind": ["observer", "entity"],
       "name": "Man in a green jacket and jeans (realistic, MakeHuman)",
-      "file": "makehuman-people/man-jacket.glb",
+      "file": "makehuman-people/walking-man-jacket.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.8 },
       "parameters": {
@@ -2052,7 +2052,7 @@
       "id": "ufoathome-chief-steward",
       "kind": ["observer", "entity"],
       "name": "Chief steward in a uniform, his head turning (realistic, MakeHuman)",
-      "file": "makehuman-people/chief-steward.glb",
+      "file": "makehuman-people/walking-man-jacket.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.8 },
       "parameters": {
@@ -2073,7 +2073,7 @@
         "bindings": { "costumeColor": { "materials": ["^Human\\.(fe)?male_[a-z]*(suit|coverall)"] } }
       },
       "credit": {
-        "title": "Chief steward, the man in a jacket with a head that turns (see scripts/people/split_head.py); the colour of the clothes is the recording's",
+        "title": "Chief steward, the man in a jacket; the colour of the clothes is the recording's",
         "author": "MakeHuman community (MPFB), assembled by UFO@home",
         "license": "CC0 1.0",
         "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/people/build_people.py"
@@ -2083,7 +2083,7 @@
       "id": "makehuman-old-man",
       "kind": ["observer", "entity"],
       "name": "Old man, striped shirt (realistic, MakeHuman)",
-      "file": "makehuman-people/old-man.glb",
+      "file": "makehuman-people/walking-old-man.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.7 },
       "parameters": {
@@ -2114,7 +2114,7 @@
       "id": "makehuman-woman",
       "kind": ["observer", "entity"],
       "name": "Woman, plain top and jeans (realistic, MakeHuman)",
-      "file": "makehuman-people/woman.glb",
+      "file": "makehuman-people/walking-woman.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.65 },
       "parameters": {
@@ -2145,7 +2145,7 @@
       "id": "ufoathome-cussac-francois",
       "kind": ["observer"],
       "name": "François, 13 and a half, dark top and trousers (realistic, MakeHuman)",
-      "file": "makehuman-people/cussac-francois-13.glb",
+      "file": "makehuman-people/walking-cussac-francois-13.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.55 },
       "parameters": {
@@ -2176,7 +2176,7 @@
       "id": "ufoathome-cussac-anne-marie",
       "kind": ["observer"],
       "name": "Anne-Marie, 9, dark jacket (realistic, MakeHuman)",
-      "file": "makehuman-people/cussac-anne-marie-9.glb",
+      "file": "makehuman-people/walking-cussac-anne-marie-9.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.3 },
       "parameters": {
@@ -2341,7 +2341,7 @@
       "id": "ufoathome-valensole-being-pv-1965-07-02",
       "kind": "entity",
       "name": "Valensole man, after Maurice Masse's statement of 2 July 1965 (stand-in)",
-      "file": "makehuman-people/valensole-being-pv-1965-07-02.glb",
+      "file": "makehuman-people/walking-valensole-being-pv-1965-07-02.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.0 },
       "parameters": {
@@ -2403,7 +2403,7 @@
       "id": "ufoathome-cussac-being",
       "kind": "entity",
       "name": "Cussac being, all black (stand-in)",
-      "file": "makehuman-people/cussac-being.glb",
+      "file": "makehuman-people/walking-cussac-being.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.1 },
       "parameters": {
@@ -2434,7 +2434,7 @@
       "id": "ufoathome-socorro-figure",
       "kind": "entity",
       "name": "Socorro figure in white coveralls, after Lonnie Zamora's account (stand-in)",
-      "file": "makehuman-people/socorro-figure.glb",
+      "file": "makehuman-people/walking-socorro-figure.glb",
       "headingOffsetDeg": 180,
       "sizeM": { "heightM": 1.3 },
       "parameters": {

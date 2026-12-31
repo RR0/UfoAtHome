@@ -3,6 +3,7 @@ import type { DecorLight, DecorModelRef } from "../model/Decor.js"
 import type { Sighting } from "../model/Sighting.js"
 import { resolveObserverPoseAt } from "../model/Sighting.js"
 import { geoToLocalMeters } from "../../render3d/terrain/GeoProjection.js"
+import { Footpath, type FootState } from "../movement/Footpath.js"
 
 const DEG_TO_RAD = Math.PI / 180
 
@@ -58,6 +59,8 @@ export interface BodyState {
   /** How far along each of its model's movements it is — see BodyKeyframe.motions. None stated,
    * none played: the model stands as it was built. */
   motions?: Record<string, number>
+  /** How it goes on its legs, for one that moves on the ground: what a model with the joints of a body is posed by (see FigureWalk). */
+  steps?: FootState
   /** How far each named part of its model has turned about its own upright axis, degrees — see BodyKeyframe.turns. */
   turns?: Record<string, number>
   /** The luminance of each of its model's lights the track names — see BodyKeyframe.lights. */
@@ -324,11 +327,36 @@ export class BodyPlacement {
       },
       flame: BodyPlacement.flameBetween(from.flame, to.flame, fraction),
       motions: this.motionsAt(t),
+      ...(!eyeNow && this.footpath ? { steps: this.footpath.at(t) } : {}),
       ...(this.turnKeys.size > 0 ? { turns: BodyPlacement.channelsAt(this.turnKeys, t, 0) } : {}),
       lights: this.lightsAt(t),
       ...(this.body.lamps?.length ? { lamps: this.body.lamps } : {}),
       throwsFlame: this.body.track.some(key => key.flame !== undefined && key.flame.luminanceCdM2 > 0)
     }
+  }
+
+  /** The steps of a body along its track, wherever it is on the ground, or undefined when it never moves there: worked out once a track. */
+  private get footpath(): Footpath | undefined {
+    const known = BodyPlacement.footpaths.get(this.keys)
+    if (known !== undefined) return known ?? undefined
+    const onFeet = (key: PlacedKey) => key.present && "aboveGroundM" in key.vertical && Math.abs(key.vertical.aboveGroundM) < BodyPlacement.ON_FEET_M
+    const points = this.keys.map((key, i) => ({
+      t: key.t, eastM: key.eastM, northM: key.northM, aloft: !onFeet(key) || (i + 1 < this.keys.length && this.keys[i + 1].present && !onFeet(this.keys[i + 1]))
+    }))
+    const path = points.every(point => point.aloft) ? undefined : new Footpath(points, t => this.headingAt(t), this.keys[0].sizeM.heightM)
+    BodyPlacement.footpaths.set(this.keys, path?.moves ? path : null)
+    return path?.moves ? path : undefined
+  }
+
+  /** Metres over the ground under which a body is on it. */
+  private static readonly ON_FEET_M = 0.05
+  private static readonly footpaths = new WeakMap<PlacedKey[], Footpath | null>()
+
+  private headingAt(t: number): number {
+    const next = this.keys.findIndex(key => key.t > t)
+    if (next <= 0) return this.keys[next < 0 ? this.keys.length - 1 : 0].attitude.headingDeg
+    const [a, b] = [this.keys[next - 1], this.keys[next]]
+    return BodyPlacement.lerpAngle(a.attitude.headingDeg, b.attitude.headingDeg, (t - a.t) / (b.t - a.t))
   }
 
   /** A flame between two keyframes: its sizes and brightness blended, its colours and node those of

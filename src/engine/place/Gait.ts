@@ -5,6 +5,7 @@ import { ObserverPath } from "./ObserverPath.js"
 import { Stance } from "./Stance.js"
 import { DriverLook } from "./DriverLook.js"
 import { ObserverRide } from "./ObserverRide.js"
+import { Locomotions, Run, Walk } from "../movement/Locomotion.js"
 
 /**
  * Where the observer's eye is, relative to where the path alone would put it — metres, east/north
@@ -47,7 +48,7 @@ interface GaitStretch {
   stepHz: number
   /** Steps taken since the recording began, at startMs. Fractional: it is a phase, not a count. */
   stepsBefore: number
-  /** Whether the steps are those of a run, whose cycle is another one (see Gait.RUN_STEP_HZ). */
+  /** Whether the steps are those of a run, whose cycle is another one (see Run). */
   runs: boolean
   /** Whether the observer was still (or carried) before/after this stretch: where the body lurches (see joltAt). */
   startsHere: boolean
@@ -84,18 +85,6 @@ interface GaitStretch {
  * A recording says where the observer was and when; that they had legs is not a further claim.
  */
 export class Gait {
-  /** The speed the cadence law below is anchored at, and the cadence there — an ordinary adult
-   * walk, and about 114 steps a minute, which is what walking sounds like. */
-  private static readonly REFERENCE_SPEED_M_PER_S = 1.4
-  private static readonly REFERENCE_STEP_HZ = 1.9
-
-  /** Walking faster is done mostly with longer steps and only partly with quicker ones, which is
-   * why this is well under 1: cadence goes as about the 0.43 power of speed and stride length as
-   * the rest (Grieve, "Gait patterns and the speed of walking", 1968). Getting the split wrong is
-   * not cosmetic — a linear-in-speed cadence would have a observer at 2 m/s stepping half again as
-   * fast as they really do, and the whole oscillation is at that frequency. */
-  private static readonly CADENCE_EXPONENT = 0.43
-
   /** Half of the head's peak-to-peak rise per metre per second of walking speed. The rise grows
    * with speed roughly linearly, from a couple of centimetres at a stroll to six or seven at the
    * fastest walk (Hirasaki et al., "Effects of walking velocity on vertical head and body movements
@@ -113,26 +102,15 @@ export class Gait {
   private static readonly SLOWEST_WALK_M_PER_S = 0.2
 
   /**
-   * Over this it is not a walk: people break into a run at about this speed. A run is not the walking cycle scaled up (see RUN_STEP_HZ),
+   * Over this it is not a walk: people break into a run at about this speed. A run is not the walking cycle scaled up (see Run),
    * and a speed alone does not say that somebody runs: a ship or a slow car goes as fast. So it is a run only when the recording says the
    * observer was on foot, by stating the vehicle they had got out of, or had yet to get into (see ObserverRide). Otherwise nothing is
    * derived, rather than a body's movement given to what may have been a vehicle.
    */
-  private static readonly FASTEST_WALK_M_PER_S = 2.2
+  private static readonly FASTEST_WALK_M_PER_S = Locomotions.WALK.fastestMPerS
 
   /** Over this nobody runs across open ground in their clothes: a sprinter's speed, and a path stated so is not one of footsteps. */
   private static readonly FASTEST_RUN_M_PER_S = 9
-
-  /**
-   * How often a runner steps. An adult's cadence hardly depends on speed up to about 11 km/h, where it is 2.5 steps a second (Schepens,
-   * Willems & Cavagna, "The mechanics of running in children", 1998), and quickens beyond it.
-   */
-  private static readonly RUN_STEP_HZ = 2.5
-  private static readonly RUN_STEADY_CADENCE_M_PER_S = 11 / 3.6
-  /** How the cadence grows with speed beyond that: to three and a half to four steps a second in a sprint. An approximation. */
-  private static readonly RUN_CADENCE_EXPONENT = 0.4
-
-  private static readonly GRAVITY_M_PER_S2 = 9.81
 
   /** Half a runner's side-to-side sway, metres: a runner's feet land almost on one line, where a walker's keep apart. An approximation. */
   private static readonly RUN_SWAY_M = 0.01
@@ -237,7 +215,7 @@ export class Gait {
       // Seated in a vehicle, nobody steps, however slowly it goes. Out of one the recording states, they are on foot.
       const aboard = rides.some(ride => ObserverRide.isRide(ride, (from.t + to.t) / 2))
       const runs = rides.length > 0 && !aboard && speedMPerS > Gait.FASTEST_WALK_M_PER_S && speedMPerS <= Gait.FASTEST_RUN_M_PER_S
-      const stepHz = aboard ? 0 : runs ? Gait.runStepHzFor(speedMPerS) : Gait.stepHzFor(speedMPerS)
+      const stepHz = aboard ? 0 : runs ? Locomotions.RUN.stepHz(speedMPerS) : Gait.stepHzFor(speedMPerS)
       stretches.push({
         startMs: from.t,
         endMs: to.t,
@@ -272,15 +250,6 @@ export class Gait {
   }
 
   /**
-   * How fast the observer is stepping at a given speed, or zero when what they are doing is not
-   * walking — see SLOWEST_WALK_M_PER_S and FASTEST_WALK_M_PER_S for both refusals.
-   */
-  /** Metres a step covers at `speedMPerS`, by the same law as the cadence (see stepHzFor): the quicker the walk, the longer its steps. */
-  static stepLengthM(speedMPerS: number): number {
-    return speedMPerS > 0 ? speedMPerS / (Gait.REFERENCE_STEP_HZ * Math.pow(speedMPerS / Gait.REFERENCE_SPEED_M_PER_S, Gait.CADENCE_EXPONENT)) : 0
-  }
-
-  /**
    * Everything the observer's own body does to the instrument at `tMs`: the walk when there is one
    * (see offsetAt), and the slow sway of a body that is never quite still (see Stance). The one
    * place to ask, so that the scene, its roll and the overlay drawn above it move together.
@@ -295,22 +264,13 @@ export class Gait {
     return lookDeg === 0 ? body : { ...body, yawDeg: body.yawDeg + lookDeg }
   }
 
+  /**
+   * How fast the observer is stepping at a given speed, or zero when what they are doing is not
+   * walking — see SLOWEST_WALK_M_PER_S and FASTEST_WALK_M_PER_S for both refusals.
+   */
   private static stepHzFor(speedMPerS: number): number {
     if (speedMPerS < Gait.SLOWEST_WALK_M_PER_S || speedMPerS > Gait.FASTEST_WALK_M_PER_S) return 0
-    return Gait.REFERENCE_STEP_HZ * Math.pow(speedMPerS / Gait.REFERENCE_SPEED_M_PER_S, Gait.CADENCE_EXPONENT)
-  }
-
-  private static runStepHzFor(speedMPerS: number): number {
-    return Gait.RUN_STEP_HZ * Math.pow(Math.max(1, speedMPerS / Gait.RUN_STEADY_CADENCE_M_PER_S), Gait.RUN_CADENCE_EXPONENT)
-  }
-
-  /**
-   * Half a runner's rise and fall at a cadence, metres: not a figure of its own but what being off the ground imposes. At the top of the
-   * step the body is in the air and falls at g, so an oscillation of that frequency has an amplitude of g / (2 pi f)^2: eight centimetres
-   * from bottom to top at two and a half steps a second, which is what a runner's is.
-   */
-  private static runRiseM(stepHz: number): number {
-    return Gait.GRAVITY_M_PER_S2 / (2 * Math.PI * stepHz) ** 2
+    return Locomotions.WALK.stepHz(speedMPerS)
   }
 
   /**
@@ -330,7 +290,7 @@ export class Gait {
   private joltAt(tMs: number): GaitOffset | undefined {
     for (const stretch of this.stretches) {
       if (stretch.stepHz === 0) continue
-      const pace = stretch.speedMPerS / Gait.REFERENCE_SPEED_M_PER_S
+      const pace = stretch.speedMPerS / Walk.REFERENCE_SPEED_M_PER_S
       const jolt = (sinceMs: number, lurchM: number, pitchDeg: number, sign: number): GaitOffset | undefined => {
         if (sinceMs < 0 || sinceMs > Gait.JOLT_LASTS_MS) return undefined
         const seconds = sinceMs / 1000
@@ -374,8 +334,8 @@ export class Gait {
     // instrument cancels — nearly all of it, for an eye.
     // A walker vaults over a straight leg, highest over the foot they stand on. A runner's leg gives under them, and they are highest
     // between two feet: the same instant of the step is the lowest.
-    const riseM = stretch.runs ? -Gait.runRiseM(stretch.stepHz) : Gait.RISE_M_PER_M_PER_S * stretch.speedMPerS
-    const turn = settled * this.rotationPassed * Math.abs(riseM) / (Gait.RISE_M_PER_M_PER_S * Gait.REFERENCE_SPEED_M_PER_S)
+    const riseM = stretch.runs ? -Run.riseM(stretch.stepHz) : Gait.RISE_M_PER_M_PER_S * stretch.speedMPerS
+    const turn = settled * this.rotationPassed * Math.abs(riseM) / (Gait.RISE_M_PER_M_PER_S * Walk.REFERENCE_SPEED_M_PER_S)
     return {
       // To the observer's right, which is the direction of travel turned a quarter turn clockwise.
       eastM: sway * stretch.northUnit,

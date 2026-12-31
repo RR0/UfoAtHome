@@ -199,4 +199,14 @@ describe("The observer's eye", () => {
     const placement = new BodyPlacement(craft([{ t: 0, eastM: 0, northM: 50 }]), flat, eyeAtOrigin(flat))
     expect(placement.at(0)?.appearance).toMatchObject({ transparency: 0, haloScale: 1 })
   })
+
+  it("walks or runs on the ground and nowhere else", () => {
+    const sizeM = { widthM: 0.5, lengthM: 0.3, heightM: 1.7 }
+    const being = (track: BodyJson["track"]) => new BodyPlacement(craft(track), flat, eyeAtOrigin(flat))
+    const runner = being([{ t: 0, eastM: 0, northM: 20, onGround: true, sizeM, attitude: { headingDeg: 90 } }, { t: 2000, eastM: 8, northM: 20, onGround: true }])
+    expect(runner.at(1000)!.steps!.ways.map(({ way }) => way.name)).toEqual(["run"])
+    const flier = being([{ t: 0, eastM: 0, northM: 20, onGround: true, sizeM }, { t: 2000, eastM: 8, northM: 20, altitudeAboveGroundM: 5 }, { t: 4000, eastM: 12, northM: 20 }])
+    expect(flier.at(1000)!.steps).toBeUndefined()
+    expect(being([{ t: 0, eastM: 0, northM: 20, onGround: true, sizeM }]).at(0)!.steps).toBeUndefined()
+  })
 })

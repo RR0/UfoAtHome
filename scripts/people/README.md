@@ -75,6 +75,9 @@ BLENDER_USER_RESOURCES=/path/to/scratch/res \
 /Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/people/build_people.py -- <output dir> [<id> ...]
 ```
 
+The people who stand are described there (`PEOPLE`) but served as `build_walkers.py` builds them, the same bodies with their joints, or they would
+slide instead of walking (see "Who walks"): run that one after a change here. Only the being of 18 August is served as this script writes it.
+
 Blender needs the GPU even in the background, so it does not start inside a sandbox that forbids Metal.
 The output is one GLB per person: standing, arms down (the rig's arms are dropped 38 degrees), geometry
 baked at that pose, no skeleton, 512 px textures, scaled to the height written in `PEOPLE`.
@@ -90,9 +93,17 @@ about any witness.
 coveralls") is the man of 2 July 1965 with his suit's texture replaced by off-white cloth, written into the .glb
 directly. Run it with `python3 scripts/people/derive_socorro_figure.py` (ImageMagick for the cloth).
 
+## Who walks
+
+Any figure that goes somewhere walks there, or runs when it goes fast, whatever the recording and whether it is part of the decor or of what was seen:
+nothing has to be stated. `src/engine/movement` says how a walk and a run go and which one a speed calls for, `src/render3d/FigureWalk.ts` turns the
+joints by how far the person has gone. All it asks of a model is its joints: a hip and two legs of a thigh, a shin and a foot, under the names of
+`build_walkers.py`, of MakeHuman's own rig or of the usual game skeletons (`src/render3d/FigureSkeleton.ts`). So every standing person of the catalogue
+is built by `build_walkers.py` (same setup and same command as above), under a `walking-` name; a model without joints slides, and a test refuses it.
+`derive_cussac_being.py` and `derive_socorro_figure.py` start from the man of 2 July it writes: run them after it.
+
 ## Who sits
 
-`build_walkers.py` builds those who stand and walk, with the joints of a step (`src/render3d/FigureWalk.ts` turns them by how far the person has gone), and
 `build_seated.py` builds those who sit, as its own header says: the four men of Lubbock on their garden chairs, and the occupants of a car (`CAR`, `HEELS`),
 who come without a seat, to be set on a vehicle's with `aboard`: a woman, a woman driving, a boy of 7 on his heels. It prints where their eyes are, above
 the lowest point and from the middle of the box, to set them by the eye of the seat. Their ages, builds, clothes and postures are ASSUMED.
@@ -141,8 +152,6 @@ clones a model with its skeleton (SkeletonUtils). A rigid cut was tried first: i
 ```
 python3 -I scripts/people/split_head.py scripts/people/duboc-slumped-headset.glb public/models/makehuman-people/duboc-slumped-headset-gaze.glb \
   --skin Human.001 --head-meshes beard,glasses,headset,eyebrow,low-poly,short01 --between 1.38,1.56 --cut 1.45
-python3 -I scripts/people/split_head.py public/models/makehuman-people/man-jacket.glb public/models/makehuman-people/chief-steward.glb \
-  --skin Human.001 --head-meshes low-poly,eyebrow,short04 --between 1.4,1.62 --cut 1.47
 ```
 
 MakeHuman's own rig (MPFB) has a neck and a head with their weights, and exporting it posed would give the same; these figures are baked without it, so this one is made

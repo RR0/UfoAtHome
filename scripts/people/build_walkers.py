@@ -37,6 +37,9 @@ KEPT = [name for name, _, _ in JOINTS]
 WALKERS = [
     dict(seated.WOMAN_50S, id="walking-woman-50s", name="Woman in her fifties, jacket and trousers"),
     dict(seated.WOMAN_60S, id="walking-woman-60s", name="Grey-haired woman, shirt and trousers"),
+    # Everyone build_people.py describes standing, but the one it gives its own skeleton and movement. A model changed is a file of another
+    # name (see BEING_PV_0818), hence the prefix.
+    *[dict(spec, id="walking-" + spec["id"]) for spec in people.PEOPLE if not spec.get("postures") and not spec.get("head")],
 ]
 
 
