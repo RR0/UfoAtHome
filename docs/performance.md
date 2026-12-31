@@ -6933,3 +6933,17 @@ five seconds, one page after the other:
 | 150 s | 120.2 fps, p95 9.0 ms | 120.2 fps, p95 8.8 ms |
 
 One pair, on one machine: no difference to be seen at the display's own rate.
+
+### Distant woods go by their nearest stand (2026-12-31)
+
+Whether a patch's woods showed was judged on the mean distance of all its stands and on the height of the drawing. Woods at twenty
+kilometres took away those at one, and AdaptiveResolution, coming down on a late machine, took the rest: in Charles Halt's view at
+Rendlesham the far woods were opaque at 800 lines, faint at 600 and gone at 500. The nearest stand decides now, against the picture's
+height on the display. Same page, desktop Chromium, 1274 × 716, two passes of three or four seconds each, woods drawn and left out:
+
+| Demo | Woods | None |
+| --- | --- | --- |
+| Rendlesham, Halt | 120.0, 120.0 fps | 120.0, 120.3 fps |
+| Cussac | 115.3, 116.7 fps | 116.7, 114.0 fps |
+| Arnold | 109.7, 120.0 fps | 119.3, 120.0 fps |
+| Valensole | 120.0, 120.0 fps | 120.3, 119.7 fps |

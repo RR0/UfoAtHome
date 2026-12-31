@@ -18,7 +18,7 @@ function setup(value = "64") {
 describe("Automatic forest detail", () => {
   it("builds lazily, reacts to zoom and resolution, and reuses the mesh", () => {
     const { camera, build, trees, draw } = setup()
-    draw()
+    draw(500)
     expect(build).not.toHaveBeenCalled()
     camera.zoom = 2
     draw()
@@ -67,5 +67,33 @@ describe("Automatic forest detail", () => {
     expect(build).not.toHaveBeenCalled()
     draw(6500)
     expect(build).toHaveBeenCalledOnce()
+  })
+
+  it("goes by the nearest stand, whatever lies beyond it", () => {
+    const { patch, camera, trees } = setup()
+    // One wood five kilometres ahead, alone, then with the woods of the country beyond.
+    const shown = (rows: string[]) => {
+      registerCanopy(patch, { lat: 0, lng: 0, cellM: 1000, year: 2025, source: "survey", rows }, 0, 0, 20000, 100, () => () => trees)
+      trees.userData.canopyFade.value = 0
+      for (let frame = 0; frame < 40; frame++) updateCanopy(patch, camera, 900)
+      return trees.userData.canopyFade.value
+    }
+    const bare = "00".repeat(30), one = "00".repeat(15) + "64" + "00".repeat(14)
+    const near = Array.from({ length: 30 }, (_, r) => r === 15 ? one : bare)
+    const alone = shown(near)
+    expect(alone).toBeGreaterThan(.5)
+    expect(shown(near.map((row, r) => r < 9 ? "64".repeat(30) : row))).toBeCloseTo(alone, 6)
+  })
+
+  it("does not change as the head turns away from the nearest stand", () => {
+    const { camera, trees, draw } = setup()
+    camera.zoom = 1.3
+    for (let frame = 0; frame < 40; frame++) draw()
+    const straight = trees.userData.canopyFade.value
+    expect(straight).toBeGreaterThan(0)
+    camera.rotation.y = .3
+    camera.updateMatrixWorld()
+    for (let frame = 0; frame < 40; frame++) draw()
+    expect(trees.userData.canopyFade.value).toBeCloseTo(straight, 6)
   })
 })

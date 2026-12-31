@@ -7909,7 +7909,7 @@ export class SceneRenderer {
     if (this.cirrusUniforms) this.cirrusUniforms.rimDrop.value = CLOUD_RADIUS * 1.04 * horizonSlope
     this.grass.update(this.terrainMesh, this.camera.position, this.groundCover.value.x, this.roadSystem,
       this.waterSystem?.group, this.cropSystem?.group, this.railwaySystem?.group, this.grassHeights, this.terraces, this.framesDriven)
-    const canopyPixels = this.renderer.domElement.height
+    const canopyPixels = this.cssSize.height * this.resolution.maximum
     if (updateCanopy(this.terrainMesh, this.camera, canopyPixels)) this.frameDirty = true
     if (updateCanopy(this.farRing?.mesh, this.camera, canopyPixels)) this.frameDirty = true
     this.aimBeams()

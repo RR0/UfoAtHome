@@ -61,7 +61,11 @@ export function registerCanopy(patch: Mesh, grid: WoodlandGrid, lat: number, lng
   })
 }
 
-/** Called before drawing the main view, never for a mirrored camera. */
+/** How many pixels tall a stand must show. Sparse stands need more, because only a fraction of each cell contains crowns. */
+const threshold = (cover: number) => 3 + 2 * Math.min(1, Math.max(0, (.4 - cover) / .1))
+
+/** Called before drawing the main view, never for a mirrored camera. `pixels` is the height of the picture on the display, not of what is
+ * drawn for it: the drawing gets coarser when the machine is late, and the woods must not go for that. */
 export function updateCanopy(patch: Mesh | undefined, camera: PerspectiveCamera, pixels: number): boolean | undefined {
   if (!patch?.visible) return
   const layer = layers.get(patch)
@@ -76,24 +80,21 @@ export function updateCanopy(patch: Mesh | undefined, camera: PerspectiveCamera,
   layer.lastAim.copy(camera.quaternion)
   inverse.copy(camera.quaternion).invert()
   const tan = pixels / (2 * focal)
-  let distance = 0, cover = 0, count = 0
+  let seen = 0, tallest = 0
   for (const s of layer.samples) {
     point.set(s.x, s.y, s.z).sub(eye).applyQuaternion(inverse)
+    const apparent = focal * layer.height * s.cover / point.length() / threshold(s.cover)
+    tallest = Math.max(tallest, apparent)
     if (point.z >= 0 || Math.abs(point.x) > -point.z * tan * camera.aspect ||
       Math.abs(point.y) > -point.z * tan + layer.height) continue
-    // Taper samples at the field edge rather than abruptly changing the mean.
+    // Taper samples at the field edge rather than abruptly changing the tallest.
     const weight = Math.min(1, 6 * (1 - Math.abs(point.x) / (-point.z * tan * camera.aspect)),
       6 * (1 - Math.abs(point.y) / (-point.z * tan + layer.height)))
-    distance += point.length() * weight
-    cover += s.cover * weight
-    count += weight
+    seen = Math.max(seen, apparent * weight)
   }
-  // Estimate the apparent height at mean range. Sparse stands need more
-  // magnification because only a fraction of each cell contains crowns.
-  const density = count ? cover / count : 0
-  const score = distance ? focal * layer.height * count / distance * density : 0
-  const threshold = 3 + 2 * Math.min(1, Math.max(0, (.4 - density) / .1))
-  const ratio = score / threshold
+  // The stand that shows tallest decides, never the mean of them all: woods twenty kilometres away do not take away those at one.
+  // They are prepared once one in view asks for it. Then turning the head does not change how they show.
+  const ratio = layer.trees && seen > 0 ? tallest : seen
   // Prefetch just below the visible range, spreading CPU work over frames.
   if (ratio > .66 && layer.build) {
     const result = layer.build()
