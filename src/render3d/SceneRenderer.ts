@@ -2239,9 +2239,9 @@ export class SceneRenderer {
     nearMesh.geometry.computeBoundingBox()
     const lowestY = nearMesh.position.y + (nearMesh.geometry.boundingBox?.min.y ?? 0)
     const eyeAboveLowestM = this.camera.position.y - lowestY
-    const beamReachM = this.skyEventReachM({ lat, lng })
+    const reachM = Math.max(this.skyEventReachM({ lat, lng }), this.farDecorReachM(nearRadiusM))
     const wantedM = TerrainReach.farRingRadiusFor(this.weather.visibilityKm)
-    const needed = TerrainReach.needsFarRing(nearRadiusM, eyeAboveLowestM, beamReachM, wantedM)
+    const needed = TerrainReach.needsFarRing(nearRadiusM, eyeAboveLowestM, reachM, wantedM)
     if (nearRadiusM >= wantedM) {
       this.dropFarRing()
       return
@@ -3706,6 +3706,25 @@ export class SceneRenderer {
     return reach
   }
 
+  /** How far off the scenery that calls for the far ring stands, metres, 0 for none (see TerrainReach.farDecorReachFor). */
+  private farDecorReachM(nearRadiusM: number): number {
+    const reference = this.decorReferencePose
+    if (reference?.lat === undefined || reference.lng === undefined) return 0
+    return TerrainReach.farDecorReachFor(this.decorObjects, { lat: reference.lat, lng: reference.lng }, this.observerRoute, nearRadiusM)
+  }
+
+  /** The decor the far ring was last asked for, not to ask at every frame (see groundFarDecor). */
+  private farDecorAsked?: { decor: readonly DecorObject[], patch: Mesh }
+
+  /** Asks for the far ring once the scenery that needs it is there: the ground is often built before the decor has come. */
+  private groundFarDecor(): void {
+    const patch = this.terrainMesh, origin = this.terrainMeshOrigin
+    if (!patch || !origin || (this.farDecorAsked?.decor === this.decorObjects && this.farDecorAsked.patch === patch)) return
+    this.farDecorAsked = { decor: this.decorObjects, patch }
+    if (this.farRing || this.farDecorReachM(this.terrainRadius) === 0) return
+    this.buildFarRing(origin.lat, origin.lng, this.terrainRadius, patch, this.siteElevationM)
+  }
+
   /** How many things the kind `key` draws now (stretches of beam, for the beams). */
   skyEventDrawnCount(key: string): number {
     return this.skyEventLayers.get(key)?.simulation?.drawnCount ?? 0
@@ -4248,6 +4267,7 @@ export class SceneRenderer {
     this.decorCurrentPose = currentPose
     if (restated) this.drapeStatedRoads()
     this.decorTime = t
+    this.groundFarDecor()
     const offset =
       referencePose?.lat !== undefined && referencePose.lng !== undefined && currentPose?.lat !== undefined && currentPose?.lng !== undefined
         ? geoToLocalMeters(referencePose.lat, referencePose.lng, currentPose.lat, currentPose.lng)

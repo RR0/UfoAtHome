@@ -268,6 +268,13 @@ describe("TerrainSnapshotTaker.plan", () => {
       expect(index.farRingOf(SILLY.lat, SILLY.lng)).toEqual({ ...SILLY, radiusM: 30000, far: true })
     })
   })
+
+  it("adds the far ring under scenery that stands well past the patch, for a lighthouse on a far shore to stand on its own ground", () => {
+    const sighting = standing()
+    sighting.decor = [{ id: "lighthouse", kind: "building", eastM: 8500, northM: 0 }]
+    // The patch of a witness who stays put goes out to 3 km for their scenery (see TerrainReach.decorReachFor), which is still far short of it.
+    expect(TerrainSnapshotTaker.plan(sighting)).toEqual([{ ...SILLY, radiusM: 3000 }, { ...SILLY, radiusM: 30000, far: true }])
+  })
 })
 
 describe("TerrainSnapshotTaker.freeze, land rising round a plain", () => {

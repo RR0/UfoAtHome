@@ -121,18 +121,16 @@ export class TerrainSnapshotTaker {
       }
     }
     // Not here where land rises past the patch: that is known from the relief, which freeze() asks for (see risingRounds).
-    // The far ring round a patch, where the beams the recording claims go past it (see SceneRenderer.buildFarRing). Not where the eye only overlooks
-    // lower ground: that is known from the relief, which is what is being frozen; a frozen scene then has the patches and no ring.
+    // The far ring round a patch, where the beams the recording claims or its scenery go past it (see SceneRenderer.buildFarRing). Not where the
+    // eye only overlooks lower ground: that is known from the relief, which is what is being frozen; a frozen scene then has the patches and no ring.
     const kinds = SKY_EVENT_SOURCES.map(source => SkyEventKinds.of(source))
       .filter(kind => kind.reachM && SkyEventKinds.eventsOf(sighting.skyEvents, kind).length > 0)
-    if (kinds.length > 0) {
-      const reachM = (centre: { lat: number, lng: number }) => Math.max(...kinds.map(kind => kind.reachM!(SkyEventKinds.eventsOf(sighting.skyEvents, kind), centre)))
-      for (const patch of [...patches]) {
-        if (patch.far || flown.has(patch) || patches.some(other => other.far && other.lat === patch.lat && other.lng === patch.lng)) continue
-        if (TerrainReach.needsFarRing(patch.radiusM, 0, reachM(patch))) {
-          patches.push({ lat: patch.lat, lng: patch.lng, radiusM: farM, far: true })
-        }
-      }
+    const reference = route?.[0] ?? patches[0]
+    for (const patch of [...patches]) {
+      if (patch.far || flown.has(patch) || patches.some(other => other.far && other.lat === patch.lat && other.lng === patch.lng)) continue
+      const reachM = Math.max(TerrainReach.farDecorReachFor(sighting.decor, reference, route, patch.radiusM),
+        ...kinds.map(kind => kind.reachM!(SkyEventKinds.eventsOf(sighting.skyEvents, kind), patch)))
+      if (TerrainReach.needsFarRing(patch.radiusM, 0, reachM)) patches.push({ lat: patch.lat, lng: patch.lng, radiusM: farM, far: true })
     }
     return patches
   }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { ElevationGaps } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
 import { boundsAroundObserver } from "../../../src/render3d/terrain/GeoBounds.js"
+import type { DecorObject } from "../../../src/engine/model/Decor.js"
+import { localMetersToGeo } from "../../../src/render3d/terrain/GeoProjection.js"
 import { TerrainReach } from "../../../src/render3d/terrain/TerrainReach.js"
 
 describe("The far ring of ground", () => {
@@ -12,6 +14,24 @@ describe("The far ring of ground", () => {
     expect(TerrainReach.needsFarRing(900, 0, 8500)).toBe(true)
     // A patch already as wide as anyone sees needs none.
     expect(TerrainReach.needsFarRing(30000, 200, 8500)).toBe(false)
+  })
+})
+
+describe("the far ring under far scenery", () => {
+  const here = { lat: 52.0885, lng: 1.4488 }
+  const at = (kind: string, eastM: number, northM = 0) => ({ id: `${kind}${eastM}`, kind, eastM, northM }) as unknown as DecorObject
+
+  it("is asked for by a lighthouse well past the patch, and not by a wood that goes on a little past it nor by what flies", () => {
+    const reach = TerrainReach.farDecorReachFor([at("building", 8500, -600)], here, undefined, 900)
+    expect(reach).toBeCloseTo(Math.hypot(8500, 600), 3)
+    expect(TerrainReach.needsFarRing(900, 2, reach)).toBe(true)
+    expect(TerrainReach.farDecorReachFor([at("tree", 1200), at("aircraft", 8500)], here, undefined, 900)).toBe(0)
+  })
+
+  it("is not asked for by what the witness goes by, however far from where they set off", () => {
+    const route = [here, localMetersToGeo(4000, -3000, here.lat, here.lng)]
+    expect(TerrainReach.farDecorReachFor([at("tree", 4100, 3000)], here, route, 900)).toBe(0)
+    expect(TerrainReach.farDecorReachFor([at("tree", 4100, -3000)], here, route, 900)).toBeGreaterThan(5000)
   })
 })
 

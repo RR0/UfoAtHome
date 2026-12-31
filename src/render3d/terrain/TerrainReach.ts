@@ -238,14 +238,40 @@ export class TerrainReach {
 
   /**
    * Whether a patch of the place `nearRadiusM` wide needs a far ring round it: the eye overlooks land lower than itself by OVERLOOK_M, so that
-   * the ground it sees goes on far past the patch, a beam of light the recording claims goes past it (see beamReachFor), or the day is clear
+   * the ground it sees goes on far past the patch, a beam of light the recording claims or its scenery goes past it (`reachM`, see beamReachFor and
+   * farDecorReachFor), or the day is clear
    * enough for the ring to reach past its usual 30 km (`farRadiusM`, see farRingRadiusFor). Land that rises past the patch needs one as much:
    * that takes the far relief to know (see skylineDeg).
    */
-  static needsFarRing(nearRadiusM: number, eyeAboveLowestM: number, beamReachM: number, farRadiusM = TerrainReach.FAR_RING_RADIUS_M): boolean {
+  static needsFarRing(nearRadiusM: number, eyeAboveLowestM: number, reachM: number, farRadiusM = TerrainReach.FAR_RING_RADIUS_M): boolean {
     if (nearRadiusM >= farRadiusM) return false
     // A day clear enough to see past the usual ring shows the mountains far off, from a valley as from the air.
-    return eyeAboveLowestM >= TerrainReach.OVERLOOK_M || beamReachM > nearRadiusM || farRadiusM > TerrainReach.FAR_RING_RADIUS_M
+    return eyeAboveLowestM >= TerrainReach.OVERLOOK_M || reachM > nearRadiusM || farRadiusM > TerrainReach.FAR_RING_RADIUS_M
+  }
+
+  /** Up to this many times the patch's radius, scenery past it stands on the height of its edge: a wood that goes on a little past it needs no far ground. */
+  private static readonly DECOR_PAST_PATCH = 2
+
+  /**
+   * How far the farthest scenery that stands on the ground is from the witness's way, metres, where that is well past a patch of `nearRadiusM` and
+   * so calls for the far ring (see needsFarRing); 0 otherwise. `reference` is the place the offsets of the decor are from, `route` where the
+   * witness goes: what a drive leaves behind had a patch of its own as it went by, and calls for nothing. A lighthouse 8.5 km off, with no ground
+   * of its own, stood on the height of the patch's edge, ten metres too high, its foot over the horizon.
+   */
+  static farDecorReachFor(decor: readonly DecorObject[], reference: { lat: number; lng: number }, route: readonly { lat: number; lng: number }[] | undefined, nearRadiusM: number): number {
+    const farM = nearRadiusM * TerrainReach.DECOR_PAST_PATCH
+    let way: { x: number, z: number }[] | undefined
+    let reach = 0
+    for (const object of decor) {
+      if (object.kind === "aircraft" || object.kind === "observer" || object.track) continue
+      // Most scenery is near the first place: the way is only walked for what is not.
+      if (Math.hypot(object.eastM, object.northM) <= farM) continue
+      way ??= [{ x: 0, z: 0 }, ...(route ?? []).map(place => geoToLocalMeters(place.lat, place.lng, reference.lat, reference.lng))]
+      let distanceM = Infinity
+      for (const place of way) distanceM = Math.min(distanceM, Math.hypot(object.eastM - place.x, object.northM + place.z))
+      if (distanceM > farM) reach = Math.max(reach, distanceM)
+    }
+    return reach
   }
 
   /** How far from `centre` the beams of light a recording claims go (see BeamJson): the farthest point of their paths, metres, wherever they move. */

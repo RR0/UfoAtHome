@@ -1587,6 +1587,7 @@ export class SceneElement extends HTMLElement {
     })
     this.ufoElement.inspectionScene = {
       setLookOffset: (yawDeg, pitchDeg) => this.setLookOffset(yawDeg, pitchDeg),
+      roadGradeDeg: () => this.roadGradeDeg,
       horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),
       directionAt: (ndcX, ndcY) => this.directionAt(ndcX, ndcY),
       compassPoint: azimuthDeg => this.naming.point(azimuthDeg),

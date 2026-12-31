@@ -13,6 +13,8 @@ const RAD_TO_DEG = 180 / Math.PI
 export interface InspectionScene {
   /** Turns the view away from the recorded pose, the scene and what is painted over it together (see SceneRenderer.setLookOffset). */
   setLookOffset(yawDeg: number, pitchDeg: number): void
+  /** How much the slope the witness goes along raises their view, degrees, over what the pose says (see RoadGrade). */
+  roadGradeDeg?(): number
   /** Where a point of the horizon `azimuthDeg` clockwise from north lands on the picture, in fractions of it (see SceneElement.horizonPointAt). */
   horizonPointAt(azimuthDeg: number): { x: number, y: number } | undefined
   /** The direction of the world a point of the picture shows as it is drawn now, from normalised device coordinates (-1..1, +y up), in
@@ -341,7 +343,7 @@ export class PlayerInspection {
     }
     const horizon = {
       line: SceneFieldOverlay.horizonLine(pointAt),
-      label: messages.inspectHorizon.replaceAll("{deg}", shown(pose.pitchDeg + look.pitchDeg))
+      label: messages.inspectHorizon.replaceAll("{deg}", shown(pose.pitchDeg + (this.host.scene.roadGradeDeg?.() ?? 0) + look.pitchDeg))
     }
     const badge = document.createElement("div")
     badge.className = "sfo-pill sfo-inspect"

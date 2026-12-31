@@ -1283,6 +1283,16 @@ describe("UfoElement", () => {
       expect(JSON.stringify(element.sightingData)).toBe(drawn)
     })
 
+    it("says the tilt the picture has, the slope the witness goes down included", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      lend(element)
+      element.inspectionScene!.horizonPointAt = azimuthDeg => azimuthDeg >= 60 && azimuthDeg <= 120 ? { x: (azimuthDeg - 60) / 60, y: 0.5 } : undefined
+      element.inspectionScene!.roadGradeDeg = () => -2.3
+      await element.toggleInspection()
+      await vi.waitFor(() => expect(element.shadowRoot!.querySelector(".scene-field-overlay")!.textContent).toMatch(/-2[.,]3°/))
+    })
+
     it("magnifies with the keys around the mouse while it is over the picture, else around its centre", async () => {
       const element = await mount()
       element.sightingData = posedSighting()

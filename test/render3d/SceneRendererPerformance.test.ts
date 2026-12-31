@@ -1508,6 +1508,20 @@ describe("the ground far scenery stands on", () => {
     expect(renderer.footprintGround()(8000, 0)).toBe(-4)
     expect(renderer.groundYUnder(500, 0)).toBe(15)
   })
+
+  it("is asked for once the scenery that needs it has come, and not again at every frame", () => {
+    const place = { lat: 52.0885, lng: 1.4488 }
+    const buildFarRing = vi.fn()
+    const renderer = Object.assign(Object.create(SceneRenderer.prototype), {
+      terrainMesh: patch(900, 15), terrainMeshOrigin: place, terrainRadius: 900, siteElevationM: 20, decorReferencePose: place, decorObjects: [], buildFarRing
+    })
+    renderer.groundFarDecor()
+    expect(buildFarRing).not.toHaveBeenCalled()
+    renderer.decorObjects = [{ id: "lighthouse", kind: "building", eastM: 8500, northM: 0 }]
+    renderer.groundFarDecor()
+    renderer.groundFarDecor()
+    expect(buildFarRing).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe("an eye's glare round a lamp", () => {
