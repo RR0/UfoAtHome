@@ -21,6 +21,8 @@ describe("PhenomenonBearings", () => {
   it("takes a formation as one, through its middle, even across the north and joined last by its middle", () => {
     const bearings = of(seen(356), seen(4), seen(358), seen(2), seen(0))
     expect(bearings).toHaveLength(1)
+    // From one end to the other, half of its lights' own width beyond each.
+    expect(bearings[0].halfWidthDeg).toBeCloseTo(4.05, 1)
     expect((bearings[0].azimuthDeg + 180) % 360).toBeCloseTo(180, 6)
   })
 

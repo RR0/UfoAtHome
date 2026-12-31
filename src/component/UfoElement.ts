@@ -4193,8 +4193,8 @@ export class UfoElement extends HTMLElement {
     const things = seen
     const word = this.messages?.shape ?? ""
     const nameOf = (id: string) => UfoElement.shapeName(this.said.read(things.get(id)?.title), id, word)
-    const bearings = PhenomenonBearings.of(things).map(({ azimuthDeg, altitudeDeg, sourceIds: [widest] }) =>
-      ({ azimuthDeg, altitudeDeg, label: (this.messages?.phenomenonDirection ?? "") + nameOf(widest) }))
+    const bearings = PhenomenonBearings.of(things).map(({ azimuthDeg, altitudeDeg, halfWidthDeg, sourceIds: [widest] }) =>
+      ({ azimuthDeg, altitudeDeg, halfWidthDeg, label: (this.messages?.phenomenonDirection ?? "") + nameOf(widest) }))
     const phenomena: ObserverMapPhenomenon[] = []
     const reference = resolveObserverPoseAt(this.currentSighting, 0)
     if (reference?.lat !== undefined && reference.lng !== undefined) {

@@ -263,13 +263,27 @@ describe("ObserverMapRenderer", () => {
 })
 
 it("points the way the phenomenon was, and names it all along, without a place for it", () => {
-  const { frame, context } = frameWith({ headingDeg: undefined, bearings: [{ azimuthDeg: 90, altitudeDeg: 12, label: "Craft" }] })
+  const { frame, context } = frameWith({ headingDeg: undefined, bearings: [{ azimuthDeg: 90, altitudeDeg: 12, halfWidthDeg: 0.1, label: "Craft" }] })
   const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
   renderer.paint(frame)
   // East is to the right, from the witness in the middle.
   expect(renderer.hitTest(130, 100)).toMatchObject({ kind: "phenomenon", label: "Craft", azimuthDeg: 90, altitudeDeg: 12 })
   expect(renderer.hitTest(70, 100)).toBeUndefined()
   expect(renderer.hitTest(130, 115)).toBeUndefined()
+})
+
+it("draws a phenomenon as wide as it was seen, and lets the marks that stand in it be pointed at", () => {
+  const { frame, context } = frameWith({
+    headingDeg: undefined, bearings: [{ azimuthDeg: 90, altitudeDeg: 12, halfWidthDeg: 30, label: "Craft" }],
+    decor: [{ ...CENTER, lng: CENTER.lng + 0.0008, label: "car" }]
+  })
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.paint(frame)
+  expect(renderer.hitTest(130, 115)?.label).toBe("Craft")
+  expect(renderer.hitTest(130, 85)?.label).toBe("Craft")
+  expect(renderer.hitTest(130, 120)).toBeUndefined()
+  const car = context.rects[0]
+  expect(renderer.hitTest(car.x + 3.5, car.y + 3.5)?.label).toBe("car")
 })
 
 it("draws the setting as faint dots, first, and what is of interest as plain squares over them", () => {

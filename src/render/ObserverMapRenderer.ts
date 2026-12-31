@@ -49,10 +49,22 @@ export interface ObserverMapTarget {
 export interface ObserverMapBearing {
   azimuthDeg: number
   altitudeDeg: number
+  /** Half of the azimuth it took up, degrees. */
+  halfWidthDeg: number
   label: string
 }
 
-/** Something seen whose place is known (see BodyPlaces), marked there instead of by a line toward it. */
+/** A bearing as it is drawn, for a pointer to be found in: angles in the canvas's own sense, radians. */
+interface ObserverMapSector {
+  target: ObserverMapTarget
+  x: number
+  y: number
+  middle: number
+  half: number
+  reach: number
+}
+
+/** Something seen whose place is known (see BodyPlaces), marked there instead of by the sector it was seen in. */
 export interface ObserverMapPhenomenon {
   lat: number
   lng: number
@@ -206,6 +218,7 @@ export class ObserverMapRenderer {
    * kind of bug nobody reports because it looks like their own aim.
    */
   private targets: Array<ObserverMapTarget & { x: number; y: number; radius: number }> = []
+  private sectors: ObserverMapSector[] = []
 
   /**
    * How many of the canvas's own pixels make one pixel of the page. Everything here is measured in the page's: a letter drawn nine
@@ -233,7 +246,8 @@ export class ObserverMapRenderer {
       best = target
       bestDistance = distance
     }
-    return best
+    // A sector covers ground that marks stand on: it is what is meant where there is none.
+    return best ?? this.sectorAt(x, y)
   }
 
   private get width(): number {
@@ -249,6 +263,7 @@ export class ObserverMapRenderer {
     ctx.save()
     if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.targets = []
+    this.sectors = []
     ctx.clearRect(0, 0, this.width, this.height)
     this.paintGround(frame)
     this.paintPictures(frame)
@@ -577,15 +592,14 @@ export class ObserverMapRenderer {
   }
 
   private static readonly BEARING_COLOR = "255, 120, 220"
-  /** How near the line a pointer has to be, and how far apart the points it is tested at are, pixels. */
+  /** How near the middle of a narrow sector a pointer has to be, pixels. */
   private static readonly BEARING_REACH_PX = 5
-  private static readonly BEARING_STEP_PX = 6
 
   /**
-   * Where to look for the phenomenon: a line from the witness toward it.
+   * Where to look for the phenomenon: the sector it took up as the witness saw it, from one side of it to the other.
    *
-   * It dissolves with distance and ends nowhere, for the cone's own reason (see paintCone): a point on the ground, or a line that stopped,
-   * would say how far away it was, and nobody said that.
+   * It dissolves with distance and ends nowhere, for the cone's own reason (see paintCone): a point on the ground, or a sector that stopped,
+   * would say how far away it was, and nobody said that. What was too narrow to have two sides here is where they meet, a line.
    */
   private paintBearings(frame: ObserverMapFrame, position: { lat: number; lng: number }): void {
     if (!frame.bearings?.length) return
@@ -600,32 +614,43 @@ export class ObserverMapRenderer {
       return fade
     }
     ctx.beginPath()
-    for (const { azimuthDeg, altitudeDeg, label } of frame.bearings) {
-      const angle = ((azimuthDeg - 90) * Math.PI) / 180
-      const [across, down] = [Math.cos(angle), Math.sin(angle)]
+    for (const { azimuthDeg, altitudeDeg, halfWidthDeg, label } of frame.bearings) {
+      const middle = ((azimuthDeg - 90) * Math.PI) / 180
+      const half = (halfWidthDeg * Math.PI) / 180
       ctx.moveTo(origin.x, origin.y)
-      ctx.lineTo(origin.x + across * reach, origin.y + down * reach)
-      // Clear of the witness's own mark, and no further than it can be seen.
-      for (let along = ObserverMapRenderer.MARKER_RADIUS_PX * 2; along < reach * 0.8; along += ObserverMapRenderer.BEARING_STEP_PX) {
-        const x = origin.x + across * along
-        const y = origin.y + down * along
-        if (x < 0 || y < 0 || x > this.width || y > this.height) break
-        this.targets.push({ kind: "phenomenon", label, ...position, altitudeDeg, azimuthDeg, x, y, radius: ObserverMapRenderer.BEARING_REACH_PX })
-      }
+      ctx.arc(origin.x, origin.y, reach, middle - half, middle + half)
+      ctx.closePath()
+      this.sectors.push({ target: { kind: "phenomenon", label, ...position, altitudeDeg, azimuthDeg }, ...origin, middle, half, reach: reach * 0.8 })
     }
-    // Twice, dark under light, as the path is and for its reason.
+    ctx.fillStyle = fading(ObserverMapRenderer.BEARING_COLOR, 0.45)
+    ctx.fill()
+    // Its sides twice, dark under light, as the path is and for its reason.
     ctx.lineCap = "round"
-    ctx.lineWidth = 4.5
-    ctx.strokeStyle = fading("0, 0, 0", 0.55)
+    ctx.lineJoin = "round"
+    ctx.lineWidth = 4
+    ctx.strokeStyle = fading("0, 0, 0", 0.5)
     ctx.stroke()
-    ctx.lineWidth = 2.25
+    ctx.lineWidth = 2
     ctx.strokeStyle = fading(ObserverMapRenderer.BEARING_COLOR, 1)
     ctx.stroke()
   }
 
+  /** The sector a point is in, the narrowest of several, clear of the witness's own mark and no further than it can be seen. */
+  private sectorAt(x: number, y: number): ObserverMapTarget | undefined {
+    let best: ObserverMapSector | undefined
+    for (const sector of this.sectors) {
+      const away = Math.hypot(x - sector.x, y - sector.y)
+      if (away < ObserverMapRenderer.MARKER_RADIUS_PX * 2 || away > sector.reach) continue
+      const turn = Math.atan2(y - sector.y, x - sector.x) - sector.middle
+      const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))
+      if (off <= Math.max(sector.half, ObserverMapRenderer.BEARING_REACH_PX / away) && !(best && best.half <= sector.half)) best = sector
+    }
+    return best?.target
+  }
+
   private static readonly PHENOMENON_RADIUS_PX = 5
 
-  /** What was seen, where it was: a diamond, which is neither the scenery's square nor a moment's circle, in the colour of the line. */
+  /** What was seen, where it was: a diamond, which is neither the scenery's square nor a moment's circle, in the colour of the sector. */
   private paintPhenomena(frame: ObserverMapFrame): void {
     if (!frame.phenomena?.length) return
     const { ctx } = this
