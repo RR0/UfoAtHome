@@ -881,5 +881,9 @@
  "How far their eye is from the seat's own, metres, x to the right, y up, z towards the front: somebody in the middle of a bench, a child, who sits lower, or one crouched on the floor.": "Distanza del suo occhio da quello del sedile, in metri, x verso destra, y verso l'alto, z verso l'avanti: qualcuno in mezzo a un divanetto, un bambino, seduto più in basso, o accovacciato sul pavimento.",
  "Its doors that open, each by the seat it is beside: the node that turns about its own origin, which is on the hinge, and how far, degrees.": "Le sue portiere che si aprono, ciascuna indicata dal sedile accanto: il nodo che gira attorno alla propria origine, posta sul cardine, e di quanti gradi.",
  "The doors of a vehicle opened and shut, sorted by t: the door beside a seat, from the instant it starts to move.": "Le portiere di un veicolo, aperte e chiuse, ordinate per t: quella accanto a un sedile, dall'istante in cui comincia a muoversi.",
- "The seat it is beside.": "Il sedile accanto al quale si trova."
+ "The seat it is beside.": "Il sedile accanto al quale si trova.",
+ "Turns of the optic a minute: four, with three lenses, are a flash every five seconds.": "Giri dell'ottica al minuto: quattro, con tre lenti, danno un lampo ogni cinque secondi.",
+ "How many beams it throws, evenly round it: one for each lens.": "Quanti fasci proietta, distribuiti uniformemente intorno: uno per lente.",
+ "How wide each beam is, degrees, between the directions at which it gives half its light.": "La larghezza di ogni fascio, in gradi, tra le direzioni in cui dà metà della sua luce.",
+ "What share of the beam's light is given in every direction at all times: the glow of the lantern between two beams.": "Quale parte della luce del fascio è data sempre in tutte le direzioni: il chiarore della lanterna tra due fasci."
 }

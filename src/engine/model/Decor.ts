@@ -1,3 +1,4 @@
+import { RotatingBeam, type RotatingPattern } from "./RotatingBeam.js"
 import { lerpAngleDeg } from "./ObserverTrack.js"
 import type { DecorEngine } from "./Vehicle.js"
 import type { AircraftKind } from "../traffic/AircraftModels.js"
@@ -391,7 +392,7 @@ export interface DecorLitKeyframe {
 /**
  * How one lamp behaves over time.
  *
- * A square wave, never a fade: a beacon is on or it is off, and the sharpness is the whole point.
+ * A square wave, never a fade, but for a beam that turns (see RotatingBeam): a beacon is on or it is off, and the sharpness is the whole point.
  * It is what puts distinct DOTS along a long-exposure streak instead of a soft gradient, and the
  * spacing of those dots — angular speed divided by flash rate — is how a photograph of an aircraft can
  * be told from a photograph of something else. A blink stated as keyframes of an interpolated
@@ -407,6 +408,8 @@ export type LightPattern =
    * which is why a strobe's dots are so much sharper. `phase` (0 to 1) offsets one lamp from
    * another: an aircraft's two wingtip strobes do not fire together. */
   | { kind: "flash"; perMinute: number; dutyCycle: number; phase?: number }
+  /** An optic that turns, a lighthouse's: its beams sweep by whoever looks, whose light rises and falls (see RotatingBeam). */
+  | RotatingPattern
 
 /**
  * One lamp on a decor object — an aircraft's wingtip strobe, a car's hazard flasher, a streetlamp.
@@ -526,7 +529,7 @@ export interface DecorFacade {
   /**
    * The windows of the facade that are not as the renderer assumes them, each named by its face, its floor and its bay: open, shuttered,
    * curtained, lit or dark whatever the hour. A window not listed is a closed one, curtained, lit at night as the share of a town's windows
-   * lit at that hour says (see WindowLighting).
+   * lit at that hour says (see WindowLighting). For a building drawn as a model, the windows its file names are lit so (see ModelWindows).
    */
   windows?: FacadeWindow[]
 }
@@ -1082,10 +1085,18 @@ export function isDecorAwayAt(decor: DecorObject, t: number): boolean {
  * which cannot miss a flash between two samples.
  */
 export function isLightOnAt(light: DecorLight, t: number): boolean {
-  const state = lightStateAt(light, t)
-  if (state.intensity <= 0) return false
-  if (state.pattern.kind === "steady") return true
-  return lightOnFractionBetween(light, t, t + 1) > 0.5
+  return lightShareAt(light, t) > 0
+}
+
+/**
+ * What share of its light a lamp gives at an instant towards a bearing, degrees clockwise from its object's front: all or none of it for one that is
+ * switched, what the beam sends there for one that turns (see RotatingBeam).
+ */
+export function lightShareAt(light: DecorLight, t: number, bearingDeg?: number): number {
+  const { intensity, pattern } = lightStateAt(light, t)
+  if (intensity <= 0) return 0
+  if (pattern.kind === "rotating") return RotatingBeam.shareAt(pattern, t, bearingDeg)
+  return patternOnFractionBetween(pattern, t, t + 1) > 0.5 ? 1 : 0
 }
 
 /** A lamp's luminous intensity at `intensity` 1, candela: an ordinary navigation light's, which every `intensity` is a ratio of (see DecorLight.intensity). */
@@ -1114,23 +1125,24 @@ export function lightStateAt(light: DecorLight, t: number): { intensity: number,
  * Closed form: the wave is `frac(t/period + phase) < dutyCycle`, whose integral up to `u` is
  * `floor(u)·duty + min(frac(u), duty)`.
  */
-export function lightOnFractionBetween(light: DecorLight, t0: number, t1: number): number {
+export function lightOnFractionBetween(light: DecorLight, t0: number, t1: number, bearingDeg?: number): number {
   const keys = light.keyframes ?? []
-  if (keys.length === 0) return patternOnFractionBetween(light.pattern, t0, t1)
+  if (keys.length === 0) return patternOnFractionBetween(light.pattern, t0, t1, bearingDeg)
   // Each stretch of the interval as it was switched then: off counts for nothing.
   const cuts = [t0, ...keys.map(key => key.t).filter(t => t > t0 && t < t1), t1]
-  if (t1 <= t0) return lightStateAt(light, t0).intensity > 0 ? patternOnFractionBetween(lightStateAt(light, t0).pattern, t0, t1) : 0
+  if (t1 <= t0) return lightStateAt(light, t0).intensity > 0 ? patternOnFractionBetween(lightStateAt(light, t0).pattern, t0, t1, bearingDeg) : 0
   let lit = 0
   for (let index = 0; index < cuts.length - 1; index++) {
     const state = lightStateAt(light, cuts[index])
-    if (state.intensity > 0) lit += patternOnFractionBetween(state.pattern, cuts[index], cuts[index + 1]) * (cuts[index + 1] - cuts[index])
+    if (state.intensity > 0) lit += patternOnFractionBetween(state.pattern, cuts[index], cuts[index + 1], bearingDeg) * (cuts[index + 1] - cuts[index])
   }
   return lit / (t1 - t0)
 }
 
 /** What fraction of `[t0, t1)` a lamp blinking by `pattern` is lit (see lightOnFractionBetween). */
-function patternOnFractionBetween(pattern: LightPattern, t0: number, t1: number): number {
+function patternOnFractionBetween(pattern: LightPattern, t0: number, t1: number, bearingDeg?: number): number {
   if (pattern.kind === "steady") return 1
+  if (pattern.kind === "rotating") return RotatingBeam.meanBetween(pattern, t0, t1, bearingDeg)
   const { perMinute, dutyCycle, phase = 0 } = pattern
   const duty = Math.min(Math.max(dutyCycle, 0), 1)
   if (duty === 0 || perMinute <= 0) return 0

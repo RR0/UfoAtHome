@@ -19,6 +19,7 @@
  * the image they have. Run with: node --import tsx scripts/data/cases/rendlesham-1980/build_rendlesham.ts
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { RotatingBeam, type RotatingPattern } from "../../../../src/engine/model/RotatingBeam.js"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -82,7 +83,8 @@ class Site {
   }
 }
 
-const LIGHTHOUSE = { ...Site.point(52.083858, 1.574242), groundM: 4.7, lampM: 28, heightM: 30 }
+/** Its lamp is 28 m above mean high water (Trinity House): some 25 m above the ground it stands on. */
+const LIGHTHOUSE = { ...Site.point(52.083858, 1.574242), groundM: 4.7, lampM: 25, heightM: 30 }
 /** Where three marks were found the morning after. */
 const MARKS = Site.point(52.088551, 1.449358)
 const FARM = Site.point(52.088802, 1.454487)
@@ -210,7 +212,7 @@ class Wood {
           const heightM = round(small ? 1.2 + heightDraw * 0.5 : 16 + heightDraw * 4, 1)
           trees.push({
             id: `${small ? "young-pine" : "pine"}-${trees.length + 1}`, kind: "tree", ...local(at), headingDeg: Math.floor(turn * 360),
-            sizeM: { heightM }, model: { id: small ? "dari-tree-pine-edge" : kind < 0.5 ? "jagobo-tree-pine-a" : "jagobo-tree-pine-b" }
+            sizeM: { heightM }, model: { id: small ? "dari-tree-pine-edge" : `maksim-batyrev-pine-scots-${"abcd"[Math.floor(kind * 4)]}` }
           })
         }
       }
@@ -452,11 +454,9 @@ const HALT_SKY: Account = {
 }
 
 class RendleshamRecording {
-  /** The windows lit on the first night, by the farm's building: the ground floor on the sides that face the wood and the south. */
-  private static readonly LIT: Record<number, object[]> = {
-    1: [1, 2].map(bay => ({ face: "behind", floor: 0, bay, lit: true, curtains: "sheer", light: { level: "bright", tint: "warm" } })),
-    2: ["left", "right", "front"].flatMap(face => [1, 2].map(bay => ({ face, floor: 0, bay, lit: true, curtains: "sheer", light: { level: "bright", tint: "warm" } })))
-  }
+  /** The windows of the farm lit on the first night: which is assumed. */
+  private static readonly LIT = ([["left", 1, 1], ["left", 1, 2], ["left", 0, 1], ["behind", 0, 1], ["behind", 0, 2], ["behind", 0, 3]] as const)
+    .map(([face, floor, bay]) => ({ face, floor, bay, lit: true, curtains: "sheer", light: { level: "bright", tint: "warm" } }))
 
   private readonly origin: Point
 
@@ -607,29 +607,40 @@ class RendleshamRecording {
         return { t: s * 1000, ...this.local(at), headingDeg: round(moves ? Site.bearing(at, to.at) : this.account === HALT_SKY ? s < 55 ? 0 : 180 : 95, 1) }
       })
     }))
-    const farm = JSON.parse(readFileSync(path.join(HERE, "farm-osm.json"), "utf8")) as { decor: Record<string, unknown>[] }
-    const names: Text[] = [1, 2, 3, 4].map(i => ({ en: `Farmhouse, Capel Green (${i})`, fr: `Ferme, Capel Green (${i})`, es: `Granja, Capel Green (${i})`, it: `Fattoria, Capel Green (${i})` }))
-    const buildings = farm.decor.map((building, i) => ({
-      ...building, id: `farm-${i + 1}`, title: names[i]!, ...this.local({ e: FARM.e + (building.eastM as number), n: FARM.n + (building.northM as number) }),
-      // Cabansag: "a lit up farm house". Which windows is assumed: those towards the wood. Nothing is said of it two nights later.
-      ...(night === 1 && (i === 1 || i === 2) ? { facade: { ...(building.facade as object), windows: RendleshamRecording.LIT[i]! } } : {})
-    }))
+    // The middle of the model, 2 m east and 3.3 m north of where the map's plan of the farm was read from; its walls run 1.8 degrees west of north.
+    const farm = {
+      id: "farm", kind: "building", title: { en: "Farmhouse, Capel Green", fr: "Ferme, Capel Green", es: "Granja, Capel Green", it: "Fattoria, Capel Green" },
+      note: {
+        en: "Rebuilt from its plan on OpenStreetMap and from a photograph Ian Ridpath took of it from the edge of the wood, years after 1980. The windows of the sides it does not show are assumed. Lit on the first night: \"a lit up farm house\" (Cabansag); which windows is not said: here those of the gable and the glazed door, seen from the wood, and the ground floor on the south. Nothing is said of it on Halt's night.",
+        fr: "Reconstruite d'après son plan sur OpenStreetMap et une photographie prise par Ian Ridpath depuis la lisière, des années après 1980. Les fenêtres des côtés qu'elle ne montre pas sont supposées. Éclairée la première nuit : « une ferme éclairée » (Cabansag) ; quelles fenêtres n'est pas dit : ici celles du pignon et la porte vitrée, vues du bois, et le rez-de-chaussée au sud. Rien n'en est dit la nuit de Halt.",
+        es: "Reconstruida según su plano en OpenStreetMap y una fotografía tomada por Ian Ridpath desde el lindero, años después de 1980. Las ventanas de los lados que no muestra son supuestas. Iluminada la primera noche: «una granja iluminada» (Cabansag); no se dice qué ventanas: aquí las del hastial y la puerta acristalada, vistas desde el bosque, y la planta baja al sur. Nada se dice de ella la noche de Halt.",
+        it: "Ricostruita dalla sua pianta su OpenStreetMap e da una fotografia scattata da Ian Ridpath dal margine del bosco, anni dopo il 1980. Le finestre dei lati che non mostra sono supposte. Illuminata la prima notte: «una fattoria illuminata» (Cabansag); quali finestre non è detto: qui quelle del frontone e la porta a vetri, viste dal bosco, e il piano terra a sud. Nulla se ne dice la notte di Halt."
+      },
+      ...this.local({ e: FARM.e + 2, n: FARM.n + 3.3 }), headingDeg: 358.2, sizeM: { widthM: 18.9, lengthM: 13.51, heightM: 7.93 },
+      model: { id: "ufoathome-capel-green-farm" }, ...(night === 1 ? { facade: { windows: RendleshamRecording.LIT } } : {})
+    }
     const lighthouse = {
       id: "orfordness", kind: "building", title: { en: "Lighthouse of Orfordness", fr: "Phare d'Orfordness", es: "Faro de Orfordness", it: "Faro di Orfordness" },
       note: {
-        en: "Lit on both nights: a white flash every 5 s, 5 million candelas (Trinity House, December 1980). 30 m high, 8.6 km from the edge of the wood. How long each flash lasts is assumed.",
-        fr: "Allumé les deux nuits : un éclat blanc toutes les 5 s, 5 millions de candelas (Trinity House, décembre 1980). 30 m de haut, à 8,6 km de la lisière. La durée de chaque éclat est supposée.",
-        es: "Encendido las dos noches: un destello blanco cada 5 s, 5 millones de candelas (Trinity House, diciembre de 1980). 30 m de altura, a 8,6 km del lindero. La duración de cada destello es supuesta.",
-        it: "Acceso entrambe le notti: un lampo bianco ogni 5 s, 5 milioni di candele (Trinity House, dicembre 1980). Alto 30 m, a 8,6 km dal margine del bosco. La durata di ogni lampo è supposta."
+        en: "Lit on both nights: a white flash every 5 s, 5 million candelas (Trinity House, December 1980). 30 m high, 8.6 km from the edge of the wood. Its outline and its two red bands are those of photographs; its lamp is 28 m above mean high water. Its three lenses turn, once in 15 s: each beam goes by in about a tenth of a second, from the width that its power and its 3 kW lamp give it. The faint glow between two flashes is assumed.",
+        fr: "Allumé les deux nuits : un éclat blanc toutes les 5 s, 5 millions de candelas (Trinity House, décembre 1980). 30 m de haut, à 8,6 km de la lisière. Sa silhouette et ses deux bandes rouges sont celles de photographies ; sa lampe est à 28 m au-dessus de la pleine mer moyenne. Ses trois lentilles tournent, en 15 s : chaque faisceau passe en un dixième de seconde environ, d'après la largeur que lui donnent sa puissance et sa lampe de 3 kW. La faible lueur entre deux éclats est supposée.",
+        es: "Encendido las dos noches: un destello blanco cada 5 s, 5 millones de candelas (Trinity House, diciembre de 1980). 30 m de altura, a 8,6 km del lindero. Su silueta y sus dos franjas rojas son las de fotografías; su lámpara está a 28 m sobre la pleamar media. Sus tres lentes giran, en 15 s: cada haz pasa en una décima de segundo más o menos, según la anchura que le dan su potencia y su lámpara de 3 kW. El débil resplandor entre dos destellos es supuesto.",
+        it: "Acceso entrambe le notti: un lampo bianco ogni 5 s, 5 milioni di candele (Trinity House, dicembre 1980). Alto 30 m, a 8,6 km dal margine del bosco. La sagoma e le due fasce rosse sono quelle di fotografie; la lampada è a 28 m sopra l'alta marea media. Le sue tre lenti girano, in 15 s: ogni fascio passa in circa un decimo di secondo, secondo la larghezza che gli danno la sua potenza e la sua lampada da 3 kW. Il debole chiarore tra due lampi è supposto."
       },
-      ...this.local(LIGHTHOUSE), headingDeg: 274, sizeM: { widthM: 7, lengthM: 7, heightM: LIGHTHOUSE.heightM }, facade: { color: "#e8e4dc", openings: "none" }, lights: [RendleshamRecording.lamp()]
+      ...this.local(LIGHTHOUSE), headingDeg: 274, sizeM: { heightM: LIGHTHOUSE.heightM }, model: { id: "dylanheyes-lighthouse-orfordness" }, lights: [RendleshamRecording.lamp()]
     }
-    return [lighthouse, ...buildings, ...people, ...(walk.length > 0 ? Wood.of(this.account, this.local) : [])]
+    return [lighthouse, farm, ...people, ...(walk.length > 0 ? Wood.of(this.account, this.local) : [])]
   }
 
   /** The lamp of the lighthouse: 5 million candelas over the 100 of an ordinary navigation light. */
+  /**
+   * Three giant rotating Fresnel lenses (Ridpath, who photographed them), and a flash every 5 s: a turn in 15 s. How wide their beams were is DERIVED: the
+   * light of a filament lamp of 3 kW (some 60 000 lm, of which the lenses are taken to gather half), shared by three beams of 5 million candelas, fills
+   * 2.4 degrees each way. At 24 degrees a second a flash rises and falls in 0.1 s, between its halves. The glow between two flashes is
+   * ASSUMED: the lenses' glass is taken to send back some 8% of the light, half of which leaves scattered all round, some 200 candelas.
+   */
   static lamp() {
-    return { id: "lamp", offsetM: { x: 0, y: LIGHTHOUSE.lampM - LIGHTHOUSE.heightM / 2, z: 3.8 }, color: "#fff6e4", intensity: 50000, radiusM: 0.9, pattern: { kind: "flash", perMinute: 12, dutyCycle: 0.06, phase: 0 } }
+    return { id: "lamp", offsetM: { x: 0, y: LIGHTHOUSE.lampM - LIGHTHOUSE.heightM / 2, z: 2.8 }, color: "#fff6e4", intensity: 50000, radiusM: 0.9, pattern: { kind: "rotating", turnsPerMinute: 4, beams: 3, widthDeg: 2.4, glow: 0.00004 } as RotatingPattern }
   }
 
   private weather() {
@@ -675,10 +686,13 @@ class RendleshamRecording {
     const luminanceCdM2 = Math.round(5e6 / (Math.PI * 1.5 * 1.5))
     // On the side of the tower they see it from: inside its walls, the tower would hide it.
     const place = { ...recording.local({ e: LIGHTHOUSE.e - 6, n: LIGHTHOUSE.n }), altitudeAboveGroundM: LIGHTHOUSE.lampM - 1.5 }
-    const track = Array.from({ length: Math.ceil(account.durationS / 5) }, (_, i) => [
-      { t: i * 5000, ...place, present: true, ...(i === 0 ? { sizeM: { widthM: 3, lengthM: 3, heightM: 3 }, appearance: { color: "#fff6e4", luminanceCdM2 } } : {}) },
-      { t: i * 5000 + 300, ...place, present: false }
-    ]).flat()
+    // Each beam as it goes by, as the lamp of the scenery turns (see RotatingBeam): the tower's front faces them, so one is on them every 5 s from the start.
+    const beam = RendleshamRecording.lamp().pattern
+    const keys = Array.from({ length: Math.ceil(account.durationS / 5) + 1 }, (_, i) => [-200, -120, -80, -50, -25, 0, 25, 50, 80, 120, 200].map(ms => i * 5000 + ms)).flat()
+    const track = keys.filter(t => t >= 0 && t <= account.durationS * 1000).map((t, i) => ({
+      t, ...place, present: true, ...(i === 0 ? { sizeM: { widthM: 3, lengthM: 3, heightM: 3 } } : {}),
+      appearance: { color: "#fff6e4", luminanceCdM2: round(luminanceCdM2 * RotatingBeam.shareAt(beam, t), 1) }
+    }))
     return recording.reading("lighthouse", { en: "The lighthouse of Orfordness, 8.6 km away", fr: "Le phare d'Orfordness, à 8,6 km", es: "El faro de Orfordness, a 8,6 km", it: "Il faro di Orfordness, a 8,6 km" }, [{
       id: "lighthouse", title: { en: "Lantern of the lighthouse", fr: "Lanterne du phare", es: "Linterna del faro", it: "Lanterna del faro" }, explains: [explains], model: { id: "sphere" },
       track: said(track, "established", en, fr, TRINITY)

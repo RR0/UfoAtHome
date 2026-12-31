@@ -61,4 +61,10 @@ describe("dates read from OpenStreetMap", () => {
     expect(ways[0].since).toBe("1962")
     expect(ways[0].until).toBe("1999")
   })
+
+  it("has the woods of the land cover for the years its trees were already tall, and not before", () => {
+    expect(SurveyEra.woodsStood(new Date("1980-12-26"))).toBe(true)
+    expect(SurveyEra.woodsStood(new Date("1950-05-11"))).toBe(false)
+    expect(SurveyEra.woodsStood(undefined)).toBe(true)
+  })
 })

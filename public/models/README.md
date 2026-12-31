@@ -74,6 +74,8 @@ One or more models for every decor kind, realistic where one has been found:
 | --- | --- | --- |
 | vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins), VAZ-2107, Buick Regal Limited 1981 (with its cabin) | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0), Arkady Gribachev (CC BY 4.0), hasslehaas (CC BY 4.0) |
 | building | wooden farmhouse with a porch (realistic) | Mehdi Shahsavan (CC BY 4.0) |
+| building | lighthouse, given the outline and bands of Orfordness | dylanheyes (CC BY 4.0) |
+| building | brick farmhouse of Capel Green, built from its plan and a photograph; its windows are lit one by one (`facade.windows`) | UFO@home (CC0), plan © OpenStreetMap contributors (ODbL) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
 | shrub | rosemary willow shrubs, two in leaf and two leafless (see "The trees" below) | PlantCatalog (CC BY 4.0) |
 | crop | lavender in flower, vines pruned as low bushes (see "The plants of a field" below) | MeanElephant9598, emm (CC BY 4.0) |
@@ -149,7 +151,8 @@ A tree that names no model is drawn as one of thirteen broadleaf trees, picked b
 in the catalogue and drawn only when a recording names them: a conifer says so by naming one
 (`jagobo-tree-pine-a`, `jagobo-tree-pine-b`, `jagobo-tree-juniper`). They have six metres of bare
 trunk, as inside a wood; at the edge of one, `dari-tree-pine-edge` and `dari-tree-fir-edge` have branches down to the ground: the pine and the fir of
-Dari's "Coniferous Forest Assets Pack" (`dari-coniferous-forest/`, CC BY 4.0), without the bare foot of their trunks, under 2 000 triangles each. The bush of the
+Dari's "Coniferous Forest Assets Pack" (`dari-coniferous-forest/`, CC BY 4.0), without the bare foot of their trunks, under 2 000 triangles each. In a plantation, `maksim-batyrev-pine-scots-a` to `-d`: slender bare trunks under high crowns, of
+Maksim Batyrev's "Scots Pine Trees Set" (`maksim-batyrev-scots-pines/`, CC BY 4.0), 1 600 to 2 500 triangles each. The bush of the
 first collection is a `shrub` of the catalogue, drawn by nobody until a recording names it.
 
 Four shrubs of PlantCatalog's "Realistic HD Rosemary willow" series (`plantcatalog-rosemary-willow/`, CC BY 4.0) are `shrub`s of the

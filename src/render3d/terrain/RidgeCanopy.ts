@@ -1,5 +1,6 @@
 import { RailwayCuttings } from "../RailwayCuttings.js"
 import { AerialFog } from "../AerialFog.js"
+import { WoodEdges, type WoodEdgesOptions } from "./WoodEdges.js"
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshLambertMaterial, PlaneGeometry, Texture } from "three"
 
 // Eight cutout variants with overlapping clumps of conifers. Shared by all bearings.
@@ -121,13 +122,18 @@ export function canopySample(patch?: Mesh) {
   return sample
 }
 
-/** For distant terrain sample only the mapped footprint, in ground coordinates.
+/** `edges` adds the woods of level ground (see WoodEdges), and `edgesOnly` leaves the cards of the slopes out: they face the patch's origin,
+ * which a witness who goes far leaves.
+ *
+ * For distant terrain sample only the mapped footprint, in ground coordinates.
  * For a static near patch, find the highest angular terrain sample along each
  * bearing, then batch the vertical cutouts into one visual-only mesh. */
 export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMaterial>, radius: number,
   confirmedWoodland?: (east: number, south: number, radius: number) => boolean, slopes = false,
-  distant?: DistantFootprint, prepared?: Mesh<BufferGeometry, MeshLambertMaterial>) {
-  if (!confirmedWoodland || typeof document === "undefined" || radius < 200 || (!distant && radius > 1500)) return
+  distant?: DistantFootprint, prepared?: Mesh<BufferGeometry, MeshLambertMaterial>, edges?: WoodEdgesOptions, edgesOnly = false) {
+  if (!confirmedWoodland || typeof document === "undefined" || radius < 200 || (!distant && !edges && radius > 1500)) return
+  // A patch wider than that, whose lattice is coarse, has its level woods alone.
+  edgesOnly ||= !distant && radius > 1500
   // Railway cuttings can append vertices between registration and the first pan.
   // Interpolation needs the original square lattice throughout the build.
   const source = RailwayCuttings.sourceGeometry(patch).attributes
@@ -167,7 +173,7 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
   }
 
   const step = Math.PI / 150
-  for (let k = 0; !distant && k < 300; k++) {
+  for (let k = 0; !distant && !edgesOnly && k < 300; k++) {
     if (k % 32 === 0) yield
     const angle = (k + random() * .85) * step
     const x = Math.cos(angle), z = Math.sin(angle)
@@ -193,7 +199,7 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
   }
   // Keep the ridge atlas and its random sequence identical in both modes.
   const ridgeSeed = seed
-  if (slopes) {
+  if (slopes && !edgesOnly) {
     const { normal } = source
     const range = distant?.half ?? radius * .76
     const cell = distant ? Math.max(35, range / 220) : Math.max(12, range / 60)
@@ -228,6 +234,15 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
     }
   }
   seed = ridgeSeed
+  if (edges) {
+    const { positions, tiles } = yield* WoodEdges.cards({ position: p, normal: source.normal }, confirmedWoodland, edges)
+    tiles.forEach((tile, card) => {
+      const at = card * 12
+      ranges.push(((positions[at] + positions[at + 6]) / 2) ** 2 + ((positions[at + 2] + positions[at + 8]) / 2) ** 2)
+      for (const [u, v] of [[0, 0], [0, 1], [1, 0], [1, 1]]) uv.push((tile + u) / 8, v)
+    })
+    for (const value of positions) xyz.push(value)
+  }
   if (!ranges.length) return
   yield
   const canvas = atlas(random)

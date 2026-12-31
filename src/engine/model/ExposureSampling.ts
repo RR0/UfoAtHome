@@ -140,8 +140,8 @@ export class ExposureSampling {
     let fastest = 0
     for (const object of decor) {
       for (const light of object.lights ?? []) {
-        if (light.pattern.kind !== "flash") continue
-        fastest = Math.max(fastest, light.pattern.perMinute)
+        if (light.pattern.kind === "steady") continue
+        fastest = Math.max(fastest, light.pattern.kind === "flash" ? light.pattern.perMinute : light.pattern.turnsPerMinute * (light.pattern.beams ?? 1))
       }
     }
     return (fastest / 60) * exposureSeconds

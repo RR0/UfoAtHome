@@ -34,6 +34,8 @@ export interface ElevationHints {
    * UNDER it, which no height field can say by itself. Where the track follows a road that is carried over the ground, the deck is the ground there.
    */
   route?: readonly { lat: number, lng: number }[]
+  /** For an observer on the ground who had the woods of the land cover round them (left out for one who flies, or of another age, see SurveyEra): where they go, and the lamps the recording states, which no tree of ours stands before (see WoodEdges). */
+  sight?: { route?: readonly { lat: number, lng: number }[], lamps: readonly { lat: number, lng: number }[] }
 }
 
 /** The ground's height above sea level at one point, read off whichever provider is live — what

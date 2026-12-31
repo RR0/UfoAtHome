@@ -12,7 +12,7 @@ import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorS
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 import { CabinSky } from "./CabinSky.js"
 import { CropPlants } from "./CropPlants.js"
-import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, isLightOnAt, lightOnFractionBetween, lightStateAt } from "../engine/model/Decor.js"
+import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, lightOnFractionBetween, lightShareAt, lightStateAt } from "../engine/model/Decor.js"
 import type { RgbColor } from "./skyColors.js"
 import type { ModelCabin } from "./decor/DecorModelProvider.js"
 import { BridgeGeometry } from "./BridgeGeometry.js"
@@ -27,6 +27,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { TrafficSignals } from "../engine/model/LightRig.js"
 import { LampMark } from "./colorSpace.js"
 import { LampColour } from "./LampColour.js"
+import { ModelWindows } from "./ModelWindows.js"
 
 const DEG_TO_RAD = Math.PI / 180
 
@@ -49,6 +50,9 @@ interface DecorMeshUserData {
    * little further every instant of a pose. */
   lightColor?: RgbColor
 }
+
+/** What of a window its light depends on. */
+type LitWindow = Pick<FacadeWindowSource, "rank" | "light" | "cover" | "areaM2">
 
 function addPart(group: Group, geometry: BufferGeometry, baseColor: RgbColor, y: number, emissive = false, glass?: RgbColor): Mesh {
   // A lamp behind a glass (a streetlight's globe, a car's headlight) is that glass, lit by the day like the column under it, and its light added
@@ -1805,6 +1809,17 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     return `mix(${vec(warm)}, ${vec(cold)}, step(0.86, fract(vLitRank * 53.71)))`
   }
 
+  /** Lights the windows of a building drawn as a model, each as that of a facade is (see ModelWindows). */
+  static setModelWindows(group: Object3D, object: DecorObject, relativeScale: number): void {
+    ModelWindows.light(group, object.facade?.windows, (stated, rank) => {
+      const window = { ...FacadeGeometry.stateOf(stated), rank, areaM2: 1 }
+      const luminance = DecorSystem.windowCandela(window, DecorSystem.litShare) * relativeScale
+      const [r, g, b] = DecorSystem.windowTint(window)
+      const fit = Math.min(1, LAMP_MAX_RELATIVE / Math.max(r * luminance, g * luminance, b * luminance, 1e-30))
+      return [r * luminance * fit, g * luminance * fit, b * luminance * fit]
+    })
+  }
+
   /** The luminance of a lit window in the scene's light, set at every frame: what a candela per square metre is changes with the eye (see SceneRenderer.relativeScale). */
   static setWindowLuminance(relativeScale: number): void {
     DecorSystem.windowLuminance.value = DecorSystem.WINDOW_LUMINANCE_CD_M2 * relativeScale
@@ -1821,19 +1836,19 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   private static readonly ROOM_WALL_ALBEDO = (ROOM_WALL_COLOR[0] + ROOM_WALL_COLOR[1] + ROOM_WALL_COLOR[2]) / 3
 
   /** Whether a window is lit at this share of the windows lit, as the facade's shader has it (see WINDOW_STATE_GLSL): stated so, or by its rank. */
-  static windowLitAt(window: FacadeWindowSource, share: number): boolean {
+  static windowLitAt(window: LitWindow, share: number): boolean {
     return window.light[0] > 0.5 ? true : window.light[0] < -0.5 ? false : window.rank <= share
   }
 
   /** How bright the room of a window is lit, against the mean of a town's windows: stated, or the variety of WINDOW_LEVEL_VARIETY_GLSL. */
-  static windowLevel(window: FacadeWindowSource): number {
+  static windowLevel(window: LitWindow): number {
     if (window.light[1] > 0) return window.light[1]
     const f = DecorSystem.fract(window.rank * 97.13)
     return 0.35 + (2 - 0.35) * f * f
   }
 
   /** The colour of the lamp of a window's room, of unit luminance: stated, or the variety of WINDOW_TINT_VARIETY_GLSL. */
-  static windowTint(window: FacadeWindowSource): RgbColor {
+  static windowTint(window: LitWindow): RgbColor {
     const cold = window.light[2] > 1.5 || (window.light[2] < 0.5 && DecorSystem.fract(window.rank * 53.71) >= 0.86)
     return LampColour.ofTemperature(cold ? DecorSystem.COLD_ROOM_LIGHT_K : DecorSystem.ROOM_LIGHT_K)
   }
@@ -1844,7 +1859,7 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
    * angle θ from straight out, it gives that times cos θ (see EmitterLights' facing emitters): 25 candela for a curtained window of 1.7 m²,
    * which puts half a lux on the wall across a street ten metres wide, more than the full Moon, and some 65 with no curtain at all.
    */
-  static windowCandela(window: FacadeWindowSource, share: number): number {
+  static windowCandela(window: LitWindow, share: number): number {
     if (!DecorSystem.windowLitAt(window, share)) return 0
     const [curtains, shut, open] = window.cover
     const through = DecorSystem.CURTAIN_THROUGH
@@ -2637,9 +2652,9 @@ for (int i = 0; i < ${count}; i++) {
   ): void {
     if (!lights || lights.length === 0) return
     const byId = new Map(lights.map(light => [light.id, light]))
-    // Where the eye is in the object's own frame, for a lamp seen from its front only (see DecorLight.beamDeg).
+    // Where the eye is in the object's own frame, for a lamp seen from its front only (see DecorLight.beamDeg) or whose beams turn (see RotatingBeam).
     let eyeLocal: Vector3 | undefined
-    if (eye && lights.some(light => light.beamDeg !== undefined)) {
+    if (eye && lights.some(light => light.beamDeg !== undefined || light.pattern.kind === "rotating" || light.keyframes?.some(key => key.pattern?.kind === "rotating"))) {
       group.updateWorldMatrix(true, false)
       eyeLocal = group.worldToLocal(DecorSystem.eyeScratch.copy(eye))
     }
@@ -2655,7 +2670,8 @@ for (int i = 0; i < ${count}; i++) {
       // with its own energy, instead of being hit or missed (see lightOnFractionBetween) — and it
       // is what draws dots at the light's own rate along a streak rather than a dotted line at the
       // sampler's. The second keeps a blink on screen a blink.
-      const share = stepMs > 0 ? lightOnFractionBetween(light, t, t + stepMs) : (isLightOnAt(light, t) ? 1 : 0)
+      const bearingDeg = eyeLocal && Math.atan2(eyeLocal.x - child.position.x, child.position.z - eyeLocal.z) * 180 / Math.PI
+      const share = stepMs > 0 ? lightOnFractionBetween(light, t, t + stepMs, bearingDeg) : lightShareAt(light, t, bearingDeg)
       const towardEye = eyeLocal && light.beamDeg !== undefined ? DecorSystem.beamShare(light.beamDeg, child.position, eyeLocal) : 1
       child.visible = share > 0 && towardEye > 0
       const lens = light.radiusM ?? LAMP_RADIUS_M

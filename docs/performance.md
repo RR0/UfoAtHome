@@ -6918,3 +6918,18 @@ none in the reference. Trans used 33 → 34 fresh shaders and took 4593 →
 52.84. The longest gap reached 117 ms once. These trials test compilation
 with new shader sources, not a first network visit. They show a small
 startup cost on Silly and no consistent change in playback rate.
+
+### Woods of level ground (2026-12-31)
+
+The woods of the land cover were drawn on slopes only, and not at all for a witness who goes far: whoever left a wood of flat country
+walked into a desert. Their edges now stand on level ground too, as crossed cards in the canopy's own mesh and draw (see WoodEdges),
+built four milliseconds at a time with the patch. Rendlesham, Edward Cabansag, 1400 × 1100, desktop Chromium, pane in view, frames of
+five seconds, one page after the other:
+
+| Instant | Without | With |
+| --- | --- | --- |
+| 5 s | 98.0 fps, p95 17.2 ms | 96.0 fps, p95 17.4 ms |
+| 60 s | 120.2 fps, p95 9.1 ms | 120.2 fps, p95 8.9 ms |
+| 150 s | 120.2 fps, p95 9.0 ms | 120.2 fps, p95 8.8 ms |
+
+One pair, on one machine: no difference to be seen at the display's own rate.

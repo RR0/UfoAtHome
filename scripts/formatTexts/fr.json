@@ -881,5 +881,9 @@
  "How far their eye is from the seat's own, metres, x to the right, y up, z towards the front: somebody in the middle of a bench, a child, who sits lower, or one crouched on the floor.": "Distance de son œil à celui du siège, en mètres, x vers la droite, y vers le haut, z vers l’avant : quelqu’un au milieu d’une banquette, un enfant, assis plus bas, ou accroupi au plancher.",
  "Its doors that open, each by the seat it is beside: the node that turns about its own origin, which is on the hinge, and how far, degrees.": "Ses portières qui s’ouvrent, chacune désignée par le siège voisin : le nœud qui tourne autour de sa propre origine, placée sur la charnière, et de combien de degrés.",
  "The doors of a vehicle opened and shut, sorted by t: the door beside a seat, from the instant it starts to move.": "Les portières d’un véhicule, ouvertes et fermées, triées par t : celle qui est à côté d’un siège, à partir de l’instant où elle commence à bouger.",
- "The seat it is beside.": "Le siège à côté duquel elle se trouve."
+ "The seat it is beside.": "Le siège à côté duquel elle se trouve.",
+ "Turns of the optic a minute: four, with three lenses, are a flash every five seconds.": "Tours de l’optique par minute : quatre, avec trois lentilles, font un éclat toutes les cinq secondes.",
+ "How many beams it throws, evenly round it: one for each lens.": "Combien de faisceaux elle projette, régulièrement répartis autour d’elle : un par lentille.",
+ "How wide each beam is, degrees, between the directions at which it gives half its light.": "La largeur de chaque faisceau, en degrés, entre les directions où il donne la moitié de sa lumière.",
+ "What share of the beam's light is given in every direction at all times: the glow of the lantern between two beams.": "Quelle part de la lumière du faisceau est donnée dans toutes les directions en permanence : la lueur de la lanterne entre deux faisceaux."
 }

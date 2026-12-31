@@ -134,6 +134,24 @@
       }
     },
     {
+      "id": "dylanheyes-lighthouse-orfordness",
+      "kind": "building",
+      "name": "Lighthouse, white with two red bands (Orfordness, adapted)",
+      "file": "dylanheyes-lighthouse/orfordness.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 9.8,
+        "lengthM": 9.6,
+        "heightM": 30
+      },
+      "credit": {
+        "title": "Lighthouse (given the outline and the bands of Orfordness)",
+        "author": "dylanheyes",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/lighthouse-017e775cb72349b99e08cfe93ae7ad29"
+      }
+    },
+    {
       "id": "jungle-jim-tree-large-a",
       "kind": "tree",
       "name": "Large broadleaf tree A (realistic)",
@@ -811,6 +829,186 @@
         "author": "Dari",
         "license": "CC BY 4.0",
         "sourceUrl": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd"
+      }
+    },
+    {
+      "id": "maksim-batyrev-pine-scots-a",
+      "kind": "tree",
+      "name": "Scots pine A (conifer)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#4a7a3a",
+            "label": {
+              "en": "Foliage colour",
+              "fr": "Couleur du feuillage",
+              "es": "Color del follaje",
+              "it": "Colore del fogliame"
+            },
+            "hint": {
+              "en": "The colour of the leaves, over the model's own: an autumn tree, a drought-yellowed one. The bark keeps its own.",
+              "fr": "La couleur des feuilles, sur celle du modèle : un arbre d'automne, un arbre jauni par la sécheresse. L'écorce garde la sienne.",
+              "es": "El color de las hojas, sobre el del modelo: un árbol de otoño, uno amarillento por la sequía. La corteza conserva el suyo.",
+              "it": "Il colore delle foglie, sopra quello del modello: un albero d'autunno, uno ingiallito dalla siccità. La corteccia mantiene il suo."
+            }
+          }
+        ],
+        "bindings": {
+          "foliageColor": {
+            "materials": [
+              "^leaves$"
+            ]
+          }
+        }
+      },
+      "file": "maksim-batyrev-scots-pines/scots-a.glb",
+      "sizeM": {
+        "widthM": 10.6,
+        "lengthM": 10,
+        "heightM": 18
+      },
+      "credit": {
+        "title": "Scots Pine Trees Set — Scots pine A",
+        "author": "Maksim Batyrev",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/scots-pine-trees-set-422b961ff3d14e7baa7e9077572b2247"
+      }
+    },
+    {
+      "id": "maksim-batyrev-pine-scots-b",
+      "kind": "tree",
+      "name": "Scots pine B (conifer)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#4a7a3a",
+            "label": {
+              "en": "Foliage colour",
+              "fr": "Couleur du feuillage",
+              "es": "Color del follaje",
+              "it": "Colore del fogliame"
+            },
+            "hint": {
+              "en": "The colour of the leaves, over the model's own: an autumn tree, a drought-yellowed one. The bark keeps its own.",
+              "fr": "La couleur des feuilles, sur celle du modèle : un arbre d'automne, un arbre jauni par la sécheresse. L'écorce garde la sienne.",
+              "es": "El color de las hojas, sobre el del modelo: un árbol de otoño, uno amarillento por la sequía. La corteza conserva el suyo.",
+              "it": "Il colore delle foglie, sopra quello del modello: un albero d'autunno, uno ingiallito dalla siccità. La corteccia mantiene il suo."
+            }
+          }
+        ],
+        "bindings": {
+          "foliageColor": {
+            "materials": [
+              "^leaves$"
+            ]
+          }
+        }
+      },
+      "file": "maksim-batyrev-scots-pines/scots-b.glb",
+      "sizeM": {
+        "widthM": 8.9,
+        "lengthM": 6.7,
+        "heightM": 18
+      },
+      "credit": {
+        "title": "Scots Pine Trees Set — Scots pine B",
+        "author": "Maksim Batyrev",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/scots-pine-trees-set-422b961ff3d14e7baa7e9077572b2247"
+      }
+    },
+    {
+      "id": "maksim-batyrev-pine-scots-c",
+      "kind": "tree",
+      "name": "Scots pine C (conifer)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#4a7a3a",
+            "label": {
+              "en": "Foliage colour",
+              "fr": "Couleur du feuillage",
+              "es": "Color del follaje",
+              "it": "Colore del fogliame"
+            },
+            "hint": {
+              "en": "The colour of the leaves, over the model's own: an autumn tree, a drought-yellowed one. The bark keeps its own.",
+              "fr": "La couleur des feuilles, sur celle du modèle : un arbre d'automne, un arbre jauni par la sécheresse. L'écorce garde la sienne.",
+              "es": "El color de las hojas, sobre el del modelo: un árbol de otoño, uno amarillento por la sequía. La corteza conserva el suyo.",
+              "it": "Il colore delle foglie, sopra quello del modello: un albero d'autunno, uno ingiallito dalla siccità. La corteccia mantiene il suo."
+            }
+          }
+        ],
+        "bindings": {
+          "foliageColor": {
+            "materials": [
+              "^leaves$"
+            ]
+          }
+        }
+      },
+      "file": "maksim-batyrev-scots-pines/scots-c.glb",
+      "sizeM": {
+        "widthM": 8.6,
+        "lengthM": 10.2,
+        "heightM": 18
+      },
+      "credit": {
+        "title": "Scots Pine Trees Set — Scots pine C",
+        "author": "Maksim Batyrev",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/scots-pine-trees-set-422b961ff3d14e7baa7e9077572b2247"
+      }
+    },
+    {
+      "id": "maksim-batyrev-pine-scots-d",
+      "kind": "tree",
+      "name": "Scots pine D (conifer)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#4a7a3a",
+            "label": {
+              "en": "Foliage colour",
+              "fr": "Couleur du feuillage",
+              "es": "Color del follaje",
+              "it": "Colore del fogliame"
+            },
+            "hint": {
+              "en": "The colour of the leaves, over the model's own: an autumn tree, a drought-yellowed one. The bark keeps its own.",
+              "fr": "La couleur des feuilles, sur celle du modèle : un arbre d'automne, un arbre jauni par la sécheresse. L'écorce garde la sienne.",
+              "es": "El color de las hojas, sobre el del modelo: un árbol de otoño, uno amarillento por la sequía. La corteza conserva el suyo.",
+              "it": "Il colore delle foglie, sopra quello del modello: un albero d'autunno, uno ingiallito dalla siccità. La corteccia mantiene il suo."
+            }
+          }
+        ],
+        "bindings": {
+          "foliageColor": {
+            "materials": [
+              "^leaves$"
+            ]
+          }
+        }
+      },
+      "file": "maksim-batyrev-scots-pines/scots-d.glb",
+      "sizeM": {
+        "widthM": 9.3,
+        "lengthM": 10.2,
+        "heightM": 18
+      },
+      "credit": {
+        "title": "Scots Pine Trees Set — Scots pine D",
+        "author": "Maksim Batyrev",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/scots-pine-trees-set-422b961ff3d14e7baa7e9077572b2247"
       }
     },
     {
@@ -2021,6 +2219,24 @@
         "author": "UFO@home",
         "license": "CC0 1.0",
         "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-trans-en-provence-site.ts"
+      }
+    },
+    {
+      "id": "ufoathome-capel-green-farm",
+      "kind": "building",
+      "name": "Brick farmhouse with a gabled wing and a shed (Capel Green, reconstruction)",
+      "file": "ufoathome-capel-green-farm/farm.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 18.9,
+        "lengthM": 13.51,
+        "heightM": 7.93
+      },
+      "credit": {
+        "title": "Farmhouse of Capel Green, on the plan of OpenStreetMap (© contributors, ODbL)",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/master/scripts/build-capel-green-farm.ts"
       }
     },
     {

@@ -127,6 +127,14 @@ export interface FarRingOptions {
   gridSize?: number
 }
 
+/** The widest patch whose slopes are looked at for woods. */
+const CANOPY_MAX_RADIUS_M = 1500
+/** How far apart the trees of the edge of a wood stand on level ground, metres: on the patch of the place, and on the ring round it. */
+const WOOD_CELL_M = 14
+const RING_WOOD_CELL_M = 40
+/** How many of them a wide patch has from its middle to its side, at most. */
+const WOOD_CELLS = 150
+
 /**
  * Builds a location-accurate, relief-displaced, photo-textured ground patch around
  * (observerLat, observerLng) — see SceneRenderer.setTerrainOrigin(), which swaps this in place of
@@ -341,7 +349,7 @@ export async function buildTerrainMesh(
   TerrainCoverage.register(mesh, radiusM)
   mesh.receiveShadow = !ring
   mesh.castShadow = !ring
-  const prepareCanopy = () => {
+  const prepareCanopy = async (moving = false): Promise<void> => {
     const grid = providers.woodland ?? imageryTexture.woodland
     if ((!grid && !providers.confirmedWoodland) || typeof location === "undefined") return
     const params = new URLSearchParams(location.search)
@@ -354,22 +362,37 @@ export async function buildTerrainMesh(
       half: grid.cellM * grid.rows.length / 2, inner: ring.innerM, texelM: Math.abs(imageryWestEast) / IMAGERY_RESOLUTION
     } : undefined
     const confirmed = () => grid ? woodlandAt(grid, observerLat, observerLng) : providers.confirmedWoodland
-    if (mode === "1") {
-      addRidgeCanopy(mesh, radiusM, confirmed(), slopes, distant)
-    } else if (grid && radiusM >= 200 && (distant || radiusM <= 1500)) {
+    // Not for someone flying: from above, a wood is no line of trees.
+    const edges = grid && slopes && hints?.sight ? {
+      lat: observerLat, lng: observerLng, radiusM, innerM: ring?.innerM ?? 0, cellM: Math.max(grid.cellM, ring ? RING_WOOD_CELL_M : Math.max(WOOD_CELL_M, radiusM / WOOD_CELLS)), route: hints.sight.route, lamps: hints.sight.lamps
+    } : undefined
+    if (moving) {
+      // Built with the patch: it takes over from another on the way, whose trees must not go out meanwhile.
+      if (!edges || !grid || radiusM < 200) return
+      const steps = buildCanopySteps(mesh, radiusM, confirmed(), slopes, undefined, undefined, edges, true)
+      let step = steps.next()
+      for (let since = performance.now(); !step.done; step = steps.next()) {
+        if (performance.now() - since < 4) continue
+        await new Promise(resolve => setTimeout(resolve))
+        since = performance.now()
+      }
+      if (step.value) registerCanopy(mesh, grid, observerLat, observerLng, radiusM, 0, () => () => undefined, step.value)
+    } else if (mode === "1") {
+      addRidgeCanopy(mesh, radiusM, confirmed(), slopes, distant, undefined, edges)
+    } else if (grid && radiusM >= 200 && (distant || edges || radiusM <= CANOPY_MAX_RADIUS_M)) {
       registerCanopy(mesh, grid, observerLat, observerLng, radiusM, ring?.innerM ?? 0, () => {
         const trees = prepareRidgeCanopy(mesh, distant?.texelM)
-        return () => buildCanopySteps(mesh, radiusM, confirmed(), slopes, distant, trees)
+        return () => buildCanopySteps(mesh, radiusM, confirmed(), slopes, distant, trees, edges)
       })
     }
   }
-  if (ring) prepareCanopy()
+  if (ring) await prepareCanopy()
   if (!curved && Number.isFinite(centreElevation)) {
     const moving = hints?.route?.some(point => {
       const { x, z } = geoToLocalMeters(point.lat, point.lng, observerLat, observerLng)
       return Math.hypot(x, z) > radiusM * 2 / 3
     }) ?? false
-    if (!moving && !ring) prepareCanopy()
+    if (!ring) await prepareCanopy(moving)
     if (!moving && !ring && typeof location !== "undefined" && new URLSearchParams(location.search).get("microrelief") === "1") {
       addMicrorelief(mesh, imageryTexture.source, radiusM)
     }

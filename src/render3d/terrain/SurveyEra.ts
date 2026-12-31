@@ -27,6 +27,16 @@ export class SurveyEra {
     return start !== undefined ? start <= year : date.getUTCFullYear() >= SurveyEra.UNDATED_SINCE_YEAR
   }
 
+  /** The year of the land cover that says where the woods are. */
+  static readonly WOODS_SURVEYED_YEAR = 2017
+  /** How old a tree of the height the woods are drawn at is, about: what a map of the woods says of the years before it. */
+  static readonly WOOD_AGE_YEARS = 40
+
+  /** Whether the woods of the land cover stood at `date`, already tall: a map of 2017 proves nothing of the trees of 1950. */
+  static woodsStood(date: Date | undefined): boolean {
+    return !date || date.getUTCFullYear() >= SurveyEra.WOODS_SURVEYED_YEAR - SurveyEra.WOOD_AGE_YEARS
+  }
+
   /**
    * The year an OpenStreetMap date says, as a fraction of years, where it says one: "1897", "1897-04", "1897-04-12", "~1900", "before 1900",
    * "1890..1900", "C19". Of a span or a century, the end of it for a start (the element surely stood by then) and its beginning for an end (it surely

@@ -8,9 +8,9 @@
  */
 import { BoxGeometry, Color, Float32BufferAttribute, MathUtils, BufferGeometry } from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
-import { deflateSync } from "node:zlib"
 import { SurfaceTile } from "../src/render3d/SurfaceTile.js"
 import { mkdirSync, writeFileSync } from "node:fs"
+import { SurfacePng } from "./SurfacePng.js"
 import { GltfBounds, GltfWriter } from "./GltfWriter.js"
 
 const directory = "public/models/ufoathome-trans-en-provence-site"
@@ -32,42 +32,13 @@ function box(x: number, y: number, z: number, w: number, h: number, d: number, t
   add(new BoxGeometry(w, h, d).rotateX(pitch).translate(x, y, z), tint, light)
 }
 
-// Bake a small greyscale PNG of the shared mineral grain, with no external image or browser dependency.
-function grain(): string {
-  const size = 128
-  const pixels = SurfaceTile.facade("concrete", size)
-  const rows = Buffer.alloc((size + 1) * size)
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) rows[y * (size + 1) + 1 + x] = Math.max(0, 255 - 2 * (255 - pixels[y * size + x]))
-  }
-  function word(value: number) {
-    const bytes = Buffer.alloc(4)
-    bytes.writeUInt32BE(value)
-    return bytes
-  }
-  function chunk(name: string, data: Buffer) {
-    const body = Buffer.concat([Buffer.from(name), data])
-    // Node 20 has deflateSync but lacks zlib.crc32.
-    let crc = -1
-    for (const byte of body) {
-      crc ^= byte
-      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0)
-    }
-    return Buffer.concat([word(data.length), body, word(~crc >>> 0)])
-  }
-  const header = Buffer.concat([word(size), word(size), Buffer.from([8, 0, 0, 0, 0])])
-  const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", header),
-    chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))])
-  return "data:image/png;base64," + png.toString("base64")
-}
-
 function save(name: string) {
   const material = GltfWriter.material("masonry", "#ffffff", 0, .95, { doubleSided: true })
   material.pbrMetallicRoughness.baseColorTexture = { index: 0 }
   const writer = new GltfWriter([material])
   writer.addMesh({ name, geometry: mergeGeometries(parts), material: 0 })
   const file = { ...writer.toJSON("UFO@home / build-trans-en-provence-site.ts"),
-    textures: [{ source: 0 }], images: [{ uri: grain() }] }
+    textures: [{ source: 0 }], images: [{ uri: SurfacePng.dataUrl("concrete") }] }
   writeFileSync(directory + "/" + name + ".gltf", JSON.stringify(file) + "\n")
   console.log(name, GltfBounds.sizeOf(file))
   parts.length = 0

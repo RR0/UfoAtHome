@@ -1,5 +1,5 @@
 import type { BodyState, LocalPoint } from "./BodyPlacement.js"
-import { DECOR_LAMP_CANDELA, isLightOnAt, lightStateAt } from "../model/Decor.js"
+import { DECOR_LAMP_CANDELA, lightShareAt, lightStateAt } from "../model/Decor.js"
 import type { Sighting } from "../model/Sighting.js"
 import { computeBodyPosition, sightingTimeToDate } from "../astronomy/CelestialPositions.js"
 import type { LightSeeing } from "./BodyConfrontation.js"
@@ -29,14 +29,17 @@ export class BodyGlare {
     let candela = 0
     for (const lamp of lamps) {
       const { intensity } = lightStateAt(lamp, t)
-      if (!(intensity > 0) || !isLightOnAt(lamp, t)) continue
+      if (!(intensity > 0)) continue
       const at = {
         eastM: state.eastM + right.east * lamp.offsetM.x + front.east * lamp.offsetM.z,
         northM: state.northM + right.north * lamp.offsetM.x + front.north * lamp.offsetM.z,
         upM: state.upM + lamp.offsetM.y
       }
+      const [east, north] = [eye.eastM - at.eastM, eye.northM - at.northM]
+      const given = lightShareAt(lamp, t, Math.atan2(east * right.east + north * right.north, east * front.east + north * front.north) / DEG)
+      if (given <= 0) continue
       const share = lamp.beamDeg === undefined ? 1 : BodyGlare.beamShare(lamp.beamDeg, front, at, eye)
-      candela += DECOR_LAMP_CANDELA * intensity * share
+      candela += DECOR_LAMP_CANDELA * intensity * given * share
     }
     return candela
   }

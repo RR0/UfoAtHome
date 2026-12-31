@@ -1,10 +1,11 @@
 /**
- * Splits four collections of trees found on Sketchfab (CC BY 4.0) into one light glTF per tree, and writes
+ * Splits five collections of trees found on Sketchfab (CC BY 4.0) into one light glTF per tree, and writes
  * them to public/models/<directory>/ with the catalogue entries to paste in index.json:
  * - "Realistic Trees Collection" by Jungle Jim (`realistic`, public/models/jungle-jim-realistic-trees/);
  * - "Mountain Trees" by Jagobo (`mountain`, public/models/jagobo-mountain-trees/);
  * - "Low Poly Trees Free" by Nicholas-3D (`lowpoly`, public/models/nicholas-3d-low-poly-trees/);
- * - "Coniferous Forest Assets Pack" by Dari (`conifers`, public/models/dari-coniferous-forest/).
+ * - "Coniferous Forest Assets Pack" by Dari (`conifers`, public/models/dari-coniferous-forest/);
+ * - "Scots Pine Trees Set" by Maksim Batyrev (`scots`, public/models/maksim-batyrev-scots-pines/).
  *
  * The source is one scene of seven trees standing side by side, 11 MB of geometry and 21 PNGs of 1024 px
  * (twenty of which are the same four pictures: one bark, three leaf sheets). A decor object is one tree
@@ -18,9 +19,11 @@
  * - the textures are shrunk once (bark 256 px, leaf sheets 512 px, by `sips`, which only macOS has: pass the
  *   directory of the shrunk pictures as the third argument), and the normal maps are dropped.
  *
- * Run with: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers> <collection dir> <out dir> <shrunk textures dir>
+ * Run with: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers|scots> <collection dir> <out dir> <shrunk textures dir>
  * where the shrunk dir holds the pictures each tree names (bark.png, leaves-A.png ... for the first collection;
- * for the second, the names of the Sketchfab files at 256 or 512 px: aspen_bark_baseColor.png, ...).
+ * for the second, the names of the Sketchfab files at 256 or 512 px: aspen_bark_baseColor.png, ...; for the Scots pines, bark.png, and
+ * leaves.png, their two leaf pictures side by side at 512 px each, their alpha thickened or the needles vanish once cut out:
+ * `magick <each> -resize 512x512! -channel A -morphology Dilate Disk:0.8 -blur 0x0.6 -evaluate multiply 2.6 +channel`, then `-background none +append`).
  */
 import { MeshoptSimplifier } from "meshoptimizer"
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -48,6 +51,8 @@ interface TreeSpec {
   branches: string[]
   /** Names of the nodes that hold the foliage. */
   leaves: string[]
+  /** Those that wear the right half of `leafFile`, the others then wearing its left one: two leaf pictures side by side, for one draw. */
+  leavesOnRight?: string[]
   barkFile: string
   leafFile: string
   /** The height of the tree in metres, when the file's unit does not say it. */
@@ -184,7 +189,10 @@ class TreeBuilder {
       return gltf.meshes[gltf.nodes[node].mesh!].primitives.map(primitive => this.read(primitive, matrix))
     })
     const branches = read(this.spec.branches)
-    const leaves = read(this.spec.leaves)
+    const { leavesOnRight } = this.spec
+    const leaves = leavesOnRight
+      ? [...read(this.spec.leaves).map(part => TreeBuilder.onHalf(part, 0)), ...read(leavesOnRight).map(part => TreeBuilder.onHalf(part, 0.5))]
+      : read(this.spec.leaves)
     const joined = { branches: TreeBuilder.join(branches), leaves: TreeBuilder.join(leaves) }
     // Standing on its own trunk, at y = 0: the lowest part of the branches, where they are.
     let minY = Infinity
@@ -213,6 +221,11 @@ class TreeBuilder {
     }
     const { loweredM } = this.spec
     return loweredM ? { branches: TreeBuilder.lowered(joined.branches, loweredM), leaves: TreeBuilder.lowered(joined.leaves, loweredM) } : joined
+  }
+
+  /** The part with its picture taken from half of a wider one, starting at `fromU`. */
+  private static onHalf(part: Part, fromU: number): Part {
+    return { ...part, uvs: part.uvs.map((value, i) => i % 2 === 0 ? fromU + value / 2 : value) }
   }
 
   /** The part, lower by so much, without its triangles that are then under the ground; those that cross it are laid on it. */
@@ -484,10 +497,26 @@ Collections.CONIFERS = {
   ]
 }
 
+/**
+ * Maksim Batyrev's Scots pines: a bare, slender trunk under a high crown, as they grow in a plantation. The four that have the fullest and
+ * highest crowns of his nine.
+ */
+Collections.SCOTS = {
+  idPrefix: "maksim-batyrev-pine",
+  directory: "maksim-batyrev-scots-pines",
+  title: "Scots Pine Trees Set",
+  author: "Maksim Batyrev",
+  sourceUrl: "https://sketchfab.com/3d-models/scots-pine-trees-set-422b961ff3d14e7baa7e9077572b2247",
+  trees: () => [3, 5, 6, 7].map((n, i) => ({
+    slug: `scots-${"abcd"[i]}`, name: `Scots pine ${"ABCD"[i]}`, branches: [`${n}_Trunk`, `${n}_Brunch`], leaves: [`${n}_Foliage_mat1`], leavesOnRight: [`${n}_Foliage_mat2`],
+    barkFile: "bark.png", leafFile: "leaves.png", heightM: 18, conifer: true
+  }))
+}
+
 async function main(): Promise<void> {
   const [which, collectionDir, outDir, texturesDir] = process.argv.slice(2)
-  const spec = which === "realistic" ? Collections.REALISTIC : which === "mountain" ? Collections.MOUNTAIN : which === "lowpoly" ? Collections.LOW_POLY : which === "conifers" ? Collections.CONIFERS : undefined
-  if (!spec || !collectionDir || !outDir || !texturesDir) throw new Error("Usage: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers> <collection dir> <out dir> <shrunk textures dir>")
+  const spec = which === "realistic" ? Collections.REALISTIC : which === "mountain" ? Collections.MOUNTAIN : which === "lowpoly" ? Collections.LOW_POLY : which === "conifers" ? Collections.CONIFERS : which === "scots" ? Collections.SCOTS : undefined
+  if (!spec || !collectionDir || !outDir || !texturesDir) throw new Error("Usage: node scripts/build-realistic-trees.ts <realistic|mountain|lowpoly|conifers|scots> <collection dir> <out dir> <shrunk textures dir>")
   await MeshoptSimplifier.ready
   mkdirSync(outDir, { recursive: true })
   const collection = new Collection(collectionDir)

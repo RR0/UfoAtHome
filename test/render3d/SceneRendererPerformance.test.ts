@@ -1446,7 +1446,7 @@ describe("préparation du terrain sur un trajet enregistré", () => {
       const visible = new Mesh()
       const r = Object.assign(Object.create(SceneRenderer.prototype), {
         terrainProviders: { patches }, observerRoute: [current, next], terrainMesh: visible,
-        terrainMeshOrigin: current, terrainOrigin: current, terrainRadius: 900,
+        terrainMeshOrigin: current, terrainOrigin: current, terrainRadius: 900, decorObjects: [],
         decorTime: 0, lastPredictionMs: -Infinity, prepareTerrain: vi.fn().mockResolvedValue(undefined),
         disposeMesh: vi.fn()
       })

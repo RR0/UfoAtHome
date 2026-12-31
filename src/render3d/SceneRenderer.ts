@@ -116,7 +116,7 @@ import { DecorFadeIn } from "./DecorFadeIn.js"
 import type { Footprint } from "./StreetFacades.js"
 import type { RoadsAsked, RoadWay } from "./terrain/RoadProvider.js"
 import { boundsAroundObserver, type GeoBounds } from "./terrain/GeoBounds.js"
-import type { ElevationGrid, ElevationProvider } from "./terrain/ElevationProvider.js"
+import type { ElevationGrid, ElevationHints, ElevationProvider } from "./terrain/ElevationProvider.js"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import type { RailwaySystem } from "./RailwaySystem.js"
@@ -1793,6 +1793,16 @@ export class SceneRenderer {
     this.decorTerrainRadiusM = SceneRenderer.terrainReachFor(this.decorObjects, route)
   }
 
+  /** What the woods of the ground must not hide (see WoodEdges): the lamps the recording states itself, not those of a survey, which stand where they stand. */
+  private sight(): ElevationHints["sight"] {
+    if (TerrainReach.flying(this.observerElevationM) || !SurveyEra.woodsStood(this.surveyDate)) return undefined
+    const lamps = this.decorObjects.filter(object => object.lights?.length && !object.origin && !object.track && !object.observerSide)
+    const reference = this.decorReferencePose
+    if (reference?.lat === undefined || reference.lng === undefined) return { route: this.observerRoute, lamps: [] }
+    const { lat, lng } = reference
+    return { route: this.observerRoute, lamps: lamps.map(({ eastM, northM }) => localMetersToGeo(eastM, -northM, lat, lng)) }
+  }
+
   /** The radius the patch of real ground is built for where the scenery goes farther than the observer's reach, 0 where it does not: see terrainReachFor. */
   private decorTerrainRadiusM = 0
 
@@ -1915,7 +1925,7 @@ export class SceneRenderer {
     const offset = geoToLocalMeters(next.lat, next.lng, origin.lat, origin.lng)
     const distance = Math.hypot(offset.x, offset.z)
     if (distance < TerrainReach.rebuildDistanceFor(next.radiusM) || distance > next.radiusM / 2) return
-    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route }, undefined, this.groundCover,
+    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route, sight: this.sight() }, undefined, this.groundCover,
       !TerrainReach.flying(this.observerElevationM))
     const ahead = this.ahead = new TerrainAhead(next, base, ground)
     const eye = geoToLocalMeters(pose.lat, pose.lng, next.lat, next.lng)
@@ -2106,7 +2116,7 @@ export class SceneRenderer {
       prepared.stop()
       this.ahead = undefined
     } else this.discardAhead()
-    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute }, undefined, this.groundCover,
+    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute, sight: this.sight() }, undefined, this.groundCover,
       !TerrainReach.flying(this.observerElevationM))
     const ground = prepared ? prepared.ground.catch(error => {
       if (token !== this.terrainBuildToken) throw error
@@ -2256,7 +2266,7 @@ export class SceneRenderer {
       : this.risingRelief(providers.elevation, lat, lng, eyeM, nearRadiusM, radiusM)
     // Waited for as the patch is (see awaitArrival): a scene shown before it came showed the band of blue the ring is there to cover, and its first
     // picture, the cover of a recording, kept it.
-    void this.awaitArrival(elevation.then(relief => relief && buildTerrainMesh(lat, lng, { elevation: relief, imagery: providers.imagery, woodland: providers.woodland }, radiusM, undefined, {
+    void this.awaitArrival(elevation.then(relief => relief && buildTerrainMesh(lat, lng, { elevation: relief, imagery: providers.imagery, woodland: providers.woodland }, radiusM, { sight: this.sight() }, {
       innerM: nearRadiusM * SceneRenderer.FAR_RING_OPEN_SHARE,
       referenceElevationM,
       gridSize: TerrainReach.farRingGridFor(radiusM)
@@ -5158,6 +5168,7 @@ export class SceneRenderer {
           this.camera.position
         )
       }
+      if (object.kind === "building" && object.model && lampGroup) DecorSystem.setModelWindows(lampGroup, object, this.relativeScale)
       if (object.kind !== "streetlight" && object.kind !== "vehicle" && object.kind !== "lamp") continue
       const group = this.decorGroups.get(object.id)
       if (!group) continue
