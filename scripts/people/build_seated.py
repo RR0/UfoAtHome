@@ -62,7 +62,16 @@ CAR = dict(hip=104, knee=56, lean=20)
 HEELS = dict(hip=90, knee=165, lean=0)
 WOMAN = dict(gender=0.0, age=0.6, weight=0.5, muscle=0.4, heightM=1.65, skin="middleage_caucasian_female", clothes=["female_countrysuit01"],
              shoes="shoes02", hair="ponytail01", eyebrows="eyebrow004", eyelashes="eyelashes01")
+# Two women who are told apart at a glance: one in her fifties, slim, short dark hair, a jacket; one near sixty, shorter and stouter, short grey hair.
+# Their ages are those of the two women of the Cash-Landrum case (51 and 57), their hair and builds what photographs of 1981 show of them; the
+# clothes are ASSUMED, and the faces nobody's. They also stand and walk (see build_walkers.py).
+WOMAN_50S = dict(gender=0.0, age=0.7, weight=0.45, muscle=0.4, heightM=1.68, skin="middleage_caucasian_female", clothes=["male_casualsuit05"],
+                 shoes="shoes02", hair="short02", eyebrows="eyebrow004", eyelashes="eyelashes01")
+WOMAN_60S = dict(gender=0.0, age=0.76, weight=0.75, muscle=0.35, heightM=1.58, skin="old_caucasian_female", clothes=["male_casualsuit01"],
+                 shoes="shoes02", hair="short01", eyebrows="eyebrow004", eyelashes=None, greyHair=True, grey=dict(floor=0.55, shade=0.85))
 SEATED += [
+    dict(WOMAN_50S, id="seated-woman-50s-driving", name="Woman in her fifties driving", posture=dict(CAR, wheel=True)),
+    dict(WOMAN_60S, id="seated-woman-60s-car", name="Grey-haired woman seated in a car", posture=CAR),
     dict(WOMAN, id="seated-woman-car", name="Woman seated in a car", posture=CAR),
     dict(WOMAN, id="seated-woman-driving", name="Woman driving", posture=dict(CAR, wheel=True)),
     # 1.22 m is a boy of 7's middle height; MPFB's age macro is 0.1875 at 11 years and 0 at 1.
@@ -117,14 +126,15 @@ def chair(seat_z, front_y, back_y, half_x, collection):
     return pilot.new_object("chair", mesh, pilot.solid_material("chair", WOOD, 0.8), collection)
 
 
-def grey_hair():
+def grey_hair(floor=0.35, shade=0.55):
+    """Greyed hair and eyebrows: `floor` is how light the darkest strand is, `shade` how light the lightest."""
     for image in bpy.data.images:
         name = image.name.lower()
-        if any(word in name for word in ("short0", "hair", "eyebrow")) and "normal" not in name:
+        if any(word in name for word in ("short0", "afro", "hair", "eyebrow")) and "normal" not in name:
             pixels = list(image.pixels)
             for i in range(0, len(pixels), 4):
-                luminance = 0.35 + 0.65 * (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2])
-                pixels[i], pixels[i + 1], pixels[i + 2] = (0.55 * luminance, 0.53 * luminance, 0.52 * luminance)
+                luminance = floor + (1 - floor) * (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2])
+                pixels[i], pixels[i + 1], pixels[i + 2] = (shade * luminance, 0.96 * shade * luminance, 0.94 * shade * luminance)
             image.pixels = pixels
 
 
@@ -157,13 +167,13 @@ def seat_at_rest(meshes, rig):
     bpy.context.view_layer.update()
 
 
-def carrier_of(bone):
-    while bone.name not in KEPT_BONES:
+def carrier_of(bone, kept=KEPT_BONES):
+    while bone.name not in kept:
         bone = bone.parent
     return bone.name
 
 
-def merge_weights(obj, carrier):
+def merge_weights(obj, carrier, kept=KEPT_BONES):
     """The weights of `obj` summed on the kept bones. What has none (it sat on the head as a whole) is the head's."""
     names = {group.index: group.name for group in obj.vertex_groups}
     merged = []
@@ -176,7 +186,7 @@ def merge_weights(obj, carrier):
         total = sum(at.values())
         merged.append({bone: w / total for bone, w in at.items()} if total else {"head": 1.0})
     obj.vertex_groups.clear()
-    groups = {bone: obj.vertex_groups.new(name=bone) for bone in KEPT_BONES}
+    groups = {bone: obj.vertex_groups.new(name=bone) for bone in kept}
     for v, at in zip(obj.data.vertices, merged):
         for bone, w in at.items():
             groups[bone].add([v.index], w, "REPLACE")
@@ -221,7 +231,7 @@ def build(spec, data, out_dir):
     sit(rig, spec.get("posture", {}))
     people.make_opaque()
     if spec.get("greyHair"):
-        grey_hair()
+        grey_hair(**spec.get("grey", {}))
     people.shrink_textures()
     meshes = [o for o in family if o.type == "MESH" and not o.hide_viewport]
     for obj in [o for o in family if o.type == "MESH" and o.hide_viewport]:

@@ -275,6 +275,11 @@ export class Gait {
    * How fast the observer is stepping at a given speed, or zero when what they are doing is not
    * walking — see SLOWEST_WALK_M_PER_S and FASTEST_WALK_M_PER_S for both refusals.
    */
+  /** Metres a step covers at `speedMPerS`, by the same law as the cadence (see stepHzFor): the quicker the walk, the longer its steps. */
+  static stepLengthM(speedMPerS: number): number {
+    return speedMPerS > 0 ? speedMPerS / (Gait.REFERENCE_STEP_HZ * Math.pow(speedMPerS / Gait.REFERENCE_SPEED_M_PER_S, Gait.CADENCE_EXPONENT)) : 0
+  }
+
   /**
    * Everything the observer's own body does to the instrument at `tMs`: the walk when there is one
    * (see offsetAt), and the slow sway of a body that is never quite still (see Stance). The one

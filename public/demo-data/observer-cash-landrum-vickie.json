@@ -280,7 +280,40 @@
     }
    },
    {
-    "t": 95000,
+    "t": 91600,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 14,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 92600,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 100,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 96000,
+    "pose": {
+     "lat": 30.0920046,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 100,
+     "pitchDeg": 6,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 97400,
     "pose": {
      "lat": 30.0920046,
      "lng": -95.1109431,
@@ -4867,13 +4900,13 @@
    "northM": 0,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 1.65
+    "heightM": 1.68
    },
    "model": {
-    "id": "makehuman-woman"
+    "id": "makehuman-walking-woman-50s"
    },
    "modelParameters": {
-    "costumeColor": "#5a4030"
+    "costumeColor": "#a8784e"
    },
    "insideKeyframes": [
     {
@@ -4928,26 +4961,26 @@
     },
     {
      "t": 89400,
-     "eastM": -1.36,
+     "eastM": -1.56,
      "northM": -342,
      "headingDeg": 350
     },
     {
-     "t": 90800,
-     "eastM": -1.21,
-     "northM": -339.45,
+     "t": 91200,
+     "eastM": -1.76,
+     "northM": -339.75,
      "headingDeg": 290
     },
     {
-     "t": 92000,
-     "eastM": -1.26,
-     "northM": -339.5,
+     "t": 92200,
+     "eastM": -1.76,
+     "northM": -339.75,
      "headingDeg": 270
     },
     {
-     "t": 93300,
-     "eastM": -1.91,
-     "northM": -340.2,
+     "t": 93200,
+     "eastM": -2.01,
+     "northM": -339.85,
      "headingDeg": 205
     }
    ]
@@ -4966,17 +4999,17 @@
    "aboard": {
     "id": "car",
     "acrossM": -0.37,
-    "forwardM": 0.125,
-    "heightM": 0.276
+    "forwardM": 0.155,
+    "heightM": 0.259
    },
    "sizeM": {
-    "heightM": 0.991
+    "heightM": 1.017
    },
    "model": {
-    "id": "makehuman-seated-woman-driving"
+    "id": "makehuman-seated-woman-50s-driving"
    },
    "modelParameters": {
-    "costumeColor": "#5a4030"
+    "costumeColor": "#a8784e"
    },
    "insideKeyframes": [
     {

@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-vickie-nuforc-1981",
+ "interviewOf": "vickie",
+ "time": "1981-02-02",
+ "medium": "phone",
+ "title": {
+  "en": "Vickie Landrum's call to NUFORC",
+  "fr": "Appel de Vickie Landrum au NUFORC",
+  "es": "Llamada de Vickie Landrum al NUFORC",
+  "it": "Telefonata di Vickie Landrum al NUFORC"
+ },
+ "summary": {
+  "en": "Five weeks after, she calls the National UFO Reporting Center in Seattle to find help for Betty Cash, in hospital again; Robert Gribble answers. She tells of fire, of heat, of a form come down almost to the treetops, and of 23 helicopters or more. She says nothing yet of the door handle, of the marks on the dashboard, nor of the engine stopping.",
+  "fr": "Cinq semaines après, elle appelle le centre de signalement NUFORC à Seattle pour trouver de l'aide pour Betty Cash, de nouveau hospitalisée ; Robert Gribble répond. Elle parle de feu, de chaleur, d'une forme descendue presque à la cime des arbres, et de 23 hélicoptères ou plus. Elle ne dit rien encore de la poignée de porte, des marques sur le tableau de bord, ni de l'arrêt du moteur."
+ },
+ "speakers": {
+  "vickie": {
+   "role": "witness",
+   "title": "Vickie Landrum",
+   "of": "vickie"
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "Excerpts only, of the recording released by Wendy Connors and transcribed by Curt Collins: https://www.blueblurrylines.com/2012/01/cash-landrum-phone-report-of-ufo.html"
+ },
+ "segments": [
+  {
+   "speaker": "vickie",
+   "text": "it was like fire was coming from it",
+   "refs": [
+    {
+     "at": 25
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "we were close enough to it that we felt a fire from it",
+   "refs": [
+    {
+     "at": 45
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "It lit up the whole element",
+   "refs": [
+    {
+     "at": 20
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "It come down almost to the treetops, and then it went back up",
+   "refs": [
+    {
+     "at": 50
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "And we counted 23 helicopters. It might have been more.",
+   "refs": [
+    {
+     "at": 135
+    }
+   ]
+  }
+ ]
+}

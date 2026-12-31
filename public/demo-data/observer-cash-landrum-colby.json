@@ -4451,13 +4451,13 @@
    "northM": 0.15,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 1.65
+    "heightM": 1.68
    },
    "model": {
-    "id": "makehuman-woman"
+    "id": "makehuman-walking-woman-50s"
    },
    "modelParameters": {
-    "costumeColor": "#5a4030"
+    "costumeColor": "#a8784e"
    },
    "insideKeyframes": [
     {
@@ -4512,26 +4512,26 @@
     },
     {
      "t": 89400,
-     "eastM": -1.73,
+     "eastM": -1.93,
      "northM": -341.85,
      "headingDeg": 350
     },
     {
-     "t": 90800,
-     "eastM": -1.58,
-     "northM": -339.3,
+     "t": 91200,
+     "eastM": -2.13,
+     "northM": -339.6,
      "headingDeg": 290
     },
     {
-     "t": 92000,
-     "eastM": -1.63,
-     "northM": -339.35,
+     "t": 92200,
+     "eastM": -2.13,
+     "northM": -339.6,
      "headingDeg": 270
     },
     {
-     "t": 93300,
-     "eastM": -2.28,
-     "northM": -340.05,
+     "t": 93200,
+     "eastM": -2.38,
+     "northM": -339.7,
      "headingDeg": 205
     }
    ]
@@ -4550,13 +4550,13 @@
    "northM": 0.15,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 1.65
+    "heightM": 1.58
    },
    "model": {
-    "id": "makehuman-woman"
+    "id": "makehuman-walking-woman-60s"
    },
    "modelParameters": {
-    "costumeColor": "#7d8894"
+    "costumeColor": "#b9c4d6"
    },
    "insideKeyframes": [
     {
@@ -4601,17 +4601,17 @@
    "aboard": {
     "id": "car",
     "acrossM": -0.37,
-    "forwardM": 0.125,
-    "heightM": 0.276
+    "forwardM": 0.155,
+    "heightM": 0.259
    },
    "sizeM": {
-    "heightM": 0.991
+    "heightM": 1.017
    },
    "model": {
-    "id": "makehuman-seated-woman-driving"
+    "id": "makehuman-seated-woman-50s-driving"
    },
    "modelParameters": {
-    "costumeColor": "#5a4030"
+    "costumeColor": "#a8784e"
    },
    "insideKeyframes": [
     {
@@ -4642,17 +4642,17 @@
    "aboard": {
     "id": "car",
     "acrossM": 0.37,
-    "forwardM": 0.125,
-    "heightM": 0.276
+    "forwardM": 0.126,
+    "heightM": 0.309
    },
    "sizeM": {
-    "heightM": 0.991
+    "heightM": 0.961
    },
    "model": {
-    "id": "makehuman-seated-woman-car"
+    "id": "makehuman-seated-woman-60s-car"
    },
    "modelParameters": {
-    "costumeColor": "#7d8894"
+    "costumeColor": "#b9c4d6"
    },
    "insideKeyframes": [
     {

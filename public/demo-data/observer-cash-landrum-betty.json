@@ -294,7 +294,7 @@
     "t": 89400,
     "pose": {
      "lat": 30.0919866,
-     "lng": -95.1109185,
+     "lng": -95.1109205,
      "elevationM": 0,
      "headingDeg": 350,
      "pitchDeg": -8,
@@ -302,10 +302,10 @@
     }
    },
    {
-    "t": 90800,
+    "t": 91200,
     "pose": {
-     "lat": 30.0920096,
-     "lng": -95.1109169,
+     "lat": 30.0920069,
+     "lng": -95.1109226,
      "elevationM": 0,
      "headingDeg": 290,
      "pitchDeg": -28,
@@ -313,10 +313,10 @@
     }
    },
    {
-    "t": 92000,
+    "t": 92200,
     "pose": {
-     "lat": 30.0920091,
-     "lng": -95.1109174,
+     "lat": 30.0920069,
+     "lng": -95.1109226,
      "elevationM": 0,
      "headingDeg": 270,
      "pitchDeg": -25,
@@ -324,10 +324,10 @@
     }
    },
    {
-    "t": 93300,
+    "t": 93200,
     "pose": {
-     "lat": 30.0920028,
-     "lng": -95.1109242,
+     "lat": 30.0920059,
+     "lng": -95.1109252,
      "elevationM": 0,
      "headingDeg": 205,
      "pitchDeg": 5,
@@ -337,8 +337,8 @@
    {
     "t": 93800,
     "pose": {
-     "lat": 30.0920028,
-     "lng": -95.1109242,
+     "lat": 30.0920059,
+     "lng": -95.1109252,
      "elevationM": 0,
      "headingDeg": 150,
      "pitchDeg": -14,
@@ -348,8 +348,8 @@
    {
     "t": 94800,
     "pose": {
-     "lat": 30.0920028,
-     "lng": -95.1109242,
+     "lat": 30.0920059,
+     "lng": -95.1109252,
      "elevationM": 0,
      "headingDeg": 181,
      "pitchDeg": 4,
@@ -3474,7 +3474,7 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 180.63,
+        "azimuthDeg": 180.33,
         "altitudeDeg": 34.72
        },
        "angular": {
@@ -3537,7 +3537,7 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 180.63,
+        "azimuthDeg": 180.33,
         "altitudeDeg": 15.33
        },
        "angular": {
@@ -3549,7 +3549,7 @@
     ]
    },
    {
-    "t": 90800,
+    "t": 91200,
     "shapes": [
      {
       "sourceId": "ufo-1",
@@ -3596,12 +3596,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 180.8,
-        "altitudeDeg": 33.06
+        "azimuthDeg": 180.03,
+        "altitudeDeg": 33.25
        },
        "angular": {
-        "widthDeg": 12.92,
-        "heightDeg": 15.1
+        "widthDeg": 12.99,
+        "heightDeg": 15.15
        }
       }
      },
@@ -3659,19 +3659,19 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 180.8,
-        "altitudeDeg": 14.48
+        "azimuthDeg": 180.03,
+        "altitudeDeg": 14.57
        },
        "angular": {
-        "widthDeg": 4.34,
-        "heightDeg": 22.07
+        "widthDeg": 4.37,
+        "heightDeg": 22.21
        }
       }
      }
     ]
    },
    {
-    "t": 92000,
+    "t": 92200,
     "shapes": [
      {
       "sourceId": "ufo-1",
@@ -3718,12 +3718,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 180.73,
-        "altitudeDeg": 33.1
+        "azimuthDeg": 180.03,
+        "altitudeDeg": 33.25
        },
        "angular": {
-        "widthDeg": 12.94,
-        "heightDeg": 15.11
+        "widthDeg": 12.99,
+        "heightDeg": 15.15
        }
       }
      },
@@ -3781,19 +3781,19 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 180.73,
-        "altitudeDeg": 14.49
+        "azimuthDeg": 180.03,
+        "altitudeDeg": 14.57
        },
        "angular": {
-        "widthDeg": 4.35,
-        "heightDeg": 22.1
+        "widthDeg": 4.37,
+        "heightDeg": 22.21
        }
       }
      }
     ]
    },
    {
-    "t": 93300,
+    "t": 93200,
     "shapes": [
      {
       "sourceId": "ufo-1",
@@ -3840,12 +3840,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 179.81,
-        "altitudeDeg": 33.54
+        "azimuthDeg": 179.67,
+        "altitudeDeg": 33.32
        },
        "angular": {
-        "widthDeg": 13.09,
-        "heightDeg": 15.21
+        "widthDeg": 13.01,
+        "heightDeg": 15.16
        }
       }
      },
@@ -3903,12 +3903,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 179.81,
-        "altitudeDeg": 14.72
+        "azimuthDeg": 179.67,
+        "altitudeDeg": 14.6
        },
        "angular": {
-        "widthDeg": 4.42,
-        "heightDeg": 22.43
+        "widthDeg": 4.38,
+        "heightDeg": 22.26
        }
       }
      }
@@ -5920,13 +5920,13 @@
    "northM": 0,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 1.65
+    "heightM": 1.58
    },
    "model": {
-    "id": "makehuman-woman"
+    "id": "makehuman-walking-woman-60s"
    },
    "modelParameters": {
-    "costumeColor": "#7d8894"
+    "costumeColor": "#b9c4d6"
    },
    "insideKeyframes": [
     {
@@ -5971,17 +5971,17 @@
    "aboard": {
     "id": "car",
     "acrossM": 0.37,
-    "forwardM": 0.125,
-    "heightM": 0.276
+    "forwardM": 0.126,
+    "heightM": 0.309
    },
    "sizeM": {
-    "heightM": 0.991
+    "heightM": 0.961
    },
    "model": {
-    "id": "makehuman-seated-woman-car"
+    "id": "makehuman-seated-woman-60s-car"
    },
    "modelParameters": {
-    "costumeColor": "#7d8894"
+    "costumeColor": "#b9c4d6"
    },
    "insideKeyframes": [
     {

@@ -92,6 +92,7 @@ directly. Run it with `python3 scripts/people/derive_socorro_figure.py` (ImageMa
 
 ## Who sits
 
+`build_walkers.py` builds those who stand and walk, with the joints of a step (`src/render3d/FigureWalk.ts` turns them by how far the person has gone), and
 `build_seated.py` builds those who sit, as its own header says: the four men of Lubbock on their garden chairs, and the occupants of a car (`CAR`, `HEELS`),
 who come without a seat, to be set on a vehicle's with `aboard`: a woman, a woman driving, a boy of 7 on his heels. It prints where their eyes are, above
 the lowest point and from the middle of the box, to set them by the eye of the seat. Their ages, builds, clothes and postures are ASSUMED.

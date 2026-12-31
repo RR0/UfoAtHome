@@ -191,6 +191,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { FigureGaze } from "./FigureGaze.js"
+import { FigureWalk } from "./FigureWalk.js"
 import { isDecorAwayAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
@@ -4404,6 +4405,7 @@ export class SceneRenderer {
       if (gaze !== undefined) FigureGaze.apply(group, placement.headingDeg ?? 0, {
         azimuthDeg: gaze, upDeg: resolveDecorGazeElevationAt(object, t) ?? 0, bodyAzimuthDeg: resolveDecorBodyAzimuthAt(object, t)
       })
+      if (group.visible && (object.kind === "observer" || object.kind === "entity")) FigureWalk.apply(group, object, t)
       if (object.kind === "vehicle") DecorSystem.moveDoors(group, object, t)
       if (object.kind === "crop" && group.visible) {
         const terrain = this.terrainMesh
@@ -4427,6 +4429,15 @@ export class SceneRenderer {
     for (const object of this.decorObjects) {
       const group = object.aboard && this.decorGroups.get(object.id)
       if (group) this.carryAboard(object, group)
+    }
+    // Then whoever gets in or out, between the ground and that seat.
+    for (const object of this.decorObjects) {
+      const group = object.insideKeyframes && !object.aboard ? this.decorGroups.get(object.id) : undefined
+      const share = group?.visible ? FigureWalk.seatedShareAt(object, t) : 0
+      if (!share) continue
+      const seated = FigureWalk.seatedOf(object, this.decorObjects)
+      const seat = seated && this.decorGroups.get(seated.id)
+      if (seat) FigureWalk.sit(group!, seat, share)
     }
     this.shadeGroundUnderVehicles(t)
     // The seat is on the object, and the object stands where the loop above put it: on the HIGHEST

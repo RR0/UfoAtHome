@@ -195,10 +195,10 @@ const BETTY: Witness = {
     { s: 41, at: Car.beside(41, -0.6, 5.2), headingDeg: 180, pitchDeg: 30 },
     { s: 86, at: Car.beside(86, -0.6, 5.2), headingDeg: 180, pitchDeg: 30 },
     { s: 87.2, at: Car.beside(87.2, -1, 4.4), headingDeg: 60, pitchDeg: 4 },
-    { s: 89.4, at: Car.beside(89.4, -2, 1.8), headingDeg: 350, pitchDeg: -8 },
-    { s: 90.8, at: Car.beside(90.8, -2.15, -0.75), headingDeg: 290, pitchDeg: -28 },
-    { s: 92, at: Car.beside(92, -2.1, -0.7), headingDeg: 270, pitchDeg: -25 },
-    { s: 93.3, at: Car.beside(93.3, -1.45, 0), headingDeg: 205, pitchDeg: 5 }
+    { s: 89.4, at: Car.beside(89.4, -1.8, 1.8), headingDeg: 350, pitchDeg: -8 },
+    { s: 91.2, at: Car.beside(91.2, -1.6, -0.45), headingDeg: 290, pitchDeg: -28 },
+    { s: 92.2, at: Car.beside(92.2, -1.6, -0.45), headingDeg: 270, pitchDeg: -25 },
+    { s: 93.2, at: Car.beside(93.2, -1.35, -0.35), headingDeg: 205, pitchDeg: 5 }
   ]
 }
 const VICKIE: Witness = {
@@ -225,8 +225,15 @@ type Posture = keyof typeof CHILD
 const POSTURES: [number, Posture][] = [[0, "standing"], [25, "hidden"], [36, "peeking"], [41, "hidden"], [46, "peeking"], [56, "hidden"], [70, "peeking"], [78, "hidden"], [88, "peeking"], [108, "standing"]]
 const postureAt = (s: number): Posture => POSTURES.findLast(([from]) => s >= from)![1]
 
-/** ASSUMED, as their whole looks are. */
-const COSTUMES: Record<string, string> = { betty: "#5a4030", vickie: "#7d8894" }
+/**
+ * Each woman's figure, on her feet and on her seat: Betty Cash 51, dark-haired, in the leather jacket she says she took the hot handle with;
+ * Vickie Landrum 57, shorter, grey-haired. Their hair and builds follow photographs of 1981; their heights, colours and other clothes are ASSUMED.
+ * The seated model's figures are its own: how high its eyes are over its feet, and how far they are behind its middle.
+ */
+const FIGURES: Record<string, { standing: string, heightM: number, seated: string, seatedM: number, eyeM: number, eyeAheadM: number, costumeColor: string }> = {
+  betty: { standing: "makehuman-walking-woman-50s", heightM: 1.68, seated: "makehuman-seated-woman-50s-driving", seatedM: 1.017, eyeM: 0.891, eyeAheadM: -0.355, costumeColor: "#a8784e" },
+  vickie: { standing: "makehuman-walking-woman-60s", heightM: 1.58, seated: "makehuman-seated-woman-60s-car", seatedM: 0.961, eyeM: 0.841, eyeAheadM: -0.326, costumeColor: "#b9c4d6" }
+}
 
 /** The car's front doors: Betty Cash shuts hers and finds its handle hot; Vickie Landrum stands behind hers, open. */
 const DOORS = [
@@ -241,38 +248,89 @@ const TONGUE = [[0.38, 0], [0.62, 0], [1, 0.4], [0.7, 0.75], [0.5, 1], [0.3, 0.7
 const PHENOMENON_TITLE: Text = { en: "The luminous phenomenon over the road", fr: "Le phénomène lumineux au-dessus de la route", es: "El fenómeno luminoso sobre la carretera", it: "Il fenomeno luminoso sopra la strada" }
 const FLAME_TITLE: Text = { en: "The flame underneath", fr: "La flamme en dessous", es: "La llama de debajo", it: "La fiamma sottostante" }
 
-/** What Colby Landrum said in 2013: short excerpts, at the second of the video they are heard at, and not its transcript, which is the podcast's. */
-const INTERVIEW = {
-  held: {
+/** An interview: how it was held, and short excerpts of it, not its transcript, which is others' work and is at its address. */
+interface Excerpt { of: Witness["key"], text: string, atS: number, startS?: number }
+class Interview {
+  constructor(
+    readonly held: { id: string, interviewOf: string | string[], time: string, medium: string, title: Text, summary: Partial<Text> },
+    private readonly transcription: Record<string, string>,
+    private readonly excerpts: readonly Excerpt[]
+  ) {}
+
+  event() { return { type: "event", eventType: "interview", ...this.held, url: `${this.held.id}.json` } }
+
+  json() {
+    const witnesses = [BETTY, VICKIE, COLBY].filter(({ key }) => this.excerpts.some(({ of }) => of === key))
+    return {
+      version: 1, language: "en", ...this.held,
+      speakers: Object.fromEntries(witnesses.map(({ key }) => [key, { role: "witness", title: Interview.NAMES[key], of: key }])),
+      transcription: this.transcription,
+      segments: this.excerpts.map(({ of, text, atS, startS }) => ({ speaker: of, ...(startS === undefined ? {} : { start: startS }), text, refs: [{ at: atS }] }))
+    }
+  }
+
+  private static readonly NAMES: Record<string, string> = { betty: "Betty Cash", vickie: "Vickie Landrum", colby: "Colby Landrum" }
+}
+
+/** `atS` is the second of the observation that is told of. */
+const INTERVIEWS = [
+  new Interview({
+    id: "interview-vickie-nuforc-1981", interviewOf: "vickie", time: "1981-02-02", medium: "phone",
+    title: { en: "Vickie Landrum's call to NUFORC", fr: "Appel de Vickie Landrum au NUFORC", es: "Llamada de Vickie Landrum al NUFORC", it: "Telefonata di Vickie Landrum al NUFORC" },
+    summary: {
+      en: "Five weeks after, she calls the National UFO Reporting Center in Seattle to find help for Betty Cash, in hospital again; Robert Gribble answers. She tells of fire, of heat, of a form come down almost to the treetops, and of 23 helicopters or more. She says nothing yet of the door handle, of the marks on the dashboard, nor of the engine stopping.",
+      fr: "Cinq semaines après, elle appelle le centre de signalement NUFORC à Seattle pour trouver de l'aide pour Betty Cash, de nouveau hospitalisée ; Robert Gribble répond. Elle parle de feu, de chaleur, d'une forme descendue presque à la cime des arbres, et de 23 hélicoptères ou plus. Elle ne dit rien encore de la poignée de porte, des marques sur le tableau de bord, ni de l'arrêt du moteur."
+    }
+  }, { method: "manual", note: "Excerpts only, of the recording released by Wendy Connors and transcribed by Curt Collins: https://www.blueblurrylines.com/2012/01/cash-landrum-phone-report-of-ufo.html" }, [
+    { of: "vickie", text: "it was like fire was coming from it", atS: 25 },
+    { of: "vickie", text: "we were close enough to it that we felt a fire from it", atS: 45 },
+    { of: "vickie", text: "It lit up the whole element", atS: 20 },
+    { of: "vickie", text: "It come down almost to the treetops, and then it went back up", atS: 50 },
+    { of: "vickie", text: "And we counted 23 helicopters. It might have been more.", atS: 135 }
+  ]),
+  new Interview({
+    id: "interview-bergstrom-1981", interviewOf: ["betty", "vickie", "colby"], time: "1981-08-17", medium: "in-person",
+    title: { en: "Interview at Bergstrom Air Force Base", fr: "Entretien à la base aérienne de Bergstrom", es: "Entrevista en la base aérea de Bergstrom", it: "Intervista alla base aerea di Bergstrom" },
+    summary: {
+      en: "Officers of the Air Force question all three in the base's law library. Betty Cash draws a diamond, which she and Vickie Landrum sign. The two women differ on the helicopters: Betty Cash saw an Air Force marking on them, Vickie Landrum none.",
+      fr: "Des officiers de l'armée de l'air les interrogent tous les trois dans la bibliothèque juridique de la base. Betty Cash dessine un losange, qu'elle signe avec Vickie Landrum. Les deux femmes divergent sur les hélicoptères : Betty Cash y a vu une marque de l'armée de l'air, Vickie Landrum aucune."
+    }
+  }, { method: "manual", note: `Excerpts only, of the transcript of the tape Betty Cash supplied, published by CUFON: ${BERGSTROM.url}` }, [
+    { of: "betty", text: "it was as large, if not larger than a water tower.", atS: 45 },
+    { of: "betty", text: "it was hanging down over the pine trees.", atS: 48 },
+    { of: "betty", text: "I walked toward the front of the car, and the light was so bright", atS: 41 },
+    { of: "betty", text: "fire would shoot out of it and then it would let up", atS: 60 },
+    { of: "betty", text: "the door handle was so hot I couldn't stand it with my bare hand", atS: 91 },
+    { of: "betty", text: "I got the pocket of my leather jacket to open the car door and get back in.", atS: 92 },
+    { of: "betty", text: "The radio was playing on low, but the car completely went dead.", atS: 20 },
+    { of: "betty", text: "the helicopters were on both sides of it", atS: 118 },
+    { of: "betty", text: "We drove on up the road and pulled over and stopped, and I counted twenty three.", atS: 135 },
+    { of: "vickie", text: "I got out for just a few minutes and burned my arm on top of the car", atS: 45 },
+    { of: "vickie", text: "I was holding him in and had my arm up on the car", atS: 50 },
+    { of: "vickie", text: "I was telling him to look right inside if he saw a big man it'd be Jesus.", atS: 65 },
+    { of: "vickie", text: "when the fire'd come down, it would lift up", atS: 70 },
+    { of: "vickie", text: "I'd say a BIG water tower", atS: 45 },
+    { of: "vickie", text: "what caught our eyes was the ones that had the double rotaries up there.", atS: 135 }
+  ]),
+  new Interview({
     id: "interview-colby-2013", interviewOf: "colby", time: "2013", medium: "video",
     title: { en: "Colby Landrum on Podcast UFO", fr: "Colby Landrum dans Podcast UFO", es: "Colby Landrum en Podcast UFO", it: "Colby Landrum a Podcast UFO" },
     summary: {
       en: "33 years after, he tells it in his own words: standing behind the seats as they came near, then on the floor, peeking out; a bright orange diamond, more glowing than on fire; 23 helicopters with two rotors, there from the start. Differs from what the two women told: his grandmother stays in the car, and the phenomenon comes from the left of the road.",
       fr: "33 ans après, il raconte avec ses propres mots : debout derrière les sièges à l'approche, puis au plancher, à jeter des coups d'œil ; un losange d'un orangé vif, plus luisant qu'en feu ; 23 hélicoptères à deux rotors, là dès le début. Ce qui diffère du récit des deux femmes : sa grand-mère reste dans la voiture, et le phénomène vient de la gauche de la route."
     }
-  },
-  /** Seconds in the video, what he says, and the second of the observation it tells of. */
-  excerpts: [
-    [645, "a bright object coming from the left side of the road", 5],
-    [682, "I crawled in the floorboard", 25],
-    [822, "it was like a diamond shape with flames coming out the bottom", 50],
-    [835, "it was more glowing than on fire", 50],
-    [1004, "I'd peek out every now and then", 46],
-    [1043, "we stood up in back of the seats", 15],
-    [1121, "I come up out the seat once we got some distance", 108],
-    [1129, "you could feel the heat off of it even inside the car", 60],
-    [1902, "there was 23 Shinook helicopters", 135]
-  ] as const,
-  event() { return { type: "event", eventType: "interview", ...this.held, url: `${this.held.id}.json` } },
-  json() {
-    return {
-      version: 1, language: "en", ...this.held,
-      speakers: { colby: { role: "witness", title: "Colby Landrum", of: "colby" } },
-      transcription: { method: "automatic", engine: "YouTube", note: `Excerpts only, of the interview by Martin Willis, Chris Lambright and Curt Collins: ${PODCAST("").url}` },
-      segments: this.excerpts.map(([start, text, at]) => ({ speaker: "colby", start, text, refs: [{ at }] }))
-    }
-  }
-}
+  }, { method: "automatic", engine: "YouTube", note: `Excerpts only, of the interview by Martin Willis, Chris Lambright and Curt Collins: ${PODCAST("").url}` }, [
+    { of: "colby", text: "a bright object coming from the left side of the road", atS: 5, startS: 645 },
+    { of: "colby", text: "I crawled in the floorboard", atS: 25, startS: 682 },
+    { of: "colby", text: "it was like a diamond shape with flames coming out the bottom", atS: 50, startS: 822 },
+    { of: "colby", text: "it was more glowing than on fire", atS: 50, startS: 835 },
+    { of: "colby", text: "I'd peek out every now and then", atS: 46, startS: 1004 },
+    { of: "colby", text: "we stood up in back of the seats", atS: 15, startS: 1043 },
+    { of: "colby", text: "I come up out the seat once we got some distance", atS: 108, startS: 1121 },
+    { of: "colby", text: "you could feel the heat off of it even inside the car", atS: 60, startS: 1129 },
+    { of: "colby", text: "there was 23 Shinook helicopters", atS: 135, startS: 1902 }
+  ])
+]
 
 /** The tree cover of 1985 round there (USFS NLCD TCC, 30 m a cell, in percent), as the recording's own snapshot of the ground holds it. */
 class Survey {
@@ -380,7 +438,8 @@ class CashLandrumCase {
       // To the handle, then to the ground they step on, and up again.
       pose(outS, 180 + door * 75, -16, walk[0]!.at), pose(outS + 0.8, 180 + door * 55, -12, walk[0]!.at),
       ...walk.map(stand => pose(stand.s, stand.headingDeg, stand.pitchDeg, stand.at)),
-      pose(inS - 1.2, 180 + door * 30, -14, walk.at(-1)!.at), driving(inS - 0.2, 4), driving(inS + 0.8, 14), ...(inS < 90 ? [driving(95, 14)] : []), driving(103, 16, 184), driving(106, 10, 184),
+      pose(inS - 1.2, 180 + door * 30, -14, walk.at(-1)!.at), driving(inS - 0.2, 4), driving(inS + 0.8, 14), // To the driver, as she gets back in beside her: ASSUMED.
+      ...(inS < 90 ? [driving(91.6, 14), driving(92.6, 6, 100), driving(96, 6, 100), driving(97.4, 14)] : []), driving(103, 16, 184), driving(106, 10, 184),
       driving(110, 6), driving(115, 6), driving(124, 6), driving(129, 6), driving(133, 9, 188), driving(137, 10, 196), driving(DURATION_S, 9, 198)
     ] }
   }
@@ -531,11 +590,10 @@ class CashLandrumCase {
    * them. Their figures are set by their eyes, which are where each one's own recording has them.
    */
   private aboard() {
-    const woman = { eyeM: 0.874, eyeAheadM: -0.325, heightM: 0.991 }
     const women = [BETTY, VICKIE].map(({ key, title, seat, outS, inS }) => ({
       id: `${key}-seated`, kind: "observer", title, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)),
-      aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - woman.eyeAheadM, 3), heightM: round(1.15 - woman.eyeM, 3) },
-      sizeM: { heightM: woman.heightM }, model: { id: key === "betty" ? "makehuman-seated-woman-driving" : "makehuman-seated-woman-car" }, modelParameters: { costumeColor: COSTUMES[key] },
+      aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - FIGURES[key]!.eyeAheadM, 3), heightM: round(1.15 - FIGURES[key]!.eyeM, 3) },
+      sizeM: { heightM: FIGURES[key]!.seatedM }, model: { id: FIGURES[key]!.seated }, modelParameters: { costumeColor: FIGURES[key]!.costumeColor },
       insideKeyframes: [{ t: 0, inside: true }, { t: (outS + 0.9) * 1000, inside: false }, { t: (inS - 0.9) * 1000, inside: true }]
     }))
     const [down, up] = [25000, 108000]
@@ -553,7 +611,7 @@ class CashLandrumCase {
   private others() {
     return [BETTY, VICKIE].filter(({ key }) => key !== this.witness.key).map(({ key, title, seat, outS, inS, walk }) => ({
       id: key, kind: "observer", title, sighting: key, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)), headingDeg: 180,
-      sizeM: { heightM: 1.65 }, model: { id: "makehuman-woman" }, modelParameters: { costumeColor: COSTUMES[key] },
+      sizeM: { heightM: FIGURES[key]!.heightM }, model: { id: FIGURES[key]!.standing }, modelParameters: { costumeColor: FIGURES[key]!.costumeColor },
       insideKeyframes: [{ t: 0, inside: true }, { t: (outS + 0.9) * 1000, inside: false }, { t: (inS - 0.9) * 1000, inside: true }],
       track: walk.map(stand => ({ t: stand.s * 1000, ...this.local(stand.at), headingDeg: stand.headingDeg }))
     }))
@@ -669,7 +727,7 @@ class CashLandrumCase {
       const json = new CashLandrumCase(witness).json()
       writeFileSync(file, JSON.stringify({ ...json, ...(kept.image ? { image: kept.image } : {}), ...(kept.snapshots ? { snapshots: kept.snapshots } : {}) }, null, 1) + "\n")
     }
-    writeFileSync(path.join(OUT, `${INTERVIEW.held.id}.json`), JSON.stringify(INTERVIEW.json(), null, 1) + "\n")
+    for (const interview of INTERVIEWS) writeFileSync(path.join(OUT, `${interview.held.id}.json`), JSON.stringify(interview.json(), null, 1) + "\n")
     writeFileSync(path.join(OUT, "case-cash-landrum.json"), JSON.stringify({
       id: "CashLandrum", title: "Cash-Landrum", time: "1980-12-29 21:05",
       summary: {
@@ -678,7 +736,7 @@ class CashLandrumCase {
         es: "Noche del 29 de diciembre de 1980, una carretera entre pinos de New Caney a Huffman, Texas. Dos mujeres y un niño se detienen ante una forma cegadora que lanza llamas hacia la carretera y luego se va rodeada de helicópteros. En las horas siguientes enferman. Ningún ejército reconoció los helicópteros. La causa de su enfermedad, y lo que vieron, siguen discutiéndose.",
         it: "Notte del 29 dicembre 1980, una strada tra i pini da New Caney a Huffman, Texas. Due donne e un bambino si fermano davanti a una forma accecante che lancia fiamme verso la strada, poi riparte circondata da elicotteri. Nelle ore seguenti si ammalano. Nessuna forza armata ha riconosciuto gli elicotteri. La causa della loro malattia, e ciò che videro, sono tuttora discussi."
       },
-      events: [...[BETTY, VICKIE, COLBY].map(({ key, title }) => ({ type: "event", eventType: "sighting", id: key, time: "1980-12-29 21:05", title, url: `observer-cash-landrum-${key}.json` })), INTERVIEW.event()]
+      events: [...[BETTY, VICKIE, COLBY].map(({ key, title }) => ({ type: "event", eventType: "sighting", id: key, time: "1980-12-29 21:05", title, url: `observer-cash-landrum-${key}.json` })), ...INTERVIEWS.map(interview => interview.event())]
     }, null, 2) + "\n")
   }
 }

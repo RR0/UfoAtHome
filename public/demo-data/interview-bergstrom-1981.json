@@ -1,0 +1,175 @@
+{
+ "version": 1,
+ "language": "en",
+ "id": "interview-bergstrom-1981",
+ "interviewOf": [
+  "betty",
+  "vickie",
+  "colby"
+ ],
+ "time": "1981-08-17",
+ "medium": "in-person",
+ "title": {
+  "en": "Interview at Bergstrom Air Force Base",
+  "fr": "Entretien à la base aérienne de Bergstrom",
+  "es": "Entrevista en la base aérea de Bergstrom",
+  "it": "Intervista alla base aerea di Bergstrom"
+ },
+ "summary": {
+  "en": "Officers of the Air Force question all three in the base's law library. Betty Cash draws a diamond, which she and Vickie Landrum sign. The two women differ on the helicopters: Betty Cash saw an Air Force marking on them, Vickie Landrum none.",
+  "fr": "Des officiers de l'armée de l'air les interrogent tous les trois dans la bibliothèque juridique de la base. Betty Cash dessine un losange, qu'elle signe avec Vickie Landrum. Les deux femmes divergent sur les hélicoptères : Betty Cash y a vu une marque de l'armée de l'air, Vickie Landrum aucune."
+ },
+ "speakers": {
+  "betty": {
+   "role": "witness",
+   "title": "Betty Cash",
+   "of": "betty"
+  },
+  "vickie": {
+   "role": "witness",
+   "title": "Vickie Landrum",
+   "of": "vickie"
+  }
+ },
+ "transcription": {
+  "method": "manual",
+  "note": "Excerpts only, of the transcript of the tape Betty Cash supplied, published by CUFON: https://www.cufon.org/cufon/cashlani.htm"
+ },
+ "segments": [
+  {
+   "speaker": "betty",
+   "text": "it was as large, if not larger than a water tower.",
+   "refs": [
+    {
+     "at": 45
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "it was hanging down over the pine trees.",
+   "refs": [
+    {
+     "at": 48
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "I walked toward the front of the car, and the light was so bright",
+   "refs": [
+    {
+     "at": 41
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "fire would shoot out of it and then it would let up",
+   "refs": [
+    {
+     "at": 60
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "the door handle was so hot I couldn't stand it with my bare hand",
+   "refs": [
+    {
+     "at": 91
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "I got the pocket of my leather jacket to open the car door and get back in.",
+   "refs": [
+    {
+     "at": 92
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "The radio was playing on low, but the car completely went dead.",
+   "refs": [
+    {
+     "at": 20
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "the helicopters were on both sides of it",
+   "refs": [
+    {
+     "at": 118
+    }
+   ]
+  },
+  {
+   "speaker": "betty",
+   "text": "We drove on up the road and pulled over and stopped, and I counted twenty three.",
+   "refs": [
+    {
+     "at": 135
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "I got out for just a few minutes and burned my arm on top of the car",
+   "refs": [
+    {
+     "at": 45
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "I was holding him in and had my arm up on the car",
+   "refs": [
+    {
+     "at": 50
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "I was telling him to look right inside if he saw a big man it'd be Jesus.",
+   "refs": [
+    {
+     "at": 65
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "when the fire'd come down, it would lift up",
+   "refs": [
+    {
+     "at": 70
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "I'd say a BIG water tower",
+   "refs": [
+    {
+     "at": 45
+    }
+   ]
+  },
+  {
+   "speaker": "vickie",
+   "text": "what caught our eyes was the ones that had the double rotaries up there.",
+   "refs": [
+    {
+     "at": 135
+    }
+   ]
+  }
+ ]
+}

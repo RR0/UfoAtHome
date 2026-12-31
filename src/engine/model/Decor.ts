@@ -1171,8 +1171,9 @@ export function resolveDecorPlacementAt(
       northM: a.northM + (b.northM - a.northM) * f,
       altitudeM: (a.altitudeM ?? 0) + ((b.altitudeM ?? 0) - (a.altitudeM ?? 0)) * f,
       // Keep the cabin and its occupant on the same angular interpolation through a turn.
+      // A person turns round too, rather than facing another way all at once.
       // Other tracks retain their stated heading, including ambiguous aircraft manoeuvres.
-      headingDeg: decor.kind === "vehicle" && a.headingDeg !== undefined && b.headingDeg !== undefined
+      headingDeg: (decor.kind === "vehicle" || decor.kind === "observer") && a.headingDeg !== undefined && b.headingDeg !== undefined
         ? lerpAngleDeg(a.headingDeg, b.headingDeg, f)
         : a.headingDeg ?? decor.headingDeg
     }
