@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest"
+import { css as ufoCss } from "../../src/component/ufoTemplate.js"
 import { SceneFieldOverlay } from "../../src/component/SceneFieldOverlay.js"
 
 function make() {
@@ -35,5 +36,10 @@ describe("SceneFieldOverlay", () => {
     const { card, overlay } = make()
     overlay.wind(90, "Blowing toward E · 3 m/s")
     expect(card.querySelector<SVGElement>(".sfo-wind svg")!.getAttribute("style")).toContain("rotate(90deg)")
+  })
+
+  it("passes behind the observer's map", () => {
+    const step = (css: string, rule: string) => Number(/z-index: (\d+)/.exec(css.slice(css.indexOf(rule)))![1])
+    expect(step(SceneFieldOverlay.CSS, ".scene-field-overlay {")).toBeLessThan(step(ufoCss, "\n.observer-map-panel {"))
   })
 })

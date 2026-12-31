@@ -1083,6 +1083,8 @@ canvas[data-cursor="rotate"] {
    floored, since a map too small to tell a road from a wash is not worth the tiles it costs. */
 .observer-map-panel {
   position: absolute;
+  /* Over the marks laid on the picture (the horizon, the points of the compass, see SceneFieldOverlay), which pass behind it. */
+  z-index: 1;
   top: 0.4em;
   right: 0.4em;
   width: clamp(140px, 30%, 280px);

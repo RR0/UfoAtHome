@@ -15,7 +15,8 @@ export interface OverlayPoint {
 
 export class SceneFieldOverlay {
   static readonly CSS = `
-.scene-field-overlay { position: absolute; z-index: 3; pointer-events: none; }
+/* On the picture itself, so under whatever lies over the picture: the observer's map (one step up, see ufoTemplate), the title. */
+.scene-field-overlay { position: absolute; z-index: 0; pointer-events: none; }
 .scene-field-overlay[hidden] { display: none; }
 .scene-field-overlay > * { position: absolute; }
 .sfo-pill {
