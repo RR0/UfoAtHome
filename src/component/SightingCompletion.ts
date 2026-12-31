@@ -1,4 +1,4 @@
-import { syntaxTree } from "@codemirror/language"
+import { ensureSyntaxTree } from "@codemirror/language"
 import type { CompletionContext, CompletionInfo, CompletionResult, Completion } from "@codemirror/autocomplete"
 import type { SyntaxNode } from "@lezer/common"
 import schema from "../generated/sightingSchema.json"
@@ -94,10 +94,17 @@ export class SightingCompletion {
     return (field.values ?? field.suggest ?? []).map(value => ({ label: `"${value}"`, apply: `"${value}"`, type: "enum" }))
   }
 
+  /** How long the text may take to be read up to the caret, ms: a wait nobody notices. */
+  private static readonly READING_MS = 100
+
   get source(): (context: CompletionContext) => CompletionResult | null {
     return context => {
       const text = context.state.doc.toString()
-      const node = syntaxTree(context.state).resolveInner(context.pos, -1)
+      // Read as far as the line being typed: the editor reads a text in pieces, its beginning first, and where it had not got to yet the
+      // caret looked to be outside every object, and was offered the top-level keys. Not read in time, it is better to say nothing.
+      const tree = ensureSyntaxTree(context.state, context.state.doc.lineAt(context.pos).to, SightingCompletion.READING_MS)
+      if (tree === null) return null
+      const node = tree.resolveInner(context.pos, -1)
       // The one thing the tree cannot say. A caret in the gap after a colon resolves to whatever
       // encloses it — the Property when it has no value yet, the Object when the last property is
       // complete — and neither name distinguishes "a value goes here" from "another key does".

@@ -56,6 +56,14 @@ describe("SightingCompletion", () => {
       expect(offered).toContain('"fovDeg"')
     })
 
+    it("knows where it is far into a long recording, which the editor has only begun to read", () => {
+      const written = `"description": "${"What was seen. ".repeat(1000)}"`
+      const offered = labels(`{ ${written}, "weather": { | } }`)
+      expect(offered).toContain('"cloudCover"')
+      expect(offered).not.toContain('"timeline"')
+      expect(at(`{ ${written}, "weather": { "precip|itationType": "rain" } }`)?.options.map(option => option.label)).toContain('"precipitationType"')
+    })
+
     it("replaces a half-typed key rather than appending to it", () => {
       const result = at('{ "vers|" }')
       expect(result?.from).toBe(2)
