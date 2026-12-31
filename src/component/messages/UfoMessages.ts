@@ -111,8 +111,6 @@ export interface UfoMessages {
    * a piece of scenery with no title. A hover has to say something. */
   observerHere: string
   decorHere: string
-  /** What the map's sector a phenomenon was seen in is called, before its name: a direction, not the thing. */
-  phenomenonDirection: string
   /** The warning over a recording that was not played as written — see RecordingIssue. {count} is
    * how many problems; the button shows the number alone. */
   recordingIssues: string

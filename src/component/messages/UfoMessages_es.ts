@@ -69,7 +69,6 @@ export const ufoMessages_es: UfoMessages = {
   hideMilestones: "Ocultar los momentos del relato",
   observerHere: "El testigo, aquí",
   decorHere: "Elemento del decorado",
-  phenomenonDirection: "Dirección: ",
   recordingIssues: "{count} problema(s) en esta grabación: puede que no se reproduzca como su autor quería",
   issueTemplates: {
     "unknown-key": "{path}: clave desconocida, ignorada",

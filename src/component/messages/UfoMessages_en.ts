@@ -70,7 +70,6 @@ export const ufoMessages_en: UfoMessages = {
   hideMilestones: "Hide the account's moments",
   observerHere: "The witness, here",
   decorHere: "Scenery",
-  phenomenonDirection: "Direction: ",
   recordingIssues: "{count} problem(s) in this recording: it may not play as its author meant",
   issueTemplates: RecordingIssues.EN,
   modelNotLoaded: "The 3D model of “{body}” could not be loaded: it is not drawn.",
