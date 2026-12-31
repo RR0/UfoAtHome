@@ -51,6 +51,8 @@ export interface ObserverMapDecor {
   label?: string
   /** Which way it faces, when the recording says — a parked car and a shack are different facts. */
   headingDeg?: number
+  /** Part of the setting rather than of the account (see DecorInterest): drawn faintly, under the rest. */
+  setting?: boolean
 }
 
 /** A picture laid over the ground (see ObserverMapImage), its file read. */
@@ -370,10 +372,15 @@ export class ObserverMapRenderer {
    * Small and plain on purpose. These are the things the cone is checked AGAINST — did the shack
    * fall inside what they could see, was the patrol car between them and it — so they have to be
    * findable without competing with the path or the moments for attention.
+   *
+   * What only makes up the setting (see ObserverMapDecor.setting) comes first and faint: a wood is a haze of dots over the photograph,
+   * which still says where the trees are, and the one car in it is what stands out.
    */
   private paintDecor(frame: ObserverMapFrame): void {
     const { ctx } = this
+    this.paintSetting(frame)
     for (const object of frame.decor) {
+      if (object.setting) continue
       const at = this.toCanvas(frame.bounds, object.lat, object.lng)
       if (object.label) {
         this.targets.push({ kind: "decor", label: object.label, lat: object.lat, lng: object.lng, x: at.x, y: at.y, radius: 7 })
@@ -399,6 +406,28 @@ export class ObserverMapRenderer {
       ctx.strokeStyle = "rgba(120, 220, 255, 0.9)"
       ctx.stroke()
     }
+  }
+
+  /** Radius of a dot of the setting, pixels, and how near a pointer has to be to be told what it is. */
+  private static readonly SETTING_RADIUS_PX = 1.75
+  private static readonly SETTING_REACH_PX = 3.5
+
+  /** One path for them all: there may be hundreds, and where they crowd they must not add up to a solid patch. */
+  private paintSetting(frame: ObserverMapFrame): void {
+    const { ctx } = this
+    const radius = ObserverMapRenderer.SETTING_RADIUS_PX
+    ctx.beginPath()
+    for (const object of frame.decor) {
+      if (!object.setting) continue
+      const at = this.toCanvas(frame.bounds, object.lat, object.lng)
+      if (object.label) {
+        this.targets.push({ kind: "decor", label: object.label, lat: object.lat, lng: object.lng, x: at.x, y: at.y, radius: ObserverMapRenderer.SETTING_REACH_PX })
+      }
+      ctx.moveTo(at.x + radius, at.y)
+      ctx.arc(at.x, at.y, radius, 0, Math.PI * 2)
+    }
+    ctx.fillStyle = "rgba(120, 220, 255, 0.35)"
+    ctx.fill()
   }
 
   /** The whole journey at once, drawn under everything else and in full from the first frame: this

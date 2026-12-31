@@ -46,6 +46,11 @@ export class DecorBaseParameterSets {
     title: "object",
     parameters: ([
       { type: "said", key: "title", required: true, label: "name" },
+      {
+        // Ticked or not as is assumed of such an object until its author says otherwise (see DecorInterest).
+        type: "boolean", key: "ofInterest", label: "ofInterest", hint: "ofInterestHint",
+        effective: (_view, context) => (context as DecorBaseContext | undefined)?.assumedOfInterest
+      },
       // From the observer by default, or from another object, or as degrees: one field that says it any of these ways (see PositionInputElement).
       { type: "position", key: "eastM", secondKey: "northM", saidKey: "saidPosition", native: "local", step: 0.5, label: "position" },
       DecorBaseParameterSets.number("altitudeM", "altitude", -1000, 30000, 1, "m"),

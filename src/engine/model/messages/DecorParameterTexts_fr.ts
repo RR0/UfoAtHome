@@ -77,6 +77,8 @@ export const decorParameterTexts_fr = {
   emptyHalfAMetreOver: "Vide : un demi-mètre au-dessus du brin le plus haut.",
   object: "Objet",
   name: "Nom",
+  ofInterest: "D'intérêt",
+  ofInterestHint: "Le témoignage en parle : la carte le montre nettement. Décoché : il fait partie du cadre, que la carte montre discrètement.",
   position: "Position",
   altitude: "Altitude",
   heading: "Orientation",

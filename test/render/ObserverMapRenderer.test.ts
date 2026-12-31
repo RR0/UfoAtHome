@@ -262,6 +262,22 @@ describe("ObserverMapRenderer", () => {
   })
 })
 
+it("draws the setting as faint dots, first, and what is of interest as plain squares over them", () => {
+  const { frame, context } = frameWith({
+    position: undefined,
+    decor: [{ ...CENTER, label: "car" }, { lat: CENTER.lat + 0.001, lng: CENTER.lng, label: "tree", setting: true }]
+  })
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.paint(frame)
+  expect(context.rects).toHaveLength(1)
+  const dot = context.arcs[0]
+  expect(dot.radius).toBeLessThan(3)
+  expect(context.fills.indexOf("rgba(120, 220, 255, 0.35)")).toBeLessThan(context.fills.indexOf("rgba(120, 220, 255, 0.85)"))
+  // Still named by a pointer right on it.
+  expect(renderer.hitTest(dot.x, dot.y)?.label).toBe("tree")
+  expect(renderer.hitTest(100, 100)?.label).toBe("car")
+})
+
 it("reuses painted markers and invalidates their hit targets for edits, zoom and resize", () => {
   const marker = { ...CENTER, t: 10, label: "B", current: false }
   const { frame, context } = frameWith({ position: undefined, markers: [marker, { ...marker, label: "A", current: true }] })

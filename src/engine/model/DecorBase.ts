@@ -27,6 +27,8 @@ export interface DecorBaseContext {
   models: ReadonlyArray<{ value: string, label: SaidText }>
   /** The model this kind is drawn as when none is chosen, if it has one: what the empty choice stands for. */
   defaultModelId?: string
+  /** Whether it is taken to be of interest when it does not say (see DecorInterest.assumed). */
+  assumedOfInterest?: boolean
 }
 
 /**
@@ -42,6 +44,8 @@ export interface DecorBaseContext {
  */
 export interface DecorBaseView {
   title?: SaidText
+  /** Whether the account is about it, when it says so itself (see DecorObject.ofInterest). */
+  ofInterest?: boolean
   eastM: number
   northM: number
   /** How the place at this instant was said: the object's own, or its track's keyframe at this very instant (see DecorObject.saidPosition). */
@@ -86,6 +90,7 @@ export class DecorBase {
     const round = (value: number) => Number(value.toFixed(2))
     return {
       title: decor.title,
+      ofInterest: decor.ofInterest,
       eastM: round(placement.eastM),
       northM: round(placement.northM),
       saidPosition: decor.track ? decor.track.find(keyframe => keyframe.t === t)?.saidPosition : decor.saidPosition,
@@ -112,6 +117,8 @@ export class DecorBase {
     switch (key) {
       case "title":
         return { ...decor, title: view.title }
+      case "ofInterest":
+        return { ...decor, ofInterest: view.ofInterest }
       case "eastM":
       case "northM":
       case "saidPosition":

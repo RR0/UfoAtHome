@@ -81,6 +81,8 @@ export interface DecorParameterTexts {
   emptyHalfAMetreOver: string
   object: string
   name: string
+  ofInterest: string
+  ofInterestHint: string
   position: string
   altitude: string
   heading: string

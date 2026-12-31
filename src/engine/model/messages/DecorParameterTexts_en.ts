@@ -77,6 +77,8 @@ export const decorParameterTexts_en = {
   emptyHalfAMetreOver: "Empty: half a metre over the highest strand.",
   object: "Object",
   name: "Name",
+  ofInterest: "Of interest",
+  ofInterestHint: "The account is about it: the map shows it plainly. Unticked: it is part of the setting, which the map shows faintly.",
   position: "Position",
   altitude: "Altitude",
   heading: "Heading",

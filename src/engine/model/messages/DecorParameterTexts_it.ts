@@ -77,6 +77,8 @@ export const decorParameterTexts_it = {
   emptyHalfAMetreOver: "Vuoto: mezzo metro sopra il filo più alto.",
   object: "Oggetto",
   name: "Nome",
+  ofInterest: "Di interesse",
+  ofInterestHint: "La testimonianza ne parla: la mappa lo mostra chiaramente. Non spuntato: fa parte del contesto, che la mappa mostra in modo discreto.",
   position: "Posizione",
   altitude: "Altitudine",
   heading: "Orientamento",

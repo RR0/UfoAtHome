@@ -38,6 +38,7 @@ import { ObserverPath } from "../engine/place/ObserverPath.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import { fractionWithinBounds } from "../render3d/terrain/TileMath.js"
+import { DecorInterest } from "../engine/model/DecorInterest.js"
 import { ObserverMapRenderer } from "../render/ObserverMapRenderer.js"
 import type { MapBackdrop, MapBackdropSource } from "../render/MapBackdrop.js"
 import { ObserverMapPictures } from "../render/ObserverMapPictures.js"
@@ -4167,7 +4168,7 @@ export class UfoElement extends HTMLElement {
     return this.currentSighting.decor.filter(object => object.kind !== "crop").map(object => {
       const placement = resolveDecorPlacementAt(object, t)
       const { lat, lng } = localMetersToGeo(placement.eastM, -placement.northM, reference.lat!, reference.lng!)
-      return { lat, lng, headingDeg: placement.headingDeg, label: this.said.read(object.title) ?? (this.messages?.decorHere ?? "") }
+      return { lat, lng, headingDeg: placement.headingDeg, setting: !DecorInterest.of(object), label: this.said.read(object.title) ?? (this.messages?.decorHere ?? "") }
     })
   }
 

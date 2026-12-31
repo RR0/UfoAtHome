@@ -109,6 +109,13 @@ describe("DecorBase", () => {
     expect(DecorBase.apply(decor, view, "title", 0)).toEqual({ ...decor, title: { fr: "Grange" } })
   })
 
+  test("saying an object is of interest or not states that alone, and going back to what is assumed states nothing", () => {
+    const decor = still()
+    const said = DecorBase.apply(decor, { ...DecorBase.viewOf(decor, 0), ofInterest: false }, "ofInterest", 0)
+    expect(said).toEqual({ ...decor, ofInterest: false })
+    expect(DecorBase.apply(said, { ...DecorBase.viewOf(said, 0), ofInterest: undefined }, "ofInterest", 0).ofInterest).toBeUndefined()
+  })
+
   test("the lamp switch is a keyframe at this instant, replacing one there and keeping the others sorted", () => {
     const decor = still({ kind: "streetlight", litKeyframes: [{ t: 5000, lit: true }, { t: 0, lit: false }] })
     const view = DecorBase.viewOf(decor, 5000)

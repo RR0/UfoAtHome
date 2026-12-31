@@ -56,6 +56,7 @@ import { DecorParameterSets } from "../engine/model/DecorParameterSets.js"
 import { FacadeWindows } from "../engine/model/FacadeLayout.js"
 import type { FacadeWindow, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
+import { DecorInterest } from "../engine/model/DecorInterest.js"
 import type { DecorBaseContext } from "../engine/model/DecorBase.js"
 import { DecorBaseParameterSets } from "../engine/model/DecorBaseParameterSets.js"
 import { ElementList } from "./ElementList.js"
@@ -12554,7 +12555,8 @@ export class SightingEditorElement extends HTMLElement {
       lightRigs: DecorTraits.rigsFor(decor.kind, this.publishedParametersOf(decor)).map(rig => ({ value: rig.id, label: this.naming.lightRig(rig) })),
       seats: DecorBaseParameterSets.seatsFor(decor.kind),
       models: (this.decorModelEntries?.kind === decor.kind ? this.decorModelEntries.entries : []).map(entry => ({ value: entry.id, label: entry.name })),
-      defaultModelId: DEFAULT_DECOR_MODEL[decor.kind]?.id
+      defaultModelId: DEFAULT_DECOR_MODEL[decor.kind]?.id,
+      assumedOfInterest: DecorInterest.assumed(decor)
     }
   }
 
