@@ -429,9 +429,17 @@ const HALT: Account = {
   sources: HALT_SOURCES, others: men(HALT_WALK), trees: { fromE: 1440, sideM: 62 }, sound: undefined
 }
 
-const SKY_WALK: Stand[] = [0, 53, 58, 120].map(s => ({ s, at: SECOND_FIELD }))
+/**
+ * The end of Woodbridge's runway, just inside the East Gate, where Kevin Conde drove his car round. ASSUMED: how far from the gate, "out of sight from the
+ * gatehouse". From the second field it is 2.6 km away, nearly due west.
+ */
+const RUNWAY_END: Point = { e: -300, n: -60 }
+/** The bearing of that near end of the base from the second field, degrees. */
+const BASE_DEG = 268.9
+const BASE_FROM_S = 128
+const SKY_WALK: Stand[] = [0, 53, 58, 120, 160].map(s => ({ s, at: SECOND_FIELD }))
 const HALT_SKY: Account = {
-  key: "halt-sky", id: "HaltCharlesI", observer: HALT_NAME, night: 2, time: "1980-12-28T03:05:00", timeWhy: { en: "\"3:05\" on the tape for the lights in the north, \"3:15\" for the one in the south, a minute later here", fr: "« 3:05 » sur la bande pour les lumières au nord, « 3:15 » pour celle au sud, une minute après ici" }, timeSource: TAPE, durationS: 120,
+  key: "halt-sky", id: "HaltCharlesI", observer: HALT_NAME, night: 2, time: "1980-12-28T03:05:00", timeWhy: { en: "\"3:05\" on the tape for the lights in the north, \"3:15\" for the one in the south, a minute later here, and four o'clock for the one over the base, two minutes later", fr: "« 3:05 » sur la bande pour les lumières au nord, « 3:15 » pour celle au sud, une minute après ici, et 4 h pour celle au-dessus de la base, deux minutes après" }, timeSource: TAPE, durationS: 160,
   durationText: said("PT2H/PT3H", "stated", "in the memorandum: the one in the south visible for two to three hours, those in the north for an hour or more", "dans le mémo : celle du sud visible deux à trois heures, celles du nord une heure ou plus", MEMO),
   place: FOREST, placeWhy: { en: "on the far side of the second farmer's field, east of the wood: the end of their walk on the case file's map", fr: "de l'autre côté du champ du second fermier, à l'est du bois : le bout de leur marche sur la carte du dossier" },
   description: {
@@ -441,14 +449,15 @@ const HALT_SKY: Account = {
     it: "Oltre il campo del secondo contadino, il gruppo di Halt vede lampi come di uno stroboscopio, poi, a 10 gradi sopra l'orizzonte, dritto a nord, due strani oggetti a forma di mezzaluna, che danzano con luci colorate, a 5 o 10 miglia, forse meno. Diventano cerchi pieni. Alle 3:15 ce n'è uno dritto a sud, a 10 gradi dall'orizzonte; quelli a nord si allontanano. Quello a sud viene verso di loro, e quello che sembra un fascio scende fino a terra. «È irreale.» Alle 3:30 sono ancora in cielo, e il gruppo rientra. Alle 4:00 uno è ancora sospeso sopra la base, a 5 o 10 gradi."
   },
   walk: SKY_WALK, fovDeg: 55, summaryS: 84, clearAtS: [],
-  gaze: [{ s: 0, to: { azimuthDeg: 0, altitudeDeg: 9 } }, { s: 53, to: { azimuthDeg: 0, altitudeDeg: 9 } }, { s: 58, to: { azimuthDeg: 180, altitudeDeg: 8 } }, { s: 100, to: { azimuthDeg: 180, altitudeDeg: 8 } }, { s: 108, to: { azimuthDeg: 200, altitudeDeg: 9 } }, { s: 120, to: { azimuthDeg: 222, altitudeDeg: 9 } }],
+  gaze: [{ s: 0, to: { azimuthDeg: 0, altitudeDeg: 9 } }, { s: 53, to: { azimuthDeg: 0, altitudeDeg: 9 } }, { s: 58, to: { azimuthDeg: 180, altitudeDeg: 8 } }, { s: 100, to: { azimuthDeg: 180, altitudeDeg: 8 } }, { s: 108, to: { azimuthDeg: 200, altitudeDeg: 9 } }, { s: 120, to: { azimuthDeg: 222, altitudeDeg: 9 } }, { s: BASE_FROM_S, to: { azimuthDeg: BASE_DEG, altitudeDeg: 6 } }, { s: 160, to: { azimuthDeg: BASE_DEG, altitudeDeg: 6 } }],
   lights: [],
   milestones: [
     { s: 0, note: { en: "03:05. Directly north, two half moons 10 degrees up, dancing about. Deneb and Vega, both bright, stand 8 and 9 degrees up, 10 and 34 degrees east of north.", fr: "3 h 05. Plein nord, deux demi-lunes à 10 degrés de hauteur, qui dansent. Deneb et Véga, toutes deux brillantes, sont à 8 et 9 degrés de hauteur, à 10 et 34 degrés à l'est du nord.", es: "3:05. Justo al norte, dos medias lunas a 10 grados de altura, que bailan. Deneb y Vega, ambas brillantes, están a 8 y 9 grados de altura, a 10 y 34 grados al este del norte.", it: "3:05. Dritto a nord, due mezzelune a 10 gradi di altezza, che danzano. Deneb e Vega, entrambe brillanti, sono a 8 e 9 gradi di altezza, a 10 e 34 gradi a est del nord." } },
     { s: 24, note: { en: "They have turned into full circles.", fr: "Elles sont devenues des cercles pleins.", es: "Se han convertido en círculos completos.", it: "Sono diventate cerchi pieni." } },
     { s: 58, note: { en: "03:15. One directly south, 10 degrees up.", fr: "3 h 15. Une autre plein sud, à 10 degrés de hauteur.", es: "3:15. Otra justo al sur, a 10 grados de altura.", it: "3:15. Un'altra dritto a sud, a 10 gradi di altezza." } },
     { s: 76, note: { en: "It comes towards them; what appears to be a beam comes down to the ground.", fr: "Elle vient vers eux ; ce qui semble être un faisceau descend jusqu'au sol.", es: "Viene hacia ellos; lo que parece un haz baja hasta el suelo.", it: "Viene verso di loro; quello che sembra un fascio scende fino a terra." } },
-    { s: 112, note: { en: "To the south-west, Sirius, the brightest star, is setting, 11 degrees up: the explanation proposed by Ian Ridpath, 44 degrees from the south Halt gives.", fr: "Au sud-ouest, Sirius, l'étoile la plus brillante, se couche, à 11 degrés de hauteur : l'explication proposée par Ian Ridpath, à 44 degrés du sud que donne Halt.", es: "Al suroeste, Sirio, la estrella más brillante, se pone, a 11 grados de altura: la explicación propuesta por Ian Ridpath, a 44 grados del sur que da Halt.", it: "A sud-ovest, Sirio, la stella più brillante, sta tramontando, a 11 gradi di altezza: la spiegazione proposta da Ian Ridpath, a 44 gradi dal sud che dà Halt." } }
+    { s: 112, note: { en: "To the south-west, Sirius, the brightest star, is setting, 11 degrees up: the explanation proposed by Ian Ridpath, 44 degrees from the south Halt gives.", fr: "Au sud-ouest, Sirius, l'étoile la plus brillante, se couche, à 11 degrés de hauteur : l'explication proposée par Ian Ridpath, à 44 degrés du sud que donne Halt.", es: "Al suroeste, Sirio, la estrella más brillante, se pone, a 11 grados de altura: la explicación propuesta por Ian Ridpath, a 44 grados del sur que da Halt.", it: "A sud-ovest, Sirio, la stella più brillante, sta tramontando, a 11 gradi di altezza: la spiegazione proposta da Ian Ridpath, a 44 gradi dal sud che dà Halt." } },
+    { s: BASE_FROM_S, note: { en: "04:00. One still hovers over Woodbridge base, 5 to 10 degrees up. Played from the same field, though his party was heading back.", fr: "4 h. L'une plane encore au-dessus de la base de Woodbridge, à 5 ou 10 degrés de hauteur. Jouée depuis le même champ, alors que son groupe rentrait.", es: "4:00. Una sigue suspendida sobre la base de Woodbridge, a 5 o 10 grados de altura. Representada desde el mismo campo, aunque su grupo regresaba.", it: "4:00. Una è ancora sospesa sopra la base di Woodbridge, a 5 o 10 gradi di altezza. Rappresentata dallo stesso campo, benché il suo gruppo rientrasse." } }
   ],
   sources: HALT_SOURCES, others: men(SKY_WALK, [[-2.4, 2.8, -2.2], [3.4, 0.6, -2.9]]), trees: { fromE: FIELD_FROM_E, sideM: 0 }, sound: undefined
 }
@@ -529,8 +538,9 @@ class RendleshamRecording {
     const COLOURS = ["#ffd9d0", "#ff5a48", "#d8ffe0", "#58e07a", "#d6e2ff", "#5c8cff"]
     const north: Text = { en: "A light in the north", fr: "Une lumière au nord", es: "Una luz al norte", it: "Una luce a nord" }
     const south: Text = { en: "The light in the south", fr: "La lumière au sud", es: "La luz al sur", it: "La luce a sud" }
+    const overBase: Text = { en: "The light over the base", fr: "La lumière au-dessus de la base", es: "La luz sobre la base", it: "La luce sopra la base" }
     const ray: Text = { en: "What appears to be a beam", fr: "Ce qui semble être un faisceau", es: "Lo que parece un haz", it: "Quello che sembra un fascio" }
-    const instants = Array.from({ length: 241 }, (_, i) => i / 2)
+    const instants = Array.from({ length: 321 }, (_, i) => i / 2)
     const keyframes = instants.map((s, i) => {
       const shape = (id: string, title: Text, points: number[][], color: string, azimuthDeg: number, altitudeDeg: number, widthDeg: number, heightDeg: number, on: boolean, why?: Why, sizeWhy?: Why) => ({ sourceId: id, shape: {
         kind: "polygon", points: points.map(([x, y]) => ({ x: x! * 10, y: y! * 10 })), bounds: { x: 0, y: 0, width: 10, height: 10 }, color, angle: 0, selected: false, title,
@@ -557,10 +567,12 @@ class RendleshamRecording {
         shape("beam", ray, [[0.35, 0], [0.65, 0], [1, 1], [0, 1]], "#e8f0ff", 180, 4.6, 0.5, 9.2, beam),
         shape("north-1", north, points, COLOURS[i % 6]!, 355 + a[0]!, 10 + a[1]!, 0.35 * leaving, 0.35 * leaving, true, why, assumed),
         shape("north-2", { ...north, en: "The other light in the north", fr: "L'autre lumière au nord", es: "La otra luz al norte", it: "L'altra luce a nord" }, points, COLOURS[(i + 3) % 6]!, 5 + b[0]!, 10 + b[1]!, 0.35 * leaving, 0.35 * leaving, true, why, assumed),
-        shape("south", south, FULL, COLOURS[(i * 5 + 1) % 6]!, 180, 10 - near * 0.4, size, size, s >= 50)
+        shape("south", south, FULL, COLOURS[(i * 5 + 1) % 6]!, 180, 10 - near * 0.4, size, size, s >= 50),
+        shape("base", overBase, FULL, COLOURS[(i * 5 + 2) % 6]!, BASE_DEG + a[0]!, 7.5 + a[1]!, 0.35, 0.35, s >= BASE_FROM_S,
+          { en: "\"over the Woodbridge base at about 5-10 degrees off the horizon\"; the bearing is that of the base's near end from this field", fr: "« au-dessus de la base de Woodbridge, à environ 5-10 degrés de l'horizon » ; la direction est celle de l'extrémité la plus proche de la base depuis ce champ" }, assumed)
       ] }
     })
-    return { keyframes, order: ["beam", "north-1", "north-2", "south"] }
+    return { keyframes, order: ["beam", "north-1", "north-2", "south", "base"] }
   }
 
   private look(target: Account["gaze"][number]["to"], s: number) {
@@ -719,6 +731,34 @@ class RendleshamRecording {
     ])
   }
 
+  /**
+   * The patrol car of Kevin Conde's prank, for the light over the base: where the BBC sets it (Inside Out, 30 June 2003). Its lights are where a car's are, at
+   * the height of its roof, and whatever stands between hides them. ASSUMED: how bright each was.
+   */
+  static carReading(): Record<string, unknown> {
+    const recording = new RendleshamRecording(HALT_SKY)
+    const [from, to] = [BASE_FROM_S * 1000, HALT_SKY.durationS * 1000]
+    const en = "Kevin Conde, security policeman of the base, said in 2003 that he had driven a 1979 Plymouth Volaré in circles near the East Gate, out of the guard's sight, its red and blue emergency lights on and white lamps pointed up through the mist, as a prank on that guard. The BBC sets it at 03:30 that night and matches it to red, white and blue lights Halt would have named over Woodbridge, words the transcript of the tape does not have. Against it: a car stands on the ground, behind the wood, not 5 to 10 degrees up; no fog is recorded that night; his versions differ (coloured lenses on a spotlight, a drive through the forest); it explains neither the lights in the north nor the one in the south; and he later wrote that his prank had probably been played during an exercise, so not at Christmas, a strong sign that it is not the source of this incident."
+    const fr = "Kevin Conde, policier de sécurité de la base, a dit en 2003 avoir roulé en cercles dans une Plymouth Volaré de 1979 près de la porte Est, hors de vue de la sentinelle, feux d'urgence rouges et bleus allumés et lampes blanches pointées en l'air dans la brume, pour lui faire une farce. La BBC la place à 3 h 30 cette nuit-là et la rapproche de lumières rouge, blanche et bleue que Halt aurait dites au-dessus de Woodbridge, mots que la transcription de la bande n'a pas. Contre elle : une voiture est au sol, derrière le bois, pas à 5 ou 10 degrés de hauteur ; aucun brouillard n'est relevé cette nuit-là ; ses versions diffèrent (lentilles de couleur sur un projecteur, trajet à travers la forêt) ; elle n'explique ni les lumières du nord ni celle du sud ; et il a écrit plus tard que sa farce avait sans doute eu lieu pendant un exercice, donc pas à Noël, forte indication qu'elle n'est pas la source de cet incident."
+    const source: ValueSource = { document: { en: "BBC Inside Out, Rendlesham: UFO hoax, 30 June 2003; RR0 case file", fr: "BBC Inside Out, Rendlesham: UFO hoax, 30 juin 2003 ; dossier RR0" }, url: "https://www.bbc.co.uk/insideout/east/series3/rendlesham_ufos.shtml" }
+    // Round and round, a circle of 12 m in 10 s. A revolving lamp shows a quarter of each second, the red and the blue in turn; the white one is held.
+    const lamp = (id: string, title: Text, color: string, candela: number, quarter?: number) => {
+      const place = { ...recording.local(RUNWAY_END), altitudeAboveGroundM: 1.5 }
+      const keys: Record<string, unknown>[] = [{ t: 0, present: false, ...place, sizeM: { widthM: 0.2, lengthM: 0.2, heightM: 0.2 }, appearance: { color, luminanceCdM2: Math.round(candela / (Math.PI * 0.01)) } }]
+      for (let i = 0; from + i * 250 <= to; i++) {
+        const turn = i / 40 * 2 * Math.PI
+        const at = recording.local({ e: RUNWAY_END.e + 12 * Math.cos(turn), n: RUNWAY_END.n + 12 * Math.sin(turn) })
+        keys.push({ t: from + i * 250, present: quarter === undefined || i % 4 === quarter, ...at, altitudeAboveGroundM: 1.5 })
+      }
+      return { id, title, explains: ["base"], model: { id: "sphere" }, track: said(keys, "assumed", en, fr, source) }
+    }
+    return recording.reading("patrol-car", { en: "The lights of a patrol car on the base, a prank", fr: "Les feux d'une voiture de patrouille sur la base, une farce", es: "Las luces de un coche patrulla en la base, una broma", it: "Le luci di un'auto di pattuglia sulla base, uno scherzo" }, [
+      lamp("car-red", { en: "Red emergency light", fr: "Feu d'urgence rouge", es: "Luz de emergencia roja", it: "Lampeggiante rosso" }, "#ff2a1c", 3000, 0),
+      lamp("car-blue", { en: "Blue emergency light", fr: "Feu d'urgence bleu", es: "Luz de emergencia azul", it: "Lampeggiante blu" }, "#3a62ff", 1000, 2),
+      lamp("car-white", { en: "White lamp", fr: "Lampe blanche", es: "Lámpara blanca", it: "Lampada bianca" }, "#fff4e0", 2000)
+    ])
+  }
+
   private reading(id: string, title: Text, bodies: object[]): Record<string, unknown> {
     return { ...this.base(), id: `${this.json().id}-interpretation-${id}`, interpretation: { title, bodies } }
   }
@@ -864,6 +904,7 @@ class RendleshamCase {
       "Straight ahead of the walkers, nearly due east, and coming back every 5 s, where he says every 5 to 10. It was white, not red, and this explains neither the blue light nor a shape 50 m away. The two men with him end up identifying a lighthouse.",
       "Droit devant les marcheurs, presque plein est, et revenant toutes les 5 s, là où il dit toutes les 5 à 10. Il était blanc, pas rouge, et ceci n'explique ni la lumière bleue ni une forme à 50 m. Les deux hommes qui l'accompagnent finissent par identifier un phare."), "observer-rendlesham-penniston.json")
     RendleshamCase.save("interpretation-rendlesham-halt-sky-stars.json", RendleshamRecording.starsReading(), "observer-rendlesham-halt-sky.json")
+    RendleshamCase.save("interpretation-rendlesham-halt-sky-patrol-car.json", RendleshamRecording.carReading(), "observer-rendlesham-halt-sky.json")
     for (const interview of RendleshamInterviews.ALL) writeFileSync(path.join(OUT, RendleshamInterviews.file(interview)), JSON.stringify(RendleshamInterviews.json(interview), null, 1) + "\n")
     const event = (id: string, time: string, title: Text) => ({ type: "event", eventType: "sighting", id, time, title, url: `observer-rendlesham-${id}.json` })
     writeFileSync(path.join(OUT, "case-rendlesham.json"), JSON.stringify({
@@ -884,6 +925,11 @@ class RendleshamCase {
             : { en: "The lighthouse of Orfordness", fr: "Le phare d'Orfordness", es: "El faro de Orfordness", it: "Il faro di Orfordness" },
           url: `interpretation-rendlesham-${of}-${reading}.json`
         })),
+        {
+          type: "event", eventType: "sighting", id: "halt-sky-patrol-car", interpretationOf: "halt-sky", time: "2003-06-30", by: [{ title: "Kevin Conde" }],
+          title: { en: "A patrol car's lights, a prank", fr: "Les feux d'une voiture de patrouille, une farce", es: "Las luces de un coche patrulla, una broma", it: "Le luci di un'auto di pattuglia, uno scherzo" },
+          url: "interpretation-rendlesham-halt-sky-patrol-car.json"
+        },
         ...RendleshamInterviews.ALL.map(RendleshamInterviews.event)
       ]
     }, null, 2) + "\n")

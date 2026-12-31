@@ -2977,6 +2977,7 @@ export class SceneElement extends HTMLElement {
     // sway, including after a dropped frame or a seek.
     this.sceneRenderer.setGait(Gait.bodyAt(sighting, t, this.ufoElement.steadyBody, this.ufoElement.statedLook))
     this.sceneRenderer.setObserverPose(looking ? { ...looking, pitchDeg: looking.pitchDeg + this.roadGradeAt(sighting, instant?.viewAt ?? t) } : DEFAULT_OBSERVER_POSE)
+    this.sceneRenderer.setMagnification(sighting.magnification)
     this.sceneRenderer.setLensOptics(this.lensOpticsAt(t))
     // What that instrument could actually have RECORDED, which is a second thing entirely from how
     // it maps an angle: an Instamatic's ninetieth of a second reaches two magnitudes short of the

@@ -1491,3 +1491,35 @@ it("samples both ground triangles and refreshes the bounds after a grid change",
   position.needsUpdate = true
   expect(renderer.groundYOfPatch(mesh, 2, 0)).toBe(1)
 })
+
+describe("the ground far scenery stands on", () => {
+  const patch = (halfM: number, heightM: number) => {
+    const geometry = new BufferGeometry()
+    geometry.setAttribute("position", new Float32BufferAttribute([-halfM, heightM, -halfM, halfM, heightM, -halfM, -halfM, heightM, halfM, halfM, heightM, halfM], 3))
+    return new Mesh(geometry)
+  }
+
+  // The lighthouse of Orfordness, 8 km from Rendlesham's fields, stood on the height of the edge of the patch round the witness, whole above the horizon.
+  it("is the far ring's past the patch of the place, and the patch's nearest with no ring", () => {
+    const renderer = Object.assign(Object.create(SceneRenderer.prototype), { terrainMesh: patch(900, 15), terrainRadius: 900, terraces: [], siteElevationM: 100 })
+    expect(renderer.groundYUnder(8000, 0)).toBe(15)
+    renderer.farRing = { mesh: patch(38000, -4), origin: { lat: 52, lng: 1.4 } }
+    expect(renderer.groundYUnder(8000, 0)).toBe(-4)
+    expect(renderer.footprintGround()(8000, 0)).toBe(-4)
+    expect(renderer.groundYUnder(500, 0)).toBe(15)
+  })
+})
+
+describe("an eye's glare round a lamp", () => {
+  it("does not grow with a picture a reader magnifies, and is never under a pixel", () => {
+    const renderer = Object.assign(Object.create(SceneRenderer.prototype), {
+      camera: { fov: 60 }, renderer: { getDrawingBufferSize: () => ({ y: 1000 }) }, magnification: 1
+    })
+    expect(renderer.lampBloomRadiusRad()).toBeUndefined()
+    renderer.setMagnification(40)
+    renderer.camera.fov = 1.5
+    expect(renderer.lampBloomRadiusRad()).toBeCloseTo(DecorSystem.EYE_GLARE_RADIUS_RAD / 40, 9)
+    renderer.setMagnification(200)
+    expect(renderer.lampBloomRadiusRad()).toBeCloseTo(1.5 * Math.PI / 180 / 1000, 9)
+  })
+})

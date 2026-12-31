@@ -133,6 +133,25 @@
     },
     {
       "type": "event",
+      "eventType": "sighting",
+      "id": "halt-sky-patrol-car",
+      "interpretationOf": "halt-sky",
+      "time": "2003-06-30",
+      "by": [
+        {
+          "title": "Kevin Conde"
+        }
+      ],
+      "title": {
+        "en": "A patrol car's lights, a prank",
+        "fr": "Les feux d'une voiture de patrouille, une farce",
+        "es": "Las luces de un coche patrulla, una broma",
+        "it": "Le luci di un'auto di pattuglia, uno scherzo"
+      },
+      "url": "interpretation-rendlesham-halt-sky-patrol-car.json"
+    },
+    {
+      "type": "event",
       "eventType": "interview",
       "id": "interview-halt-omni-1994",
       "interviewOf": [

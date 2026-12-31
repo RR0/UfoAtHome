@@ -4357,7 +4357,7 @@ export class SceneRenderer {
       const terrain = this.terrainMesh
       // A vehicle on its wheels leans with the slope. Not the one the eye is in, whose cabin and view are stated level (see occupantView).
       const leans = object.kind === "vehicle" && placement.altitudeM === 0 && object.id !== inhabited?.id
-      const footprintKey = `${terrain?.geometry.uuid}:${(x - (terrain?.position.x ?? 0)).toFixed(3)}:`
+      const footprintKey = `${terrain?.geometry.uuid}:${this.farRing?.mesh.uuid}:${(x - (terrain?.position.x ?? 0)).toFixed(3)}:`
         + `${(z - (terrain?.position.z ?? 0)).toFixed(3)}:${(terrain?.position.y ?? 0).toFixed(3)}:`
         + `${placement.headingDeg}:${placement.altitudeM}:${terraceStamp}:${leans}`
       if (group.userData.footprintKey !== footprintKey) {
@@ -4625,7 +4625,7 @@ export class SceneRenderer {
     // above the ground stand on and count from the sea's surface, which curves away with the Earth as the relief does (see seaSurfaceYAt).
     // An aircraft 5.8 km up over a sea 34 m deep was 34 m lower than said. Land under sea level (a polder, the shore of the Dead Sea) is
     // lifted to it too: rare in a case, where an island drowned on its seabed was not.
-    const terrain = this.terrainYUnder(x, z)
+    const terrain = this.reliefYAt(x, z)
     // Curvature can only lower sea level. Most samples are already above its upper bound.
     const relief = terrain >= -this.siteElevationM ? terrain : Math.max(terrain, this.seaSurfaceYAt(x, z))
     // A terrace is part of the ground its people stand on: what stands on it (an observer, a body, a
@@ -4756,7 +4756,7 @@ export class SceneRenderer {
   private heightSampler(mesh: Mesh): (x: number, z: number) => number {
     const position = RailwayCuttings.sourcePosition(mesh)
     const version = "version" in position ? position.version : position.data.version
-    let grid = this.heightGrid
+    let grid = SceneRenderer.HEIGHT_GRIDS.get(mesh)
     if (!grid || grid.position !== position || grid.version !== version) {
       grid = heightGridOf(position, version)
       // The ground drawn finer round its centre, where this patch has it.
@@ -4765,13 +4765,13 @@ export class SceneRenderer {
         const coarse = grid.sample
         grid.sample = (x, z) => near.heightAt(x, z) ?? coarse(x, z)
       }
-      this.heightGrid = grid
+      SceneRenderer.HEIGHT_GRIDS.set(mesh, grid)
     }
     return grid.sample
   }
 
   // A footprint can sample the same lattice hundreds of times. Cache the bounds, never heights.
-  private heightGrid?: ReturnType<typeof heightGridOf>
+  private static readonly HEIGHT_GRIDS = new WeakMap<Mesh, ReturnType<typeof heightGridOf>>()
 
   /** The highest local ground under the whole footprint of a decor object.
    *
@@ -4796,7 +4796,7 @@ export class SceneRenderer {
     const sample = this.heightSampler(mesh)
     const origin = mesh.position
     return (px, pz) => {
-      const terrain = origin.y + sample(px - origin.x, pz - origin.z)
+      const terrain = this.beyondPatch(px, pz) ? this.reliefYAt(px, pz) : origin.y + sample(px - origin.x, pz - origin.z)
       return terrain >= -this.siteElevationM ? terrain : Math.max(terrain, this.seaSurfaceYAt(px, pz))
     }
   }
@@ -5125,16 +5125,29 @@ export class SceneRenderer {
    * of the picture. A 35 mm frame's 20 micrometres behind a 50 mm lens are 0.023 degrees. Under a
    * pixel, a lamp is hit or missed by the rasteriser, and on a pose, whose instants land two pixels
    * apart (ExposureSampling.PIXELS_PER_INSTANT), its line broke into faint beads.
+   *
+   * An eye's glare is made in the eye, not in the scene: magnified (see setMagnification), the place grows and the glare does not. Grown with it, a
+   * lighthouse 8 km off was a disc wider than its tower was high, over it.
    */
   private lampBloomRadiusRad(): number | undefined {
-    if (!this.grain) return undefined
     const fovRad = (this.camera.fov * Math.PI) / 180
+    if (!this.grain) {
+      if (this.magnification <= 1) return undefined
+      return Math.max(DecorSystem.EYE_GLARE_RADIUS_RAD / this.magnification, fovRad / Math.max(1, this.renderer.getDrawingBufferSize(this.bloomSize).y))
+    }
     const focalMm = this.grain.frameHeightMm / (2 * Math.tan(fovRad / 2))
     const heightPx = Math.max(1, this.renderer.getDrawingBufferSize(this.bloomSize).y)
     return Math.max((this.grain.detailUm * 1e-3) / focalMm, fovRad / heightPx)
   }
 
   private readonly bloomSize = new Vector2()
+
+  /** How many times the picture is magnified by a reader looking closer (see Sighting.magnification): what an eye's glare is divided by. */
+  setMagnification(factor: number): void {
+    this.magnification = factor
+  }
+
+  private magnification = 1
 
   /** What the air lets through of the light of a lamp on that group, per channel, along the line from the eye to it. */
   private lampTransmittance(group: Group): [number, number, number] {
@@ -9741,12 +9754,21 @@ export class SceneRenderer {
     return best?.id
   }
 
-  /** The relief's height at a point of the scene: the patch of the place within its reach, the far ring past it. */
-  private reliefYAt(x: number, z: number): number {
+  /** Whether the ground drawn at a point of the scene is the far ring's: there is one, and the patch of the place does not reach that far. */
+  private beyondPatch(x: number, z: number): boolean {
     const near = this.terrainMesh
-    if (near && Math.hypot(x - near.position.x, z - near.position.z) <= this.terrainRadius) return this.terrainYUnder(x, z)
+    return this.farRing !== undefined && !(near && Math.hypot(x - near.position.x, z - near.position.z) <= this.terrainRadius)
+  }
+
+  /**
+   * The relief's height at a point of the scene, as it is drawn there: the patch of the place within its reach, the far ring past it. With no ring,
+   * the nearest ground the patch holds (see heightGridOf): with one, a lighthouse 8 km off on a shore stood on the height of the patch's edge,
+   * 12 m over its own ground, whole above the horizon.
+   */
+  private reliefYAt(x: number, z: number): number {
     const far = this.farRing?.mesh
-    return far ? far.position.y + this.groundYOfPatch(far, x - far.position.x, z - far.position.z) : 0
+    if (!far || !this.beyondPatch(x, z)) return this.terrainYUnder(x, z)
+    return far.position.y + this.groundYOfPatch(far, x - far.position.x, z - far.position.z)
   }
 
   /** Where the glass of a window of a building's facade is on the picture, as its four corners in normalised device coordinates; undefined

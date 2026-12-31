@@ -887,6 +887,9 @@ function buildAircraft(): Group {
  * a member list reused across a whole drag gesture — see [[rr0-code-style-no-free-functions]]).
  */
 export class DecorSystem {
+  /** The angular radius an eye's glare gives a lamp too far to show its size, radians (see setLights). */
+  static readonly EYE_GLARE_RADIUS_RAD = LAMP_MIN_ANGULAR_RADIUS_RAD
+
   /** Highest terrain height under an object's complete oriented footprint — or the LOWEST, for
    * what grows out of the ground (see GROWS_FROM_GROUND).
    *
