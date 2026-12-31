@@ -1097,7 +1097,9 @@ export class BodySystem {
       const blocked = crossed.length > 0 && this.lightRay.intersectObjects(crossed, true)
         // Glass is looked through, as the Sun's and the Moon's are (see SceneRenderer.isOccludedToward): the windscreen of the van the eye is
         // in took every light seen through it out of the eye's glare.
-        .some(hit => hit.object instanceof Mesh && !own.includes(hit.object) && !BodySystem.seeThrough(hit.object.material) && hit.distance < far - 0.05)
+        .some(hit => hit.object instanceof Mesh && !own.includes(hit.object) && !BodySystem.seeThrough(hit.object.material)
+          // Nor does a lamp of the decor hide anything: it is drawn as wide as its glare, seventeen metres of radius at eight kilometres.
+          && !(hit.object.userData as { lightId?: string }).lightId && hit.distance < far - 0.05)
       if (!blocked) clear++
     }
     return clear / points.length

@@ -192,6 +192,22 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "rendlesham",
+          // John Burroughs on the ground, the wood lit up, as the lights start to move back towards the field.
+          preview: { start: 68, end: 84 },
+          src: "/demo-data/observer-rendlesham-burroughs.json",
+          // The case, for the player: Penniston, Cabansag and Colonel Halt, and the readings by the lighthouse and the stars.
+          playSrc: "/demo-data/case-rendlesham.json",
+          title: { en: "Rendlesham / Bentwaters, 1980", fr: "Rendlesham / Bentwaters, 1980", es: "Rendlesham / Bentwaters, 1980", it: "Rendlesham / Bentwaters, 1980" },
+          titleIsName: true,
+          blurb: {
+            en: "Suffolk, 03:10, a pine forest beside a US air base. Three airmen walk towards coloured lights among the trees; two nights later Colonel Halt follows a red light, his tape recorder on. Each account as given at the time, with the lighthouse of Orfordness and the stars where they were.",
+            fr: "Suffolk, 03:10, une forêt de pins près d'une base américaine. Trois militaires marchent vers des lumières colorées entre les arbres\u00a0; deux nuits plus tard, le colonel Halt suit une lumière rouge, magnétophone en marche. Chaque récit tel qu'il fut donné à l'époque, avec le phare d'Orfordness et les étoiles là où ils étaient.",
+            es: "Suffolk, 03:10, un bosque de pinos junto a una base estadounidense. Tres militares caminan hacia luces de colores entre los árboles; dos noches después, el coronel Halt sigue una luz roja con la grabadora en marcha. Cada relato tal como se dio entonces, con el faro de Orfordness y las estrellas donde estaban.",
+            it: "Suffolk, 03:10, una pineta accanto a una base americana. Tre militari camminano verso luci colorate tra gli alberi; due notti dopo il colonnello Halt segue una luce rossa, con il registratore acceso. Ogni racconto come fu dato allora, con il faro di Orfordness e le stelle dov'erano."
+          }
+        },
+        {
           id: "maffliers",
           preview: { start: 2.2, end: 6.5 },
           src: "/demo-data/observer-maffliers.json",

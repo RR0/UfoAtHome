@@ -1,0 +1,135 @@
+{
+  "id": "Rendlesham",
+  "title": "Rendlesham / Bentwaters",
+  "time": "1980-12-26 03:10",
+  "summary": {
+    "en": "Suffolk, December 1980, a pine forest beside two bases leased to the US Air Force. On the night of the 26th, minutes after a bright fireball crossed southern England, three airmen walk towards coloured lights among the trees; two of them end up identifying a lighthouse. Two nights later the deputy base commander goes to see for himself, a tape recorder in his hand. Each account is played as given at the time, in the statements of January 1981 and on the tape, without what was added years later. The lighthouse of Orfordness and the stars are where they were.",
+    "fr": "Suffolk, décembre 1980, une forêt de pins près de deux bases prêtées à l'US Air Force. La nuit du 26, quelques minutes après le passage d'un bolide très brillant sur le sud de l'Angleterre, trois militaires marchent vers des lumières colorées entre les arbres ; deux d'entre eux finissent par identifier un phare. Deux nuits plus tard, le commandant adjoint de la base va voir par lui-même, un magnétophone à la main. Chaque récit est joué tel qu'il a été donné à l'époque, dans les dépositions de janvier 1981 et sur la bande, sans ce qui y a été ajouté des années après. Le phare d'Orfordness et les étoiles sont là où ils étaient.",
+    "es": "Suffolk, diciembre de 1980, un bosque de pinos junto a dos bases cedidas a la Fuerza Aérea de Estados Unidos. La noche del 26, minutos después de que un bólido muy brillante cruzara el sur de Inglaterra, tres militares caminan hacia luces de colores entre los árboles; dos de ellos acaban identificando un faro. Dos noches después, el subcomandante de la base va a verlo por sí mismo, con una grabadora en la mano. Cada relato se reproduce como se dio entonces, en las declaraciones de enero de 1981 y en la cinta, sin lo añadido años después. El faro de Orfordness y las estrellas están donde estaban.",
+    "it": "Suffolk, dicembre 1980, una pineta accanto a due basi in uso all'aeronautica statunitense. La notte del 26, pochi minuti dopo il passaggio di un bolide molto luminoso sul sud dell'Inghilterra, tre militari camminano verso luci colorate tra gli alberi; due di loro finiscono per identificare un faro. Due notti dopo, il vicecomandante della base va a vedere di persona, un registratore in mano. Ogni racconto è riprodotto come fu dato allora, nelle deposizioni del gennaio 1981 e sul nastro, senza ciò che vi fu aggiunto anni dopo. Il faro di Orfordness e le stelle sono dov'erano."
+  },
+  "events": [
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "penniston",
+      "time": "1980-12-26 03:10",
+      "title": {
+        "en": "Jim Penniston, security police",
+        "fr": "Jim Penniston, police de sécurité",
+        "es": "Jim Penniston, policía de seguridad",
+        "it": "Jim Penniston, polizia di sicurezza"
+      },
+      "url": "observer-rendlesham-penniston.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "burroughs",
+      "time": "1980-12-26 03:10",
+      "title": {
+        "en": "John Burroughs, 19, law enforcement patrol",
+        "fr": "John Burroughs, 19 ans, patrouille",
+        "es": "John Burroughs, 19 años, patrulla",
+        "it": "John Burroughs, 19 anni, pattuglia"
+      },
+      "url": "observer-rendlesham-burroughs.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "cabansag",
+      "time": "1980-12-26 03:08",
+      "title": {
+        "en": "Edward Cabansag, security police",
+        "fr": "Edward Cabansag, police de sécurité",
+        "es": "Edward Cabansag, policía de seguridad",
+        "it": "Edward Cabansag, polizia di sicurezza"
+      },
+      "url": "observer-rendlesham-cabansag.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "halt",
+      "time": "1980-12-28 01:48",
+      "title": {
+        "en": "Charles Halt: the red light",
+        "fr": "Charles Halt : la lumière rouge",
+        "es": "Charles Halt: la luz roja",
+        "it": "Charles Halt: la luce rossa"
+      },
+      "url": "observer-rendlesham-halt.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "halt-sky",
+      "time": "1980-12-28 03:05",
+      "title": {
+        "en": "Charles Halt: the lights in the sky",
+        "fr": "Charles Halt : les lumières dans le ciel",
+        "es": "Charles Halt: las luces en el cielo",
+        "it": "Charles Halt: le luci nel cielo"
+      },
+      "url": "observer-rendlesham-halt-sky.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "penniston-lighthouse",
+      "interpretationOf": "penniston",
+      "time": "1983",
+      "by": [
+        {
+          "title": "Ian Ridpath"
+        }
+      ],
+      "title": {
+        "en": "The lighthouse of Orfordness",
+        "fr": "Le phare d'Orfordness",
+        "es": "El faro de Orfordness",
+        "it": "Il faro di Orfordness"
+      },
+      "url": "interpretation-rendlesham-penniston-lighthouse.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "halt-lighthouse",
+      "interpretationOf": "halt",
+      "time": "1983",
+      "by": [
+        {
+          "title": "Ian Ridpath"
+        }
+      ],
+      "title": {
+        "en": "The lighthouse of Orfordness",
+        "fr": "Le phare d'Orfordness",
+        "es": "El faro de Orfordness",
+        "it": "Il faro di Orfordness"
+      },
+      "url": "interpretation-rendlesham-halt-lighthouse.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "halt-sky-stars",
+      "interpretationOf": "halt-sky",
+      "time": "2023-07",
+      "by": [
+        {
+          "title": "Ian Ridpath"
+        }
+      ],
+      "title": {
+        "en": "Deneb, Vega and Sirius",
+        "fr": "Deneb, Véga et Sirius",
+        "es": "Deneb, Vega y Sirio",
+        "it": "Deneb, Vega e Sirio"
+      },
+      "url": "interpretation-rendlesham-halt-sky-stars.json"
+    }
+  ]
+}

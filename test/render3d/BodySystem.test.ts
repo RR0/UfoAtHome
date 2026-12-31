@@ -147,6 +147,18 @@ describe("BodySystem veil", () => {
     expect((system as unknown as { glares: Map<string, Veil> }).glares.get("ball")!.mesh.visible).toBe(true)
   })
 
+  it("is not hidden by a lamp of the decor, drawn as wide as its glare", () => {
+    const lamp = new Mesh(new BoxGeometry(60, 80, 4), new MeshBasicMaterial())
+    lamp.position.set(0, 20, -200)
+    lamp.userData = { emissive: true, lightId: "lamp" }
+    const tower = new Group()
+    tower.add(lamp)
+    tower.updateMatrixWorld(true)
+    const system = new BodySystem(async () => undefined as never, () => undefined, () => 1e-5)
+    system.set([glowing(2e6)], { originX: 0, originZ: 0, originGroundY: 0, eye: new Vector3(0, 1.6, 0), occluders: [tower] })
+    expect((system as unknown as { glares: Map<string, Veil> }).glares.get("ball")!.mesh.visible).toBe(true)
+  })
+
   describe("maskedShare", () => {
     const wallAt = (eastM: number) => {
       const mesh = new Mesh(new BoxGeometry(60, 80, 4), new MeshBasicMaterial())
