@@ -107,7 +107,9 @@ import type { Shape, ShapeAim } from "../engine/shape/Shape.js"
 import { PhenomenonSystem } from "../render3d/PhenomenonSystem.js"
 import type { PlacedPhenomenon } from "../render3d/PhenomenonSystem.js"
 import { Vector3 } from "three"
+import type { SeenInSky } from "../engine/place/PhenomenonBearings.js"
 import { BodyPlacement } from "../engine/interpretation/BodyPlacement.js"
+import { BodyPlaces } from "../engine/interpretation/BodyPlaces.js"
 import { GlassWetting, LensGhosts } from "../engine/instrument/LensGhost.js"
 import { ReentrySighting } from "../modules/sky-events/reentries/Reentry.js"
 import type { GeoPoint, ReentryDetonation, ReentryJson, SkyPoint } from "../modules/sky-events/reentries/Reentry.js"
@@ -1563,6 +1565,7 @@ export class SceneElement extends HTMLElement {
     // not fired for them, since the nested player did not exist yet.
     this.forwardPlayerAttributes()
     // The map is drawn by the nested player, but only this element can turn a view: it owns the 3D.
+    this.ufoElement.seenInSkyAt = t => this.seenInSkyAt(t)
     this.ufoElement.addEventListener("lookat", event => this.lookToward((event as CustomEvent).detail))
     this.ufoElement.style.setProperty("--ufo-canvas-background", "transparent")
     this.ufoElement.style.setProperty("--ufo-canvas-border", "none")
@@ -1887,11 +1890,15 @@ export class SceneElement extends HTMLElement {
    * so the angle down to its feet is a fraction of a degree and pitching by it would only tilt the
    * horizon for no gain.
    */
-  private lookToward(detail: { kind: string; lat: number; lng: number }): void {
+  private lookToward(detail: { kind: string; lat: number; lng: number; azimuthDeg?: number; altitudeDeg?: number }): void {
     const pose = resolveObserverPoseAt(this.ufoElement.sighting, this.lastTimeMs)
     if (detail.kind === "observer" || pose?.lat === undefined || pose.lng === undefined || pose.headingDeg === undefined) {
       this.setLookOffset(0, 0)
       return
+    }
+    // A phenomenon is looked at where it was seen, at its height too.
+    if (detail.azimuthDeg !== undefined) {
+      return this.setLookOffset(((((detail.azimuthDeg - pose.headingDeg) % 360) + 540) % 360) - 180, (detail.altitudeDeg ?? 0) - pose.pitchDeg)
     }
     const { x, z } = geoToLocalMeters(detail.lat, detail.lng, pose.lat, pose.lng)
     if (Math.hypot(x, z) < 1) return this.setLookOffset(0, 0)
@@ -4405,6 +4412,7 @@ export class SceneElement extends HTMLElement {
     this.updateAstronomy(this.lastTimeMs)
     // The bodies have just stood where this interpretation puts them; what the player laid over the picture from them was measured before (see handleTimeUpdate).
     this.ufoElement.repaintChrome()
+    this.ufoElement.repaintObserverMap()
   }
 
   /**
@@ -4416,6 +4424,7 @@ export class SceneElement extends HTMLElement {
     this.variantShown = parameters ? new VariantTransform(parameters) : undefined
     this.updateAstronomy(this.lastTimeMs)
     this.ufoElement.repaintChrome()
+    this.ufoElement.repaintObserverMap()
   }
 
   /** The variant the account is drawn as: the one on show, else the one the interpretation on show keeps (see VariantJson). */
@@ -4493,6 +4502,7 @@ export class SceneElement extends HTMLElement {
     this.syncAccountHidden()
     this.updateAstronomy(this.lastTimeMs)
     this.ufoElement.repaintChrome()
+    this.ufoElement.repaintObserverMap()
   }
 
   /** What the bodies of the interpretation on show look like from the observer's eye, against what
@@ -4557,6 +4567,43 @@ export class SceneElement extends HTMLElement {
     const state = new BodyPlacement(body, ground, eyeAt).at(t)
     const eye = eyeAt(t)
     return state && eye ? BodyConfrontation.projectionOf(state, eye) : undefined
+  }
+
+  /**
+   * What is seen in the witness's sky at `t` when it is not their account as recorded, for the map to say which way it is: the bodies of the
+   * reading drawn in its place that stand for something of it (all of them, where none says so), or the account as a variant reads it.
+   */
+  private seenInSkyAt(t: number): Map<string, SeenInSky> | undefined {
+    const seen = new Map<string, SeenInSky>()
+    if (this.replacesAccount) {
+      const bodies = this.interpretationShown!.bodies
+      const explaining = bodies.filter(body => body.explains?.length)
+      const ground = this.sceneRenderer.bodyGround
+      const eyeAt = (at: number) => BodyPlacement.eyeOf(this.ufoElement.sighting, at, ground)
+      const eye = eyeAt(t)
+      for (const body of explaining.length > 0 ? explaining : bodies) {
+        const state = eye && new BodyPlacement(body, ground, eyeAt).at(t)
+        const projection = state && BodyConfrontation.projectionOf(state, eye)
+        if (projection) seen.set(body.id, { ...projection, transparency: state.appearance.transparency, title: body.title, place: this.placeKnown(body, t) ? { eastM: state.eastM, northM: state.northM } : undefined })
+      }
+      return seen
+    }
+    const variant = this.variantOnShow
+    if (!variant) return undefined
+    const { timeline } = this.ufoElement.sighting
+    for (const sourceId of timeline.sourceIds) {
+      const shape = timeline.getSeenShapeAt(variant.accountT(t), sourceId)
+      if (shape) seen.set(sourceId, { aim: shape.aim && variant.aim(shape.aim), angular: shape.angular && variant.angular(shape.angular), transparency: shape.transparency, title: shape.title })
+    }
+    return seen
+  }
+
+  /** Whether where a body of the reading on show is at `t` is known, and not supposed: by the recording's own provenance for its own reading, which an editor changes in place. */
+  private placeKnown(body: BodyJson, t: number): boolean {
+    const { interpretation, hasWitnessReading, provenance } = this.ufoElement.sighting
+    const index = interpretation?.bodies.indexOf(body) ?? -1
+    return index < 0 ? BodyPlaces.known(body, t)
+      : BodyPlaces.knownIn(provenance, `${hasWitnessReading ? "witnessReading" : "interpretation"}.bodies.${index}`, body.track, t)
   }
 
   /**

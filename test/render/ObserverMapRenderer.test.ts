@@ -262,6 +262,16 @@ describe("ObserverMapRenderer", () => {
   })
 })
 
+it("points the way the phenomenon was, and names it all along, without a place for it", () => {
+  const { frame, context } = frameWith({ headingDeg: undefined, bearings: [{ azimuthDeg: 90, altitudeDeg: 12, label: "Craft" }] })
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.paint(frame)
+  // East is to the right, from the witness in the middle.
+  expect(renderer.hitTest(130, 100)).toMatchObject({ kind: "phenomenon", label: "Craft", azimuthDeg: 90, altitudeDeg: 12 })
+  expect(renderer.hitTest(70, 100)).toBeUndefined()
+  expect(renderer.hitTest(130, 115)).toBeUndefined()
+})
+
 it("draws the setting as faint dots, first, and what is of interest as plain squares over them", () => {
   const { frame, context } = frameWith({
     position: undefined,
@@ -358,4 +368,11 @@ describe("a picture laid over it", () => {
     expect(renderer.onPictureCorner("plan", centre.x - height / 2, centre.y - width / 2)).toBe(false)
     expect(renderer.onPictureCorner("other", centre.x + height / 2, centre.y + width / 2)).toBe(false)
   })
+})
+
+it("marks a phenomenon whose place is known there, with the way it was seen for a click to turn to", () => {
+  const { frame, context } = frameWith({ phenomena: [{ ...CENTER, azimuthDeg: 40, altitudeDeg: 3, label: "The craft" }] })
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.paint({ ...frame, position: undefined, markers: [] })
+  expect(renderer.hitTest(100, 100)).toMatchObject({ kind: "phenomenon", label: "The craft", azimuthDeg: 40, altitudeDeg: 3 })
 })

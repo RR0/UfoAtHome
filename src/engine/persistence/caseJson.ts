@@ -3,6 +3,7 @@ import type { SightingRecordingJson } from "./sightingJson.js"
 import type { SkyEventsJson } from "../model/SkyEvents.js"
 import type { InterviewMedium } from "./interviewJson.js"
 import { Provenance } from "./Provenance.js"
+import { BodyPlaces } from "../interpretation/BodyPlaces.js"
 import type { UncertainConditionsJson } from "../scenario/UncertainConditions.js"
 import { FormatVersion } from "./FormatVersion.js"
 import type { SaidText } from "../model/SaidText.js"
@@ -238,14 +239,18 @@ export class CaseFile {
     // Any value may be written with its provenance beside it, as in a recording (see Provenance);
     // what the scene reads is the bare value.
     if (event.bodies) {
-      return CaseFile.withModelsFrom(Provenance.strip({ title: event.title, bodies: event.bodies ?? [], smoke: event.smoke, findings: event.findings as InterpretationJson["findings"], ...InterpretationKinds.computedPart(event as unknown as InterpretationJson, InterpretationRegistry.kinds()) }).recording, caseUrl)
+      const { recording, provenance } = Provenance.strip({ title: event.title, bodies: event.bodies ?? [], smoke: event.smoke, findings: event.findings as InterpretationJson["findings"], ...InterpretationKinds.computedPart(event as unknown as InterpretationJson, InterpretationRegistry.kinds()) })
+      const reading = CaseFile.withModelsFrom(recording, caseUrl)
+      BodyPlaces.know(reading.bodies, recording.bodies, provenance)
+      return reading
     }
     if (!event.url) return { title: event.title, bodies: [] }
     const fileUrl = new URL(event.url, caseUrl).href
     const file = await fetchJson(fileUrl) as InterpretationJson & { interpretation?: InterpretationJson }
     // A recording keeps its bodies in its own `interpretation`; an older file is the interpretation.
     // Bare before it is read: the interpretation itself may be written with its provenance (said(...)), its bodies then under `value`.
-    let stated = Provenance.strip("timeline" in file && file.interpretation ? file.interpretation : file).recording
+    const { recording: written, provenance } = Provenance.strip("timeline" in file && file.interpretation ? file.interpretation : file)
+    let stated: InterpretationJson = written
     // A linked reading can animate bodies through events as well as keyframes. Resolve these
     // in the reading's own scene before overlaying the bodies on the account.
     if ("timeline" in file && file.interpretation && Array.isArray(file.events) && file.events.length) {
@@ -253,6 +258,7 @@ export class CaseFile {
       stated = fromSightingJson(file as unknown as SightingRecordingJson).interpretation ?? stated
     }
     const reading = CaseFile.withModelsFrom({ title: event.title ?? stated.title, bodies: stated.bodies ?? [], smoke: stated.smoke, findings: stated.findings, ...InterpretationKinds.computedPart(stated, InterpretationRegistry.kinds()) }, fileUrl)
+    BodyPlaces.know(reading.bodies, written.bodies ?? [], provenance)
     if (!("timeline" in file) || !(file as { skyEvents?: unknown }).skyEvents) return reading
     const { fromSightingJson } = await import("./sightingJson.js")
     const { sightingTimeToDate } = await import("../astronomy/CelestialPositions.js")

@@ -39,6 +39,8 @@ import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import { fractionWithinBounds } from "../render3d/terrain/TileMath.js"
 import { DecorInterest } from "../engine/model/DecorInterest.js"
+import { PhenomenonBearings } from "../engine/place/PhenomenonBearings.js"
+import type { SeenInSky } from "../engine/place/PhenomenonBearings.js"
 import { ObserverMapRenderer } from "../render/ObserverMapRenderer.js"
 import type { MapBackdrop, MapBackdropSource } from "../render/MapBackdrop.js"
 import { ObserverMapPictures } from "../render/ObserverMapPictures.js"
@@ -46,7 +48,7 @@ import { StatedMaps, type StatedMap } from "../modules/providers/terrain/StatedM
 import type { ObserverMapImage } from "../engine/model/ObserverMaps.js"
 import type { PictureFailure } from "../engine/reference/PictureFetch.js"
 import { ObserverMapView } from "../render/ObserverMapView.js"
-import type { ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
+import type { ObserverMapBearing, ObserverMapPhenomenon, ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
 import { defaultImageryProvider } from "../render3d/terrain/defaultTerrainProviders.js"
 import type { SnapshotMapImagery } from "../render3d/terrain/snapshot/ImageryAnnex.js"
 import type { Snapshots } from "../engine/model/Snapshots.js"
@@ -159,6 +161,9 @@ export class UfoElement extends HTMLElement {
   private referencesShownState = true
   /** Set by whoever draws the scene when the account's shapes are not on show — an interpretation stands alone — so that they hit nothing. */
   accountHidden = false
+  /** What is seen in the sky at an instant when it is not the account as recorded: a reading's bodies, or its variant of the account. Set by
+   * the scene that draws them; undefined, or an answer of undefined, is the account. */
+  seenInSkyAt?: (t: number) => ReadonlyMap<string, SeenInSky> | undefined
   /** The pictures' own views, for a recording with several: which show, and how much of each. */
   private readonly referenceViews = new Map<string, { shown: boolean, opacity: number }>()
   private readonly referencesMenu: HTMLElement
@@ -715,7 +720,7 @@ export class UfoElement extends HTMLElement {
       return
     }
     this.dispatchEvent(
-      new CustomEvent("lookat", { detail: { lat: target.lat, lng: target.lng, kind: target.kind }, bubbles: true, composed: true })
+      new CustomEvent("lookat", { detail: { lat: target.lat, lng: target.lng, kind: target.kind, azimuthDeg: target.azimuthDeg, altitudeDeg: target.altitudeDeg }, bubbles: true, composed: true })
     )
   }
 
@@ -4094,6 +4099,7 @@ export class UfoElement extends HTMLElement {
       coneHalfAngleDeg: pose
         ? ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, pose.fovDeg).halfWidthAngleDeg(this.canvas.width / ApparentSize.CANVAS_HEIGHT_PX)
         : undefined,
+      ...this.observerMapPhenomenaAt(t),
       markers,
       traces: (this.tracesShownState ? this.currentSighting.traces : []).map(trace => ({
         kind: trace.kind,
@@ -4170,6 +4176,39 @@ export class UfoElement extends HTMLElement {
       const { lat, lng } = localMetersToGeo(placement.eastM, -placement.northM, reference.lat!, reference.lng!)
       return { lat, lng, headingDeg: placement.headingDeg, setting: !DecorInterest.of(object), label: this.said.read(object.title) ?? (this.messages?.decorHere ?? "") }
     })
+  }
+
+  /** Where what is seen then is, or which way when that is not known, by what is on show: the account, or the reading drawn in its place. */
+  private observerMapPhenomenaAt(t: number): { bearings: ObserverMapBearing[], phenomena: ObserverMapPhenomenon[] } {
+    let seen = this.seenInSkyAt?.(t)
+    if (!seen) {
+      const account = new Map<string, SeenInSky>()
+      const { timeline } = this.currentSighting
+      for (const sourceId of timeline.sourceIds) {
+        const shape = timeline.getSeenShapeAt(t, sourceId)
+        if (shape) account.set(sourceId, shape)
+      }
+      seen = account
+    }
+    const things = seen
+    const word = this.messages?.shape ?? ""
+    const nameOf = (id: string) => UfoElement.shapeName(this.said.read(things.get(id)?.title), id, word)
+    const bearings = PhenomenonBearings.of(things).map(({ azimuthDeg, altitudeDeg, sourceIds: [widest] }) =>
+      ({ azimuthDeg, altitudeDeg, label: (this.messages?.phenomenonDirection ?? "") + nameOf(widest) }))
+    const phenomena: ObserverMapPhenomenon[] = []
+    const reference = resolveObserverPoseAt(this.currentSighting, 0)
+    if (reference?.lat !== undefined && reference.lng !== undefined) {
+      for (const [id, { place, aim, transparency }] of things) {
+        if (!place || transparency >= 1) continue
+        phenomena.push({ ...localMetersToGeo(place.eastM, -place.northM, reference.lat, reference.lng), azimuthDeg: aim?.azimuthDeg, altitudeDeg: aim?.altitudeDeg, label: nameOf(id) })
+      }
+    }
+    return { bearings, phenomena }
+  }
+
+  /** Draws the map again at the same instant, when what is on show has changed (see seenInSkyAt). */
+  repaintObserverMap(): void {
+    this.paintObserverMap(this.currentTime)
   }
 
   /**

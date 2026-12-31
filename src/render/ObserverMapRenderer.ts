@@ -32,7 +32,7 @@ export interface ObserverMapMarker {
 /** Something on the map a pointer can be over: what to call it, and what it is, so a caller can
  * decide what a click on it should do. */
 export interface ObserverMapTarget {
-  kind: "observer" | "milestone" | "decor"
+  kind: "observer" | "milestone" | "decor" | "phenomenon"
   /** What to show the reader — already in their own language when the recording states one. */
   label: string
   /** Where it stands, so a caller can work out which way to look to see it. */
@@ -40,6 +40,26 @@ export interface ObserverMapTarget {
   lng: number
   /** For a milestone: the instant it names, so a click can go there. */
   t?: number
+  /** For a phenomenon: the direction it was seen in, degrees, which a click turns the view to. */
+  azimuthDeg?: number
+  altitudeDeg?: number
+}
+
+/** The way something in the sky was from the witness (see PhenomenonBearings). */
+export interface ObserverMapBearing {
+  azimuthDeg: number
+  altitudeDeg: number
+  label: string
+}
+
+/** Something seen whose place is known (see BodyPlaces), marked there instead of by a line toward it. */
+export interface ObserverMapPhenomenon {
+  lat: number
+  lng: number
+  /** The direction it was seen in, degrees, when it can be told. */
+  azimuthDeg?: number
+  altitudeDeg?: number
+  label: string
 }
 
 /** One piece of scenery the recording places on the ground — see DecorObject, whose eastM/northM
@@ -106,6 +126,10 @@ export interface ObserverMapFrame {
   /** Half of what the instrument takes in across, degrees of azimuth — see
    * ImageProjection.halfWidthAngleDeg. */
   coneHalfAngleDeg?: number
+  /** Which way each phenomenon whose place is not known was seen at the playhead. */
+  bearings?: ReadonlyArray<ObserverMapBearing>
+  /** Those whose place is known, there. */
+  phenomena?: ReadonlyArray<ObserverMapPhenomenon>
   markers: ReadonlyArray<ObserverMapMarker>
   /** What an investigator drew over this ground, drawn as theirs — see paintTraces. */
   traces?: ReadonlyArray<ObserverMapTrace>
@@ -233,15 +257,18 @@ export class ObserverMapRenderer {
     this.paintTraces(frame)
     if (frame.position) {
       this.paintCone(frame, frame.position)
+      this.paintBearings(frame, frame.position)
       // OVER the cone, not under it. Scenery is what the cone is checked against — "was the shack
       // inside what they could see" — and a landmark tinted by the very wedge it is being compared
       // with is a landmark nobody can read: cyan under that yellow wash comes out green, which is
       // how this was drawn and invisible at first.
       this.paintDecor(frame)
+      this.paintPhenomena(frame)
       this.paintMarkers(frame)
       this.paintObserver(frame, frame.position)
     } else {
       this.paintDecor(frame)
+      this.paintPhenomena(frame)
       this.paintMarkers(frame)
     }
     this.paintPictureOutline(frame)
@@ -547,6 +574,77 @@ export class ObserverMapRenderer {
     ctx.fillStyle = fade
     ctx.fill()
     ctx.restore()
+  }
+
+  private static readonly BEARING_COLOR = "255, 120, 220"
+  /** How near the line a pointer has to be, and how far apart the points it is tested at are, pixels. */
+  private static readonly BEARING_REACH_PX = 5
+  private static readonly BEARING_STEP_PX = 6
+
+  /**
+   * Where to look for the phenomenon: a line from the witness toward it.
+   *
+   * It dissolves with distance and ends nowhere, for the cone's own reason (see paintCone): a point on the ground, or a line that stopped,
+   * would say how far away it was, and nobody said that.
+   */
+  private paintBearings(frame: ObserverMapFrame, position: { lat: number; lng: number }): void {
+    if (!frame.bearings?.length) return
+    const { ctx } = this
+    const origin = this.toCanvas(frame.bounds, position.lat, position.lng)
+    const reach = Math.max(this.width, this.height) * 0.75
+    const fading = (color: string, alpha: number) => {
+      const fade = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, reach)
+      fade.addColorStop(0, `rgba(${color}, ${alpha})`)
+      fade.addColorStop(0.4, `rgba(${color}, ${alpha * 0.7})`)
+      fade.addColorStop(1, `rgba(${color}, 0)`)
+      return fade
+    }
+    ctx.beginPath()
+    for (const { azimuthDeg, altitudeDeg, label } of frame.bearings) {
+      const angle = ((azimuthDeg - 90) * Math.PI) / 180
+      const [across, down] = [Math.cos(angle), Math.sin(angle)]
+      ctx.moveTo(origin.x, origin.y)
+      ctx.lineTo(origin.x + across * reach, origin.y + down * reach)
+      // Clear of the witness's own mark, and no further than it can be seen.
+      for (let along = ObserverMapRenderer.MARKER_RADIUS_PX * 2; along < reach * 0.8; along += ObserverMapRenderer.BEARING_STEP_PX) {
+        const x = origin.x + across * along
+        const y = origin.y + down * along
+        if (x < 0 || y < 0 || x > this.width || y > this.height) break
+        this.targets.push({ kind: "phenomenon", label, ...position, altitudeDeg, azimuthDeg, x, y, radius: ObserverMapRenderer.BEARING_REACH_PX })
+      }
+    }
+    // Twice, dark under light, as the path is and for its reason.
+    ctx.lineCap = "round"
+    ctx.lineWidth = 4.5
+    ctx.strokeStyle = fading("0, 0, 0", 0.55)
+    ctx.stroke()
+    ctx.lineWidth = 2.25
+    ctx.strokeStyle = fading(ObserverMapRenderer.BEARING_COLOR, 1)
+    ctx.stroke()
+  }
+
+  private static readonly PHENOMENON_RADIUS_PX = 5
+
+  /** What was seen, where it was: a diamond, which is neither the scenery's square nor a moment's circle, in the colour of the line. */
+  private paintPhenomena(frame: ObserverMapFrame): void {
+    if (!frame.phenomena?.length) return
+    const { ctx } = this
+    const radius = ObserverMapRenderer.PHENOMENON_RADIUS_PX
+    ctx.beginPath()
+    for (const { lat, lng, azimuthDeg, altitudeDeg, label } of frame.phenomena) {
+      const { x, y } = this.toCanvas(frame.bounds, lat, lng)
+      this.targets.push({ kind: "phenomenon", label, lat, lng, azimuthDeg, altitudeDeg, x, y, radius: radius + 3 })
+      ctx.moveTo(x, y - radius)
+      ctx.lineTo(x + radius, y)
+      ctx.lineTo(x, y + radius)
+      ctx.lineTo(x - radius, y)
+      ctx.closePath()
+    }
+    ctx.fillStyle = `rgb(${ObserverMapRenderer.BEARING_COLOR})`
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.8)"
+    ctx.stroke()
   }
 
   /** One transparent layer, rebuilt when the view, text or active moment changes.
