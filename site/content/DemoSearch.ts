@@ -23,15 +23,20 @@ export class DemoSearch {
   static readonly INTERNAL_TAGS = ["RR3", "NL", "GEIPAN D"]
 
   static readonly WORDS: Said<{
-    search: string, placeholder: string, tags: string, none: string, results: (n: number) => string, clear: string
+    search: string, placeholder: string, tags: string, searching: string, unavailable: string,
+    none: string, results: (n: number) => string, clear: string
   }> = {
     en: { search: "Search the demos", placeholder: "Text, date (1965, 1965-07) or tag", tags: "Tags",
+      searching: "Searching…", unavailable: "Search unavailable.",
       none: "No demo matches.", results: n => `${n} demo${n === 1 ? "" : "s"}`, clear: "Clear" },
     fr: { search: "Chercher dans les démos", placeholder: "Texte, date (1965, 1965-07) ou tag", tags: "Tags",
+      searching: "Recherche…", unavailable: "Recherche indisponible.",
       none: "Aucune démo ne correspond.", results: n => `${n} démo${n > 1 ? "s" : ""}`, clear: "Effacer" },
     es: { search: "Buscar en las demos", placeholder: "Texto, fecha (1965, 1965-07) o etiqueta", tags: "Etiquetas",
+      searching: "Buscando…", unavailable: "Búsqueda no disponible.",
       none: "Ninguna demo coincide.", results: n => `${n} demo${n === 1 ? "" : "s"}`, clear: "Borrar" },
     it: { search: "Cerca nelle demo", placeholder: "Testo, data (1965, 1965-07) o tag", tags: "Tag",
+      searching: "Ricerca…", unavailable: "Ricerca non disponibile.",
       none: "Nessuna demo corrisponde.", results: n => `${n} demo`, clear: "Cancella" }
   }
 
@@ -68,19 +73,34 @@ const sections = document.getElementById("demo-sections")
 
 const fold = text => text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
 const chosen = new Set()
-let entries = []
+let entries
+let searchTimer
+
+// Only the latest input matters. Keep the current cards until the pause, even if the index arrives mid-word.
+const scheduleSearch = delay => {
+  if (entries && searchTimer === undefined) status.textContent = said.searching
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    searchTimer = undefined
+    if (entries) render()
+  }, delay)
+}
 
 // Keep matching cards mounted across changes to the query.
 const filtered = (matching, filtering) => {
   const shown = new Set(matching.map(entry => entry.id))
-  for (const card of document.querySelectorAll(".demo-card")) card.hidden = filtering && !shown.has(card.id)
+  for (const card of document.querySelectorAll(".demo-card")) {
+    const hide = filtering && !shown.has(card.id)
+    if (card.hidden !== hide) card.hidden = hide
+  }
   for (const group of document.querySelectorAll(".demo-group")) group.hidden = filtering && !group.querySelector(".demo-card:not([hidden])")
 }
 
 const render = () => {
   const terms = fold(input.value).split(/\\s+/).filter(Boolean)
+  const tags = [...chosen]
   const matching = entries.filter(entry =>
-    [...chosen].every(tag => entry.tags.includes(tag))
+    tags.every(tag => entry.tags.includes(tag))
     && terms.every(term => entry.haystack.includes(term)))
   const filtering = terms.length > 0 || chosen.size > 0
   // Filtered over total while a filter is on, so the reader sees how much it narrowed; the total alone otherwise.
@@ -92,7 +112,6 @@ const render = () => {
     resultBox.hidden = !filtering
   }
   if (section || filtering) filtered(matching, filtering)
-  for (const chip of tagBox.querySelectorAll("button")) chip.setAttribute("aria-pressed", String(chosen.has(chip.dataset.tag)))
   const query = new URLSearchParams()
   if (input.value.trim()) query.set("q", input.value.trim())
   for (const tag of chosen) query.append("tag", tag)
@@ -101,7 +120,7 @@ const render = () => {
 
 const load = async () => {
   const response = await fetch("/demos/index.${language}.json")
-  if (!response.ok) return
+  if (!response.ok) throw new Error(response.statusText)
   entries = (await response.json())
     .filter(entry => !section || entry.section === section)
     .map(entry => ({ ...entry, haystack: fold([entry.title, entry.blurb, entry.date ?? "", ...entry.tags, ...entry.tagNames].join(" ")) }))
@@ -116,6 +135,7 @@ const load = async () => {
     chip.type = "button"
     chip.className = "tag-chip"
     chip.dataset.tag = tag
+    chip.setAttribute("aria-pressed", String(chosen.has(tag)))
     chip.append((tagName.get(tag) ?? tag) + " ")
     const number = document.createElement("span")
     number.className = "tag-count"
@@ -123,20 +143,27 @@ const load = async () => {
     chip.append(number)
     chip.addEventListener("click", () => {
       if (!chosen.delete(tag)) chosen.add(tag)
-      render()
+      chip.setAttribute("aria-pressed", String(chosen.has(tag)))
+      scheduleSearch(0)
     })
     return chip
   }))
-  input.addEventListener("input", render)
-  render()
+  if (searchTimer === undefined) render()
 }
 
 const params = new URLSearchParams(location.search)
 input.value = params.get("q") ?? ""
 for (const tag of params.getAll("tag")) chosen.add(tag)
-form.addEventListener("submit", event => event.preventDefault())
+input.addEventListener("input", () => scheduleSearch(180))
+form.addEventListener("submit", event => {
+  event.preventDefault()
+  scheduleSearch(0)
+})
+status.textContent = said.searching
 form.hidden = false
 if (!section && !location.hash) input.focus()
-void load()`
+void load().catch(() => {
+  status.textContent = said.unavailable
+})`
   }
 }
