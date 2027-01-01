@@ -54,6 +54,9 @@ describe("VehicleDrive, its engine started and stopped", () => {
     expect(drive.at(1000).load).toBe(0)
     expect(drive.at(2300).rpm).toBeCloseTo(250, 0)
     expect(drive.at(9000).rpm).toBeCloseTo(profile.idleRpm, 0)
+    expect(drive.at(1000).starter).toBeUndefined()
+    expect(drive.at(2300).starter).toBe(1)
+    expect(drive.at(9000).starter).toBeUndefined()
   })
 
   it("turns nothing once it is cut, though the vehicle may still coast", () => {

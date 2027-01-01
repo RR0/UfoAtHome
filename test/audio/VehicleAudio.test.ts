@@ -98,7 +98,7 @@ describe("VehicleAudio, the player's volume and mute button", () => {
     made.contexts[0].currentTime = 3
     audio.setPaused(false)
     expect(made.nodes).toHaveLength(count)
-    expect(made.nodes.filter(node => node.started === 3)).toHaveLength(5)
+    expect(made.nodes.filter(node => node.started === 3)).toHaveLength(7)
   })
 
   test("shares one live clock per player until its last mixer disconnects", () => {

@@ -39,12 +39,25 @@ export interface RelayTick {
 const TICK_LEVEL = 0.35
 const TICK_SECONDS = 0.03
 
+/**
+ * A starter: its pinion on the flywheel's ring of some 160 teeth, the whine of it slowed and strained each time a cylinder comes up to its compression.
+ * Louder than the idle that follows, as it is from the driver's seat.
+ */
+const RING_TEETH = 160
+const STARTER_LEVEL = 0.5
+const STARTER_STRAIN = 0.45
+const STARTER_SLOWED = 0.08
+
 interface Voice {
   started: boolean
   nodes: AudioNode[]
   sources: AudioScheduledSourceNode[]
   firing: OscillatorNode
   crank: OscillatorNode
+  starter: OscillatorNode
+  strain: OscillatorNode
+  slowed: GainNode
+  starterGain: GainNode
   knock: BiquadFilterNode
   engineGain: GainNode
   knockGain: GainNode
@@ -58,7 +71,7 @@ interface Voice {
  * What a vehicle sounds like: synthesized, from the state of its engine and its speed (see
  * VehicleDrive), the way SightingAudio synthesizes a described sound — nothing to fetch.
  *
- * Three noises, as anyone who has driven knows them apart: the ENGINE, a buzz at the rate its
+ * Three noises and a starter, as anyone who has driven knows them apart: the ENGINE, a buzz at the rate its
  * cylinders fire (revolutions per second times half the cylinders) over the rumble of the crank,
  * louder as it pulls, with a diesel's knock; the ROAD, the tyres' low roar growing with speed; and
  * the WIND, a hiss growing as the square of it. Where it is heard from shapes all three: inside a
@@ -241,11 +254,27 @@ export class VehicleAudio {
     const windGain = context.createGain()
     windSource.connect(windFilter).connect(windGain).connect(cabin)
 
-    const sources = [firing, crank, knockSource, roadSource, windSource]
+    const starter = context.createOscillator()
+    starter.type = "sawtooth"
+    const strain = context.createOscillator()
+    strain.type = "sine"
+    const strained = context.createGain()
+    strained.gain.value = 1 - STARTER_STRAIN
+    const straining = context.createGain()
+    straining.gain.value = STARTER_STRAIN
+    const slowed = context.createGain()
+    slowed.gain.value = 0
+    const starterGain = context.createGain()
+    starterGain.gain.value = 0
+    strain.connect(straining).connect(strained.gain)
+    strain.connect(slowed).connect(starter.frequency)
+    starter.connect(strained).connect(starterGain).connect(cabin)
+
+    const sources = [firing, crank, starter, strain, knockSource, roadSource, windSource]
     const voice: Voice = {
       started: false,
-      nodes: [output, cabin, engineGain, engineTone, knock, knockGain, roadFilter, roadGain, windFilter, windGain, ...sources],
-      sources, firing, crank, knock, engineGain, knockGain, roadGain, windGain, cabin, output
+      nodes: [output, cabin, engineGain, engineTone, knock, knockGain, roadFilter, roadGain, windFilter, windGain, strained, straining, slowed, starterGain, ...sources],
+      sources, firing, crank, starter, strain, slowed, starterGain, knock, engineGain, knockGain, roadGain, windGain, cabin, output
     }
     this.voices.set(id, voice)
     return voice
@@ -265,6 +294,14 @@ export class VehicleAudio {
     const turning = state.rpm > 0 ? 1 : 0
     set(voice.engineGain.gain, turning * profile.engineGain * (0.25 + 0.75 * state.load) * (0.5 + 0.5 * revs) * 0.3)
     set(voice.knockGain.gain, turning * profile.roughness * (0.2 + 0.8 * state.load) * 0.4)
+    const meshHz = revsPerSecond * RING_TEETH
+    const starting = state.starter ?? 0
+    if (starting > 0) {
+      set(voice.starter.frequency, meshHz)
+      set(voice.strain.frequency, firingHz)
+      set(voice.slowed.gain, meshHz * STARTER_SLOWED)
+    }
+    set(voice.starterGain.gain, starting * STARTER_LEVEL)
     set(voice.roadGain.gain, profile.roadGain * speed ** 1.5 * 0.8)
     const open = !inside || windowsOpen
     set(voice.windGain.gain, speed ** 2 * (open ? 0.5 : 0.06))

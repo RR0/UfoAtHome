@@ -84,6 +84,7 @@ import { Compass } from "../engine/astronomy/Compass.js"
 import type { CelestialBody, HorizontalPosition, MoonPhase, ObserverGeo } from "../engine/astronomy/CelestialPositions.js"
 import type { ObserverPose } from "../engine/model/ObserverTrack.js"
 import type { GaitOffset } from "../engine/place/Gait.js"
+import { VehicleMotion } from "../engine/movement/VehicleMotion.js"
 import type { StarCatalog } from "./StarCatalog.js"
 import { PosedPicking } from "./PosedPicking.js"
 import { PointSources } from "./PointSources.js"
@@ -4432,14 +4433,19 @@ export class SceneRenderer {
         } else if (leans) {
           const stance = DecorSystem.vehicleStance(object, x, z, placement.headingDeg, this.footprintGround())
           group.userData.footprintGroundY = stance.y
-          group.rotation.order = "YXZ"
-          group.rotation.x = stance.pitchRad
+          group.userData.slopeRad = stance.pitchRad
           group.rotation.z = stance.rollRad
         } else {
           group.userData.footprintGroundY = this.groundUnderFootprint(object, x, z, placement.headingDeg, placement.altitudeM)
-          if (object.kind === "vehicle") group.rotation.x = group.rotation.z = 0
+          if (object.kind === "vehicle") group.userData.slopeRad = group.rotation.z = 0
         }
         group.userData.footprintKey = footprintKey
+      }
+      if (object.kind === "vehicle") {
+        group.rotation.order = "YXZ"
+        const pitch = VehicleMotion.pitchDegAt(object, t) * DEG_TO_RAD
+        group.rotation.x = group.userData.slopeRad as number + pitch
+        DecorSystem.keepWheelsDown(group, pitch)
       }
       // What is in the cabin the eye is in stands on the SAME ground as the eye (poseCameraY less the eye's own height, whatever the order the tick read
       // the terrain and set the pose in: a ground read here again could be a tick off the camera's), not on the ground under its own footprint: for objects a
@@ -4564,6 +4570,14 @@ export class SceneRenderer {
         view.eyeY += (doorway.eyeY - view.eyeY) * leaving
         view.z += (doorway.z - view.z) * leaving
       }
+    }
+    if (inhabited.kind === "vehicle" && inhabited.track) {
+      // The seat goes up and down with a body that dives or squats, and whoever sits on it is carried on a little (see VehicleMotion).
+      const pitch = VehicleMotion.pitchDegAt(inhabited, t) * DEG_TO_RAD
+      const z = view.z - VehicleMotion.swayM(inhabited, t)
+      const y = view.eyeY
+      view.eyeY = y * Math.cos(pitch) - z * Math.sin(pitch)
+      view.z = y * Math.sin(pitch) + z * Math.cos(pitch)
     }
     const anchor = { x: placed.eastM + offset.x, z: -placed.northM + offset.z }
     const at = SceneRenderer.inWorld(view, placed.headingDeg)

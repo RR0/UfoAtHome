@@ -1140,6 +1140,40 @@ export class DecorSystem {
     }
   }
 
+  /** What a car's model calls the parts that stay on the road when its body moves on its springs. */
+  private static readonly ON_THE_ROAD = /wheel|tire|tyre|rims?(_|$)|dis[ck](_|$)|caliper/i
+  /** A steering wheel moves with the body. */
+  private static readonly IN_THE_CABIN = /steer/i
+
+  /**
+   * Leaves the wheels of a vehicle on the road while its body pitches by `pitchRad` on its springs (see VehicleMotion), when its model has them
+   * apart. Those of one that has not go with the body.
+   */
+  static keepWheelsDown(group: Object3D, pitchRad: number): void {
+    const body = DecorSystem.bodyOf(group)
+    const key = body.children.map(child => child.uuid).join()
+    let wheels = group.userData.wheels as { key: string, pitchRad: number, parts: { node: Object3D, rest: Matrix4, toGroup: Matrix4 }[] } | undefined
+    if (wheels?.key !== key) {
+      const parts: { node: Object3D, rest: Matrix4, toGroup: Matrix4 }[] = []
+      group.updateWorldMatrix(true, true)
+      const fromWorld = group.matrixWorld.clone().invert()
+      const find = (node: Object3D): void => {
+        if (DecorSystem.ON_THE_ROAD.test(node.name) && !DecorSystem.IN_THE_CABIN.test(node.name)) {
+          node.updateMatrix()
+          parts.push({ node, rest: node.matrix.clone(), toGroup: fromWorld.clone().multiply(node.parent!.matrixWorld) })
+        } else for (const child of node.children) find(child)
+      }
+      for (const child of body.children) find(child)
+      wheels = group.userData.wheels = { key, pitchRad: 0, parts }
+    }
+    if (wheels!.pitchRad === pitchRad) return
+    wheels!.pitchRad = pitchRad
+    const back = new Matrix4().makeRotationX(-pitchRad)
+    for (const { node, rest, toGroup } of wheels!.parts) {
+      toGroup.clone().invert().multiply(back).multiply(toGroup).multiply(rest).decompose(node.position, node.quaternion, node.scale)
+    }
+  }
+
   /** The seat behind a vehicle's wheel: front-left, or front-right in a right-hand drive one (see DecorObject.steering). */
   static driverSeat(object: DecorObject): DecorSide {
     return object.steering === "right" ? "front-right" : "front-left"

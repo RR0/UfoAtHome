@@ -1,5 +1,6 @@
 import { RotatingBeam, type RotatingPattern } from "./RotatingBeam.js"
 import { lerpAngleDeg } from "./ObserverTrack.js"
+import { VehicleMotion } from "../movement/VehicleMotion.js"
 import type { DecorEngine } from "./Vehicle.js"
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 import type { SaidText } from "./SaidText.js"
@@ -1165,9 +1166,8 @@ function patternOnFractionBetween(pattern: LightPattern, t0: number, t1: number,
  * Where a decor object stands at time t — its track, interpolated, or the fixed place it was given
  * when it has none.
  *
- * Linear between keyframes and clamped at both ends, the same resolution as the observer's own pose
- * (see Sighting.resolveObserverPoseAt): scenery that moves is scenery whose position was stated at
- * a few instants, not a physics simulation.
+ * Clamped at both ends, and straight between keyframes: scenery that moves is scenery whose position was stated at a few instants. At a constant
+ * speed from one to the next, but for a vehicle, which gathers speed and brakes (see VehicleMotion).
  */
 export function resolveDecorPlacementAt(
   decor: DecorObject,
@@ -1185,10 +1185,11 @@ export function resolveDecorPlacementAt(
     if (t < a.t || t > b.t) continue
     const span = b.t - a.t
     const f = span === 0 ? 0 : (t - a.t) / span
+    const along = decor.kind === "vehicle" ? VehicleMotion.shareAt(track, i, t) : f
     return {
-      eastM: a.eastM + (b.eastM - a.eastM) * f,
-      northM: a.northM + (b.northM - a.northM) * f,
-      altitudeM: (a.altitudeM ?? 0) + ((b.altitudeM ?? 0) - (a.altitudeM ?? 0)) * f,
+      eastM: a.eastM + (b.eastM - a.eastM) * along,
+      northM: a.northM + (b.northM - a.northM) * along,
+      altitudeM: (a.altitudeM ?? 0) + ((b.altitudeM ?? 0) - (a.altitudeM ?? 0)) * along,
       // Keep the cabin and its occupant on the same angular interpolation through a turn.
       // A person turns round too, rather than facing another way all at once.
       // Other tracks retain their stated heading, including ambiguous aircraft manoeuvres.

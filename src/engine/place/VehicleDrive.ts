@@ -12,6 +12,8 @@ export interface DriveState {
   load: number
   /** Gear engaged, 1 up; 0 standing. */
   gear: number
+  /** How much the starter is turning it, 0 to 1 (see Engine.CRANK_MS). Absent: not at all. */
+  starter?: number
 }
 
 /**
@@ -77,7 +79,7 @@ export class VehicleDrive {
         if (rpm === sample.rpm) return
         // Cranking, the starter does the work; flaring, the engine races free; running down or stopped, it pulls nothing.
         const load = !Engine.runningAt(engine, t) ? 0 : rpm === Engine.CRANK_RPM ? 0.3 : sample.load
-        samples[index] = { ...sample, rpm, load }
+        samples[index] = { ...sample, rpm, load, ...(rpm === Engine.CRANK_RPM ? { starter: 1 } : {}) }
       })
     }
     return new VehicleDrive(samples, fromMs)
@@ -93,7 +95,8 @@ export class VehicleDrive {
       speedMps: a.speedMps + (b.speedMps - a.speedMps) * f,
       rpm: a.rpm + (b.rpm - a.rpm) * f,
       load: a.load + (b.load - a.load) * f,
-      gear: f < 0.5 ? a.gear : b.gear
+      gear: f < 0.5 ? a.gear : b.gear,
+      ...(a.starter || b.starter ? { starter: (a.starter ?? 0) + ((b.starter ?? 0) - (a.starter ?? 0)) * f } : {})
     }
   }
 }

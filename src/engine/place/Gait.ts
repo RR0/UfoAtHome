@@ -5,6 +5,7 @@ import { ObserverPath } from "./ObserverPath.js"
 import { Stance } from "./Stance.js"
 import { DriverLook } from "./DriverLook.js"
 import { ObserverRide } from "./ObserverRide.js"
+import { VehicleMotion } from "../movement/VehicleMotion.js"
 import { Locomotions, Run, Walk } from "../movement/Locomotion.js"
 
 /**
@@ -280,7 +281,10 @@ export class Gait {
     const walk = Gait.of(sighting, tMs)?.offsetAt(tMs) ?? Gait.STILL
     const body = steady ? walk : Gait.add(walk, Stance.of(sighting, tMs)?.offsetAt(tMs))
     const lookDeg = stated ? 0 : DriverLook.yawAt(sighting, tMs)
-    return lookDeg === 0 ? body : { ...body, yawDeg: body.yawDeg + lookDeg }
+    // A vehicle that dives as it brakes tips those in it too: what is left of it at the instrument is what it does not cancel, as of a step.
+    const ride = ObserverRide.decorOf(sighting, tMs)
+    const tippedDeg = ride ? VehicleMotion.pitchDegAt(ride, tMs) * (1 - (sighting.instrumentAt(tMs).stabilization ?? 0)) : 0
+    return lookDeg === 0 && tippedDeg === 0 ? body : { ...body, yawDeg: body.yawDeg + lookDeg, pitchDeg: body.pitchDeg + tippedDeg }
   }
 
   /**
