@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { DemoCatalogue } from "../../site/content/DemoCatalogue.js"
+import { DemoSearch } from "../../site/content/DemoSearch.js"
 import { DemoSectionPage } from "../../site/content/DemoSectionPage.js"
 import { DemosPage } from "../../site/content/DemosPage.js"
 import { Headings } from "../../site/Headings.js"
@@ -110,6 +111,35 @@ describe("demoPlayUrl", () => {
 
 describe("The demos' search", () => {
   const catalogue = new DemoCatalogue()
+
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  it("focuses the hub search before the index arrives and keeps what is typed meanwhile", async () => {
+    document.body.innerHTML = DemoSearch.form("fr") + '<div id="demo-results"></div><div id="demo-sections"></div>'
+    const input = document.querySelector<HTMLInputElement>("#demo-q")!
+    const fetch = async () => ({ ok: true, json: async () => [] })
+    const start = new Function("fetch", "location", "history", DemoSearch.script("fr"))
+    const rendered = new Promise<string>(resolve => {
+      start(fetch, new URL("/demos/?q=lu", location.href), { replaceState: (_state: unknown, _title: string, url: string) => resolve(url) })
+    })
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe("lu")
+    input.value += "ne"
+    input.dispatchEvent(new Event("input"))
+    expect(await rendered).toBe("/demos/?q=lune")
+    expect(input.value).toBe("lune")
+  })
+
+  it("leaves focus alone on section pages and links to a specific demo", () => {
+    for (const section of [undefined, catalogue.sections[0].id]) {
+      document.body.innerHTML = DemoSearch.form("fr")
+      const start = new Function("fetch", "location", DemoSearch.script("fr", section))
+      start(async () => ({ ok: false }), { search: "", hash: section ? "" : "#cussac" })
+      expect(document.activeElement).toBe(document.body)
+    }
+  })
 
   it("is on every part of the catalogue as on its hub, over that part's demos only, filtering its cards in place", () => {
     for (const section of catalogue.sections) {

@@ -127,15 +127,16 @@ const load = async () => {
     })
     return chip
   }))
-  const params = new URLSearchParams(location.search)
-  input.value = params.get("q") ?? ""
-  for (const tag of params.getAll("tag")) chosen.add(tag)
+  input.addEventListener("input", render)
   render()
 }
 
-input.addEventListener("input", render)
+const params = new URLSearchParams(location.search)
+input.value = params.get("q") ?? ""
+for (const tag of params.getAll("tag")) chosen.add(tag)
 form.addEventListener("submit", event => event.preventDefault())
 form.hidden = false
+if (!section && !location.hash) input.focus()
 void load()`
   }
 }
