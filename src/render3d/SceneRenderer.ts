@@ -4229,6 +4229,12 @@ export class SceneRenderer {
       const loaded = { ref: key, shared, scene, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, depictedSizeM: entry?.sizeM, credit, bindings: entry?.parameters?.bindings, cabin: standIn ? undefined : entry?.cabin }
       if (!standIn) this.loadedDecorModels.set(object.id, loaded)
       this.applyLoadedDecorModel(object, group, loaded)
+      // The temporary walls still have a parent inside the discarded body.
+      // Their local window coordinates would now put lights next to the eye.
+      if (object.kind === "building") {
+        this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
+        this.witnessFacade = undefined
+      }
       this.render()
     } catch (error) {
       console.warn(`Keeping the built-in shape for decor "${object.id}":`, error)

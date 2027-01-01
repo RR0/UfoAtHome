@@ -156,6 +156,30 @@ describe("scene playback resource reuse", () => {
 
   const lamp = (id: string, northM: number) => ({ id, kind: "streetlight" as const, eastM: 0, northM })
 
+  it("retires the windows of a building's temporary facade when its model arrives", async () => {
+    const r = decorRenderer()
+    delete r.reuseLoadedDecorModel
+    const arrivals: Promise<unknown>[] = []
+    r.awaitArrival = (promise: Promise<unknown>) => arrivals.push(promise)
+    const file = new Group().add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()))
+    const load = vi.spyOn(gltf, "loadGltfScene").mockResolvedValue(file)
+    const building = { kind: "building", eastM: 50, northM: 20, sizeM: { heightM: 8, lengthM: 12, widthM: 10 } }
+    try {
+      r.setDecor([{ ...building, id: "house", model: { url: "https://example.org/house.glb", credit: {} } },
+        { ...building, id: "other", eastM: 80 }])
+      expect(r.facadeMeshes).toHaveLength(2)
+      const [temporary, other] = r.facadeMeshes
+      await Promise.all(arrivals)
+      expect(load).toHaveBeenCalledOnce()
+      // The discarded wall still has a parent, but that parent is no longer in the scene.
+      expect(temporary.parent.parent).toBeNull()
+      expect(r.facadeMeshes).toHaveLength(1)
+      expect(r.facadeMeshes[0]).toBe(other)
+    } finally {
+      load.mockRestore()
+    }
+  })
+
   it("releases a streetlight's cube shadow when the decor leaves", () => {
     const r = decorRenderer()
     r.setDecor([lamp("old", 20)])
