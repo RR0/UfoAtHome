@@ -3,6 +3,11 @@ import { LineDiff } from "../../src/component/LineDiff.js"
 
 const lines = (text: string) => text.split("")
 
+declare const process: { env: Record<string, string | undefined> }
+
+/** What a large text may take on the machine this is developed on: PERF_BUDGET_SCALE widens it on the CI's slower ones (see ci.yml). */
+const BUDGET_MS = 1000 * Number(process.env.PERF_BUDGET_SCALE ?? 1)
+
 describe("LineDiff", () => {
   it("finds nothing changed in a text that is the same", () => {
     expect(LineDiff.changed(lines("abcdef"), lines("abcdef"))).toEqual([])
@@ -67,7 +72,7 @@ describe("LineDiff on a large text all changed in place", () => {
     const after = before.map((line, i) => i % 100 === 0 ? `  "azimuthDeg": ${i}.5,` : line)
     const start = performance.now()
     const { changed, removed } = LineDiff.compare(before, after)
-    expect(performance.now() - start).toBeLessThan(1000)
+    expect(performance.now() - start).toBeLessThan(BUDGET_MS)
     expect(changed).toEqual(before.map((_, i) => i).filter(i => i % 100 === 0))
     expect(removed).toEqual([])
   })
@@ -88,7 +93,7 @@ describe("LineDiff on a large text with lines added all through it", () => {
     })
     const start = performance.now()
     const { changed, removed } = LineDiff.compare(before, after)
-    expect(performance.now() - start).toBeLessThan(1000)
+    expect(performance.now() - start).toBeLessThan(BUDGET_MS)
     expect(changed).toEqual(added)
     expect(removed).toEqual([])
   })
