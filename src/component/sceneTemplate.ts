@@ -228,7 +228,7 @@ export const css = `
   filter: grayscale(1) brightness(0.8);
 }
 .scene-loader-fill {
-  clip-path: inset(calc(100% - var(--progress, 0%)) 0 0);
+  clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* A new selection resets immediately, even during a previous load. */
