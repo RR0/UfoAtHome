@@ -16,9 +16,12 @@ export const html = `
        after the other, left to right, while the picture waits (SceneElement.renderLoaderText). Where
        the picture is too small for a sentence, a spinner stands in. All of it lives and dies with the
        hold on the first frame. -->
-  <div id="scene-loader" class="scene-loader" role="progressbar" hidden>
+  <div id="scene-loader" class="scene-loader" role="progressbar" aria-label="UFO@home" aria-valuenow="0" hidden>
     <p id="scene-loader-not-video" class="scene-loader-note scene-loader-not-video"></p>
-    <img class="scene-loader-logo" src="${LOGO}" width="64" height="64" alt="UFO@home">
+    <span class="scene-loader-meter">
+      <img class="scene-loader-logo" src="${LOGO}" width="64" height="64" alt="UFO@home">
+      <img class="scene-loader-fill" src="${LOGO}" width="64" height="64" alt="">
+    </span>
     <p id="scene-loader-note" class="scene-loader-note scene-loader-is-simulation"></p>
     <div class="scene-loader-spinner"></div>
   </div>
@@ -206,12 +209,32 @@ export const css = `
   animation: none;
   z-index: 2;
 }
-.scene-loader-logo {
-  display: block;
+.scene-loader-meter {
+  position: relative;
+  flex: none;
   width: 64px;
   height: 64px;
   margin: 0.6em 0;
   border-radius: 14px;
+  overflow: hidden;
+}
+.scene-loader-meter img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene-loader-logo {
+  filter: grayscale(1) brightness(0.8);
+}
+.scene-loader-fill {
+  clip-path: inset(calc(100% - var(--progress, 0%)) 0 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A new selection resets immediately, even during a previous load. */
+  .scene-loader:not([aria-valuenow="0"]) .scene-loader-fill {
+    transition: clip-path 180ms ease-out;
+  }
 }
 .scene-transition, .scene-poster {
   position: absolute;
@@ -302,7 +325,7 @@ export const css = `
   animation: scene-loader-spin 0.9s linear infinite;
 }
 @container (max-width: 360px) {
-  .scene-loader-logo {
+  .scene-loader-meter {
     width: 40px;
     height: 40px;
     border-radius: 9px;

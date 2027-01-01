@@ -1323,6 +1323,7 @@ export class SceneElement extends HTMLElement {
     if (!naming.loaded) return
     this.creditsButton.title = naming.names.credits
     this.creditsButton.setAttribute("aria-label", naming.names.credits)
+    this.loader.setAttribute("aria-label", naming.names.loadingScene)
     this.renderLoaderText(naming.names.notAVideo, naming.names.isASimulation)
     this.sceneRenderer.setCompassPoints(naming.names.compassPoints)
   }
@@ -1564,7 +1565,13 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.onContextChange = lost => {
       this.dispatchEvent(new CustomEvent("scenecontextchange", { bubbles: true, composed: true, detail: { lost } }))
     }
+    const showProgress = (percent: number) => {
+      loader.setAttribute("aria-valuenow", String(percent))
+      loader.style.setProperty("--progress", `${percent}%`)
+    }
+    this.sceneRenderer.onFirstFrameProgress = showProgress
     this.sceneRenderer.onFirstFrameHold = holding => {
+      showProgress(holding ? 0 : 100)
       this.holding = holding
       this.applyHold()
     }

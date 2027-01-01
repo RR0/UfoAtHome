@@ -252,6 +252,7 @@ export const sceneNames_it: SceneNames = {
   cropsStated: "campi presi dal registro; cereali {stage}, come indica la registrazione; altezza e colore disegnati di conseguenza",
   cropStages: { green: "verdi", turning: "in via di ingiallimento", ripe: "maturi", harvested: "mietuti" },
   credits: "Crediti",
+  loadingScene: "Caricamento della scena",
   notAVideo: "Questo non è un video",
   isASimulation: "È una simulazione in tempo reale."
 }

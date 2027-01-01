@@ -740,6 +740,25 @@ export class SceneRenderer {
    */
   onFirstFrameHold?: (holding: boolean) => void
 
+  /** Estimated milestones between the two hold notifications (0 and 100). Resources
+   * can reveal more resources, so never move backwards as the total grows. */
+  onFirstFrameProgress?: (percent: number) => void
+  private firstFramePercent = 0
+  private arrivalsSettled = 0
+
+  private advanceFirstFrame(percent: number): void {
+    if (percent <= this.firstFramePercent) return
+    this.firstFramePercent = percent
+    this.onFirstFrameProgress?.(percent)
+  }
+
+  private reportArrivals(): void {
+    if (!this.skyHoldUntilMs || this.pendingRecording) return
+    const total = this.arrivalsSettled + this.arrivalsPending
+    // Reserve the last third for shader compilation, sky, exposure and the GPU.
+    this.advanceFirstFrame(Math.round(65 * this.arrivalsSettled / total))
+  }
+
   /**
    * Whether everything the first frame's sky is made of can be shown whole: the scattered sky and
    * the eye's adaptation to it, and an ice display if the sky has one. Each of these used to arrive
@@ -799,7 +818,11 @@ export class SceneRenderer {
       // Whatever the arrival changed has been render()ed by now (the relief's build, loadDecorModel),
       // so a photograph at this version or after has it in.
       this.lastArrivalVersion = this.sceneVersion
-      if (this.skyHoldUntilMs) this.redrawHeld()
+      if (this.skyHoldUntilMs) {
+        this.arrivalsSettled++
+        this.reportArrivals()
+        this.redrawHeld()
+      }
     }
     const timer = patienceMs === undefined ? undefined : setTimeout(stopWaiting, patienceMs)
     // A frame held for something that is allowed to take longer than the hold itself is held that
@@ -856,7 +879,9 @@ export class SceneRenderer {
     this.pendingRecording = arrival
     if (arrival) {
       const settled = () => {
-        if (this.pendingRecording === arrival) this.pendingRecording = undefined
+        if (this.pendingRecording !== arrival) return
+        this.pendingRecording = undefined
+        this.reportArrivals()
       }
       void this.awaitArrival(arrival).then(settled, settled)
     }
@@ -873,6 +898,8 @@ export class SceneRenderer {
     this.lastArrivalVersion = this.sceneVersion + 1
     this.iceHalos?.setUrgent(true)
     this.skyGlow?.setWithheld(true)
+    this.arrivalsSettled = 0
+    this.firstFramePercent = 0
     this.onFirstFrameHold?.(true)
     // The hold ends on its own even if the scene never settles (a context lost mid-build, a tile
     // server that does not answer).
@@ -6927,6 +6954,7 @@ export class SceneRenderer {
       // materials are still changing. awaitArrival schedules the retry.
       if (this.skyHoldUntilMs && this.arrivalsPending > 0 && performance.now() < this.skyHoldUntilMs) return
       // See compileNextFrameOffThread: the frame stays dirty and is drawn once the programs exist.
+      if (this.skyHoldUntilMs && !this.pendingRecording) this.advanceFirstFrame(70)
       this.compileBeforeNextDraw = false
       const pending = this.compileOffThread()
       if (pending) {
@@ -6950,7 +6978,11 @@ export class SceneRenderer {
         // Not while something is still on its way: a photograph taken now is older than the arrival
         // (see lastArrivalVersion), so the eye would have to take another, and each is six renders
         // of the whole scene. The arrival asks for the next pass itself (see awaitArrival).
-        if (this.firstFrameReady() && this.arrivalsPending === 0) this.refreshReflections(true)
+        if (this.arrivalsPending === 0) {
+          const skyReady = this.firstFrameReady()
+          this.advanceFirstFrame(skyReady ? 87 : 78)
+          if (skyReady) this.refreshReflections(true)
+        }
         return
       }
       this.skyHoldUntilMs = null
@@ -6992,6 +7024,7 @@ export class SceneRenderer {
    * Keep that work off the playback clock. Poll without blocking the browser or
    * letting a late completion release a different recording's hold. */
   private finishFirstView(): void {
+    this.advanceFirstFrame(95)
     const release = () => {
       this.onFirstFrameHold?.(false)
       if (this.poseFollows) this.startExposure()

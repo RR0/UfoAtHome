@@ -161,6 +161,7 @@ export const sceneNames_en = {
   cropsStated: "fields of the register; cereals {stage}, as the recording states; height and colour drawn accordingly",
   cropStages: { green: "green", turning: "turning", ripe: "ripe", harvested: "harvested" },
   credits: "Credits",
+  loadingScene: "Loading the scene",
   notAVideo: "This is not a video",
   isASimulation: "It is a real-time simulation."
 } satisfies SceneNames

@@ -160,6 +160,8 @@ export interface SceneNames {
   readonly cropStages: Readonly<Record<CropStage, string>>
   /** The scene's credits button. */
   readonly credits: string
+  /** Accessible name of the first frame progress bar. */
+  readonly loadingScene: string
   /** Said above the spinner while the picture loads: what it shows is not a video. */
   readonly notAVideo: string
   /** Said below the spinner, answering it: what it is, instead. */

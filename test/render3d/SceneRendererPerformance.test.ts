@@ -927,6 +927,44 @@ describe("first frame of a replacement recording", () => {
     expect(r.prepareViewChanges).toHaveBeenCalledOnce()
   })
 
+  it("advances as resources settle, without backing up for late discoveries or counting a timeout twice", async () => {
+    vi.useFakeTimers()
+    try {
+      const progress: number[] = []
+      const r = Object.assign(renderer(), {
+        framesDriven: true, arrivalsPending: 0, arrivalDeadlineMs: 0, sceneVersion: 0,
+        onFirstFrameProgress: (percent: number) => progress.push(percent),
+        render: vi.fn(), renderOnce: vi.fn(), refreshReflections: vi.fn()
+      })
+      let finish!: () => void
+      const slow = new Promise<void>(resolve => { finish = resolve })
+      r.holdForNewScene(Promise.resolve())
+      void r.awaitArrival(slow, 500)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(progress).toHaveLength(1)
+      expect(progress[0]).toBeGreaterThan(0)
+      r.holdUntil(Promise.reject(new Error("network")))
+      r.holdUntil(slow)
+      r.holdUntil(slow)
+      await vi.advanceTimersByTimeAsync(500)
+      expect(r.arrivalsPending).toBe(2)
+      finish()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(r.arrivalsPending).toBe(0)
+      r.drawIfDirty()
+      expect(r.refreshReflections).toHaveBeenCalledWith(true)
+      r.eyeSettledVersion = r.lastArrivalVersion
+      r.drawIfDirty()
+      expect(progress.length).toBeGreaterThan(3)
+      expect(progress.every((p, i) => p > (progress[i - 1] ?? 0) && p < 100)).toBe(true)
+      r.holdForNewScene(Promise.resolve())
+      await vi.advanceTimersByTimeAsync(0)
+      expect(progress.at(-1)).toBeLessThan(progress.at(-2)!)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it.each(["loaded", "failed"])("does not uncover the old scene at the sky timeout while the recording is pending (%s)", async status => {
     vi.useFakeTimers()
     try {

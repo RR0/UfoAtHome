@@ -470,8 +470,33 @@ describe("the loader of a scene", () => {
   it("puts \"this is not a video\" above the logo, and the other sentence under it", () => {
     const loader = mount().shadowRoot!.getElementById("scene-loader")!
     const order = [...loader.children].map(child => child.id || child.tagName)
-    expect(order.indexOf("scene-loader-not-video")).toBeLessThan(order.indexOf("IMG"))
-    expect(order.indexOf("IMG")).toBeLessThan(order.indexOf("scene-loader-note"))
+    const meter = loader.querySelector(".scene-loader-meter")!
+    expect(order.indexOf("scene-loader-not-video")).toBeLessThan(order.indexOf(meter.tagName))
+    expect(order.indexOf(meter.tagName)).toBeLessThan(order.indexOf("scene-loader-note"))
+  })
+
+  it("fills the same logo as the accessible progress bar and clears it on a new selection", () => {
+    const scene = mount()
+    const loader = scene.shadowRoot!.getElementById("scene-loader")!
+    const renderer = (scene as unknown as { sceneRenderer: {
+      onFirstFrameHold(holding: boolean): void
+      onFirstFrameProgress(percent: number): void
+    } }).sceneRenderer
+    const check = (percent: number) => {
+      expect(loader.getAttribute("aria-valuenow")).toBe(String(percent))
+      expect(loader.style.getPropertyValue("--progress")).toBe(`${percent}%`)
+    }
+    expect(loader.querySelector<HTMLImageElement>(".scene-loader-fill")!.src)
+      .toBe(loader.querySelector<HTMLImageElement>(".scene-loader-logo")!.src)
+    renderer.onFirstFrameHold(true)
+    check(0)
+    renderer.onFirstFrameProgress(48)
+    check(48)
+    renderer.onFirstFrameHold(true)
+    check(0)
+    renderer.onFirstFrameHold(false)
+    check(100)
+    expect(loader.hidden).toBe(true)
   })
 })
 
