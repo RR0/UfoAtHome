@@ -78,7 +78,7 @@ export const decorParameterTexts_en = {
   object: "Object",
   name: "Name",
   ofInterest: "Of interest",
-  ofInterestHint: "The account is about it: the map shows it plainly. Unticked: it is part of the setting, which the map shows faintly.",
+  ofInterestHint: "The account is about it: the map shows it plainly. Unticked: it is part of the setting, which the map shows in the editor only, faintly.",
   position: "Position",
   altitude: "Altitude",
   heading: "Heading",

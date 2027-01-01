@@ -1517,6 +1517,7 @@ export class SightingEditorElement extends HTMLElement {
     // A click on bare ground of the map puts the observer there, at the playhead — the same edit as
     // typing the two coordinates, and through the same path (see updateObserver).
     this.ufoElement.observerPlacing = true
+    this.ufoElement.observerMapShowsSetting = true
     this.ufoElement.addEventListener("observerplace", event => {
       const { lat, lng } = (event as CustomEvent<{ lat: number; lng: number }>).detail
       // Six decimals is a tenth of a metre: finer than any click on a map can mean.

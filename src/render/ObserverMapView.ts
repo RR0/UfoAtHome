@@ -1,5 +1,6 @@
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
+import { MapTurn } from "./MapTurn.js"
 import type { ObserverPath } from "../engine/place/ObserverPath.js"
 
 /**
@@ -108,15 +109,18 @@ export class ObserverMapView {
    * rather than nudged: a map that only kept them at its edge would show where they had been and
    * nothing of where they were going. The fitted box needs none of this: it was fitted to the whole
    * path. True when the view moved.
+   *
+   * @param turn How the map is turned: its edges are those on screen.
    */
-  keepInView(fitted: GeoBounds, point: { lat: number; lng: number }, margin: number): boolean {
+  keepInView(fitted: GeoBounds, point: { lat: number; lng: number }, margin: number, turn = MapTurn.NORTH_UP): boolean {
     if (!this.changed) return false
     const bounds = this.boundsWithin(fitted)
     const north = ObserverMapView.mercatorY01(bounds.north)
     const south = ObserverMapView.mercatorY01(bounds.south)
     const x = (point.lng - bounds.west) / (bounds.east - bounds.west)
     const y = (ObserverMapView.mercatorY01(point.lat) - north) / (south - north)
-    if (x >= margin && x <= 1 - margin && y >= margin && y <= 1 - margin) return false
+    const shown = turn.shown(x, y)
+    if (shown.x >= margin && shown.x <= 1 - margin && shown.y >= margin && shown.y <= 1 - margin) return false
     this.panBy(0.5 - x, 0.5 - y)
     return true
   }

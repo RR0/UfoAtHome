@@ -582,7 +582,7 @@ export interface DecorObject {
   note?: SaidText
   /**
    * Whether the account is about this object (a building it names, the car the witness was in) rather than it being part of the setting.
-   * The map of the witness draws what is of interest plainly and the rest faintly; the scene draws both alike. Absent, it is assumed: an
+   * The map of the witness draws what is of interest plainly, and the rest faintly and in the editor only; the scene draws both alike. Absent, it is assumed: an
    * object placed by hand is of interest, what a survey brought is not, nor are vegetation and street furniture (see DecorInterest).
    */
   ofInterest?: boolean

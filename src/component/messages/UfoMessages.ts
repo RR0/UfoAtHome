@@ -111,6 +111,9 @@ export interface UfoMessages {
    * a piece of scenery with no title. A hover has to say something. */
   observerHere: string
   decorHere: string
+  /** What pressing the map's north mark does: the witness's gaze up, or north up again. */
+  mapGazeUp: string
+  mapNorthUp: string
   /** The warning over a recording that was not played as written — see RecordingIssue. {count} is
    * how many problems; the button shows the number alone. */
   recordingIssues: string

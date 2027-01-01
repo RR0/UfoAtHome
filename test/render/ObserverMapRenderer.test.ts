@@ -418,3 +418,32 @@ describe("the other witnesses", () => {
     expect(renderer.hitTest(mark.x, mark.y)?.label).toBe("Cabansag")
   })
 })
+
+describe("turned the way the witness looks", () => {
+  const turned = (overrides: Partial<ObserverMapFrame> = {}) => {
+    const { frame, context } = frameWith({ headingDeg: 90, upDeg: 90, northLabel: "North up", bearings: [{ azimuthDeg: 90, altitudeDeg: 5, halfWidthDeg: 1, label: "Craft" }], ...overrides })
+    const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+    renderer.paint(frame)
+    return { renderer, context }
+  }
+
+  it("has the gaze up, and with it the cone and what was seen there", () => {
+    const { renderer, context } = turned()
+    const cone = coneOf(context)!
+    expect((cone.from + cone.to) / 2).toBeCloseTo(-Math.PI / 2, 6)
+    expect(renderer.hitTest(100, 60)?.label).toBe("Craft")
+    expect(renderer.hitTest(140, 100)).toBeUndefined()
+  })
+
+  it("has what stood east of the witness above them", () => {
+    const { context } = turned({ decor: [{ ...CENTER, lng: CENTER.lng + 0.0008, label: "car" }] })
+    const car = context.rects[0]
+    expect(car.x + 3.5).toBeCloseTo(100, 0)
+    expect(car.y).toBeLessThan(90)
+  })
+
+  it("offers its north mark to be pressed only when there is a gaze to turn to", () => {
+    expect(turned().renderer.hitTest(186, 18)).toMatchObject({ kind: "north", label: "North up" })
+    expect(turned({ northLabel: undefined }).renderer.hitTest(186, 18)).toBeUndefined()
+  })
+})

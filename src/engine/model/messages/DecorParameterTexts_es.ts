@@ -78,7 +78,7 @@ export const decorParameterTexts_es = {
   object: "Objeto",
   name: "Nombre",
   ofInterest: "De interés",
-  ofInterestHint: "El testimonio habla de ello: el mapa lo muestra con claridad. Sin marcar: forma parte del entorno, que el mapa muestra discretamente.",
+  ofInterestHint: "El testimonio habla de ello: el mapa lo muestra con claridad. Sin marcar: forma parte del entorno, que el mapa solo muestra en el editor, discretamente.",
   position: "Posición",
   altitude: "Altitud",
   heading: "Orientación",

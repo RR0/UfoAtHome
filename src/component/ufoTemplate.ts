@@ -1086,7 +1086,8 @@ canvas[data-cursor="rotate"] {
   /* Over the marks laid on the picture (the horizon, the points of the compass, see SceneFieldOverlay), which pass behind it. */
   z-index: 1;
   top: 0.4em;
-  right: 0.4em;
+  /* Whoever lays buttons of its own down that side moves it clear of them: its north mark is pressed. */
+  right: var(--observer-map-right, 0.4em);
   width: clamp(140px, 30%, 280px);
   aspect-ratio: 1;
   border: 1px solid rgba(255, 255, 255, 0.35);

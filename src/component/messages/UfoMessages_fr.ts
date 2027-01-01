@@ -69,6 +69,8 @@ export const ufoMessages_fr: UfoMessages = {
   hideMilestones: "Masquer les moments du récit",
   observerHere: "Le témoin, ici",
   decorHere: "Élément de décor",
+  mapGazeUp: "Orienter la carte vers le regard du témoin",
+  mapNorthUp: "Orienter la carte vers le nord",
   recordingIssues: "{count} problème(s) dans cet enregistrement : il peut ne pas jouer ce que son auteur voulait",
   issueTemplates: {
     "unknown-key": "{path} : clé inconnue, ignorée",

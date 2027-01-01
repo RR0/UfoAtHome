@@ -1,3 +1,4 @@
+import { MapTurn } from "./MapTurn.js"
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { ImageryTexture } from "../render3d/terrain/ImageryProvider.js"
 import { fractionWithinBounds } from "../render3d/terrain/TileMath.js"
@@ -32,7 +33,7 @@ export interface ObserverMapMarker {
 /** Something on the map a pointer can be over: what to call it, and what it is, so a caller can
  * decide what a click on it should do. */
 export interface ObserverMapTarget {
-  kind: "observer" | "milestone" | "decor" | "phenomenon" | "witness"
+  kind: "north" | "observer" | "milestone" | "decor" | "phenomenon" | "witness"
   /** What to show the reader — already in their own language when the recording states one. */
   label: string
   /** Where it stands, so a caller can work out which way to look to see it. */
@@ -148,6 +149,10 @@ export interface ObserverMapFrame {
    * is being consulted about.
    */
   headingDeg?: number
+  /** The azimuth that is up, degrees; north when absent. */
+  upDeg?: number
+  /** What the north mark is called, when pressing it does something: it is then a target. */
+  northLabel?: string
   /** Half of what the instrument takes in across, degrees of azimuth — see
    * ImageProjection.halfWidthAngleDeg. */
   coneHalfAngleDeg?: number
@@ -281,6 +286,7 @@ export class ObserverMapRenderer {
     if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.targets = []
     this.sectors = []
+    if ((frame.upDeg ?? 0) !== this.turn.upDeg) this.turn = frame.upDeg ? new MapTurn(frame.upDeg) : MapTurn.NORTH_UP
     ctx.clearRect(0, 0, this.width, this.height)
     this.paintGround(frame)
     this.paintPictures(frame)
@@ -306,7 +312,7 @@ export class ObserverMapRenderer {
       this.paintWitnesses(frame)
     }
     this.paintPictureOutline(frame)
-    this.paintNorth()
+    this.paintNorth(frame)
     this.paintFooter(frame.bounds, frame.attribution)
     ctx.restore()
   }
@@ -315,7 +321,16 @@ export class ObserverMapRenderer {
    * every mark below goes through it, so nothing can drift out of register with anything else. */
   private toCanvas(bounds: GeoBounds, lat: number, lng: number): { x: number; y: number } {
     const fraction = fractionWithinBounds(bounds, lng, lat)
-    return { x: fraction.x * this.width, y: fraction.y * this.height }
+    const shown = this.turn.shown(fraction.x, fraction.y)
+    return { x: shown.x * this.width, y: shown.y * this.height }
+  }
+
+  /** How the map last painted was turned: the marks turn with it, and what is written on them does not. */
+  private turn = MapTurn.NORTH_UP
+
+  /** An azimuth as an angle of the canvas, radians: clockwise from its right, its y growing downward. */
+  private angleOf(azimuthDeg: number): number {
+    return (azimuthDeg - this.turn.upDeg - 90) * Math.PI / 180
   }
 
   /** The photograph, placed by its own extent — and a plain dark field when there is none, which is
@@ -327,9 +342,16 @@ export class ObserverMapRenderer {
     ctx.fillRect(0, 0, this.width, this.height)
     const imagery = frame.imagery
     if (!imagery) return
-    const topLeft = this.toCanvas(frame.bounds, imagery.bounds.north, imagery.bounds.west)
-    const bottomRight = this.toCanvas(frame.bounds, imagery.bounds.south, imagery.bounds.east)
-    ctx.drawImage(imagery.source, topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y)
+    const from = fractionWithinBounds(frame.bounds, imagery.bounds.west, imagery.bounds.north)
+    const to = fractionWithinBounds(frame.bounds, imagery.bounds.east, imagery.bounds.south)
+    const draw = () => ctx.drawImage(imagery.source, from.x * this.width, from.y * this.height, (to.x - from.x) * this.width, (to.y - from.y) * this.height)
+    if (this.turn.upDeg === 0) return draw()
+    ctx.save()
+    ctx.translate(this.width / 2, this.height / 2)
+    ctx.rotate(-this.turn.upDeg * Math.PI / 180)
+    ctx.translate(-this.width / 2, -this.height / 2)
+    draw()
+    ctx.restore()
   }
 
   /** Radius of the corner a picture is sized and turned by, and how near a press has to be. */
@@ -342,8 +364,9 @@ export class ObserverMapRenderer {
   private placeOf(bounds: GeoBounds, { image, aspect }: ObserverMapPicture): PicturePlace {
     const centre = this.toCanvas(bounds, image.lat, image.lng)
     const east = localMetersToGeo(image.widthM, 0, image.lat, image.lng)
-    const width = this.toCanvas(bounds, east.lat, east.lng).x - centre.x
-    return { x: centre.x, y: centre.y, width, height: width / aspect, angle: ((image.headingDeg ?? 0) * Math.PI) / 180 }
+    const side = this.toCanvas(bounds, east.lat, east.lng)
+    const width = Math.hypot(side.x - centre.x, side.y - centre.y)
+    return { x: centre.x, y: centre.y, width, height: width / aspect, angle: (((image.headingDeg ?? 0) - this.turn.upDeg) * Math.PI) / 180 }
   }
 
   /** Over the ground and, as it is, under the wash of the night and all that the recording states. */
@@ -456,7 +479,7 @@ export class ObserverMapRenderer {
       if (object.headingDeg === undefined) continue
       // A short tick the way it faces — a parked car and a shack are different facts, and which way
       // a vehicle was pointed is one of them.
-      const angle = ((object.headingDeg - 90) * Math.PI) / 180
+      const angle = this.angleOf(object.headingDeg)
       ctx.beginPath()
       ctx.moveTo(at.x, at.y)
       ctx.lineTo(at.x + Math.cos(angle) * 10, at.y + Math.sin(angle) * 10)
@@ -594,7 +617,7 @@ export class ObserverMapRenderer {
     const reach = Math.hypot(this.width, this.height)
     // Canvas y grows southward and a heading is measured clockwise from north, which together make
     // the screen angle (heading - 90) in ordinary canvas terms.
-    const axis = ((headingDeg - 90) * Math.PI) / 180
+    const axis = this.angleOf(headingDeg)
     const half = (coneHalfAngleDeg * Math.PI) / 180
     ctx.save()
     ctx.beginPath()
@@ -634,7 +657,7 @@ export class ObserverMapRenderer {
     }
     ctx.beginPath()
     for (const { azimuthDeg, altitudeDeg, halfWidthDeg, label } of frame.bearings) {
-      const middle = ((azimuthDeg - 90) * Math.PI) / 180
+      const middle = this.angleOf(azimuthDeg)
       const half = (halfWidthDeg * Math.PI) / 180
       ctx.moveTo(origin.x, origin.y)
       ctx.arc(origin.x, origin.y, reach, middle - half, middle + half)
@@ -696,6 +719,7 @@ export class ObserverMapRenderer {
   private markerLayer?: {
     ctx: CanvasRenderingContext2D
     pixelRatio: number
+    upDeg: number
     bounds: GeoBounds
     markers: ObserverMapMarker[]
     targets: Array<ObserverMapTarget & { x: number; y: number; radius: number }>
@@ -706,7 +730,7 @@ export class ObserverMapRenderer {
     if (!markers.length) return
     const saved = this.markerLayer
     const { width: pixelsWide, height: pixelsHigh } = this.ctx.canvas
-    const same = saved && saved.ctx.canvas.width === pixelsWide && saved.ctx.canvas.height === pixelsHigh && saved.pixelRatio === this.pixelRatio
+    const same = saved && saved.ctx.canvas.width === pixelsWide && saved.ctx.canvas.height === pixelsHigh && saved.pixelRatio === this.pixelRatio && saved.upDeg === this.turn.upDeg
       && saved.bounds.north === bounds.north && saved.bounds.south === bounds.south
       && saved.bounds.east === bounds.east && saved.bounds.west === bounds.west
       && saved.markers.length === markers.length && markers.every((m, i) => {
@@ -729,7 +753,7 @@ export class ObserverMapRenderer {
     if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.drawMarkers(frame, ctx)
     ctx.restore()
-    this.markerLayer = { ctx, pixelRatio: this.pixelRatio, bounds: { ...bounds }, markers: markers.map(m => ({ ...m })), targets: this.targets.slice(start) }
+    this.markerLayer = { ctx, pixelRatio: this.pixelRatio, upDeg: this.turn.upDeg, bounds: { ...bounds }, markers: markers.map(m => ({ ...m })), targets: this.targets.slice(start) }
     this.ctx.drawImage(ctx.canvas, 0, 0, this.width, this.height)
   }
 
@@ -824,7 +848,7 @@ export class ObserverMapRenderer {
       taken.push({ x, y })
       const half = Math.max(ObserverMapRenderer.WITNESS_HEIGHT_PX, ctx.measureText(initials).width + 8) / 2
       // Outwards for who is off the map, else the way they look, as the scenery says the way it faces.
-      const way = off ? Math.atan2(at.y - y, at.x - x) : headingDeg === undefined ? undefined : (headingDeg - 90) * Math.PI / 180
+      const way = off ? Math.atan2(at.y - y, at.x - x) : headingDeg === undefined ? undefined : this.angleOf(headingDeg)
       if (way !== undefined) this.paintPointer(x, y, way, half)
       ctx.beginPath()
       ctx.roundRect(x - half, y - ObserverMapRenderer.WITNESS_HEIGHT_PX / 2, half * 2, ObserverMapRenderer.WITNESS_HEIGHT_PX, 5)
@@ -896,17 +920,32 @@ export class ObserverMapRenderer {
     ctx.stroke()
   }
 
-  /** Which way is up. Cheap, and without it the cone is a shape rather than a bearing. */
-  private paintNorth(): void {
+  /** How near the north mark a pointer has to be: a finger's width, since it is pressed. */
+  private static readonly NORTH_REACH_PX = 18
+
+  /** Which way north is. Cheap, and without it the cone is a shape rather than a bearing. Its letter stays upright below. */
+  private paintNorth({ northLabel }: ObserverMapFrame): void {
     const { ctx } = this
     const x = this.width - 14
     const y = 16
+    const north = this.angleOf(0)
+    const [across, down] = [Math.cos(north), Math.sin(north)]
+    // Along the arrow from its middle, and aside of it.
+    const at = (along: number, aside: number) => [x + across * along - down * aside, y - 2 + down * along + across * aside] as const
+    if (northLabel) {
+      // What is pressed stands out of any map, a pale one too, as a button does.
+      ctx.beginPath()
+      ctx.arc(x - 1, y + 2, 14, 0, Math.PI * 2)
+      ctx.fillStyle = "rgba(0, 0, 0, 0.5)"
+      ctx.fill()
+    }
     ctx.beginPath()
-    ctx.moveTo(x, y - 9)
-    ctx.lineTo(x - 4.5, y + 5)
-    ctx.lineTo(x, y + 2)
-    ctx.lineTo(x + 4.5, y + 5)
+    ctx.moveTo(...at(7, 0))
+    ctx.lineTo(...at(-7, -4.5))
+    ctx.lineTo(...at(-4, 0))
+    ctx.lineTo(...at(-7, 4.5))
     ctx.closePath()
+    if (northLabel) this.targets.push({ kind: "north", label: northLabel, lat: 0, lng: 0, x, y: y + 3, radius: ObserverMapRenderer.NORTH_REACH_PX })
     ctx.fillStyle = "rgba(255, 255, 255, 0.92)"
     ctx.strokeStyle = "rgba(0, 0, 0, 0.6)"
     ctx.lineWidth = 1

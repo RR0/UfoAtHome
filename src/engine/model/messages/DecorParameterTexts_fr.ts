@@ -78,7 +78,7 @@ export const decorParameterTexts_fr = {
   object: "Objet",
   name: "Nom",
   ofInterest: "D'intérêt",
-  ofInterestHint: "Le témoignage en parle : la carte le montre nettement. Décoché : il fait partie du cadre, que la carte montre discrètement.",
+  ofInterestHint: "Le témoignage en parle : la carte le montre nettement. Décoché : il fait partie du cadre, que la carte ne montre que dans l'éditeur, discrètement.",
   position: "Position",
   altitude: "Altitude",
   heading: "Orientation",

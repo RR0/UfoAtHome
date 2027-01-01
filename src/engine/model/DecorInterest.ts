@@ -4,7 +4,7 @@ import type { DecorKind, DecorObject } from "./Decor.js"
  * Which objects of the decor the account is about, and which are only the setting it happened in.
  *
  * The scene needs both, since a wood without its trees is not the wood. The map does not: four hundred trees drawn like the one patrol car
- * hide the patrol car. So it draws what is of interest plainly and the rest faintly (see ObserverMapRenderer.paintDecor).
+ * hide the patrol car. So it draws what is of interest plainly, and the rest faintly, to who edits it only (see ObserverMapRenderer.paintDecor).
  */
 export class DecorInterest {
 

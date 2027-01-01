@@ -8,6 +8,9 @@ import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
 import { ObserverRide } from "../../src/engine/place/ObserverRide.js"
 import { ViewingPreferences } from "../../src/component/ViewingMenu.js"
+import { resolveObserverPoseAt } from "../../src/engine/model/Sighting.js"
+import type { GeoBounds } from "../../src/render3d/terrain/GeoBounds.js"
+import type { DecorObject } from "../../src/engine/model/Decor.js"
 
 registerUfo()
 
@@ -42,6 +45,7 @@ beforeAll(() => {
       strokeText: noop,
       drawImage: noop,
       createRadialGradient: () => ({ addColorStop: noop }),
+      rect: noop,
       measureText: (text: string) => ({ width: text.length * 5 })
     } as unknown as CanvasRenderingContext2D
   } as unknown as typeof HTMLCanvasElement.prototype.getContext
@@ -2260,7 +2264,7 @@ describe("the observer's own map", () => {
     const panel = element.shadowRoot!.getElementById("observer-map-panel")!
     const canvas = element.canvasElement
     // jsdom lays nothing out, so the panel's own box is stated rather than measured.
-    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { width: 200, top: 40, bottom: 240 }
+    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { aside: 0, width: 200, top: 40, bottom: 240 }
 
     const put = (x: number) => {
       element.sighting.timeline.addKeyframe(0, [
@@ -2283,7 +2287,7 @@ describe("the observer's own map", () => {
     const element = await mountWithMap(movingObserver())
     const panel = element.shadowRoot!.getElementById("observer-map-panel")!
     const canvas = element.canvasElement
-    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { width: 200, top: 40, bottom: 240 }
+    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { aside: 0, width: 200, top: 40, bottom: 240 }
     const right = { x: 1 - 100 / canvas.width, y: 100 / canvas.height, width: 40 / canvas.width, height: 20 / canvas.height }
     const left = { ...right, x: 50 / canvas.width }
     element.setMapSubjectBounds([right])
@@ -2302,7 +2306,7 @@ describe("the observer's own map", () => {
     const element = await mountWithMap(movingObserver())
     const panel = element.shadowRoot!.getElementById("observer-map-panel")!
     const canvas = element.canvasElement
-    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { width: 200, top: 40, bottom: 240 }
+    ;(element as unknown as { observerMapBoxPx: unknown }).observerMapBoxPx = { aside: 0, width: 200, top: 40, bottom: 240 }
     const shape = (x: number) => ({ kind: "oval", bounds: { x, y: 100, width: 40, height: 20 },
       color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false })
     const internal = element as unknown as { exposureInstants: () => unknown }
@@ -2312,6 +2316,46 @@ describe("the observer's own map", () => {
     ]
     element.refresh()
     expect(panel.classList.contains("on-the-left")).toBe(true)
+  })
+
+  it("turns to the witness's gaze and back to the north from its north mark, and a click still lands where it was made", async () => {
+    const element = await mountWithMap(movingObserver())
+    const canvas = element.shadowRoot!.getElementById("observer-map-canvas") as HTMLCanvasElement
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: canvas.width, height: canvas.height }) as DOMRect
+    const map = element as unknown as {
+      observerMapTurn: { upDeg: number }, observerMapViewBounds: GeoBounds
+      observerMapRenderer: { targets: Array<{ kind: string; x: number; y: number }>, toCanvas: (bounds: GeoBounds, lat: number, lng: number) => { x: number, y: number } }
+    }
+    const click = (clientX: number, clientY: number) => canvas.dispatchEvent(new MouseEvent("click", { clientX, clientY }))
+    const north = () => map.observerMapRenderer.targets.find(target => target.kind === "north")!
+    const gaze = resolveObserverPoseAt(element.sighting, element.currentTime)!.headingDeg!
+    expect(gaze).not.toBe(0)
+
+    click(north().x, north().y)
+    expect(map.observerMapTurn.upDeg).toBe(gaze)
+
+    element.observerPlacing = true
+    let placed: { lat: number, lng: number } | undefined
+    element.addEventListener("observerplace", event => { placed = (event as CustomEvent).detail })
+    click(20, canvas.height - 20)
+    const shown = map.observerMapRenderer.toCanvas(map.observerMapViewBounds, placed!.lat, placed!.lng)
+    expect(shown.x).toBeCloseTo(20, 3)
+    expect(shown.y).toBeCloseTo(canvas.height - 20, 3)
+
+    click(north().x, north().y)
+    expect(map.observerMapTurn.upDeg).toBe(0)
+  })
+
+  it("keeps what only makes up the setting for who edits it", async () => {
+    const element = await mountWithMap(movingObserver())
+    element.sighting.decor.push(
+      { id: "car", kind: "vehicle", eastM: 5, northM: 5 } as DecorObject,
+      { id: "tree", kind: "tree", eastM: 9, northM: 5 } as DecorObject
+    )
+    const map = element as unknown as { observerMapDecorAt: (t: number) => Array<{ setting?: boolean }> }
+    expect(map.observerMapDecorAt(0).map(object => object.setting)).toEqual([false])
+    element.observerMapShowsSetting = true
+    expect(map.observerMapDecorAt(0).map(object => object.setting)).toEqual([false, true])
   })
 
   it("goes to a named moment on the map the way its mark on the bar does", async () => {

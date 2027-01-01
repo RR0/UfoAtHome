@@ -2610,6 +2610,8 @@ ${EditorTheme.fields(".app")}
   position: absolute; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .15s ease;
 }
 .scene-card:is(:hover, :focus-within, [data-shown]) > :is(.render-line, .playback-row) { opacity: 1; pointer-events: auto; }
+/* The witness's map stands beside that column, not under it. */
+.scene-card { --observer-map-right: 52px; }
 .scene-card > .render-line { top: 10px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 0; background: none; }
 .scene-card > .render-line .scene-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 0; }
 .scene-card > :is(.render-line, .playback-row) :is(button, input[type="range"]) { color: #e8ecf4; }
