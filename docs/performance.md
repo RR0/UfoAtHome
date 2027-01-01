@@ -6947,3 +6947,29 @@ height on the display. Same page, desktop Chromium, 1274 × 716, two passes of t
 | Cussac | 115.3, 116.7 fps | 116.7, 114.0 fps |
 | Arnold | 109.7, 120.0 fps | 119.3, 120.0 fps |
 | Valensole | 120.0, 120.0 fps | 120.3, 119.7 fps |
+
+### Walking through modelled woods
+
+A rigid tree's branches and trunk keep the same transforms relative to its root. When the observer moves, TreeGroup
+translates their world matrices and the box used by the light rays from the fitted pose. A turn, a change of scale or
+a replacement model fits them again. TreeInstances also reuses matching batches within a draw and skips selection for
+batches hidden by the foreground pass. The same models cast shadows at the same resolution.
+
+Compared with bafb0ca4 via scripts/perf/playback.mjs, modified locally to take screenshots after playback and to apply
+Chrome's 3× CPU slowdown after the initial seek settled. Headless Chrome on an M3 Pro, 844 × 390 viewport, DPR 3,
+ratio 1.5, actual buffer 1266 × 712. Two sequential six-second pairs in opposite orders. Rates are render starts/s,
+gaps are in ms, and the last column counts gaps over 50 ms across both runs.
+
+| Recording and start | Rates before → after | p95 before → after | Long gaps |
+| --- | --- | --- | --- |
+| Rendlesham, Cabansag 60 s | 15.6, 20.3 → 19.7, 25.4 | 98, 76 → 92, 63 | 112 → 79 |
+| Rendlesham, Penniston 114 s | 16.0, 22.4 → 23.9, 29.8 | 95, 68 → 73, 51 | 114 → 49 |
+| Cash-Landrum, Betty 5 s | 10.7, 12.1 → 10.1, 13.1 | 140, 116 → 144, 108 | 136 → 140 |
+
+Terrain loaded in every run. Paused views three seconds into the samples were visually comparable. Both Rendlesham
+views improved in both orders. The car scene's results varied in opposite directions. The slowdown affects the CPU
+alone and cannot predict Safari's frame rate on a phone.
+
+Readiness before throttling took 1.62–1.76 s → 1.60–1.62 s for Cabansag and 1.42–1.60 s → 1.43 s for Penniston.
+In a separate unthrottled pair the two Rendlesham recordings ran at 59.7–60.0 render starts/s, with no gaps
+over 50 ms in either version. Cash-Landrum changed during that separate check and is excluded from it.

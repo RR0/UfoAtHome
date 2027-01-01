@@ -256,6 +256,30 @@ describe("TreeInstances", () => {
     }, eye, Math.PI / 9)
   })
 
+  it("keeps shadow and layer variants separate and skips batches hidden by the current pass", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const camera = new PerspectiveCamera()
+    const renderer = {} as WebGLRenderer
+    const part = trees[1].children[0]
+    part.castShadow = false
+    const check = () => batch.draw(scene, trees, () => {
+      const mesh = instance()
+      expect(mesh.count).toBe(2)
+      expect(part.visible).toBe(true)
+      mesh.visible = false
+      const version = mesh.instanceMatrix.version
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      expect(mesh.instanceMatrix.version).toBe(version)
+      mesh.visible = true
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      expect(mesh.instanceMatrix.version).toBeGreaterThan(version)
+    })
+    check()
+    part.castShadow = true
+    part.layers.enable(2)
+    check()
+  })
+
   it("keeps different and transparent materials separate, and leaves shared assets alive on failure", () => {
     const { scene, trees, batch, instance, geometry, material } = forest()
     const before = scene.onBeforeRender

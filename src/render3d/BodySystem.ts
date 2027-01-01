@@ -1,3 +1,4 @@
+import { TreeGroup } from "./TreeGroup.js"
 import {
   AnimationAction, AnimationMixer, LoopOnce, Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, LatheGeometry, Material, Mesh,
   MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Points, type PointsMaterial, Quaternion, Raycaster, SkinnedMesh, SphereGeometry, Sprite, SpriteMaterial,
@@ -572,7 +573,7 @@ export class BodySystem {
     const box = new Box3().setFromObject(holder)
     const own: Mesh[] = []
     holder.traverse(child => { if (child instanceof Mesh) own.push(child) })
-    const occluders = [...decor].map(object => ({ object, box: new Box3().setFromObject(object) }))
+    const occluders = decor.map(TreeGroup.occluder)
     return this.clearShare(eye, box, box.getCenter(new Vector3()), own, occluders)
   }
 
@@ -1020,7 +1021,7 @@ export class BodySystem {
       // the area it shows on average from all round (see ShownArea).
       emitters.push({ position: centre.clone(), candela: luminanceCdM2 * ShownArea.of(glow.meshes), colour: glow.hue })
       const distanceM = Math.max(centre.distanceTo(eye), radiusM * 1.01, 1e-3)
-      occluders ??= [holder, ...(frame.occluders ?? [])].map(object => ({ object, box: new Box3().setFromObject(object) }))
+      occluders ??= [holder, ...(frame.occluders ?? [])].map(TreeGroup.occluder)
       // What reaches the eye is its luminance over the area it shows the eye, not over a disc as wide as its largest side: right for an LED,
       // three to four times too much for a blimp's sign or a lightship's envelope (see ShownArea). The veil's source is the disc of that area.
       const shown = ShownArea.of(glow.meshes, this.scratch.copy(eye).sub(centre).normalize())

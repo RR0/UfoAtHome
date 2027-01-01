@@ -12,6 +12,7 @@ type Batch = {
  * picking, visibility tests, editing and model disposal. Only instance buffers belong here. */
 export class TreeInstances {
   private readonly batches = new Map<string, Batch>()
+  private readonly byGeometry = new Map<number, Batch>()
   private readonly active: Batch[] = []
   private readonly hidden: Object3D[] = []
 
@@ -33,9 +34,21 @@ export class TreeInstances {
     // layer per instance. Splitting them out here creates transient singletons
     // and can compile a non-instanced shader in the middle of a pan.
     const layers = part.layers.mask & ~(1 << RenderLayers.decorDepth)
+    // A wood repeats a few geometries. Check this draw's first matching part
+    // directly instead of building and hashing a string for every copy.
+    const recent = this.byGeometry.get(part.geometry.id)
+    if (recent) {
+      const first = recent.source[0]
+      if (first.material === material && first.castShadow === part.castShadow && first.receiveShadow === part.receiveShadow &&
+        first.renderOrder === part.renderOrder && (first.layers.mask & ~(1 << RenderLayers.decorDepth)) === layers) {
+        recent.source.push(part)
+        return
+      }
+    }
     const key = [part.geometry.id, material.uuid, part.castShadow, part.receiveShadow, part.renderOrder, layers].join("/")
     let batch = this.batches.get(key)
     if (!batch) this.batches.set(key, batch = { source: [], shown: 0 })
+    this.byGeometry.set(part.geometry.id, batch)
     batch.source.push(part)
   }
 
@@ -126,6 +139,9 @@ export class TreeInstances {
     const depth = camera.layers.mask === 1 << RenderLayers.decorDepth
     for (const batch of this.active) {
       const mesh = batch.mesh!
+      // The solid occlusion pass hides batches already in its depth texture.
+      // Only a batch we hid ourselves may need reviving on a later cube face.
+      if (!mesh.visible && !batch.hiddenByProbe) continue
       if (depth) mesh.layers.enable(RenderLayers.decorDepth)
       else if (!camera.layers.test(mesh.layers)) continue
       // Keep visible instances in their original order. Put offscreen trees
@@ -165,6 +181,7 @@ export class TreeInstances {
       if (!tree.visible || tree.parent !== scene) continue
       tree.traverseVisible(this.collect)
     }
+    this.byGeometry.clear()
     const before = scene.onBeforeRender
     try {
       for (const [key, batch] of this.batches) {

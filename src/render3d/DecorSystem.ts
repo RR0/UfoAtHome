@@ -1,3 +1,4 @@
+import { TreeGroup } from "./TreeGroup.js"
 import { SurfaceTile } from "./SurfaceTile.js"
 import { RoadGrain } from "./RoadGrain.js"
 import { GrassDetail } from "./terrain/GrassDetail.js"
@@ -2280,7 +2281,7 @@ for (int i = 0; i < ${count}; i++) {
         }
       }
     }
-    const group = new Group()
+    const group = object.kind === "tree" && !object.lights?.length ? new TreeGroup() : new Group()
     if (object.kind === "building" && object.roof) this.addRoof(group, object)
     body.name = DecorSystem.BODY_NAME
     // The body is scaled inside a group that ISN'T, so a lamp added below keeps both its real size
@@ -2502,6 +2503,7 @@ for (int i = 0; i < ${count}; i++) {
       group.add(holder)
     }
     this.dispose(body)
+    if (group instanceof TreeGroup) group.fitted()
     DecorSystem.adoptDoors(group, model, options.cabin)
     // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), at the seat behind the wheel.
     const driverSeat = options.cabin?.eyes[DecorSystem.driverSeat(object)]
