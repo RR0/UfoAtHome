@@ -69,9 +69,7 @@ export class WitnessLinks {
     const otherOrigin = SightingPositions.originOf(other)
     if (!origin || !otherOrigin) return []
     // Their instant t is this scene's t + (their start - this start): an account begun 10 s later has its first step at 10 s here.
-    const ownStart = WitnessLinks.startOf(sighting, origin.lng)
-    const otherStart = WitnessLinks.startOf(other, otherOrigin.lng)
-    const shiftMs = ownStart !== undefined && otherStart !== undefined ? otherStart - ownStart : 0
+    const shiftMs = WitnessLinks.shiftMs(sighting, other) ?? 0
     const keyframeTimes = other.observerTrack.allKeyframes.map(keyframe => keyframe.t)
     const times = keyframeTimes.length > 0 ? keyframeTimes : [0]
     const ownElevation = resolveObserverPoseAt(sighting, 0)?.elevationM ?? 0
@@ -90,6 +88,15 @@ export class WitnessLinks {
       })
     }
     return placed
+  }
+
+  /** How long after `sighting` starts `other` does, milliseconds. Undefined when either gives no hour, or no place to read it at. */
+  static shiftMs(sighting: Sighting, other: Sighting): number | undefined {
+    const [start, otherStart] = [sighting, other].map(each => {
+      const origin = SightingPositions.originOf(each)
+      return origin && WitnessLinks.startOf(each, origin.lng)
+    })
+    return start !== undefined && otherStart !== undefined ? otherStart - start : undefined
   }
 
   /**

@@ -51,6 +51,8 @@ import { OpenFiles } from "../engine/net/OpenFiles.js"
 import { ReportedBeings } from "../engine/interpretation/ReportedBeings.js"
 import type { ShareMessages } from "./messages/ShareMessages.js"
 import type { CaseObservations } from "../engine/model/WitnessLinks.js"
+import { CaseWitnesses, type WitnessAccount } from "../engine/model/CaseWitnesses.js"
+import { WITNESS_MENU_EVENT, WITNESS_OPEN_EVENT, WitnessMenu, type WitnessMenuDetail, type WitnessMenuItem, type WitnessOpenDetail } from "./WitnessMenu.js"
 
 registerScene()
 ShareDialogElement.register()
@@ -393,6 +395,8 @@ export class SightingElement extends HTMLElement {
 
     this.observerSelect.addEventListener("change", () => this.selectObserver(this.observerSelect.value))
     this.interpretationSelect.addEventListener("change", () => void this.chooseInterpretation(this.interpretationSelect.value))
+    this.witnessMenu = new WitnessMenu(this.shadow)
+    this.sceneElement.addEventListener(WITNESS_MENU_EVENT, event => this.openWitnessMenu(event as CustomEvent<WitnessMenuDetail>))
     this.sceneElement.addEventListener(CONFRONTATION_EVENT, event =>
       this.showConfrontation((event as CustomEvent<ConfrontationReading[]>).detail))
     // Weather, sound and the observer's own pose are keyframed, so what the recording states at
@@ -570,6 +574,7 @@ export class SightingElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.stopDiagnostics()
+    this.witnessMenu.close()
     document.removeEventListener("click", this.handleOutsideClick)
   }
 
@@ -816,6 +821,15 @@ export class SightingElement extends HTMLElement {
     // A witness of one account seen in another's scene stands where their own account has them (see WitnessLinks): the case says which
     // event lists which file, and each is read once, when a scene first asks for it.
     this.sceneElement.ufoElement.caseObservations = caseSource ? SightingElement.observationsOf(caseSource, this.entries) : undefined
+    this.witnessAccounts = this.entries.filter(entry => !entry.sighting.tags?.includes("interpretation")).map(entry => {
+      const { id, observer } = this.plain(entry)
+      let sighting: Sighting | undefined
+      return {
+        key: entry.src, observer,
+        ids: caseSource ? CaseFile.accountIds(caseSource.json, caseSource.url, entry.src, id) : id === undefined ? [] : [id],
+        sighting: () => sighting ??= fromSightingJson(entry.sighting)
+      }
+    })
 
     this.toolbarElement.hidden = entries.length === 0
     this.updatePickers()
@@ -1509,6 +1523,55 @@ export class SightingElement extends HTMLElement {
     return !this.hasAttribute("no-poster") && !this.sceneElement.ufoElement.playRequested
   }
 
+  /** The accounts a witness of the scene may be one of (see CaseWitnesses). */
+  private witnessAccounts: WitnessAccount[] = []
+  private readonly witnessMenu: WitnessMenu
+
+  /** What the case holds of a witness right-clicked in the picture or on the map: their account, and their own reading of it if they gave one. */
+  private openWitnessMenu(event: CustomEvent<WitnessMenuDetail>): void {
+    const { key, clientX, clientY } = event.detail
+    const entry = this.entries.find(candidate => candidate.src === key)
+    if (!entry || !this.messages) return
+    event.preventDefault()
+    const current = entry.src === this.currentSrc ? this.interpretationSelect.value : undefined
+    const reading = this.witnessReadingOf(entry)
+    const readings = this.interpretationLoaders
+    const items: WitnessMenuItem[] = [{
+      label: this.messages.viewTestimony,
+      // With no drawing to replay, their account is shown through their reading: it is on show all the same.
+      shown: current !== undefined && (current === ACCOUNT_OPTION || !readings.has(ACCOUNT_OPTION) && (current === reading?.value || readings.size === 0)),
+      open: () => void this.openWitness(entry, ACCOUNT_OPTION, entry.src)
+    }]
+    if (reading) items.push({
+      label: this.messages.viewInterpretation, shown: current === reading.value,
+      open: () => void this.openWitness(entry, reading.value, reading.url ?? entry.src)
+    })
+    const index = this.entries.indexOf(entry)
+    const name = this.observerName(this.plain(entry).observer) ?? this.caseTitleOf(entry) ?? this.messages.unnamedObserver.replace("{n}", String(index + 1))
+    this.witnessMenu.open(name, items, clientX, clientY)
+  }
+
+  /** A witness's own reading of their account, as the menu of readings has it once that account is on show (see offerInterpretations). */
+  private witnessReadingOf(entry: ObserverEntry): { value: string, url?: string } | undefined {
+    const source = this.caseSource
+    const observer = this.plain(entry).observer
+    if (source) {
+      const events = CaseFile.interpretationEvents(source.json, CaseFile.accountIds(source.json, source.url, entry.src, this.plain(entry).id))
+      const at = events.findIndex(event => CaseFile.isWitness(observer, event.by, agent => this.agentName(agent)))
+      if (at >= 0) return { value: `case-${at}`, url: events[at].url ? new URL(events[at].url, source.url).href : undefined }
+    }
+    return entry.sighting.witnessReading ? { value: "witness" } : undefined
+  }
+
+  private async openWitness(entry: ObserverEntry, value: string, url: string): Promise<void> {
+    const detail: WitnessOpenDetail = { url: new URL(url, location.href).href }
+    if (!this.dispatchEvent(new CustomEvent(WITNESS_OPEN_EVENT, { detail, cancelable: true }))) return
+    if (entry.src !== this.currentSrc) await this.selectObserver(entry.src)
+    if (entry.src !== this.currentSrc || this.interpretationSelect.value === value || !this.interpretationLoaders.has(value)) return
+    this.interpretationSelect.value = value
+    await this.chooseInterpretation(value)
+  }
+
   private selectObserver(src: string): void | Promise<void> {
     const entry = this.entries.find(e => e.src === src)
     if (!entry) return
@@ -1543,6 +1606,7 @@ export class SightingElement extends HTMLElement {
     this.sceneElement.holdForNewScene()
     const startMs = this.startPending ? Math.max(0, this.startSeconds(entry) ?? 0) * 1000 : keepMs
     this.startPending = false
+    this.sceneElement.ufoElement.caseWitnesses = new CaseWitnesses(this.witnessAccounts, src)
     this.sceneElement.setRecording(entry.sighting, startMs)
     this.firstRecordingArrived?.()
     this.firstRecordingArrived = undefined

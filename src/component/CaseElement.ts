@@ -15,6 +15,7 @@ import { loadCaseMessages, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
 import type { UfoLanguage } from "./messages/index.js"
 import type { CaseMessages } from "./messages/CaseMessages.js"
 import { Icons } from "./Icons.js"
+import { WITNESS_OPEN_EVENT, type WitnessOpenDetail } from "./WitnessMenu.js"
 import { INTERVIEW_SEEK_EVENT } from "./interviewEvents.js"
 import { TIME_CHANGE_EVENT } from "./UfoElement.js"
 import { CASE_NAMED_ATTRIBUTE, HIDE_PICKERS_ATTRIBUTE, INTERPRETATION_ATTRIBUTE, INTERPRETATION_CHANGE_EVENT, OBSERVER_ATTRIBUTE, OBSERVER_CHANGE_EVENT, SHOW_INFO_ATTRIBUTE, SIGHTING_ELEMENT_NAME, START_CLOCK_ATTRIBUTE, START_TIME_ATTRIBUTE, registerSighting } from "./SightingElement.js"
@@ -718,6 +719,14 @@ export class CaseElement extends HTMLElement {
       })
       // Another reading picked in the player is another event of the case open: the share dialog and the page's address have to say it.
       player.addEventListener(INTERPRETATION_CHANGE_EVENT, () => this.follow(block, player))
+      // Picked from the menu of a witness: brought into view when it is already open beside, else the player turns to it itself (see follow).
+      player.addEventListener(WITNESS_OPEN_EVENT, event => {
+        const { url } = (event as CustomEvent<WitnessOpenDetail>).detail
+        const beside = [...this.shown].find(([at, other]) => other !== block && this.entries[at]?.url === url)?.[1]
+        if (!beside) return
+        event.preventDefault()
+        beside.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+      })
       const item = document.createElement("div")
       item.slot = "case-item-title"
       item.className = "open-item"

@@ -390,3 +390,31 @@ it("marks a phenomenon whose place is known there, with the way it was seen for 
   renderer.paint({ ...frame, position: undefined, markers: [] })
   expect(renderer.hitTest(100, 100)).toMatchObject({ kind: "phenomenon", label: "The craft", azimuthDeg: 40, altitudeDeg: 3 })
 })
+
+describe("the other witnesses", () => {
+  const painted = (witnesses: ObserverMapFrame["witnesses"]) => {
+    const { frame, context } = frameWith({ headingDeg: undefined, witnesses, observerLabel: "Betty", observerAccount: "betty.json" })
+    Object.assign(context, { roundRect() {}, measureText: () => ({ width: 12 }) })
+    const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+    renderer.paint(frame)
+    const markOf = (initials: string) => context.texts.find(({ text }) => text === initials)!
+    return { renderer, markOf }
+  }
+
+  it("are each found by their own mark when they share one car with the observer", () => {
+    const { renderer, markOf } = painted([
+      { ...CENTER, label: "Vickie", initials: "VL", account: "vickie.json" }, { ...CENTER, label: "Colby", initials: "CL", account: "colby.json" }
+    ])
+    const [vickie, colby] = [markOf("VL"), markOf("CL")]
+    expect(renderer.hitTest(vickie.x, vickie.y)).toMatchObject({ kind: "witness", label: "Vickie", account: "vickie.json" })
+    expect(renderer.hitTest(colby.x, colby.y)).toMatchObject({ kind: "witness", label: "Colby", account: "colby.json" })
+    expect(renderer.hitTest(100, 100)).toMatchObject({ kind: "observer", account: "betty.json" })
+  })
+
+  it("are marked on the edge when they stand beyond it", () => {
+    const { renderer, markOf } = painted([{ lat: CENTER.lat, lng: CENTER.lng - 1, label: "Cabansag", initials: "EC" }])
+    const mark = markOf("EC")
+    expect(mark.x).toBe(15)
+    expect(renderer.hitTest(mark.x, mark.y)?.label).toBe("Cabansag")
+  })
+})

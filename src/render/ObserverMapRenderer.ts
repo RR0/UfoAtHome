@@ -32,7 +32,7 @@ export interface ObserverMapMarker {
 /** Something on the map a pointer can be over: what to call it, and what it is, so a caller can
  * decide what a click on it should do. */
 export interface ObserverMapTarget {
-  kind: "observer" | "milestone" | "decor" | "phenomenon"
+  kind: "observer" | "milestone" | "decor" | "phenomenon" | "witness"
   /** What to show the reader — already in their own language when the recording states one. */
   label: string
   /** Where it stands, so a caller can work out which way to look to see it. */
@@ -43,6 +43,19 @@ export interface ObserverMapTarget {
   /** For a phenomenon: the direction it was seen in, degrees, which a click turns the view to. */
   azimuthDeg?: number
   altitudeDeg?: number
+  /** For the observer or another witness: their account (see WitnessAccount.key), when there is one to open. */
+  account?: string
+}
+
+/** Another witness than the one the map is of, where they were at that instant. */
+export interface ObserverMapWitness {
+  lat: number
+  lng: number
+  headingDeg?: number
+  label: string
+  /** What their mark says: their initials. */
+  initials: string
+  account?: string
 }
 
 /** The way something in the sky was from the witness (see PhenomenonBearings). */
@@ -158,6 +171,10 @@ export interface ObserverMapFrame {
    * and then the photograph is left as it came.
    */
   nightFraction?: number
+  /** The other witnesses, marked by their initials, apart from the scenery: they are who the account can be checked with. */
+  witnesses?: ReadonlyArray<ObserverMapWitness>
+  /** The observer's own account (see ObserverMapTarget.account). */
+  observerAccount?: string
   /** Who was standing there — what a reader hovering the dot is asking. */
   observerLabel?: string
   /** What the imagery provider's own licence requires be shown wherever its tiles are (see
@@ -280,11 +297,13 @@ export class ObserverMapRenderer {
       this.paintDecor(frame)
       this.paintPhenomena(frame)
       this.paintMarkers(frame)
+      this.paintWitnesses(frame)
       this.paintObserver(frame, frame.position)
     } else {
       this.paintDecor(frame)
       this.paintPhenomena(frame)
       this.paintMarkers(frame)
+      this.paintWitnesses(frame)
     }
     this.paintPictureOutline(frame)
     this.paintNorth()
@@ -750,6 +769,93 @@ export class ObserverMapRenderer {
     }
   }
 
+  private static readonly WITNESS_COLOR = "#8fe388"
+  private static readonly WITNESS_HEIGHT_PX = 15
+  /** How near two marks may be before one is set aside, and how far aside it goes, pixels. */
+  private static readonly WITNESS_APART_PX = 18
+  private static readonly WITNESS_ASIDE_PX = 24
+  /** The ways a mark is set aside, degrees on the canvas, the first free one taken: always the same, so that it does not hop about as they move. */
+  private static readonly WITNESS_WAYS_DEG = [-145, -35, 35, 145, -90, 90, 180, 0]
+  /** How far inside the edge the mark of somebody off the map is kept. */
+  private static readonly WITNESS_EDGE_PX = 15
+
+  /**
+   * The other witnesses, each by their initials.
+   *
+   * Three people in one car are one point of a map: a mark that would cover another, or the observer, is set aside and tied by a line to
+   * where they really are, which is then the only place the map states. Who is beyond its edge is marked on it, with an arrow outwards.
+   */
+  private paintWitnesses(frame: ObserverMapFrame): void {
+    if (!frame.witnesses?.length) return
+    const { ctx } = this
+    const taken = frame.position ? [this.toCanvas(frame.bounds, frame.position.lat, frame.position.lng)] : []
+    const free = (x: number, y: number) => taken.every(other => Math.hypot(other.x - x, other.y - y) >= ObserverMapRenderer.WITNESS_APART_PX)
+    const edge = ObserverMapRenderer.WITNESS_EDGE_PX
+    const inside = (x: number, y: number) => x >= edge && x <= this.width - edge && y >= edge && y <= this.height - edge
+    ctx.save()
+    ctx.font = "bold 10px sans-serif"
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.lineCap = "round"
+    for (const { lat, lng, headingDeg, label, initials, account } of frame.witnesses) {
+      const at = this.toCanvas(frame.bounds, lat, lng)
+      const off = at.x < 0 || at.x > this.width || at.y < 0 || at.y > this.height
+      let x = Math.min(this.width - edge, Math.max(edge, at.x))
+      let y = Math.min(this.height - edge, Math.max(edge, at.y))
+      if (!free(x, y)) {
+        const places = [1, 2].flatMap(far => ObserverMapRenderer.WITNESS_WAYS_DEG.map(way => ({
+          x: x + Math.cos(way * Math.PI / 180) * ObserverMapRenderer.WITNESS_ASIDE_PX * far,
+          y: y + Math.sin(way * Math.PI / 180) * ObserverMapRenderer.WITNESS_ASIDE_PX * far
+        })))
+        const place = places.find(place => inside(place.x, place.y) && free(place.x, place.y)) ?? places[0]
+        if (!off) {
+          for (const [color, width] of [["rgba(0, 0, 0, 0.65)", 3.5], [ObserverMapRenderer.WITNESS_COLOR, 1.5]] as const) {
+            ctx.beginPath()
+            ctx.moveTo(at.x, at.y)
+            ctx.lineTo(place.x, place.y)
+            ctx.strokeStyle = color
+            ctx.lineWidth = width
+            ctx.stroke()
+          }
+        }
+        x = place.x
+        y = place.y
+      }
+      taken.push({ x, y })
+      const half = Math.max(ObserverMapRenderer.WITNESS_HEIGHT_PX, ctx.measureText(initials).width + 8) / 2
+      // Outwards for who is off the map, else the way they look, as the scenery says the way it faces.
+      const way = off ? Math.atan2(at.y - y, at.x - x) : headingDeg === undefined ? undefined : (headingDeg - 90) * Math.PI / 180
+      if (way !== undefined) this.paintPointer(x, y, way, half)
+      ctx.beginPath()
+      ctx.roundRect(x - half, y - ObserverMapRenderer.WITNESS_HEIGHT_PX / 2, half * 2, ObserverMapRenderer.WITNESS_HEIGHT_PX, 5)
+      ctx.fillStyle = ObserverMapRenderer.WITNESS_COLOR
+      ctx.fill()
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.8)"
+      ctx.stroke()
+      ctx.fillStyle = "#10240e"
+      ctx.fillText(initials, x, y + 0.5)
+      this.targets.push({ kind: "witness", label, account, lat, lng, x, y, radius: half + 2 })
+    }
+    ctx.restore()
+  }
+
+  /** A small point out of a witness's mark, its middle at `x`, `y`, towards `way`. */
+  private paintPointer(x: number, y: number, way: number, half: number): void {
+    const { ctx } = this
+    const reach = half + 6
+    ctx.beginPath()
+    ctx.moveTo(x + Math.cos(way) * reach, y + Math.sin(way) * reach)
+    ctx.lineTo(x + Math.cos(way + 1.2) * 6, y + Math.sin(way + 1.2) * 6)
+    ctx.lineTo(x + Math.cos(way - 1.2) * 6, y + Math.sin(way - 1.2) * 6)
+    ctx.closePath()
+    ctx.fillStyle = ObserverMapRenderer.WITNESS_COLOR
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.8)"
+    ctx.stroke()
+  }
+
   /**
    * Where they are at the playhead. Last, and over everything, because it is the one mark that
    * moves while the recording plays.
@@ -769,7 +875,7 @@ export class ObserverMapRenderer {
     const { ctx } = this
     const at = this.toCanvas(frame.bounds, position.lat, position.lng)
     if (frame.observerLabel) {
-      this.targets.push({ kind: "observer", label: frame.observerLabel, lat: position.lat, lng: position.lng, x: at.x, y: at.y, radius: 8 })
+      this.targets.push({ kind: "observer", label: frame.observerLabel, account: frame.observerAccount, lat: position.lat, lng: position.lng, x: at.x, y: at.y, radius: 8 })
     }
     const onMarker = frame.markers.some(marker => {
       if (!marker.current) return false

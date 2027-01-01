@@ -1,6 +1,7 @@
 import { EditorTheme } from "./EditorTheme.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
 import { SummaryDescription } from "./SummaryDescription.js"
+import { WitnessMenu } from "./WitnessMenu.js"
 export const html = `
 <div class="toolbar" id="toolbar" hidden>
   <!-- The case this account belongs to, when it was read from one: an observation of a case is shown in its frame, not as a lone
@@ -100,7 +101,7 @@ export const html = `
 <div id="param-summary" class="param-summary" hidden></div>
 `
 
-export const css = `${EditorTheme.CHOICE_LABELS}
+export const css = `${WitnessMenu.CSS}${EditorTheme.CHOICE_LABELS}
 :host {
   color-scheme: light dark;
   display: block;

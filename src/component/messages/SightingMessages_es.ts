@@ -33,6 +33,8 @@ export const sightingMessages_es: SightingMessages = {
   showLabels: "Mostrar lo que indica",
   interpretation: "Vista",
   witnessReading: "Interpretación del testigo",
+  viewTestimony: "Ver su testimonio",
+  viewInterpretation: "Ver su interpretación",
   interpretationBy: "{title}, según {by}",
   confrontation: "Frente a la observación",
   confrontationDirection: "desvío de {deg}°",

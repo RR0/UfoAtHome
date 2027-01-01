@@ -48,7 +48,7 @@ import { StatedMaps, type StatedMap } from "../modules/providers/terrain/StatedM
 import type { ObserverMapImage } from "../engine/model/ObserverMaps.js"
 import type { PictureFailure } from "../engine/reference/PictureFetch.js"
 import { ObserverMapView } from "../render/ObserverMapView.js"
-import type { ObserverMapBearing, ObserverMapPhenomenon, ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
+import type { ObserverMapWitness, ObserverMapBearing, ObserverMapPhenomenon, ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
 import { defaultImageryProvider } from "../render3d/terrain/defaultTerrainProviders.js"
 import type { SnapshotMapImagery } from "../render3d/terrain/snapshot/ImageryAnnex.js"
 import type { Snapshots } from "../engine/model/Snapshots.js"
@@ -60,6 +60,9 @@ import { ViewingMenu, ViewingPreferences } from "./ViewingMenu.js"
 import type { InspectionScene, PlayerInspection } from "./PlayerInspection.js"
 import type { UfoMessages } from "./messages/UfoMessages.js"
 import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
+import { CaseWitnesses } from "../engine/model/CaseWitnesses.js"
+import { WitnessInitials } from "./WitnessInitials.js"
+import { WITNESS_MENU_EVENT, type WitnessMenuDetail } from "./WitnessMenu.js"
 
 /**
  * Vanilla Web Component (no framework/library) for read-only playback of a
@@ -1022,6 +1025,7 @@ export class UfoElement extends HTMLElement {
     this.observerMapCanvas.addEventListener("pointermove", this.handleObserverMapPointerMove)
     this.observerMapCanvas.addEventListener("pointerleave", this.handlePointerLeave)
     this.observerMapCanvas.addEventListener("click", this.handleObserverMapClick)
+    this.observerMapCanvas.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.observerMapTargetFrom(event)?.account))
     this.observerMapCanvas.addEventListener("pointerdown", this.handleObserverMapPointerDown)
     this.observerMapCanvas.addEventListener("pointerup", this.handleObserverMapPointerUp)
     this.observerMapCanvas.addEventListener("pointercancel", this.handleObserverMapPointerUp)
@@ -1246,6 +1250,27 @@ export class UfoElement extends HTMLElement {
       if (viewing) this.view(viewing)
       this.setMagnification(factor, false)
     }
+  }
+
+  /** The accounts of the case, and which one is on show: who else the map marks, and what a menu on them opens. None outside a case's player. */
+  private witnesses?: CaseWitnesses
+
+  set caseWitnesses(witnesses: CaseWitnesses | undefined) {
+    this.witnesses = witnesses
+    this.paintObserverMap(this.currentTime)
+  }
+
+  get caseWitnesses(): CaseWitnesses | undefined {
+    return this.witnesses
+  }
+
+  /** Asks whoever holds the accounts for a menu on the witness of `key`, right-clicked; the browser's own is kept when nobody has one. */
+  askWitnessMenu(event: MouseEvent, key: string | undefined): void {
+    if (key === undefined) return
+    const detail: WitnessMenuDetail = { key, clientX: event.clientX, clientY: event.clientY }
+    if (this.dispatchEvent(new CustomEvent(WITNESS_MENU_EVENT, { detail, bubbles: true, composed: true, cancelable: true }))) return
+    event.preventDefault()
+    this.tooltip.hidden = true
   }
 
   /** See caseObservations. */
@@ -4108,6 +4133,8 @@ export class UfoElement extends HTMLElement {
         label: this.said.read(trace.title)
       })),
       decor: this.observerMapDecorAt(t),
+      witnesses: this.observerMapWitnessesAt(t),
+      observerAccount: this.witnesses?.ownKey,
       observerLabel: this.said.read(this.currentSighting.observer?.title) ?? (this.messages?.observerHere ?? ""),
       nightFraction: this.observerMapNightFraction,
       attribution: this.observerMapFooterLine
@@ -4171,10 +4198,20 @@ export class UfoElement extends HTMLElement {
   private observerMapDecorAt(t: number): ObserverMapDecor[] {
     const reference = resolveObserverPoseAt(this.currentSighting, 0)
     if (reference?.lat === undefined || reference.lng === undefined) return []
-    return this.currentSighting.decor.filter(object => object.kind !== "crop").map(object => {
+    return this.currentSighting.decor.filter(object => object.kind !== "crop" && object.kind !== "observer").map(object => {
       const placement = resolveDecorPlacementAt(object, t)
       const { lat, lng } = localMetersToGeo(placement.eastM, -placement.northM, reference.lat!, reference.lng!)
       return { lat, lng, headingDeg: placement.headingDeg, setting: !DecorInterest.of(object), label: this.said.read(object.title) ?? (this.messages?.decorHere ?? "") }
+    })
+  }
+
+  /** The other witnesses, where they are then (see CaseWitnesses): apart from the decor, whose squares told nobody from a shed. */
+  private observerMapWitnessesAt(t: number): ObserverMapWitness[] {
+    const reference = resolveObserverPoseAt(this.currentSighting, 0)
+    if (reference?.lat === undefined || reference.lng === undefined) return []
+    return CaseWitnesses.presentAt(this.currentSighting, t, this.witnesses).map(({ account, name, eastM, northM, headingDeg }) => {
+      const label = this.said.read(name) ?? (this.messages?.decorHere ?? "")
+      return { ...localMetersToGeo(eastM, -northM, reference.lat!, reference.lng!), headingDeg, label, initials: WitnessInitials.of(label), account: account?.key }
     })
   }
 

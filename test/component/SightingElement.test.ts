@@ -692,6 +692,47 @@ describe("SightingElement", () => {
     expect((element.scene.shadowRoot!.getElementById("scene-poster") as HTMLImageElement).src).toBe(new URL("reading.jpg", location.href).href)
   })
 
+  it("offers a witness's account and their own reading from a right click on them, and shows the one picked", async () => {
+    const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
+    const place = { locations: [{ lat: 32.4, lng: -86.3 }] }
+    const jane = { ...drawn, id: "jane-account", place, observer: janeSighting.observer }
+    const [johnUrl, janeUrl, readingUrl] = ["john.json", "jane.json", "reading.json"].map(name => new URL(name, location.href).href)
+    stubFetch({
+      "case.json": { events: [
+        { ...sightingEvent("john.json"), id: "chiles" }, { ...sightingEvent("jane.json"), id: "whitted" },
+        { type: "event", eventType: "sighting", interpretationOf: "whitted", title: "An analyst's", by: [{ people: "HynekJosefAllen" }], url: "other.json" },
+        { type: "event", eventType: "sighting", interpretationOf: "whitted", title: "A craft", by: [{ id: "jane" }], url: "reading.json" }
+      ] },
+      [johnUrl]: { ...drawn, id: "john-account", place }, [janeUrl]: jane,
+      [readingUrl]: { ...jane, id: "reading", interpretation: { title: "A craft", bodies: [body] } }
+    })
+    const element = await connect("case.json")
+    const messages = await loadSightingMessages("en")
+    const ufo = element.scene.ufoElement
+    const key = ufo.caseWitnesses!.accounts[1].key
+    const ask = (of: string) => {
+      const event = new MouseEvent("contextmenu", { cancelable: true })
+      ufo.askWitnessMenu(event, of)
+      return { event, items: [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".witness-menu:not([hidden]) button")] }
+    }
+    const { event, items } = ask(key)
+    // The browser's own menu gives way to this one.
+    expect(event.defaultPrevented).toBe(true)
+    expect(items.map(item => item.textContent)).toEqual([messages.viewTestimony, messages.viewInterpretation])
+    items[1].click()
+    for (let left = 200; left > 0 && element.scene.interpretation?.title !== "A craft"; left--) await new Promise(resolve => setTimeout(resolve, 5))
+    expect(element.shownRecordingUrl).toBe(janeUrl)
+    expect(element.shownReadingUrl).toBe(readingUrl)
+    const again = ask(key).items
+    expect(again.map(item => item.disabled)).toEqual([false, true])
+    again[0].click()
+    for (let left = 200; left > 0 && element.scene.interpretation; left--) await new Promise(resolve => setTimeout(resolve, 5))
+    expect(element.shownReadingUrl).toBeUndefined()
+    // John gave no reading of his own: none is offered.
+    expect(ask(ufo.caseWitnesses!.accounts[0].key).items).toHaveLength(1)
+    expect(ask("unknown.json").event.defaultPrevented).toBe(false)
+  })
+
   it("names the moments of the reading on show, and the witness's again with the account", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
     const account = { ...drawn, id: "1948-07-24-ChilesClarence", durationSeconds: 10, place: { locations: [{ lat: 32.4, lng: -86.3 }] },
