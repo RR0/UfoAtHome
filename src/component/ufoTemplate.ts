@@ -1,3 +1,4 @@
+import { ActionMenu } from "./ActionMenu.js"
 import { EditorTheme } from "./EditorTheme.js"
 export const html = `
 <div class="stage" id="stage">
@@ -149,7 +150,7 @@ export const html = `
 </div>
 `
 
-export const css = `${EditorTheme.CHOICE_LABELS}
+export const css = `${ActionMenu.CSS}${EditorTheme.CHOICE_LABELS}
 :host {
   display: block;
   font-family: sans-serif;
@@ -657,7 +658,7 @@ canvas[data-cursor="rotate"] {
 .milestone-caption b {
   font-weight: 700;
 }
-/* The words alone take the pointer, not the line they are centred on: beside them, a click still plays. */
+/* The words alone take the pointer, not the line they are centred on: beside them, a drag still turns the view. */
 .stage.caption-selectable .milestone-caption > * {
   pointer-events: auto;
   -webkit-user-select: text;

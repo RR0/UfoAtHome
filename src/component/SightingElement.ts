@@ -52,7 +52,8 @@ import { ReportedBeings } from "../engine/interpretation/ReportedBeings.js"
 import type { ShareMessages } from "./messages/ShareMessages.js"
 import type { CaseObservations } from "../engine/model/WitnessLinks.js"
 import { CaseWitnesses, type WitnessAccount } from "../engine/model/CaseWitnesses.js"
-import { WITNESS_MENU_EVENT, WITNESS_OPEN_EVENT, WitnessMenu, type WitnessMenuDetail, type WitnessMenuItem, type WitnessOpenDetail } from "./WitnessMenu.js"
+import { ActionMenu, type ActionMenuItem } from "./ActionMenu.js"
+import { WITNESS_MENU_EVENT, WITNESS_OPEN_EVENT, type WitnessMenuDetail, type WitnessOpenDetail } from "./WitnessMenu.js"
 
 registerScene()
 ShareDialogElement.register()
@@ -395,7 +396,7 @@ export class SightingElement extends HTMLElement {
 
     this.observerSelect.addEventListener("change", () => this.selectObserver(this.observerSelect.value))
     this.interpretationSelect.addEventListener("change", () => void this.chooseInterpretation(this.interpretationSelect.value))
-    this.witnessMenu = new WitnessMenu(this.shadow)
+    this.witnessMenu = new ActionMenu(this.shadow)
     this.sceneElement.addEventListener(WITNESS_MENU_EVENT, event => this.openWitnessMenu(event as CustomEvent<WitnessMenuDetail>))
     this.sceneElement.addEventListener(CONFRONTATION_EVENT, event =>
       this.showConfrontation((event as CustomEvent<ConfrontationReading[]>).detail))
@@ -1525,9 +1526,9 @@ export class SightingElement extends HTMLElement {
 
   /** The accounts a witness of the scene may be one of (see CaseWitnesses). */
   private witnessAccounts: WitnessAccount[] = []
-  private readonly witnessMenu: WitnessMenu
+  private readonly witnessMenu: ActionMenu
 
-  /** What the case holds of a witness right-clicked in the picture or on the map: their account, and their own reading of it if they gave one. */
+  /** What the case holds of a witness clicked in the picture or on the map: their own reading of their account if they gave one, and that account. */
   private openWitnessMenu(event: CustomEvent<WitnessMenuDetail>): void {
     const { key, clientX, clientY } = event.detail
     const entry = this.entries.find(candidate => candidate.src === key)
@@ -1536,13 +1537,14 @@ export class SightingElement extends HTMLElement {
     const current = entry.src === this.currentSrc ? this.interpretationSelect.value : undefined
     const reading = this.witnessReadingOf(entry)
     const readings = this.interpretationLoaders
-    const items: WitnessMenuItem[] = [{
+    const items: ActionMenuItem[] = [{
       label: this.messages.viewTestimony,
       // With no drawing to replay, their account is shown through their reading: it is on show all the same.
       shown: current !== undefined && (current === ACCOUNT_OPTION || !readings.has(ACCOUNT_OPTION) && (current === reading?.value || readings.size === 0)),
       open: () => void this.openWitness(entry, ACCOUNT_OPTION, entry.src)
     }]
-    if (reading) items.push({
+    // First: what they make of it is the scene played in full.
+    if (reading) items.unshift({
       label: this.messages.viewInterpretation, shown: current === reading.value,
       open: () => void this.openWitness(entry, reading.value, reading.url ?? entry.src)
     })

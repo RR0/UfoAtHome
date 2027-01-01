@@ -2517,6 +2517,33 @@ describe("the observer's own map", () => {
     expect([panel.style.left, panel.style.top]).toEqual(["60%", "10%"])
   })
 
+  it("offers to hide it from a right click anywhere on it, and opens a witness from a click, even to who only watches", async () => {
+    const element = await mountWithMap(movingObserver())
+    const { panel } = mapParts(element)
+    const canvas = element.shadowRoot!.getElementById("observer-map-canvas") as HTMLCanvasElement
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: canvas.width, height: canvas.height }) as DOMRect
+    const { targets } = (element as unknown as { observerMapRenderer: { targets: Array<{ kind: string, x: number, y: number, account?: string }> } }).observerMapRenderer
+    const observer = targets.find(target => target.kind === "observer")!
+    observer.account = "jane.json"
+    const asked = vi.fn((event: Event) => event.preventDefault())
+    element.addEventListener("witnessmenu", asked)
+    const at = (type: string) => {
+      const event = new MouseEvent(type, { clientX: observer.x, clientY: observer.y, cancelable: true })
+      canvas.dispatchEvent(event)
+      return event
+    }
+    expect(at("contextmenu").defaultPrevented).toBe(true)
+    expect(asked).not.toHaveBeenCalled()
+    const items = [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".action-menu:not([hidden]) button")]
+    expect(items).toHaveLength(1)
+    at("click")
+    expect(asked).toHaveBeenCalledTimes(1)
+    expect((asked.mock.calls[0][0] as CustomEvent).detail.key).toBe("jane.json")
+    expect(panel.hidden).toBe(false)
+    items[0].click()
+    expect(panel.hidden).toBe(true)
+  })
+
   it("asks to be looked at rather than closing, when a mark on it is clicked", async () => {
     // Clicking the map used to shut it. Its marks now answer the pointer instead: a named moment is
     // an instant, so going to it moves the playhead, and anything else is a PLACE, so going to it
@@ -2601,20 +2628,21 @@ describe("the account's named moments", () => {
     expect(segments()).toBe(1)
   })
 
-  it("lets the words of a moment be selected once paused, not before the first play, while playing nor over an editor's canvas", async () => {
+  it("lets the words of a moment be selected while inspecting only", async () => {
     const element = await mount()
     element.ambientSound = () => true
     element.sightingData = withMilestones() as never
+    const inside = element as unknown as { inspection?: { isActive: boolean }, updateCaptionSelectable: () => void, inspectionEnded: () => void }
     const selectable = () => element.shadowRoot!.querySelector(".stage")!.classList.contains("caption-selectable")
-    expect(selectable()).toBe(false)
     element.play()
-    expect(selectable()).toBe(false)
     element.pause()
-    expect(selectable()).toBe(true)
     expect(parts(element).caption.textContent).toBe("A — He hears a roar")
-    element.enableClickToPlay = false
-    element.play()
-    element.pause()
+    expect(selectable()).toBe(false)
+    inside.inspection = { isActive: true }
+    inside.updateCaptionSelectable()
+    expect(selectable()).toBe(true)
+    inside.inspection = undefined
+    inside.inspectionEnded()
     expect(selectable()).toBe(false)
   })
 

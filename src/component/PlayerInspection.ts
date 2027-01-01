@@ -62,6 +62,7 @@ export interface InspectionHost {
 export class PlayerInspection {
   static readonly CSS = `${SceneFieldOverlay.CSS}
 .inspecting canvas#canvas, .inspecting #canvas { cursor: grab; }
+.inspecting #canvas[data-cursor="select"] { cursor: pointer; }
 .inspecting.inspect-dragging canvas#canvas, .inspecting.inspect-dragging #canvas { cursor: grabbing; }
 /* Under the heading, clear of the bar the controls show in at the bottom. */
 .sfo-inspect { left: 50%; top: 40px; transform: translateX(-50%); color: #fff; }

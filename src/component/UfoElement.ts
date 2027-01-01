@@ -64,6 +64,7 @@ import type { UfoMessages } from "./messages/UfoMessages.js"
 import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
 import { CaseWitnesses } from "../engine/model/CaseWitnesses.js"
 import { WitnessInitials } from "./WitnessInitials.js"
+import { ActionMenu } from "./ActionMenu.js"
 import { LongPress } from "./LongPress.js"
 import { MapPanelFrame } from "./MapPanelFrame.js"
 import { WITNESS_MENU_EVENT, type WitnessMenuDetail } from "./WitnessMenu.js"
@@ -720,7 +721,7 @@ export class UfoElement extends HTMLElement {
       this.showObserverMapTooltip(event, (this.messages?.placeObserverHere ?? ""))
       return
     }
-    this.observerMapCanvas.style.cursor = this.clickMovesObserver || target.kind === "north" ? "pointer" : this.dragMovesObserverMap ? "move" : "grab"
+    this.observerMapCanvas.style.cursor = this.clickMovesObserver || target.kind === "north" || target.account !== undefined ? "pointer" : this.dragMovesObserverMap ? "move" : "grab"
     this.showObserverMapTooltip(event, target.label)
   }
 
@@ -741,6 +742,17 @@ export class UfoElement extends HTMLElement {
     return !this.clickMovesObserver && !this.observerMapFrame.maximized
   }
 
+  private readonly observerMapMenu: ActionMenu
+
+  /** What a right click or a finger held on the map offers, anywhere on it. False until its words are there. */
+  private openObserverMapMenu(event: MouseEvent): boolean {
+    if (!this.messages) return false
+    this.tooltip.hidden = true
+    this.tapRevealedOnly = false
+    this.observerMapMenu.open(undefined, [{ label: this.messages.hideMap, open: () => this.toggleObserverMap() }], event.clientX, event.clientY)
+    return true
+  }
+
   /** The last click on the map, for the next to be told from a double one. Not the browser's own `dblclick`, which a touch does not always send. */
   private lastObserverMapClick?: { at: number, x: number, y: number, pending?: ReturnType<typeof setTimeout> }
   private static readonly DOUBLE_CLICK_MS = 300
@@ -757,6 +769,10 @@ export class UfoElement extends HTMLElement {
     if (target?.kind === "north") {
       this.toggleObserverMapOrientation()
       this.tooltip.hidden = true
+      return
+    }
+    if (this.askWitnessMenu(event, target?.account)) {
+      this.lastObserverMapClick = undefined
       return
     }
     const last = this.lastObserverMapClick
@@ -1105,8 +1121,9 @@ export class UfoElement extends HTMLElement {
     this.observerMapCanvas.addEventListener("pointermove", this.handleObserverMapPointerMove)
     this.observerMapCanvas.addEventListener("pointerleave", this.handlePointerLeave)
     this.observerMapCanvas.addEventListener("click", this.handleObserverMapClick)
-    this.observerMapCanvas.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.observerMapTargetFrom(event)?.account))
-    new LongPress(this.observerMapCanvas, event => this.observerMapTargetFrom(event)?.account, (event, key) => this.askWitnessMenu(event, key))
+    this.observerMapMenu = new ActionMenu(this.shadow)
+    this.observerMapCanvas.addEventListener("contextmenu", event => { if (this.openObserverMapMenu(event)) event.preventDefault() })
+    new LongPress(this.observerMapCanvas, () => true, event => this.openObserverMapMenu(event))
     this.observerMapCanvas.addEventListener("pointerdown", this.handleObserverMapPointerDown)
     this.observerMapCanvas.addEventListener("pointerup", this.handleObserverMapPointerUp)
     this.observerMapCanvas.addEventListener("pointercancel", this.handleObserverMapPointerUp)
@@ -1218,6 +1235,7 @@ export class UfoElement extends HTMLElement {
   disconnectedCallback(): void {
     this.inspection?.stop()
     this.viewingMenu.close()
+    this.observerMapMenu.close()
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
     window.removeEventListener("resize", this.handleScreenResize)
     document.removeEventListener("pointerdown", this.handleMomentsDismiss, true)
@@ -1304,11 +1322,11 @@ export class UfoElement extends HTMLElement {
   }
 
   /**
-   * Whether the words of the current moment can be selected, to be copied: once paused, when they stay put. Not while they
-   * would stand in the way of what the picture is for: starting the recording, or an editor's gestures on its canvas.
+   * Whether the words of the current moment can be selected, to be copied: while inspecting only, once paused, when they stay
+   * put. To who watches, a click on them is a click on the picture, which plays or pauses.
    */
   private updateCaptionSelectable(): void {
-    const selectable = this.enableClickToPlay && this.started && this.player.playbackState !== "playing"
+    const selectable = this.inspecting && this.player.playbackState !== "playing"
     this.stageElement.classList.toggle("caption-selectable", selectable)
   }
 
@@ -1345,14 +1363,14 @@ export class UfoElement extends HTMLElement {
     return this.witnesses
   }
 
-  /** Asks whoever holds the accounts for a menu on the witness of `key`, right-clicked or held under a finger; false when nobody has one. */
+  /** Asks whoever holds the accounts for a menu on the witness of `key`, clicked or held under a finger; false when nobody has one. */
   askWitnessMenu(event: MouseEvent, key: string | undefined): boolean {
     if (key === undefined) return false
     const detail: WitnessMenuDetail = { key, clientX: event.clientX, clientY: event.clientY }
     if (this.dispatchEvent(new CustomEvent(WITNESS_MENU_EVENT, { detail, bubbles: true, composed: true, cancelable: true }))) return false
     event.preventDefault()
     this.tooltip.hidden = true
-    // The touch held for the menu ends in no click, which is what forgets that it brought the controls back.
+    // The click that forgets that its touch brought the controls back is not heard further, and a touch held ends in none.
     this.tapRevealedOnly = false
     return true
   }
@@ -2813,6 +2831,7 @@ export class UfoElement extends HTMLElement {
     // Looking round is looking at the recording: whatever covers it until then goes (see announceReveal).
     this.announceReveal()
     this.inspection.start()
+    this.updateCaptionSelectable()
     this.inspectButton.setAttribute("aria-pressed", "true")
     this.inspectButton.innerHTML = PlayerIcons.INSPECT_ON
     this.offerMapBackdropsAgain()
@@ -2821,6 +2840,7 @@ export class UfoElement extends HTMLElement {
   }
 
   private inspectionEnded(): void {
+    this.updateCaptionSelectable()
     this.inspectButton.setAttribute("aria-pressed", "false")
     this.inspectButton.innerHTML = PlayerIcons.INSPECT_OFF
     // The map as it was recorded again, unless its choice is an author's.

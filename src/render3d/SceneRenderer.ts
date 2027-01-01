@@ -85,6 +85,7 @@ import type { CelestialBody, HorizontalPosition, MoonPhase, ObserverGeo } from "
 import type { ObserverPose } from "../engine/model/ObserverTrack.js"
 import type { GaitOffset } from "../engine/place/Gait.js"
 import type { StarCatalog } from "./StarCatalog.js"
+import { PosedPicking } from "./PosedPicking.js"
 import { PointSources } from "./PointSources.js"
 import { Veil } from "./Veil.js"
 import { ProbeIrradiance } from "./ProbeIrradiance.js"
@@ -1105,7 +1106,7 @@ export class SceneRenderer {
   private playbackQueue?: PlaybackQueue
   /** The clock of the previous animation frame, for the animations' own time step — see frame(). */
   private lastFrameTimeMs: number | undefined
-  private readonly raycaster = new Raycaster()
+  private readonly raycaster = PosedPicking.pointWith(new Raycaster())
 
   private nearbyImpacts?: ImpactSurface
   private sampledAtMs = -Infinity

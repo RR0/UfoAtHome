@@ -52,6 +52,7 @@ export const ufoMessages_it: UfoMessages = {
   fewerControls: "Meno controlli",
   showObserverMap: "Mostra dove si trovava il testimone",
   hideObserverMap: "Nascondi dove si trovava il testimone",
+  hideMap: "Nascondi la mappa",
   mapImageryUnavailable: "Vista aerea non disponibile",
   zoomMapIn: "Ingrandisci",
   zoomMapOut: "Riduci",

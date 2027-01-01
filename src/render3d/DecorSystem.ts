@@ -5,6 +5,7 @@ import { GrassDetail } from "./terrain/GrassDetail.js"
 import { Indicators } from "../engine/model/Indicators.js"
 import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Quaternion, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
 import { FigureSkeleton } from "./FigureSkeleton.js"
+import { PosedPicking } from "./PosedPicking.js"
 import { SkinnedMesh, type Material, type Object3D, type Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import { Boarding } from "../engine/place/Boarding.js"
@@ -2458,6 +2459,7 @@ for (int i = 0; i < ${count}; i++) {
     // The correction turns the model, not the object: the object's own headingDeg is already on the
     // outer group, and the two must not be added together anywhere a reader could see only one.
     model.rotation.y = -(options.headingOffsetDeg ?? 0) * DEG_TO_RAD
+    PosedPicking.follow(model)
     if (object.kind === "observer" || object.kind === "entity") FigureSkeleton.read(group, model, options.headingOffsetDeg)
     model.updateMatrixWorld(true)
     const box = new Box3().setFromObject(model)

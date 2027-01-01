@@ -54,7 +54,7 @@ export interface SightingMessages extends SightingLabels {
   /** The choice of what to replay the account with — see SightingElement.interpretationSelect. */
   interpretation: string
   witnessReading: string
-  /** The menu of a witness right-clicked in the picture or on the map: their account, and their own reading of it. */
+  /** The menu of a witness clicked in the picture or on the map: their account, and their own reading of it. */
   viewTestimony: string
   viewInterpretation: string
   /** An analyst's, `{title}` being what the case calls it and `{by}` who claims it. */

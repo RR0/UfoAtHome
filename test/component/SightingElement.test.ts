@@ -692,7 +692,7 @@ describe("SightingElement", () => {
     expect((element.scene.shadowRoot!.getElementById("scene-poster") as HTMLImageElement).src).toBe(new URL("reading.jpg", location.href).href)
   })
 
-  it("offers a witness's account and their own reading from a right click on them, and shows the one picked", async () => {
+  it("offers a witness's account and their own reading from a click on them, their reading first, and shows the one picked", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
     const place = { locations: [{ lat: 32.4, lng: -86.3 }] }
     const jane = { ...drawn, id: "jane-account", place, observer: janeSighting.observer }
@@ -711,21 +711,21 @@ describe("SightingElement", () => {
     const ufo = element.scene.ufoElement
     const key = ufo.caseWitnesses!.accounts[1].key
     const ask = (of: string) => {
-      const event = new MouseEvent("contextmenu", { cancelable: true })
+      const event = new MouseEvent("click", { cancelable: true })
       ufo.askWitnessMenu(event, of)
-      return { event, items: [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".witness-menu:not([hidden]) button")] }
+      return { event, items: [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".action-menu:not([hidden]) button")] }
     }
     const { event, items } = ask(key)
-    // The browser's own menu gives way to this one.
+    // Answered: the click neither plays nor pauses.
     expect(event.defaultPrevented).toBe(true)
-    expect(items.map(item => item.textContent)).toEqual([messages.viewTestimony, messages.viewInterpretation])
-    items[1].click()
+    expect(items.map(item => item.textContent)).toEqual([messages.viewInterpretation, messages.viewTestimony])
+    items[0].click()
     for (let left = 200; left > 0 && element.scene.interpretation?.title !== "A craft"; left--) await new Promise(resolve => setTimeout(resolve, 5))
     expect(element.shownRecordingUrl).toBe(janeUrl)
     expect(element.shownReadingUrl).toBe(readingUrl)
     const again = ask(key).items
-    expect(again.map(item => item.disabled)).toEqual([false, true])
-    again[0].click()
+    expect(again.map(item => item.disabled)).toEqual([true, false])
+    again[1].click()
     for (let left = 200; left > 0 && element.scene.interpretation; left--) await new Promise(resolve => setTimeout(resolve, 5))
     expect(element.shownReadingUrl).toBeUndefined()
     // John gave no reading of his own: none is offered.

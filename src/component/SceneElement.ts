@@ -567,9 +567,33 @@ export class SceneElement extends HTMLElement {
     if (rect.width === 0 || rect.height === 0) return undefined
     const [x, y] = [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height]
     if (this.ufoElement.hasVisibleShapeAt(x * canvas.width, y * canvas.height)) return undefined
-    const pick = this.pickAt(x * 2 - 1, 1 - y * 2)
-    const figure = pick?.kind === "decor" ? this.ufoElement.sighting.decor.find(object => object.id === pick.id) : undefined
+    return this.witnessPicked(this.pickAt(x * 2 - 1, 1 - y * 2))
+  }
+
+  private witnessPicked(pick: ScenePick | undefined): string | undefined {
+    const witnesses = this.ufoElement.caseWitnesses
+    if (!witnesses || pick?.kind !== "decor") return undefined
+    const figure = this.ufoElement.sighting.decor.find(object => object.id === pick.id)
     return figure && witnesses.accountOf(figure)?.key
+  }
+
+  /** The hand over a witness a click opens the menu of. An editor says its own cursors on the same canvas, and has no case to open. */
+  private pointAtWitness(key: string | undefined): void {
+    const canvas = this.ufoElement.canvasElement
+    if (key !== undefined) canvas.dataset.cursor = "select"
+    else if (this.ufoElement.caseWitnesses && canvas.dataset.cursor === "select") delete canvas.dataset.cursor
+  }
+
+  /** Where the last press on the picture began: a look round that ends on a witness (see PlayerInspection) is not a click on them. */
+  private pressedAt?: { x: number, y: number }
+  /** How far a press wanders and is still a click, in CSS pixels: a finger more than a mouse. */
+  private static readonly CLICK_PX = 8
+
+  /** A click on a witness opens their menu, and then neither plays nor pauses; where nobody has one to open, it is any other click. */
+  private readonly handleWitnessClick = (event: MouseEvent): void => {
+    const pressed = this.pressedAt
+    if (this.ufoElement.minified || pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > SceneElement.CLICK_PX) return
+    if (this.askWitnessMenu(event, this.witnessAt(event))) event.stopImmediatePropagation()
   }
 
   private askWitnessMenu(event: MouseEvent, key: string | undefined): boolean {
@@ -634,6 +658,7 @@ export class SceneElement extends HTMLElement {
     const canvasY = ((event.clientY - rect.top) / rect.height) * canvas.height
     if (this.ufoElement.hasVisibleShapeAt(canvasX, canvasY)) {
       this.hoverTooltip.hidden = true
+      this.pointAtWitness(undefined)
       return
     }
     const ndcX = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -645,6 +670,7 @@ export class SceneElement extends HTMLElement {
     const pick = this.pickAt(ndcX, ndcY, true, event.altKey)
     if (pick) this.showHoverTooltip(event, event.altKey && pick.detail ? pick.detail() : pick.name)
     else this.hoverTooltip.hidden = true
+    this.pointAtWitness(this.witnessPicked(pick))
     this.showGhostPath(pick?.path, rect)
   }
 
@@ -1364,6 +1390,7 @@ export class SceneElement extends HTMLElement {
   private readonly handlePointerLeave = () => {
     this.lastHover = undefined
     this.hoverTooltip.hidden = true
+    this.pointAtWitness(undefined)
     this.ghostPath.toggleAttribute("hidden", true)
     this.showCompassFor({ hovered: false })
   }
@@ -1675,8 +1702,12 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.addEventListener("referenceview", event => this.applyReferenceView((event as CustomEvent<ReferenceViewDetail>).detail))
     this.ufoElement.addEventListener("traceview", event => this.sceneRenderer.setTracesShown((event as CustomEvent<{ shown: boolean }>).detail.shown))
     this.ufoElement.canvasElement.addEventListener("pointermove", this.handlePointerMove)
-    this.ufoElement.canvasElement.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.witnessAt(event)))
+    // The same menu for a right click or a finger held. First: the click that may end that touch is not one on the witness.
     new LongPress(this.ufoElement.canvasElement, event => this.witnessAt(event), (event, key) => this.askWitnessMenu(event, key))
+    this.ufoElement.canvasElement.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.witnessAt(event)))
+    // Before the click plays or pauses (see UfoElement).
+    this.ufoElement.canvasElement.addEventListener("pointerdown", event => { this.pressedAt = { x: event.clientX, y: event.clientY } }, true)
+    this.ufoElement.canvasElement.addEventListener("click", this.handleWitnessClick, true)
     this.ufoElement.shapeDetail = (hit, title) => this.shapeDetail(hit.sourceId, hit.shape, title)
     this.ufoElement.canvasElement.addEventListener("pointerleave", this.handlePointerLeave)
     // On the element itself and while capturing, so any press inside it counts: the play button

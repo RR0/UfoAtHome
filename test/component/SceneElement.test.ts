@@ -1207,6 +1207,35 @@ describe("SceneElement air traffic", () => {
     element.remove()
   })
 
+  it("opens the menu of a witness clicked in the picture, which then neither plays nor pauses, but not at the end of a look round", () => {
+    const { element } = mountAt(AT, stubSource(overhead).source)
+    const canvas = element.ufoElement.canvasElement
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 640, height: 360 }) as DOMRect
+    const inside = element as unknown as { witnessAt: () => string | undefined }
+    const witness = vi.spyOn(inside, "witnessAt").mockReturnValue("jane.json")
+    const toggled = vi.spyOn(element.ufoElement, "togglePlayPause").mockImplementation(() => {})
+    const asked = vi.fn((event: Event) => event.preventDefault())
+    element.ufoElement.addEventListener("witnessmenu", asked)
+    const click = (from = 100) => {
+      canvas.dispatchEvent(new MouseEvent("pointerdown", { clientX: from, clientY: 100 }))
+      canvas.dispatchEvent(new MouseEvent("click", { clientX: 100, clientY: 100 }))
+    }
+    click()
+    expect([asked.mock.calls.length, toggled.mock.calls.length]).toEqual([1, 0])
+    click(300)
+    expect(asked).toHaveBeenCalledTimes(1)
+    // A right click asks for the same, in place of the browser's menu.
+    const right = new MouseEvent("contextmenu", { clientX: 100, clientY: 100, cancelable: true })
+    canvas.dispatchEvent(right)
+    expect([asked.mock.calls.length, right.defaultPrevented]).toEqual([2, true])
+    asked.mockClear()
+    toggled.mockClear()
+    witness.mockReturnValue(undefined)
+    click()
+    expect([asked.mock.calls.length, toggled.mock.calls.length]).toEqual([0, 1])
+    element.remove()
+  })
+
   it("gives a decor object's size and distance only while Alt is held, and measures them only then", () => {
     const { element } = mountAt(AT, stubSource(overhead).source)
     const detail = vi.fn(() => "Tree 1 — 2 × 2 × 11.8 m, 540 m away")

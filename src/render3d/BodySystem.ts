@@ -31,6 +31,7 @@ import type { LuminanceDisplay } from "./Photometry.js"
 export type { LuminanceDisplay } from "./Photometry.js"
 import type { SmokeSource } from "../engine/interpretation/Interpretation.js"
 import { FigureSkeleton } from "./FigureSkeleton.js"
+import { PosedPicking } from "./PosedPicking.js"
 import { FigureWalk } from "./FigureWalk.js"
 import { clone as cloneWithSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js"
 import { RenderLayers } from "./RenderLayers.js"
@@ -1373,6 +1374,7 @@ export class BodySystem {
       LitFromWithin.apply(loaded.scene)
       if (state.lightFromBelow) LightFromBelow.apply(loaded.scene)
       BodySystem.glaze(loaded.scene)
+      PosedPicking.follow(loaded.scene)
       FigureSkeleton.read(holder, loaded.scene, loaded.headingOffsetDeg ?? state.model.headingOffsetDeg ?? 0)
       holder.add(BodySystem.fit(loaded.scene, loaded.headingOffsetDeg ?? state.model.headingOffsetDeg ?? 0, state.shadow !== false))
       BodySystem.overlay(holder)
