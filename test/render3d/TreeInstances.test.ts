@@ -134,6 +134,34 @@ describe("TreeInstances", () => {
     expect(trees.every(tree => tree.visible)).toBe(true)
   })
 
+  it("culls trees outside a cube face's scissor without cropping their shadows", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const camera = new PerspectiveCamera(-90, 1, .1, 100)
+    const target = new WebGLRenderTarget(120, 120)
+    target.viewport.set(10, 10, 100, 100)
+    target.scissor.set(60, 60, 50, 50)
+    target.scissorTest = true
+    const renderer = { getRenderTarget: () => target } as WebGLRenderer
+    trees[0].position.set(-5, -5, -10)
+    trees[1].position.set(5, -5, -10)
+    trees[2].position.set(-5, 5, -10)
+    batch.draw(scene, trees, () => {
+      const mesh = instance()
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      mesh.onBeforeShadow(renderer, scene, camera, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(3)
+      mesh.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(1)
+      const matrix = new Matrix4()
+      mesh.getMatrixAt(0, matrix)
+      expect(matrix).toEqual(trees[0].matrixWorld)
+      target.scissorTest = false
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      mesh.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(3)
+    })
+  })
+
   it("trims only the tail outside each light, never rewriting the eye's instance buffer", () => {
     const { scene, trees, batch, instance, geometry, material } = forest()
     const eye = new PerspectiveCamera(80, 1, .1, 100)

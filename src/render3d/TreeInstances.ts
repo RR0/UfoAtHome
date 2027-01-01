@@ -1,4 +1,4 @@
-import { Box3, type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, OrthographicCamera, Scene } from "three"
+import { Box3, type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, OrthographicCamera, Scene, type WebGLRenderTarget } from "three"
 import { RenderLayers } from "./RenderLayers.js"
 
 type Batch = {
@@ -86,6 +86,7 @@ export class TreeInstances {
     return !(Math.abs(cy) + slope * cz > extent)
   }
 
+  private readonly crop = new Matrix4()
   private readonly view = new Matrix4()
   private readonly frustum = new Frustum()
   private readonly bounds = new Box3()
@@ -131,8 +132,21 @@ export class TreeInstances {
   /** Each pass has its own projection (including the widened picture and each face of a cube).
    * Put its visible trees first before three uploads the matrices. The shadow pass still gets
    * the full set: a tree outside the picture can cast a shadow across it. */
-  private select(camera: Camera, halfY: number, probe: boolean): void {
+  private select(camera: Camera, halfY: number, probe: boolean, target?: WebGLRenderTarget | null): void {
     this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    // A wide picture can see only a strip of a cube face. Map its scissor
+    // rectangle to the full clip square for culling alone. Keep a pixel of
+    // margin for rounding and leave the light's frustum untouched.
+    if (target?.scissorTest) {
+      const { viewport, scissor } = target
+      const w = scissor.z + 2, h = scissor.w + 2
+      this.view.premultiply(this.crop.set(
+        viewport.z / w, 0, 0, (viewport.z + 2 * (viewport.x - scissor.x) - scissor.z) / w,
+        0, viewport.w / h, 0, (viewport.w + 2 * (viewport.y - scissor.y) - scissor.w) / h,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ))
+    }
     this.frustum.setFromProjectionMatrix(this.view, camera.coordinateSystem, camera.reversedDepth)
     // SceneRenderer chooses the decor that can hide a phenomenon after the main
     // view, on the original parts. Recheck that layer for each view of the cube.
@@ -234,7 +248,7 @@ export class TreeInstances {
           const target = renderer.getRenderTarget?.()
           const probe = !!target && "isWebGLCubeRenderTarget" in target &&
             !renderer.shadowMap.autoUpdate && !renderer.shadowMap.needsUpdate
-          this.select(args[2], args[2] === eye ? halfY : 0, probe)
+          this.select(args[2], args[2] === eye ? halfY : 0, probe, target)
         }
       }
       draw()

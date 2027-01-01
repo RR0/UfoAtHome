@@ -430,7 +430,7 @@ export class EquidistantProjectionPass {
     // Each face drawn through a multisampled target of its own and copied in: a cube's faces cannot be multisampled, and drawn straight
     // into them the picture of every field over some 65° had no antialiasing at all. Far country seen from the air, its ridges and the
     // haze between them far finer than a pixel, came out in speckles under the horizon.
-    if (!this.faceTarget) this.faceTarget = new WebGLRenderTarget(face, face, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES, resolveDepthBuffer: false })
+    if (!this.faceTarget) this.faceTarget = new WebGLRenderTarget(face, face, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES, resolveDepthBuffer: false, storeMultisampledDepthBuffer: false })
     else if (this.faceTarget.width !== face) this.faceTarget.setSize(face, face)
     const cube = this.cubeCamera
     camera.updateMatrixWorld()
@@ -449,6 +449,7 @@ export class EquidistantProjectionPass {
     }
     const originalTarget = renderer.getRenderTarget()
     const shadows = renderer.shadowMap.autoUpdate
+    renderer.initRenderTarget(this.cubeTarget)
     const faceCameras = cube.children as PerspectiveCamera[]
     for (const faceCamera of faceCameras) DepthBuffer.camera(faceCamera, renderer.capabilities.reversedDepthBuffer)
     const regions = EquidistantProjectionPass.faceRegions(faceCameras, rotation, fovDeg, this.width / this.height, face, this.kind)
@@ -474,8 +475,7 @@ export class EquidistantProjectionPass {
       this.faceTarget!.scissor.set(region.x, region.y, region.width, region.height)
       this.faceTarget!.scissorTest = true
       renderer.setRenderTarget(this.faceTarget!)
-      renderer.render(scene, faceCamera)
-      this.copyFace(renderer, index)
+      this.drawFace(renderer, scene, faceCamera, index)
       if (overlays) {
         EquidistantProjectionPass.clearTransparent(renderer, this.overlayCubeTarget!, index)
         overlays(faceCamera)
@@ -496,16 +496,56 @@ export class EquidistantProjectionPass {
     // Resampled into the targets first, not onto the canvas: what belongs on the FINISHED picture
     // rather than in the scene — the Sun's own dazzle, a screen-wide quad that cannot be drawn on six
     // faces — is added to the scene's there, as light, and the picture then finished once.
-    this.resample(renderer, quad, this.cubeMaterial, originalTarget, { scene: this.target, overlay: this.overlayTarget, single: true })
-    renderer.setRenderTarget(this.target)
+    const picture = this.cubePicture()
+    this.resample(renderer, quad, this.cubeMaterial, originalTarget, picture)
+    renderer.setRenderTarget(picture.scene)
     afterResample?.()
     this.resample(renderer, quad, this.copyMaterial(), originalTarget, into)
+  }
+
+  // Geometry has already been antialiased on each face. Resampling and the
+  // additive dazzle cover the entire screen, with no depth or edges to resolve.
+  private picture?: UnfinishedFrame
+
+  private cubePicture(): UnfinishedFrame {
+    if (!this.picture) {
+      const layer = () => new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, depthBuffer: false })
+      this.picture = { scene: layer(), overlay: layer(), single: true }
+    }
+    this.picture.scene.setSize(this.width, this.height)
+    this.picture.overlay.setSize(this.width, this.height)
+    return this.picture
   }
 
   private copy?: ShaderMaterial
   /** Where a face of the cube is drawn, multisampled, before it is copied into it (see renderCube). */
   private faceTarget?: WebGLRenderTarget
   private faceCopy?: ShaderMaterial
+
+  /** Three resolves the multisampled 2D image with a colour blit. A face of the
+   * same size and format can receive that blit directly. Only borrow the resolve
+   * destination during this draw, never the framebuffer Three draws geometry into.
+   * Keep the textured copy for implicit resolves and other framebuffer layouts. */
+  private drawFace(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, index: number): void {
+    const source = renderer.properties.get(this.faceTarget!) as {
+      __webglMultisampledFramebuffer?: WebGLFramebuffer
+      __webglFramebuffer?: WebGLFramebuffer
+    }
+    const cube = renderer.properties.get(this.cubeTarget!) as { __webglFramebuffer?: WebGLFramebuffer[] }
+    const destination = cube.__webglFramebuffer?.[index]
+    const saved = source.__webglFramebuffer
+    if (!source.__webglMultisampledFramebuffer || !saved || !destination || Array.isArray(saved) || Array.isArray(destination)) {
+      renderer.render(scene, camera)
+      this.copyFace(renderer, index)
+      return
+    }
+    source.__webglFramebuffer = destination
+    try {
+      renderer.render(scene, camera)
+    } finally {
+      source.__webglFramebuffer = saved
+    }
+  }
 
   private faceCopyMaterial(): ShaderMaterial {
     this.faceCopy ??= new ShaderMaterial({
@@ -548,9 +588,10 @@ export class EquidistantProjectionPass {
 
   /** Copies the two targets to wherever is being drawn: finished for the canvas, or as they are. */
   private copyMaterial(): ShaderMaterial {
+    const picture = this.cubePicture()
     this.copy ??= new ShaderMaterial({
       uniforms: {
-        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, ...this.sharpness.uniforms, uSource: { value: this.target.texture }, uOverlay: { value: this.overlayTarget.texture }, uMode: { value: FinishMode.Finished } },
+        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, ...this.sharpness.uniforms, uSource: { value: picture.scene.texture }, uOverlay: { value: picture.overlay.texture }, uMode: { value: FinishMode.Finished } },
       vertexShader: `
         varying vec2 vUv;
         void main() {
@@ -813,6 +854,8 @@ export class EquidistantProjectionPass {
     this.overlayCubeTarget?.dispose()
     this.cubeMaterial?.dispose()
     this.copy?.dispose()
+    this.picture?.scene.dispose()
+    this.picture?.overlay.dispose()
     this.faceTarget?.dispose()
     this.faceCopy?.dispose()
     this.quadScene.clear()

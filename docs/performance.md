@@ -6973,3 +6973,34 @@ alone and cannot predict Safari's frame rate on a phone.
 Readiness before throttling took 1.62–1.76 s → 1.60–1.62 s for Cabansag and 1.42–1.60 s → 1.43 s for Penniston.
 In a separate unthrottled pair the two Rendlesham recordings ran at 59.7–60.0 render starts/s, with no gaps
 over 50 ms in either version. Cash-Landrum changed during that separate check and is excluded from it.
+
+## Wide fullscreen playback through a cubemap
+
+At 956 × 440 CSS pixels with a 60° vertical field, the eye uses three cube faces. Where Three exposes
+a separate multisample resolve framebuffer, resolve each visible face directly into the cube. Other
+layouts keep the texture copy. Only the screen-sized resampling and additive glare use a single sample
+with no depth buffer. The face geometry retains four samples. Tree batches also use the scissor of
+each visible strip when selecting instances, leaving offscreen shadow casters available to the lights.
+
+Chrome on Apple M3 Pro, scripts/perf/playback.mjs, FULLSCREEN=1, DPR=3, RATIO=2, SCENE_WIDTH=956,
+SCENE_HEIGHT=440, START_MS=45000, SECONDS_PLAYED=30. Two sequential pairs on observer-rendlesham-burroughs
+against 3ce6fbf4, reversing order. Values are before → after, with terrain loaded and a 1912 × 880 buffer.
+
+| Run | Ready ms | First playback draw ms from load | Render starts/s | p95 / p99 ms | Maximum ms | Gaps >25 / >50 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| New first | 1148 → 1201 | 2057 → 2363 | 59.14 → 60.01 | 22.9 / 35.1 → 19.5 / 20.3 | 61.2 → 24.1 | 60 / 4 → 0 / 0 |
+| Old first | 1489 → 1449 | 2785 → 2431 | 58.58 → 59.98 | 21.0 / 35.8 → 20.0 / 21.1 | 81.9 → 31.6 | 61 / 2 → 3 / 0 |
+
+Paused frames at 47.5, 60 and 72.5 seconds were visually comparable (normalized RGB RMSE below 0.001).
+At a forced RATIO=3 for ten seconds, render starts/s rose from 33.1 to 37.8 and gaps above 50 ms
+fell from 42 to 35. That higher load still exceeded the frame budget. Desktop results cannot predict phone timing.
+
+An iPhone 17 Pro Max simulator (iOS 27.3, WKWebView in landscape, fixed ratio 1.5, 1434 × 660)
+also played the same 30 seconds with terrain. One sequential pair measured 30.5 → 33.3 render starts/s,
+p95 67 → 56 ms, maximum 161 → 91 ms and 107 → 83 gaps over 50 ms. Both builds still slowed in the
+last ten seconds. Both also reported an unsupported framebuffer while preparing the atmospheric tables
+before playback. The simulator used the direct resolve path, with no further GL errors observed during playback.
+
+Two opposite-order desktop pairs on Cabansag (60–69 s, same 1912 × 880 buffer) gave 56.3 / 57.1 →
+58.3 / 59.5 starts/s and p95 of 29.7 / 29.6 → 23.7 / 20.7 ms. Gaps over 50 ms varied (1 / 5 → 2 / 3).
+Readiness was 1570 / 1185 → 1565 / 1386 ms, first playback draw 2860 / 2122 → 2533 / 2422 ms.

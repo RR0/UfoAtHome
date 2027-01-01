@@ -1,6 +1,6 @@
 import { PictureMapping } from "../../src/render3d/PictureMapping.js"
 import { describe, expect, it } from "vitest"
-import { CubeCamera, Euler, Quaternion, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget, type PerspectiveCamera, type WebGLRenderer, WebGLRenderTarget } from "three"
+import { CubeCamera, Euler, Quaternion, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget, PerspectiveCamera, Scene, type WebGLRenderer, WebGLRenderTarget } from "three"
 import { EquidistantProjectionPass } from "../../src/render3d/EquidistantProjectionPass.js"
 
 /** directionFor as a pure function of the pass's own aspect, for the round trip below. */
@@ -288,5 +288,52 @@ describe("transparent overlay resolves", () => {
     target.samples = 0
     EquidistantProjectionPass.clearTransparent(renderer, target)
     expect(info.render.frame).toBe(2)
+  })
+})
+
+describe("wide field rendering", () => {
+  it.each([true, false])("preserves multisampling and restores the face target (explicit resolve %s)", explicit => {
+    const pass = new EquidistantProjectionPass(960, 440)
+    const scene = new Scene()
+    const camera = new PerspectiveCamera(65, 960 / 440, .1, 1000)
+    const faces = Array.from({ length: 6 }, () => ({}))
+    const saved = {}
+    const source = { __webglFramebuffer: saved, __webglMultisampledFramebuffer: explicit ? {} : undefined }
+    let current: WebGLRenderTarget | null = null
+    const resolved: number[] = [], copied: number[] = []
+    const renderer = {
+      coordinateSystem: WebGLCoordinateSystem,
+      capabilities: { maxCubemapSize: 4096, reversedDepthBuffer: false },
+      shadowMap: { autoUpdate: true },
+      initRenderTarget() {},
+      properties: { get: (target: WebGLRenderTarget) => target instanceof WebGLCubeRenderTarget ? { __webglFramebuffer: faces } : source },
+      getRenderTarget: () => current,
+      setRenderTarget(target: WebGLRenderTarget | null, index: number) {
+        current = target
+        if (target instanceof WebGLCubeRenderTarget) copied.push(index)
+      },
+      render(subject: Scene) {
+        if (subject === scene) {
+          expect(current?.samples).toBe(4)
+          resolved.push(faces.indexOf(source.__webglFramebuffer))
+        } else if (current && !(current instanceof WebGLCubeRenderTarget)) {
+          expect(current.samples).toBe(0)
+          expect(current.depthBuffer).toBe(false)
+        }
+      }
+    } as unknown as WebGLRenderer
+    pass.render(renderer, scene, camera, camera.fov)
+    expect(resolved.length).toBeGreaterThan(1)
+    if (explicit) {
+      expect(new Set(resolved).size).toBe(resolved.length)
+      expect(resolved).not.toContain(-1)
+      expect(copied).toHaveLength(0)
+    } else {
+      expect(resolved.every(index => index === -1)).toBe(true)
+      expect(copied).toHaveLength(resolved.length)
+    }
+    expect(source.__webglFramebuffer).toBe(saved)
+    expect(renderer.getRenderTarget()).toBeNull()
+    pass.dispose()
   })
 })
