@@ -27868,97 +27868,6 @@
    }
   },
   {
-   "id": "pine-105",
-   "kind": "tree",
-   "eastM": 54.6,
-   "northM": -46.23,
-   "headingDeg": 281,
-   "sizeM": {
-    "heightM": 18.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-106",
-   "kind": "tree",
-   "eastM": 53.39,
-   "northM": -38.84,
-   "headingDeg": 118,
-   "sizeM": {
-    "heightM": 17.6
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-107",
-   "kind": "tree",
-   "eastM": 54.89,
-   "northM": -32.87,
-   "headingDeg": 352,
-   "sizeM": {
-    "heightM": 16.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-108",
-   "kind": "tree",
-   "eastM": 54.97,
-   "northM": -24.91,
-   "headingDeg": 212,
-   "sizeM": {
-    "heightM": 17.6
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-b"
-   }
-  },
-  {
-   "id": "pine-109",
-   "kind": "tree",
-   "eastM": 53.51,
-   "northM": -17.79,
-   "headingDeg": 220,
-   "sizeM": {
-    "heightM": 18
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-110",
-   "kind": "tree",
-   "eastM": 54.11,
-   "northM": -10.91,
-   "headingDeg": 167,
-   "sizeM": {
-    "heightM": 16.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-c"
-   }
-  },
-  {
-   "id": "pine-111",
-   "kind": "tree",
-   "eastM": 54.91,
-   "northM": -4.23,
-   "headingDeg": 45,
-   "sizeM": {
-    "heightM": 19
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-c"
-   }
-  },
-  {
    "id": "pine-112",
    "kind": "tree",
    "eastM": 54.45,
@@ -28086,45 +27995,6 @@
    },
    "model": {
     "id": "maksim-batyrev-pine-scots-c"
-   }
-  },
-  {
-   "id": "pine-122",
-   "kind": "tree",
-   "eastM": 59.91,
-   "northM": 9.94,
-   "headingDeg": 308,
-   "sizeM": {
-    "heightM": 18.3
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-123",
-   "kind": "tree",
-   "eastM": 61.39,
-   "northM": 16.08,
-   "headingDeg": 203,
-   "sizeM": {
-    "heightM": 17.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-124",
-   "kind": "tree",
-   "eastM": 61.27,
-   "northM": 24.01,
-   "headingDeg": 28,
-   "sizeM": {
-    "heightM": 16.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
    }
   },
   {
@@ -31623,6 +31493,173 @@
    "model": {
     "id": "maksim-batyrev-pine-scots-b"
    }
+  },
+  {
+   "id": "forest-track-folly",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -680.3,
+   "northM": 365.6,
+   "path": [
+    {
+     "eastM": -680.3,
+     "northM": 365.6
+    },
+    {
+     "eastM": -407.7,
+     "northM": 322.6
+    },
+    {
+     "eastM": -65.6,
+     "northM": 271.2
+    },
+    {
+     "eastM": 261.6,
+     "northM": 220.5
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-west",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -680.3,
+   "northM": 365.6,
+   "path": [
+    {
+     "eastM": -680.3,
+     "northM": 365.6
+    },
+    {
+     "eastM": -722.3,
+     "northM": 217.4
+    },
+    {
+     "eastM": -774.2,
+     "northM": -140.6
+    },
+    {
+     "eastM": -724.1,
+     "northM": -348.2
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-south",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -774.2,
+   "northM": -140.6,
+   "path": [
+    {
+     "eastM": -774.2,
+     "northM": -140.6
+    },
+    {
+     "eastM": -602.4,
+     "northM": -98.7
+    },
+    {
+     "eastM": -503.2,
+     "northM": -113.5
+    },
+    {
+     "eastM": -140.5,
+     "northM": -150.8
+    },
+    {
+     "eastM": 33.2,
+     "northM": -174.1
+    },
+    {
+     "eastM": 281.1,
+     "northM": -210.9
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-east",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": 70.4,
+   "northM": 84.5,
+   "path": [
+    {
+     "eastM": 70.4,
+     "northM": 84.5
+    },
+    {
+     "eastM": 33.2,
+     "northM": -174.1
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-logging",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -960.5,
+   "northM": 143.6,
+   "path": [
+    {
+     "eastM": -960.5,
+     "northM": 143.6
+    },
+    {
+     "eastM": -730.3,
+     "northM": 152.7
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
   }
  ],
  "id": "1980-12-26-PennistonJames-interpretation-lighthouse",
@@ -35983,7 +36020,7 @@
    "observationYear": 1980,
    "src": "observer-rendlesham-penniston.imagery.zip",
    "takenOn": "2026-12-31",
-   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Canopy · Rendlesham 1980 (reconstruction, OS & Forestry Commission) · outside: Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
   },
   "map": {
    "src": "observer-rendlesham-penniston.map.zip",
@@ -36011,5 +36048,25 @@
    "takenOn": "2026-12-31",
    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
   }
+ },
+ "maps": {
+  "images": [
+   {
+    "id": "forest-1980",
+    "title": {
+     "fr": "Décembre 1980 (reconstitution) · jeunes pins en 150e, bois adulte en 145, champs à l’est",
+     "en": "December 1980 (reconstruction) · young pines in 150e, mature woodland in 145, fields to the east",
+     "es": "Diciembre de 1980 (reconstrucción) · pinos jóvenes en 150e, bosque adulto en 145, campos al este",
+     "it": "Dicembre 1980 (ricostruzione) · pini giovani in 150e, bosco adulto in 145, campi a est"
+    },
+    "src": "rendlesham-1980.svg",
+    "lat": 52.08899352823,
+    "lng": 1.44352646312,
+    "widthM": 3000,
+    "opacity": 0.88,
+    "credit": "Rendlesham 1980 (reconstruction) · Ordnance Survey & Forestry Commission, in I. Koi, Maps and Plans, pp. 49–50, 67–68",
+    "creditUrl": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49"
+   }
+  ]
  }
 }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1100" viewBox="-1500 -550 3000 1100">
+  <title>Rendlesham · December 1980 · reconstructed forest cover</title>
+  <desc>Young pines in 150e, mature woodland in 145 and open farmland to the east. Approximate boundaries and rides. Rendlesham 1980 (reconstruction) · Ordnance Survey &amp; Forestry Commission, in I. Koi, Maps and Plans, pp. 49–50, 67–68.</desc>
+  <g transform="matrix(.99647 .04752 .04732 -.99902 0 0)" stroke-linejoin="round">
+    <g fill="#295d48" fill-opacity=".72">
+      <polygon points="-600,-185 -565,175 -280,175 -300,115 -325,35 -330,-145 -430,-135"/>
+      <polygon points="70,125 160,90 270,70 430,45 460,-205 35,-165"/>
+      <polygon points="-565,175 -530,325 -255,295 -280,175"/>
+      <polygon points="-280,175 -255,295 420,225 430,45 270,70 160,90 70,125 5,165 -90,175 -155,135 -270,135 -300,115"/>
+      <polygon points="-600,-185 -430,-135 -330,-145 35,-165 460,-205 550,-350 300,-390 -40,-390 -120,-430 -540,-390"/>
+      <polygon points="895,380 1020,390 1150,440 1260,420 1310,260 1210,155 1080,180 1080,125 965,130"/>
+      <polygon points="970,-80 1250,-55 1080,-260 970,-340"/>
+    </g>
+    <polygon fill="#b9d26c" fill-opacity=".75" points="-330,-145 -325,35 -300,115 -270,135 -155,135 -90,175 5,165 70,125 35,-165"/>
+    <g fill="#ddbc74" fill-opacity=".55">
+      <polygon points="420,225 570,250 640,165 690,45 730,-185 500,-260 460,-205 430,45"/>
+      <polygon points="1080,180 1210,155 1300,225 1270,25 1110,40 1080,85"/>
+      <polygon points="1300,225 1310,260 1340,245 1440,260 1400,0 1270,25"/>
+    </g>
+    <path d="M1080 180 L1210 155 1300 225 1270 25 1110 40" fill="none" stroke="#e6efbd" stroke-width="3"/>
+    <path d="M420 225 L430 45 460 -205 550 -350" fill="none" stroke="#e6efbd" stroke-width="3"/>
+    <g fill="none" stroke="#f8e9c5" stroke-width="4" stroke-linecap="round">
+      <polyline points="-530,325 -255,295 90,260 420,225"/>
+      <polyline points="-530,325 -565,175 -600,-185 -540,-390"/>
+      <polyline points="-600,-185 -430,-135 -330,-145 35,-165 210,-180 460,-205"/>
+      <polyline points="235,80 210,-180"/>
+      <polyline points="-800,90 -570,110"/>
+    </g>
+  </g>
+  <g text-anchor="middle" fill="#fffde9" stroke="#19392b" stroke-width="4" paint-order="stroke" font-family="sans-serif" font-weight="bold" font-size="32">
+    <text x="-135" y="95">150e · 1975</text>
+    <text x="325" y="137">145</text>
+    <text x="1135" y="-225" font-size="25">Water Wood</text>
+  </g>
+</svg>

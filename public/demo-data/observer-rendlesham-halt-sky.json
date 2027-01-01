@@ -125835,6 +125835,173 @@
      "headingDeg": 180
     }
    ]
+  },
+  {
+   "id": "forest-track-folly",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1752.3,
+   "northM": 237.8,
+   "path": [
+    {
+     "eastM": -1752.3,
+     "northM": 237.8
+    },
+    {
+     "eastM": -1479.7,
+     "northM": 194.8
+    },
+    {
+     "eastM": -1137.6,
+     "northM": 143.4
+    },
+    {
+     "eastM": -810.5,
+     "northM": 92.8
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-west",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1752.3,
+   "northM": 237.8,
+   "path": [
+    {
+     "eastM": -1752.3,
+     "northM": 237.8
+    },
+    {
+     "eastM": -1794.3,
+     "northM": 89.6
+    },
+    {
+     "eastM": -1846.2,
+     "northM": -268.3
+    },
+    {
+     "eastM": -1796.1,
+     "northM": -476
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-south",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1846.2,
+   "northM": -268.3,
+   "path": [
+    {
+     "eastM": -1846.2,
+     "northM": -268.3
+    },
+    {
+     "eastM": -1674.5,
+     "northM": -226.5
+    },
+    {
+     "eastM": -1575.3,
+     "northM": -241.2
+    },
+    {
+     "eastM": -1212.5,
+     "northM": -278.5
+    },
+    {
+     "eastM": -1038.9,
+     "northM": -301.8
+    },
+    {
+     "eastM": -790.9,
+     "northM": -338.7
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-east",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1001.7,
+   "northM": -43.3,
+   "path": [
+    {
+     "eastM": -1001.7,
+     "northM": -43.3
+    },
+    {
+     "eastM": -1038.9,
+     "northM": -301.8
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-logging",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -2032.5,
+   "northM": 15.9,
+   "path": [
+    {
+     "eastM": -2032.5,
+     "northM": 15.9
+    },
+    {
+     "eastM": -1802.4,
+     "northM": 24.9
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
   }
  ],
  "id": "1980-12-28-HaltCharlesI-sky",
@@ -125905,6 +126072,24 @@
    "publication": {
     "publisher": "ianridpath.com",
     "time": "2023-07"
+   }
+  },
+  {
+   "title": "Ordnance Survey, Rendlesham Forest (1970s) · Rendlesham Resources, Maps and Plans",
+   "url": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49",
+   "index": "pp. 49–50",
+   "publication": {
+    "publisher": "Isaac Koi",
+    "time": "2018-12-20"
+   }
+  },
+  {
+   "title": "Forestry Commission, Rendlesham Forest planting map · Rendlesham Resources, Maps and Plans",
+   "url": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=67",
+   "index": "pp. 67–68",
+   "publication": {
+    "publisher": "Isaac Koi",
+    "time": "2018-12-20"
    }
   }
  ],
@@ -125985,7 +126170,7 @@
    "observationYear": 1980,
    "src": "observer-rendlesham-halt-sky.imagery.zip",
    "takenOn": "2026-12-31",
-   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Canopy · Rendlesham 1980 (reconstruction, OS & Forestry Commission) · outside: Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
   },
   "map": {
    "src": "observer-rendlesham-halt-sky.map.zip",
@@ -126013,5 +126198,25 @@
    "takenOn": "2026-12-31",
    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
   }
+ },
+ "maps": {
+  "images": [
+   {
+    "id": "forest-1980",
+    "title": {
+     "fr": "Décembre 1980 (reconstitution) · jeunes pins en 150e, bois adulte en 145, champs à l’est",
+     "en": "December 1980 (reconstruction) · young pines in 150e, mature woodland in 145, fields to the east",
+     "es": "Diciembre de 1980 (reconstrucción) · pinos jóvenes en 150e, bosque adulto en 145, campos al este",
+     "it": "Dicembre 1980 (ricostruzione) · pini giovani in 150e, bosco adulto in 145, campi a est"
+    },
+    "src": "rendlesham-1980.svg",
+    "lat": 52.08899352823,
+    "lng": 1.44352646312,
+    "widthM": 3000,
+    "opacity": 0.88,
+    "credit": "Rendlesham 1980 (reconstruction) · Ordnance Survey & Forestry Commission, in I. Koi, Maps and Plans, pp. 49–50, 67–68",
+    "creditUrl": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49"
+   }
+  ]
  }
 }

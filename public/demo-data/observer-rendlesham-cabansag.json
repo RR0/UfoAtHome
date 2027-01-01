@@ -35454,29 +35454,16 @@
    }
   },
   {
-   "id": "pine-180",
-   "kind": "tree",
-   "eastM": 110.91,
-   "northM": -176.96,
-   "headingDeg": 29,
-   "sizeM": {
-    "heightM": 18.2
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-b"
-   }
-  },
-  {
    "id": "pine-181",
    "kind": "tree",
    "eastM": 111.15,
    "northM": -170.91,
    "headingDeg": 233,
    "sizeM": {
-    "heightM": 16.5
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35486,10 +35473,10 @@
    "northM": -163.12,
    "headingDeg": 289,
    "sizeM": {
-    "heightM": 16.4
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35499,10 +35486,10 @@
    "northM": -156.3,
    "headingDeg": 143,
    "sizeM": {
-    "heightM": 19
+    "heightM": 1.71
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35512,10 +35499,10 @@
    "northM": -148.3,
    "headingDeg": 306,
    "sizeM": {
-    "heightM": 18
+    "heightM": 1.62
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35525,10 +35512,10 @@
    "northM": -141.75,
    "headingDeg": 113,
    "sizeM": {
-    "heightM": 18.9
+    "heightM": 1.7
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35538,10 +35525,10 @@
    "northM": -136.08,
    "headingDeg": 338,
    "sizeM": {
-    "heightM": 16.2
+    "heightM": 1.46
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35551,10 +35538,10 @@
    "northM": -128.91,
    "headingDeg": 26,
    "sizeM": {
-    "heightM": 18
+    "heightM": 1.62
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35564,10 +35551,10 @@
    "northM": -121.35,
    "headingDeg": 283,
    "sizeM": {
-    "heightM": 17.7
+    "heightM": 1.59
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35577,10 +35564,10 @@
    "northM": -114.45,
    "headingDeg": 277,
    "sizeM": {
-    "heightM": 17.4
+    "heightM": 1.57
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35590,10 +35577,10 @@
    "northM": -108.29,
    "headingDeg": 57,
    "sizeM": {
-    "heightM": 19.2
+    "heightM": 1.73
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35603,10 +35590,10 @@
    "northM": -101.18,
    "headingDeg": 14,
    "sizeM": {
-    "heightM": 19.5
+    "heightM": 1.75
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35616,10 +35603,10 @@
    "northM": -92.09,
    "headingDeg": 328,
    "sizeM": {
-    "heightM": 17.6
+    "heightM": 1.58
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35629,10 +35616,10 @@
    "northM": -85.3,
    "headingDeg": 67,
    "sizeM": {
-    "heightM": 19.2
+    "heightM": 1.73
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35642,10 +35629,10 @@
    "northM": -79.65,
    "headingDeg": 263,
    "sizeM": {
-    "heightM": 16.3
+    "heightM": 1.47
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35655,10 +35642,10 @@
    "northM": -73.26,
    "headingDeg": 26,
    "sizeM": {
-    "heightM": 18.1
+    "heightM": 1.63
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35668,10 +35655,10 @@
    "northM": -66.38,
    "headingDeg": 295,
    "sizeM": {
-    "heightM": 16
+    "heightM": 1.44
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35681,10 +35668,10 @@
    "northM": -57.18,
    "headingDeg": 109,
    "sizeM": {
-    "heightM": 17.9
+    "heightM": 1.61
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35694,10 +35681,10 @@
    "northM": -50.85,
    "headingDeg": 157,
    "sizeM": {
-    "heightM": 18.5
+    "heightM": 1.67
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35707,10 +35694,10 @@
    "northM": -45.29,
    "headingDeg": 109,
    "sizeM": {
-    "heightM": 18.7
+    "heightM": 1.68
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35720,10 +35707,10 @@
    "northM": -37.78,
    "headingDeg": 187,
    "sizeM": {
-    "heightM": 19.6
+    "heightM": 1.76
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35733,10 +35720,10 @@
    "northM": -29.83,
    "headingDeg": 263,
    "sizeM": {
-    "heightM": 17.2
+    "heightM": 1.55
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35746,10 +35733,10 @@
    "northM": -24.33,
    "headingDeg": 273,
    "sizeM": {
-    "heightM": 17.3
+    "heightM": 1.56
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35759,10 +35746,10 @@
    "northM": -1.16,
    "headingDeg": 6,
    "sizeM": {
-    "heightM": 18.5
+    "heightM": 1.67
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35772,10 +35759,10 @@
    "northM": 4.79,
    "headingDeg": 7,
    "sizeM": {
-    "heightM": 19
+    "heightM": 1.71
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35785,10 +35772,10 @@
    "northM": 12.52,
    "headingDeg": 132,
    "sizeM": {
-    "heightM": 16
+    "heightM": 1.44
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35798,10 +35785,10 @@
    "northM": 17.66,
    "headingDeg": 234,
    "sizeM": {
-    "heightM": 16.5
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35811,10 +35798,10 @@
    "northM": 24.85,
    "headingDeg": 308,
    "sizeM": {
-    "heightM": 19.1
+    "heightM": 1.72
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35824,10 +35811,10 @@
    "northM": 32.21,
    "headingDeg": 268,
    "sizeM": {
-    "heightM": 18.3
+    "heightM": 1.65
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35837,10 +35824,10 @@
    "northM": 40.6,
    "headingDeg": 252,
    "sizeM": {
-    "heightM": 17.9
+    "heightM": 1.61
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35850,10 +35837,10 @@
    "northM": 47.26,
    "headingDeg": 20,
    "sizeM": {
-    "heightM": 17.5
+    "heightM": 1.57
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35863,10 +35850,10 @@
    "northM": 54.71,
    "headingDeg": 39,
    "sizeM": {
-    "heightM": 18.1
+    "heightM": 1.63
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35876,10 +35863,10 @@
    "northM": 61.02,
    "headingDeg": 326,
    "sizeM": {
-    "heightM": 19.3
+    "heightM": 1.74
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35889,10 +35876,10 @@
    "northM": 66.63,
    "headingDeg": 240,
    "sizeM": {
-    "heightM": 16.8
+    "heightM": 1.51
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35902,10 +35889,10 @@
    "northM": 75.53,
    "headingDeg": 282,
    "sizeM": {
-    "heightM": 19.5
+    "heightM": 1.75
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35915,10 +35902,10 @@
    "northM": 82.42,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 18.8
+    "heightM": 1.69
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35928,10 +35915,10 @@
    "northM": 88.27,
    "headingDeg": 283,
    "sizeM": {
-    "heightM": 17.3
+    "heightM": 1.56
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35941,10 +35928,10 @@
    "northM": 96.83,
    "headingDeg": 258,
    "sizeM": {
-    "heightM": 18.9
+    "heightM": 1.7
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35954,10 +35941,10 @@
    "northM": 101.69,
    "headingDeg": 74,
    "sizeM": {
-    "heightM": 17.7
+    "heightM": 1.59
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35967,10 +35954,10 @@
    "northM": 109.59,
    "headingDeg": 48,
    "sizeM": {
-    "heightM": 17.7
+    "heightM": 1.59
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35980,10 +35967,10 @@
    "northM": 116.66,
    "headingDeg": 224,
    "sizeM": {
-    "heightM": 17.3
+    "heightM": 1.56
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -35993,10 +35980,10 @@
    "northM": 122.67,
    "headingDeg": 32,
    "sizeM": {
-    "heightM": 17.4
+    "heightM": 1.57
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36006,10 +35993,10 @@
    "northM": 131.14,
    "headingDeg": 181,
    "sizeM": {
-    "heightM": 18
+    "heightM": 1.62
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36019,10 +36006,10 @@
    "northM": 138.72,
    "headingDeg": 83,
    "sizeM": {
-    "heightM": 18.3
+    "heightM": 1.65
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36062,19 +36049,6 @@
    },
    "model": {
     "id": "maksim-batyrev-pine-scots-d"
-   }
-  },
-  {
-   "id": "pine-227",
-   "kind": "tree",
-   "eastM": 119.07,
-   "northM": -178.17,
-   "headingDeg": 263,
-   "sizeM": {
-    "heightM": 17
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-b"
    }
   },
   {
@@ -36136,10 +36110,10 @@
    "northM": -142.19,
    "headingDeg": 199,
    "sizeM": {
-    "heightM": 19.8
+    "heightM": 1.78
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36149,10 +36123,10 @@
    "northM": -137.17,
    "headingDeg": 154,
    "sizeM": {
-    "heightM": 16.2
+    "heightM": 1.46
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36162,10 +36136,10 @@
    "northM": -129.81,
    "headingDeg": 87,
    "sizeM": {
-    "heightM": 16.1
+    "heightM": 1.45
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36175,10 +36149,10 @@
    "northM": -123.41,
    "headingDeg": 65,
    "sizeM": {
-    "heightM": 18.9
+    "heightM": 1.7
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36188,10 +36162,10 @@
    "northM": -115.8,
    "headingDeg": 270,
    "sizeM": {
-    "heightM": 16.2
+    "heightM": 1.46
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36201,10 +36175,10 @@
    "northM": -107.44,
    "headingDeg": 137,
    "sizeM": {
-    "heightM": 17.7
+    "heightM": 1.59
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36214,10 +36188,10 @@
    "northM": -101.32,
    "headingDeg": 277,
    "sizeM": {
-    "heightM": 16.2
+    "heightM": 1.46
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36227,10 +36201,10 @@
    "northM": -93.27,
    "headingDeg": 170,
    "sizeM": {
-    "heightM": 19.1
+    "heightM": 1.72
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36240,10 +36214,10 @@
    "northM": -86.57,
    "headingDeg": 250,
    "sizeM": {
-    "heightM": 18.4
+    "heightM": 1.66
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36253,10 +36227,10 @@
    "northM": -79.76,
    "headingDeg": 20,
    "sizeM": {
-    "heightM": 18.3
+    "heightM": 1.65
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36266,10 +36240,10 @@
    "northM": -74.06,
    "headingDeg": 276,
    "sizeM": {
-    "heightM": 19.2
+    "heightM": 1.73
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36279,10 +36253,10 @@
    "northM": -66.83,
    "headingDeg": 277,
    "sizeM": {
-    "heightM": 17.6
+    "heightM": 1.58
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36292,10 +36266,10 @@
    "northM": -59.32,
    "headingDeg": 354,
    "sizeM": {
-    "heightM": 19.8
+    "heightM": 1.78
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36305,10 +36279,10 @@
    "northM": -52.42,
    "headingDeg": 118,
    "sizeM": {
-    "heightM": 16.4
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36318,10 +36292,10 @@
    "northM": -44.13,
    "headingDeg": 181,
    "sizeM": {
-    "heightM": 19.6
+    "heightM": 1.76
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36331,10 +36305,10 @@
    "northM": -38.08,
    "headingDeg": 290,
    "sizeM": {
-    "heightM": 19.9
+    "heightM": 1.79
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36344,10 +36318,10 @@
    "northM": -32.4,
    "headingDeg": 156,
    "sizeM": {
-    "heightM": 18.2
+    "heightM": 1.64
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36357,10 +36331,10 @@
    "northM": -23.37,
    "headingDeg": 197,
    "sizeM": {
-    "heightM": 19.8
+    "heightM": 1.78
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36370,10 +36344,10 @@
    "northM": -2.92,
    "headingDeg": 169,
    "sizeM": {
-    "heightM": 16.6
+    "heightM": 1.49
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36383,10 +36357,10 @@
    "northM": 2.82,
    "headingDeg": 41,
    "sizeM": {
-    "heightM": 18.9
+    "heightM": 1.7
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36396,10 +36370,10 @@
    "northM": 11.84,
    "headingDeg": 314,
    "sizeM": {
-    "heightM": 18.5
+    "heightM": 1.67
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36409,10 +36383,10 @@
    "northM": 18.82,
    "headingDeg": 260,
    "sizeM": {
-    "heightM": 19.4
+    "heightM": 1.75
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36422,10 +36396,10 @@
    "northM": 23.85,
    "headingDeg": 75,
    "sizeM": {
-    "heightM": 19.7
+    "heightM": 1.77
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36435,10 +36409,10 @@
    "northM": 32.71,
    "headingDeg": 291,
    "sizeM": {
-    "heightM": 18.4
+    "heightM": 1.66
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36448,10 +36422,10 @@
    "northM": 37.96,
    "headingDeg": 2,
    "sizeM": {
-    "heightM": 18.1
+    "heightM": 1.63
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36461,10 +36435,10 @@
    "northM": 45.63,
    "headingDeg": 120,
    "sizeM": {
-    "heightM": 16.4
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36474,10 +36448,10 @@
    "northM": 53.28,
    "headingDeg": 294,
    "sizeM": {
-    "heightM": 18.7
+    "heightM": 1.68
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36487,10 +36461,10 @@
    "northM": 59.37,
    "headingDeg": 228,
    "sizeM": {
-    "heightM": 18.9
+    "heightM": 1.7
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36500,10 +36474,10 @@
    "northM": 65.77,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 16.5
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36513,10 +36487,10 @@
    "northM": 74.03,
    "headingDeg": 10,
    "sizeM": {
-    "heightM": 19
+    "heightM": 1.71
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36526,10 +36500,10 @@
    "northM": 80.45,
    "headingDeg": 347,
    "sizeM": {
-    "heightM": 17.5
+    "heightM": 1.57
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36539,10 +36513,10 @@
    "northM": 87.7,
    "headingDeg": 73,
    "sizeM": {
-    "heightM": 17.4
+    "heightM": 1.57
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36552,10 +36526,10 @@
    "northM": 93.79,
    "headingDeg": 25,
    "sizeM": {
-    "heightM": 18
+    "heightM": 1.62
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36565,10 +36539,10 @@
    "northM": 101.93,
    "headingDeg": 180,
    "sizeM": {
-    "heightM": 18.1
+    "heightM": 1.63
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36578,10 +36552,10 @@
    "northM": 108.48,
    "headingDeg": 170,
    "sizeM": {
-    "heightM": 16.5
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36591,10 +36565,10 @@
    "northM": 115.1,
    "headingDeg": 333,
    "sizeM": {
-    "heightM": 19.8
+    "heightM": 1.78
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36604,10 +36578,10 @@
    "northM": 123.29,
    "headingDeg": 57,
    "sizeM": {
-    "heightM": 17.3
+    "heightM": 1.56
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36617,10 +36591,10 @@
    "northM": 130.88,
    "headingDeg": 247,
    "sizeM": {
-    "heightM": 16.2
+    "heightM": 1.46
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36630,10 +36604,10 @@
    "northM": 137.19,
    "headingDeg": 164,
    "sizeM": {
-    "heightM": 18
+    "heightM": 1.62
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36682,10 +36656,10 @@
    "northM": -36.21,
    "headingDeg": 205,
    "sizeM": {
-    "heightM": 19.7
+    "heightM": 1.77
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36695,10 +36669,10 @@
    "northM": -27.75,
    "headingDeg": 197,
    "sizeM": {
-    "heightM": 16.4
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36708,10 +36682,10 @@
    "northM": 0.31,
    "headingDeg": 75,
    "sizeM": {
-    "heightM": 16.4
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36721,10 +36695,10 @@
    "northM": 13.65,
    "headingDeg": 275,
    "sizeM": {
-    "heightM": 16.3
+    "heightM": 1.47
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36734,10 +36708,10 @@
    "northM": -36.78,
    "headingDeg": 130,
    "sizeM": {
-    "heightM": 16.8
+    "heightM": 1.51
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36747,10 +36721,10 @@
    "northM": -29.14,
    "headingDeg": 98,
    "sizeM": {
-    "heightM": 17.6
+    "heightM": 1.58
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-a"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36760,10 +36734,10 @@
    "northM": -21.45,
    "headingDeg": 259,
    "sizeM": {
-    "heightM": 19.1
+    "heightM": 1.72
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-b"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36773,10 +36747,10 @@
    "northM": -0.42,
    "headingDeg": 29,
    "sizeM": {
-    "heightM": 17
+    "heightM": 1.53
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-d"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36786,10 +36760,10 @@
    "northM": 11.93,
    "headingDeg": 133,
    "sizeM": {
-    "heightM": 19.8
+    "heightM": 1.78
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -36838,10 +36812,10 @@
    "northM": -2.34,
    "headingDeg": 42,
    "sizeM": {
-    "heightM": 16.5
+    "heightM": 1.48
    },
    "model": {
-    "id": "maksim-batyrev-pine-scots-c"
+    "id": "dari-tree-pine-edge"
    }
   },
   {
@@ -38457,45 +38431,6 @@
    }
   },
   {
-   "id": "pine-411",
-   "kind": "tree",
-   "eastM": 308.58,
-   "northM": -61.89,
-   "headingDeg": 235,
-   "sizeM": {
-    "heightM": 19.2
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-d"
-   }
-  },
-  {
-   "id": "pine-412",
-   "kind": "tree",
-   "eastM": 307.47,
-   "northM": -53.52,
-   "headingDeg": 123,
-   "sizeM": {
-    "heightM": 16.4
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-b"
-   }
-  },
-  {
-   "id": "pine-413",
-   "kind": "tree",
-   "eastM": 307.74,
-   "northM": -46.48,
-   "headingDeg": 209,
-   "sizeM": {
-    "heightM": 16.9
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-d"
-   }
-  },
-  {
    "id": "pine-414",
    "kind": "tree",
    "eastM": 307.48,
@@ -38545,32 +38480,6 @@
    },
    "model": {
     "id": "maksim-batyrev-pine-scots-c"
-   }
-  },
-  {
-   "id": "pine-418",
-   "kind": "tree",
-   "eastM": 313.94,
-   "northM": -33.7,
-   "headingDeg": 84,
-   "sizeM": {
-    "heightM": 17.7
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
-   }
-  },
-  {
-   "id": "pine-419",
-   "kind": "tree",
-   "eastM": 314.89,
-   "northM": -13.06,
-   "headingDeg": 28,
-   "sizeM": {
-    "heightM": 16.5
-   },
-   "model": {
-    "id": "maksim-batyrev-pine-scots-a"
    }
   },
   {
@@ -40405,6 +40314,173 @@
    "model": {
     "id": "maksim-batyrev-pine-scots-c"
    }
+  },
+  {
+   "id": "forest-track-folly",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -426.3,
+   "northM": 337.7,
+   "path": [
+    {
+     "eastM": -426.3,
+     "northM": 337.7
+    },
+    {
+     "eastM": -153.7,
+     "northM": 294.7
+    },
+    {
+     "eastM": 188.4,
+     "northM": 243.3
+    },
+    {
+     "eastM": 515.6,
+     "northM": 192.7
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-west",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -426.3,
+   "northM": 337.7,
+   "path": [
+    {
+     "eastM": -426.3,
+     "northM": 337.7
+    },
+    {
+     "eastM": -468.3,
+     "northM": 189.6
+    },
+    {
+     "eastM": -520.2,
+     "northM": -168.4
+    },
+    {
+     "eastM": -470.1,
+     "northM": -376.1
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-south",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -520.2,
+   "northM": -168.4,
+   "path": [
+    {
+     "eastM": -520.2,
+     "northM": -168.4
+    },
+    {
+     "eastM": -348.4,
+     "northM": -126.6
+    },
+    {
+     "eastM": -249.2,
+     "northM": -141.3
+    },
+    {
+     "eastM": 113.5,
+     "northM": -178.6
+    },
+    {
+     "eastM": 287.2,
+     "northM": -201.9
+    },
+    {
+     "eastM": 535.1,
+     "northM": -238.8
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-east",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": 324.4,
+   "northM": 56.6,
+   "path": [
+    {
+     "eastM": 324.4,
+     "northM": 56.6
+    },
+    {
+     "eastM": 287.2,
+     "northM": -201.9
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-logging",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -706.5,
+   "northM": 115.8,
+   "path": [
+    {
+     "eastM": -706.5,
+     "northM": 115.8
+    },
+    {
+     "eastM": -476.3,
+     "northM": 124.9
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
   }
  ],
  "id": "1980-12-26-CabansagEdward",
@@ -40457,6 +40533,24 @@
    "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/Bentwaters/",
    "publication": {
     "publisher": "RR0"
+   }
+  },
+  {
+   "title": "Ordnance Survey, Rendlesham Forest (1970s) · Rendlesham Resources, Maps and Plans",
+   "url": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49",
+   "index": "pp. 49–50",
+   "publication": {
+    "publisher": "Isaac Koi",
+    "time": "2018-12-20"
+   }
+  },
+  {
+   "title": "Forestry Commission, Rendlesham Forest planting map · Rendlesham Resources, Maps and Plans",
+   "url": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=67",
+   "index": "pp. 67–68",
+   "publication": {
+    "publisher": "Isaac Koi",
+    "time": "2018-12-20"
    }
   }
  ],
@@ -41818,7 +41912,7 @@
    "observationYear": 1980,
    "src": "observer-rendlesham-cabansag.imagery.zip",
    "takenOn": "2026-12-31",
-   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Canopy · Rendlesham 1980 (reconstruction, OS & Forestry Commission) · outside: Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
   },
   "map": {
    "src": "observer-rendlesham-cabansag.map.zip",
@@ -41846,5 +41940,25 @@
    "takenOn": "2026-12-31",
    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
   }
+ },
+ "maps": {
+  "images": [
+   {
+    "id": "forest-1980",
+    "title": {
+     "fr": "Décembre 1980 (reconstitution) · jeunes pins en 150e, bois adulte en 145, champs à l’est",
+     "en": "December 1980 (reconstruction) · young pines in 150e, mature woodland in 145, fields to the east",
+     "es": "Diciembre de 1980 (reconstrucción) · pinos jóvenes en 150e, bosque adulto en 145, campos al este",
+     "it": "Dicembre 1980 (ricostruzione) · pini giovani in 150e, bosco adulto in 145, campi a est"
+    },
+    "src": "rendlesham-1980.svg",
+    "lat": 52.08899352823,
+    "lng": 1.44352646312,
+    "widthM": 3000,
+    "opacity": 0.88,
+    "credit": "Rendlesham 1980 (reconstruction) · Ordnance Survey & Forestry Commission, in I. Koi, Maps and Plans, pp. 49–50, 67–68",
+    "creditUrl": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49"
+   }
+  ]
  }
 }

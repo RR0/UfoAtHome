@@ -26595,6 +26595,173 @@
    "model": {
     "id": "maksim-batyrev-pine-scots-d"
    }
+  },
+  {
+   "id": "forest-track-folly",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -908.6,
+   "northM": 398.1,
+   "path": [
+    {
+     "eastM": -908.6,
+     "northM": 398.1
+    },
+    {
+     "eastM": -636,
+     "northM": 355.1
+    },
+    {
+     "eastM": -293.9,
+     "northM": 303.7
+    },
+    {
+     "eastM": 33.3,
+     "northM": 253.1
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-west",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -908.6,
+   "northM": 398.1,
+   "path": [
+    {
+     "eastM": -908.6,
+     "northM": 398.1
+    },
+    {
+     "eastM": -950.6,
+     "northM": 249.9
+    },
+    {
+     "eastM": -1002.5,
+     "northM": -108
+    },
+    {
+     "eastM": -952.4,
+     "northM": -315.7
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-south",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1002.5,
+   "northM": -108,
+   "path": [
+    {
+     "eastM": -1002.5,
+     "northM": -108
+    },
+    {
+     "eastM": -830.7,
+     "northM": -66.2
+    },
+    {
+     "eastM": -731.6,
+     "northM": -80.9
+    },
+    {
+     "eastM": -368.8,
+     "northM": -118.2
+    },
+    {
+     "eastM": -195.1,
+     "northM": -141.5
+    },
+    {
+     "eastM": 52.8,
+     "northM": -178.4
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-east",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -157.9,
+   "northM": 117,
+   "path": [
+    {
+     "eastM": -157.9,
+     "northM": 117
+    },
+    {
+     "eastM": -195.1,
+     "northM": -141.5
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
+  },
+  {
+   "id": "forest-track-logging",
+   "kind": "road",
+   "title": {
+    "en": "Forest track (approximate)",
+    "fr": "Chemin forestier (tracé approximatif)",
+    "es": "Pista forestal (trazado aproximado)",
+    "it": "Pista forestale (tracciato approssimativo)"
+   },
+   "eastM": -1188.8,
+   "northM": 176.2,
+   "path": [
+    {
+     "eastM": -1188.8,
+     "northM": 176.2
+    },
+    {
+     "eastM": -958.7,
+     "northM": 185.2
+    }
+   ],
+   "surface": "dirt",
+   "sizeM": {
+    "widthM": 3
+   },
+   "source": "Ordnance Survey, 1970s · I. Koi, Maps and Plans, pp. 49–50"
   }
  ],
  "id": "1980-12-28-HaltCharlesI-interpretation-lighthouse",
@@ -29811,7 +29978,7 @@
    "observationYear": 1980,
    "src": "observer-rendlesham-halt.imagery.zip",
    "takenOn": "2026-12-31",
-   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Canopy · Rendlesham 1980 (reconstruction, OS & Forestry Commission) · outside: Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2017"
   },
   "map": {
    "src": "observer-rendlesham-halt.map.zip",
@@ -29839,5 +30006,25 @@
    "takenOn": "2026-12-31",
    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
   }
+ },
+ "maps": {
+  "images": [
+   {
+    "id": "forest-1980",
+    "title": {
+     "fr": "Décembre 1980 (reconstitution) · jeunes pins en 150e, bois adulte en 145, champs à l’est",
+     "en": "December 1980 (reconstruction) · young pines in 150e, mature woodland in 145, fields to the east",
+     "es": "Diciembre de 1980 (reconstrucción) · pinos jóvenes en 150e, bosque adulto en 145, campos al este",
+     "it": "Dicembre 1980 (ricostruzione) · pini giovani in 150e, bosco adulto in 145, campi a est"
+    },
+    "src": "rendlesham-1980.svg",
+    "lat": 52.08899352823,
+    "lng": 1.44352646312,
+    "widthM": 3000,
+    "opacity": 0.88,
+    "credit": "Rendlesham 1980 (reconstruction) · Ordnance Survey & Forestry Commission, in I. Koi, Maps and Plans, pp. 49–50, 67–68",
+    "creditUrl": "https://avalonlibrary.net/Rendlesham_Forest_incident_1980/Maps/Rendlesham%20resources%20-%20maps%20-%20Koi%20as%20at%202018%2012.pdf#page=49"
+   }
+  ]
  }
 }

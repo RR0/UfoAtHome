@@ -128,6 +128,14 @@
     "publisher": "CUFON",
     "time": "1981-08-17"
    }
+  },
+  {
+   "title": "Huffman, Texas, 1:24 000 (1960, photorevised 1980, aerial photography 1977)",
+   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/TX/24000/TX_Huffman_110888_1960_24000_geo.pdf",
+   "publication": {
+    "publisher": "US Geological Survey",
+    "time": "1980"
+   }
   }
  ],
  "instrument": "eye",
@@ -15608,9 +15616,13 @@
    "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · USFS NLCD TCC 1985"
   },
   "map": {
-   "src": "observer-cash-landrum-colby.map.zip",
-   "takenOn": "2026-12-30",
-   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+   "src": "cash-landrum.usgs-topo-146134.map.zip",
+   "takenOn": "2027-01-01",
+   "attribution": "USGS 1960-1980, 1:24000, Historical Topographic Map Collection, U.S. Geological Survey, Esri",
+   "backdrop": {
+    "source": "usgs-topo:146134",
+    "period": "USGS 1960-1980, 1:24000"
+   }
   },
   "roads": {
    "src": "observer-cash-landrum-colby.roads.json",
