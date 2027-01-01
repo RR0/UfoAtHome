@@ -12,6 +12,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "penniston",
       "time": "1980-12-26 03:10",
       "title": {
@@ -25,6 +26,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "burroughs",
       "time": "1980-12-26 03:10",
       "title": {
@@ -38,6 +40,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "cabansag",
       "time": "1980-12-26 03:08",
       "title": {
@@ -51,6 +54,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "halt",
       "time": "1980-12-28 01:48",
       "title": {
@@ -64,6 +68,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "halt-sky",
       "time": "1980-12-28 03:05",
       "title": {
@@ -77,6 +82,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "penniston-lighthouse",
       "interpretationOf": "penniston",
       "time": "1983",
@@ -96,6 +102,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "halt-lighthouse",
       "interpretationOf": "halt",
       "time": "1983",
@@ -115,6 +122,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "halt-sky-stars",
       "interpretationOf": "halt-sky",
       "time": "2023-07",
@@ -134,6 +142,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "penniston-police-car",
       "interpretationOf": "penniston",
       "by": [
@@ -152,6 +161,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "sealed": true,
       "id": "halt-sky-patrol-car",
       "interpretationOf": "halt-sky",
       "time": "2003-06-30",
