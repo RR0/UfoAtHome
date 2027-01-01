@@ -444,16 +444,20 @@ class CashLandrumCase {
       driving(112, 8), driving(115, 6), driving(124, 6), driving(129, 6), driving(133, 9, 188), driving(137, 10, 196), driving(DURATION_S, 9, 198)
     ] }
     const door = this.witness.seat.rightM > 0 ? 1 : -1
+    // Stopped under it, leaning forward to see it past the roof (see RoofDodge).
+    const UP = 30
     return { keyframes: [
       driving(0), driving(13, 8), driving(16, 10), driving(19, 14),
       // The engine dies: the driver looks down at the instruments, her hands on the wheel. ASSUMED.
-      ...(this.witness.key === "betty" ? [driving(20, 14), driving(20.8, -22), driving(22.4, -22), driving(23.4, 14)] : []), driving(outS - 0.7, 14),
+      ...(this.witness.key === "betty" ? [driving(20, 14), driving(20.8, -22), driving(22.4, -22), driving(23.4, UP)] : [driving(20.5, UP)]), driving(outS - 0.7, UP),
       // To the handle, then to the ground they step on, and up again.
       pose(outS, 180 + door * 75, -16, walk[0]!.at), pose(outS + 0.8, 180 + door * 55, -12, walk[0]!.at),
       ...walk.map(stand => pose(stand.s, stand.headingDeg, stand.pitchDeg, stand.at)),
-      pose(inS - 1.2, 180 + door * 30, -14, walk.at(-1)!.at), driving(inS - 0.2, 4), driving(inS + 0.8, 14), // To the driver, as she gets back in beside her: ASSUMED.
-      ...(inS < 90 ? [driving(91.6, 14), driving(92.6, 6, 100), driving(96, 6, 100), driving(97.4, 14)] : []), driving(103, 16, 184), driving(106, 10, 184),
-      driving(110, 6), driving(115, 6), driving(124, 6), driving(129, 6), driving(133, 9, 188), driving(137, 10, 196), driving(DURATION_S, 9, 198)
+      pose(inS - 1.2, 180 + door * 30, -14, walk.at(-1)!.at), driving(inS - 0.2, 4), driving(inS + 0.8, UP), // To the driver, as she gets back in beside her: ASSUMED.
+      ...(inS < 90 ? [driving(91.6, UP), driving(92.6, 6, 100), driving(96, 6, 100), driving(97.4, UP)] : []), driving(103, UP, 184),
+      // The driver looks at the road again, her passenger at what goes away. ASSUMED.
+      ...(this.witness.key === "betty" ? [driving(106, 10, 184), driving(110, 6), driving(115, 6), driving(124, 6), driving(129, 6)]
+        : [driving(106, UP, 187), driving(110, 27, 193), driving(115, 25, 204), driving(120, 20, 211), driving(124, 16, 213), driving(129, 12, 212)]), driving(133, 9, 188), driving(137, 10, 196), driving(DURATION_S, 9, 198)
     ] }
   }
 
@@ -604,7 +608,7 @@ class CashLandrumCase {
    */
   private aboard() {
     const women = [BETTY, VICKIE].map(({ key, title, seat, outS, inS }) => ({
-      id: `${key}-seated`, kind: "observer", title, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)),
+      id: `${key}-seated`, kind: "observer", title, sighting: key, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)),
       aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - FIGURES[key]!.eyeAheadM, 3), heightM: round(1.14 - FIGURES[key]!.eyeM, 3) },
       sizeM: { heightM: FIGURES[key]!.seatedM }, model: { id: FIGURES[key]!.seated }, modelParameters: { costumeColor: FIGURES[key]!.costumeColor },
       // Her own body stays with her eye, which leaves the seat at once; the others see her there until she is through the door.
@@ -615,7 +619,7 @@ class CashLandrumCase {
       ["colby-behind", { acrossM: 0, forwardM: -0.62, heightM: 0.5 }, [{ t: 0, inside: true }, { t: down, inside: false }, { t: up, inside: true }]],
       ["colby-floor", { acrossM: 0.09, forwardM: 0.2, heightM: 0.31 }, [{ t: 0, inside: false }, { t: down, inside: true }, { t: up, inside: false }]]
     ] as const).map(([id, at, insideKeyframes]) => ({
-      id, kind: "observer", title: COLBY.title, ...this.local(Car.beside(0, at.acrossM, at.forwardM)), aboard: { id: "car", ...at },
+      id, kind: "observer", title: COLBY.title, sighting: "colby", ...this.local(Car.beside(0, at.acrossM, at.forwardM)), aboard: { id: "car", ...at },
       sizeM: { heightM: 0.688 }, model: { id: "makehuman-seated-boy-heels" }, modelParameters: { costumeColor: "#46536b" }, insideKeyframes
     }))
     return [...women, ...child].filter(({ id }) => !id.startsWith("colby") || this.witness.key !== "colby")

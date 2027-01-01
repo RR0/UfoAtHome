@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from "three"
+import { Euler, Quaternion, Vector3 } from "three"
 import type { Object3D } from "three"
 import { type DecorObject, resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { Footpath, type FootState } from "../engine/movement/Footpath.js"
@@ -38,20 +38,21 @@ export class FigureWalk {
     if (!path?.moves && !object.insideKeyframes) return skeleton.rest()
     const looks = object.track?.some(key => key.gazeAzimuthDeg !== undefined)
     // Set just before by where it looks (see FigureGaze), and given back once the hips have turned.
-    const lookedRad = looks ? skeleton.node("head")?.rotation.y ?? 0 : 0
+    const head = looks ? skeleton.node("head") : undefined
+    const [lookedRad, upRad] = head ? [head.rotation.y, head.rotation.x] : [0, 0]
     skeleton.rest()
-    if (looks) skeleton.turn("head", FigureWalk.about(lookedRad))
-    if (path) FigureWalk.pose(skeleton, path.at(t), lookedRad)
+    if (looks) skeleton.turn("head", FigureWalk.looking(lookedRad, upRad))
+    if (path) FigureWalk.pose(skeleton, path.at(t), lookedRad, upRad)
   }
 
   /** Poses a figure at rest as somebody who goes as `state` says. */
-  static pose(skeleton: FigureSkeleton, state: FootState, lookedRad = 0): void {
+  static pose(skeleton: FigureSkeleton, state: FootState, lookedRad = 0, upRad = 0): void {
     if (state.share === 0) return
     const turnRad = state.turnDeg * FigureWalk.DEG
     skeleton.turn("pelvis", FigureWalk.about(-turnRad))
     // The face stays where they look while the hips go the way they go.
     const most = FigureWalk.HEAD_TURN_DEG * FigureWalk.DEG
-    skeleton.turn("head", FigureWalk.about(Math.max(-most, Math.min(most, lookedRad + turnRad))))
+    skeleton.turn("head", FigureWalk.looking(Math.max(-most, Math.min(most, lookedRad + turnRad)), upRad))
     const drawn = skeleton.figure.getWorldScale(FigureWalk.SCALE)
     const [aheadUnits, upUnits] = [state.size / (drawn.z || 1), state.size / (drawn.y || 1)]
     let [hipsM, leanRad, elbowRad] = [0, 0, 0]
@@ -100,6 +101,11 @@ export class FigureWalk {
       skeleton.bend(`forearm_${side}`, -elbowRad)
     }
     skeleton.bend("back", leanRad)
+  }
+
+  /** To the side, then back or down. */
+  private static looking(sideRad: number, upRad: number): Quaternion {
+    return FigureWalk.TURN.setFromEuler(new Euler(upRad, sideRad, 0, "YXZ"))
   }
 
   private static about(angleRad: number): Quaternion {

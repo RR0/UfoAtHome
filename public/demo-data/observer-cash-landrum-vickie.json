@@ -192,13 +192,24 @@
     }
    },
    {
+    "t": 20500,
+    "pose": {
+     "lat": 30.0920036,
+     "lng": -95.1109431,
+     "elevationM": 0,
+     "headingDeg": 181,
+     "pitchDeg": 30,
+     "fovDeg": 75
+    }
+   },
+   {
     "t": 31300,
     "pose": {
      "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -275,7 +286,7 @@
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -286,7 +297,7 @@
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -319,7 +330,7 @@
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -330,7 +341,7 @@
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 184,
-     "pitchDeg": 16,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -340,8 +351,8 @@
      "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
-     "headingDeg": 184,
-     "pitchDeg": 10,
+     "headingDeg": 187,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -351,8 +362,8 @@
      "lat": 30.0917781,
      "lng": -95.1109438,
      "elevationM": 0,
-     "headingDeg": 181,
-     "pitchDeg": 6,
+     "headingDeg": 193,
+     "pitchDeg": 27,
      "fovDeg": 75
     }
    },
@@ -362,8 +373,19 @@
      "lat": 30.0911015,
      "lng": -95.1109462,
      "elevationM": 0,
-     "headingDeg": 181,
-     "pitchDeg": 6,
+     "headingDeg": 204,
+     "pitchDeg": 25,
+     "fovDeg": 75
+    }
+   },
+   {
+    "t": 120000,
+    "pose": {
+     "lat": 30.0902896,
+     "lng": -95.1109489,
+     "elevationM": 0,
+     "headingDeg": 211,
+     "pitchDeg": 20,
      "fovDeg": 75
     }
    },
@@ -373,8 +395,8 @@
      "lat": 30.08964,
      "lng": -95.1109511,
      "elevationM": 0,
-     "headingDeg": 181,
-     "pitchDeg": 6,
+     "headingDeg": 213,
+     "pitchDeg": 16,
      "fovDeg": 75
     }
    },
@@ -384,8 +406,8 @@
      "lat": 30.0890086,
      "lng": -95.1109533,
      "elevationM": 0,
-     "headingDeg": 181,
-     "pitchDeg": 6,
+     "headingDeg": 212,
+     "pitchDeg": 12,
      "fovDeg": 75
     }
    },
@@ -4994,6 +5016,7 @@
     "es": "Betty Cash, 51 años, al volante",
     "it": "Betty Cash, 51 anni, al volante"
    },
+   "sighting": "betty",
    "eastM": 0.74,
    "northM": 0,
    "aboard": {
@@ -5035,6 +5058,7 @@
     "es": "Vickie Landrum, 57 años, pasajera delantera",
     "it": "Vickie Landrum, 57 anni, passeggera anteriore"
    },
+   "sighting": "vickie",
    "eastM": 0,
    "northM": 0,
    "aboard": {
@@ -5076,6 +5100,7 @@
     "es": "Colby Landrum, 7 años, en el coche",
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
+   "sighting": "colby",
    "eastM": 0.37,
    "northM": 0.53,
    "aboard": {
@@ -5117,6 +5142,7 @@
     "es": "Colby Landrum, 7 años, en el coche",
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
+   "sighting": "colby",
    "eastM": 0.28,
    "northM": -0.29,
    "aboard": {
@@ -12919,7 +12945,7 @@
   },
   "roads": {
    "src": "observer-cash-landrum-vickie.roads.json",
-   "playbackSrc": "playback.21909f432114be833296.json",
+   "playbackSrc": "playback.e737565c65656a9decce.json",
    "takenOn": "2026-12-30",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },

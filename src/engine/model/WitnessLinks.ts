@@ -2,6 +2,7 @@ import type { Sighting } from "./Sighting.js"
 import { resolveObserverPoseAt } from "./Sighting.js"
 import type { DecorObject, DecorPlacementKeyframe } from "./Decor.js"
 import { SightingPositions } from "../persistence/SightingPositions.js"
+import { WitnessLook } from "../place/WitnessLook.js"
 import { SaidPositions } from "./SaidPosition.js"
 import { sightingTimeToDate } from "../astronomy/CelestialPositions.js"
 
@@ -43,6 +44,10 @@ export class WitnessLinks {
   private static readonly SITTING_STRAIGHT_DEG = 70
   /** Degrees a look takes a body round from the front of its chair: under half a turn, so that it never comes back by the other side. */
   private static readonly MOST_ROUND_DEG = 170
+  /** Degrees a head may be off without anyone seeing it. */
+  private static readonly SEEN_TURN_DEG = 0.5
+  /** Degrees from straight ahead under which a head is not seen to be turned. */
+  private static readonly LEVEL_DEG = 5
   /** Metres of height between two witnesses that are said, a floor's tenth: under it they stand on the same ground. */
   private static readonly SAME_LEVEL_M = 0.5
 
@@ -52,13 +57,23 @@ export class WitnessLinks {
    * place on the Earth.
    */
   static placementOf(sighting: Sighting, other: Sighting): WitnessPlacement | undefined {
-    const placed = WitnessLinks.looksOf(sighting, other).map(({ gazeAzimuthDeg, gazeElevationDeg: _up, ...at }) => ({
-      ...at, ...(gazeAzimuthDeg !== undefined ? { headingDeg: gazeAzimuthDeg } : {})
-    }) as DecorPlacementKeyframe)
+    const shiftMs = WitnessLinks.shiftMs(sighting, other) ?? 0
+    const placed = WitnessLinks.looksOf(sighting, other).map(({ gazeAzimuthDeg, gazeElevationDeg, ...at }): DecorPlacementKeyframe => {
+      if (gazeAzimuthDeg === undefined) return at
+      // Their body faces the way of their pose, their head what they look at.
+      const look = WitnessLook.at(other, at.t - shiftMs)
+      return { ...at, headingDeg: gazeAzimuthDeg, gazeAzimuthDeg: WitnessLinks.tenth(look?.azimuthDeg ?? gazeAzimuthDeg), gazeElevationDeg: WitnessLinks.tenth(look?.elevationDeg ?? gazeElevationDeg ?? 0) }
+    })
     if (placed.length === 0) return undefined
+    // A head held straight says nothing.
+    if (placed.every(at => Math.abs(at.gazeElevationDeg ?? 0) < WitnessLinks.LEVEL_DEG && WitnessLinks.turn(at.gazeAzimuthDeg, at.headingDeg) < WitnessLinks.LEVEL_DEG))
+      for (const at of placed) {
+        delete at.gazeAzimuthDeg
+        delete at.gazeElevationDeg
+      }
     const first = placed[0]
     const standing = placed.every(at => Math.hypot(at.eastM - first.eastM, at.northM - first.northM) < WitnessLinks.STANDING_M
-      && WitnessLinks.turn(at.headingDeg, first.headingDeg) < WitnessLinks.SAME_LOOK_DEG && at.altitudeM === undefined)
+      && WitnessLinks.turn(at.headingDeg, first.headingDeg) < WitnessLinks.SAME_LOOK_DEG && at.altitudeM === undefined && at.gazeAzimuthDeg === undefined)
     const still: WitnessPlacement = { eastM: first.eastM, northM: first.northM, ...(first.headingDeg !== undefined ? { headingDeg: first.headingDeg } : {}) }
     return standing ? still : { ...still, track: placed }
   }
@@ -106,8 +121,16 @@ export class WitnessLinks {
   static apply(sighting: Sighting, observations: CaseObservations): boolean {
     let changed = false
     sighting.decor = sighting.decor.map((object, i) => {
-      if (object.kind !== "observer" || !object.sighting || object.aboard) return object
+      if (object.kind !== "observer" || !object.sighting) return object
       const other = observations(object.sighting)
+      if (object.aboard) {
+        // Their seat is the vehicle's to say; what they look at is their account's, the witness's own included.
+        const looked = other && WitnessLinks.lookingAboard(sighting, object, other)
+        if (!looked) return object
+        sighting.provenance.set(`decor.${i}.track`, { basis: "derived", rationale: `from ${WitnessLinks.titleOf(other)}'s own observation (${object.sighting})` })
+        if (JSON.stringify(looked) !== JSON.stringify(object.track)) changed = true
+        return { ...object, track: looked }
+      }
       if (!other || other === sighting) return object
       const looking = WitnessLinks.placementOf(sighting, other)
       if (!looking) return object
@@ -127,6 +150,56 @@ export class WitnessLinks {
       return placed
     })
     return changed
+  }
+
+  /** Where somebody aboard a vehicle looks all along, in the scene of `sighting` and on its clock: of a track, only the look is read for them. */
+  private static lookingAboard(sighting: Sighting, { eastM, northM }: DecorObject, other: Sighting): DecorPlacementKeyframe[] | undefined {
+    const shiftMs = WitnessLinks.shiftMs(sighting, other) ?? 0
+    const ends = [other.event.durationSeconds ?? 0, ...[other.observerTrack.allKeyframes.at(-1)?.t ?? 0].map(t => t / 1000)]
+    const count = Math.ceil(Math.max(...ends) * 1000 / WitnessLinks.TURN_STEP_MS) + 1
+    const ways = Array.from({ length: count }, (_, k) => {
+      const look = WitnessLook.at(other, k * WitnessLinks.TURN_STEP_MS)
+      return look && WitnessLinks.directionOf(look.azimuthDeg, look.elevationDeg)
+    })
+    if (ways.some(way => !way)) return undefined
+    const track = ways.map((_, k): DecorPlacementKeyframe => {
+      const [east, north, up] = [0, 1, 2].map(axis => WitnessLinks.smoothed(at => ways[Math.max(0, Math.min(count - 1, Math.round(at / WitnessLinks.TURN_STEP_MS)))]![axis],
+        k * WitnessLinks.TURN_STEP_MS, WitnessLinks.HEAD_SMOOTHING_MS))
+      return {
+        t: k * WitnessLinks.TURN_STEP_MS + shiftMs, eastM, northM,
+        gazeAzimuthDeg: WitnessLinks.tenth((Math.atan2(east, north) * 180 / Math.PI + 360) % 360),
+        gazeElevationDeg: WitnessLinks.tenth(Math.atan2(up, Math.hypot(east, north)) * 180 / Math.PI)
+      }
+    }).filter(at => at.t >= 0)
+    return WitnessLinks.thinned(track)
+  }
+
+  /** The keyframes of a look without those that a straight turn between two others gives to within SEEN_TURN_DEG: it is read many times a frame. */
+  private static thinned(track: DecorPlacementKeyframe[]): DecorPlacementKeyframe[] {
+    const keep = new Set([0, track.length - 1])
+    const spans = [[0, track.length - 1]]
+    while (spans.length > 0) {
+      const [from, to] = spans.pop()!
+      const [a, b] = [track[from], track[to]]
+      const turn = WitnessLinks.signedTurn(b.gazeAzimuthDeg! - a.gazeAzimuthDeg!)
+      let [worst, farthest] = [0, WitnessLinks.SEEN_TURN_DEG]
+      for (let i = from + 1; i < to; i++) {
+        const share = (track[i].t - a.t) / (b.t - a.t)
+        const off = Math.max(Math.abs(WitnessLinks.signedTurn(track[i].gazeAzimuthDeg! - a.gazeAzimuthDeg! - turn * share)),
+          Math.abs(track[i].gazeElevationDeg! - a.gazeElevationDeg! - (b.gazeElevationDeg! - a.gazeElevationDeg!) * share))
+        if (off > farthest) [worst, farthest] = [i, off]
+      }
+      if (!worst) continue
+      keep.add(worst)
+      spans.push([from, worst], [worst, to])
+    }
+    return track.filter((_, i) => keep.has(i))
+  }
+
+  /** What stays the same between two others says nothing: a long account mostly sits still. */
+  private static withoutRepeats(track: DecorPlacementKeyframe[]): DecorPlacementKeyframe[] {
+    const same = (a: DecorPlacementKeyframe, b: DecorPlacementKeyframe) => JSON.stringify({ ...a, t: 0 }) === JSON.stringify({ ...b, t: 0 })
+    return track.filter((at, i) => i === 0 || i === track.length - 1 || !same(at, track[i - 1]) || !same(at, track[i + 1]))
   }
 
   /** Whether a witness is drawn sitting on their chair: the models of the catalogue that are say so in their id. */
@@ -172,9 +245,7 @@ export class WitnessLinks {
         bodyAzimuthDeg: WitnessLinks.tenth((headingDeg + body + 360) % 360)
       })
     }
-    // What stays the same between two others says nothing: a long account mostly sits still.
-    const same = (a: DecorPlacementKeyframe, b: DecorPlacementKeyframe) => JSON.stringify({ ...a, t: 0 }) === JSON.stringify({ ...b, t: 0 })
-    return { ...still, track: track.filter((at, i) => i === 0 || i === track.length - 1 || !same(at, track[i - 1]) || !same(at, track[i + 1])) }
+    return { ...still, track: WitnessLinks.withoutRepeats(track) }
   }
 
   /** The last place stated at or before `t`: who sits does not slide from one to the next. */

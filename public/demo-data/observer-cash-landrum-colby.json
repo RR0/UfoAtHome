@@ -4596,6 +4596,7 @@
     "es": "Betty Cash, 51 años, al volante",
     "it": "Betty Cash, 51 anni, al volante"
    },
+   "sighting": "betty",
    "eastM": 0.37,
    "northM": 0.04,
    "aboard": {
@@ -4637,6 +4638,7 @@
     "es": "Vickie Landrum, 57 años, pasajera delantera",
     "it": "Vickie Landrum, 57 anni, passeggera anteriore"
    },
+   "sighting": "vickie",
    "eastM": -0.37,
    "northM": 0.04,
    "aboard": {

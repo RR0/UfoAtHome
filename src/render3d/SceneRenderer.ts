@@ -192,6 +192,7 @@ import { SurveyEra } from "./terrain/SurveyEra.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
+import { RoofDodge, type SidePoint } from "../engine/place/RoofDodge.js"
 import { FigureGaze } from "./FigureGaze.js"
 import { OwnFigure } from "./OwnFigure.js"
 import { FigureSitting } from "./FigureSitting.js"
@@ -1059,6 +1060,12 @@ export class SceneRenderer {
    * camera and every object must be placed again against the real mesh rather than the flat
    * fallback they were initially shown on. */
   private decorReferencePose?: ObserverPose
+  /** Where the witness looks at an instant: seated in front, they lean forward for what the roof hides (see RoofDodge). */
+  witnessLookAt?: (t: number) => { azimuthDeg: number, topDeg: number } | undefined
+  /** How far they lean now, degrees. */
+  private ownLeanDeg = 0
+  /** What is over the middle of what somebody else in a car looks at and that they want to see too, degrees. ASSUMED. */
+  private static readonly LOOK_MARGIN_DEG = 8
   private decorCurrentPose?: ObserverPose
   private decorTime = 0
   /** The real shadow-casting light standing in for whichever of the Sun/Moon is actually up (see
@@ -4474,7 +4481,7 @@ export class SceneRenderer {
       if (sunlight && !absent) this.lightFromAbove(group, sunlight)
       if (placement.headingDeg !== undefined) group.rotation.y = -placement.headingDeg * DEG_TO_RAD
       const gaze = resolveDecorGazeAt(object, t)
-      if (gaze !== undefined) FigureGaze.apply(group, placement.headingDeg ?? 0, {
+      if (gaze !== undefined && !object.aboard) FigureGaze.apply(group, placement.headingDeg ?? 0, {
         azimuthDeg: gaze, upDeg: resolveDecorGazeElevationAt(object, t) ?? 0, bodyAzimuthDeg: resolveDecorBodyAzimuthAt(object, t)
       })
       if (group.visible && (object.kind === "observer" || object.kind === "entity")) FigureWalk.apply(group, object, t)
@@ -4501,12 +4508,16 @@ export class SceneRenderer {
     for (const object of this.decorObjects) {
       const group = object.aboard && this.decorGroups.get(object.id)
       if (group) this.carryAboard(object, group)
+      if (group?.visible && object.kind === "observer") this.lookAboard(object, group, t)
     }
     // And the witness's own body, without the head they look out of: once it is in the seat the eye is in.
     const ownEye = inhabited && seatEyeY !== undefined ? new Vector3(0, (this.decorGroups.get(inhabited.id)?.position.y ?? 0) + seatEyeY, 0) : undefined
     for (const object of this.decorObjects) {
       const group = object.aboard && object.kind === "observer" ? this.decorGroups.get(object.id) : undefined
-      if (group) OwnFigure.behead(group, object.aboard!.id === inhabited?.id ? ownEye : undefined)
+      if (!group) continue
+      const own = OwnFigure.behead(group, object.aboard!.id === inhabited?.id ? ownEye : undefined)
+      // Their back bends as their eye does.
+      if (own && object.track) this.lookAboard(object, group, t, this.ownLeanDeg)
     }
     // Then whoever gets in or out, between the ground and that seat.
     for (const object of this.decorObjects) {
@@ -4556,12 +4567,25 @@ export class SceneRenderer {
     // In a model that says where the eye is at this seat, it is there (see DecorSystem.modelRoom).
     const seatEye = this.decorGroups.get(inhabited.id)?.getObjectByName(DecorSystem.ROOM_NAME)?.userData.seatEye as [number, number, number] | undefined
     if (seatEye) [view.x, view.eyeY, view.z] = seatEye
+    this.ownLeanDeg = 0
+    const edge = inhabited.kind === "vehicle" ? this.decorGroups.get(inhabited.id)?.userData.roofEdge as SidePoint | undefined : undefined
+    const look = this.witnessLookAt
+    const leanForward = (share: number) => {
+      if (!edge || !look || share <= 0) return
+      const eye = { upM: view.eyeY, aheadM: -view.z }
+      this.ownLeanDeg = share * RoofDodge.at(eye, edge, look, at => resolveDecorPlacementAt(inhabited, at).headingDeg ?? 0, t)
+      const at = RoofDodge.eyeAt(eye, this.ownLeanDeg)
+      view.eyeY = at.upM
+      view.z = -at.aheadM
+    }
+    if (!inhabited.observerKeyframes) leanForward(1)
     if (inhabited.observerKeyframes) {
       const lean = Boarding.eyeOffsetAt(inhabited, t)
       view.x += lean.x
       view.eyeY += lean.y
       view.z -= lean.z
       const crossing = Boarding.crossingAt(inhabited, t)
+      leanForward(crossing ? 1 - crossing.share * 2 : 1)
       if (crossing) {
         // From 0 in the seat to 1 in the doorway: how far they are on their way out, or in.
         const leaving = Math.min(1, crossing.share * 2)
@@ -5558,6 +5582,36 @@ export class SceneRenderer {
     group.position.copy(at)
     group.quaternion.copy(host.quaternion)
     group.visible = group.visible && host.visible
+  }
+
+  /** Has somebody aboard look where their account says, leaning forward for what the roof hides of it, or by `leanDeg`. */
+  private lookAboard(object: DecorObject, group: Group, t: number, leanDeg?: number): void {
+    const gaze = resolveDecorGazeAt(object, t)
+    const host = this.decorObjects.find(other => other.id === object.aboard!.id)
+    if (gaze === undefined || !host) return
+    const headingAt = (at: number) => resolveDecorPlacementAt(host, at).headingDeg ?? 0
+    const look = { azimuthDeg: gaze, upDeg: resolveDecorGazeElevationAt(object, t) ?? 0 }
+    if (leanDeg === undefined) {
+      const edge = host.kind === "vehicle" ? this.decorGroups.get(host.id)?.userData.roofEdge as SidePoint | undefined : undefined
+      const eye = edge && this.seatedEyeOf(object, group)
+      const lookAt = (at: number) => ({ azimuthDeg: resolveDecorGazeAt(object, at)!, topDeg: (resolveDecorGazeElevationAt(object, at) ?? 0) + SceneRenderer.LOOK_MARGIN_DEG })
+      leanDeg = eye ? RoofDodge.at(eye, edge, lookAt, headingAt, t) : 0
+    }
+    FigureGaze.apply(group, headingAt(t), { ...look, leanDeg })
+  }
+
+  /** Where the eyes of somebody seated aboard are when they sit back, in the vehicle's axes. */
+  private seatedEyeOf(object: DecorObject, group: Group): SidePoint | undefined {
+    const known = group.userData.seatedHead as Vector3 | undefined
+    const head = group.getObjectByName("head")
+    if (!head) return undefined
+    if (!known) {
+      group.updateWorldMatrix(true, true)
+      group.userData.seatedHead = group.worldToLocal(head.getWorldPosition(new Vector3()))
+    }
+    const at = group.userData.seatedHead as Vector3
+    // A little over the joint the head turns on and ahead of it.
+    return { upM: (object.aboard!.heightM ?? 0) + at.y + 0.09, aheadM: (object.aboard!.forwardM ?? 0) - at.z + 0.08 }
   }
 
   /** Whether a point in the room's own frame is inside it (see DecorSystem.describeRoom). */

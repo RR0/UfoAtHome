@@ -109,6 +109,7 @@ import { PhenomenonSystem } from "../render3d/PhenomenonSystem.js"
 import type { PlacedPhenomenon } from "../render3d/PhenomenonSystem.js"
 import { Vector3 } from "three"
 import type { SeenInSky } from "../engine/place/PhenomenonBearings.js"
+import { WitnessLook } from "../engine/place/WitnessLook.js"
 import { BodyPlacement } from "../engine/interpretation/BodyPlacement.js"
 import { BodyPlaces } from "../engine/interpretation/BodyPlaces.js"
 import { GlassWetting, LensGhosts } from "../engine/instrument/LensGhost.js"
@@ -3075,6 +3076,7 @@ export class SceneElement extends HTMLElement {
     // Keeps decor anchored to its own real-world spot rather than sliding along with a moving
     // observer — see SceneRenderer.updateDecorAnchoring's own doc comment. The reference pose is
     // always the recording's own t=0, regardless of what t is being rendered right now.
+    this.sceneRenderer.witnessLookAt = at => WitnessLook.at(sighting, at)
     this.sceneRenderer.updateDecorAnchoring(resolveObserverPoseAt(sighting, 0), pose, t)
     // On the same origin as the decor, so right after it.
     this.placeBodiesAt(t, instant === undefined)

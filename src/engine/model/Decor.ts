@@ -772,7 +772,7 @@ export interface DecorObject {
    * ground: `acrossM` to the right of someone facing forward, `forwardM` ahead, `heightM` up. A car's dome light, a reading lamp, a phone's screen:
    * it goes where the vehicle goes, and lights its cabin. A person on one of its seats (the middle of their figure, and its lowest point); the one whose head the
    * witness's eye is in is the witness, who sees their own body and not its head. Its own
-   * `eastM`/`northM` and `track` are then not read.
+   * `eastM`/`northM` are then not read, and of its `track` only where it looks.
    */
   aboard?: { id: string, acrossM?: number, forwardM?: number, heightM?: number }
   /** Kind "roadsign" only: what its face says. Absent is a sign whose face is not known. */

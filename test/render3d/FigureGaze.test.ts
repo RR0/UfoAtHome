@@ -32,6 +32,42 @@ describe("FigureGaze", () => {
     expect(head.rotation.y).toBeCloseTo(85 * Math.PI / 180, 6)
   })
 
+  it("raises the head of a standing figure, and its neck when it has one", () => {
+    for (const neck of [false, true]) {
+      const figure = new Group()
+      let below = figure
+      for (const name of [...(neck ? ["neck01", "neck02"] : []), "head"]) {
+        const joint = new Group()
+        joint.name = name
+        below.add(joint)
+        below = joint
+      }
+      FigureGaze.apply(figure, 180, { azimuthDeg: 180, upDeg: 35 })
+      expect(Math.asin(faceOf(figure).y) * 180 / Math.PI).toBeCloseTo(35, 3)
+    }
+  })
+
+  it("keeps the face on what it looks at and the hands where they are while the back leans forward", () => {
+    const figure = seated()
+    const top = figure.getObjectByName("spine01")!
+    const places: Record<string, [number, number, number]> = { spine05: [0, 0.05, 0], spine01: [0, 0.35, 0], arm_L: [0.16, 0.06, 0.03], forearm_L: [0.1, -0.1, 0.19], hand_L: [-0.04, 0.03, 0.22] }
+    let held = top
+    for (const name of ["arm_L", "forearm_L", "hand_L"]) {
+      const joint = new Group()
+      joint.name = name
+      held.add(joint)
+      held = joint
+    }
+    for (const [name, at] of Object.entries(places)) figure.getObjectByName(name)!.position.set(...at)
+    figure.updateMatrixWorld(true)
+    const wrist = held.getWorldPosition(new Vector3())
+    const headAt = figure.getObjectByName("head")!.getWorldPosition(new Vector3())
+    FigureGaze.apply(figure, 0, { azimuthDeg: 0, upDeg: 40, leanDeg: 15 })
+    expect(faceOf(figure).angleTo(wayOf(0, 0, 40)) * 180 / Math.PI).toBeLessThan(1)
+    expect(held.getWorldPosition(new Vector3()).distanceTo(wrist)).toBeLessThan(0.002)
+    expect(figure.getObjectByName("head")!.getWorldPosition(new Vector3()).z).toBeGreaterThan(headAt.z + 0.03)
+  })
+
   /** Where the face points, in the figure's own axes. */
   function faceOf(figure: Group): Vector3 {
     figure.updateMatrixWorld(true)

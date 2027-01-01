@@ -13,6 +13,7 @@ import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
 import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, FacadeFace, FacadeWindow, FacadeWindowPlace, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
+import type { SidePoint } from "../engine/place/RoofDodge.js"
 import { CabinSky } from "./CabinSky.js"
 import { CropPlants } from "./CropPlants.js"
 import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, lightOnFractionBetween, lightShareAt, lightStateAt } from "../engine/model/Decor.js"
@@ -2516,6 +2517,9 @@ for (int i = 0; i < ${count}; i++) {
       if (!(child instanceof Mesh)) return
       child.castShadow = true
       child.receiveShadow = true
+      // What bends is culled by a sphere measured once, whenever it is first asked for: between two moves of its bones it is metres away, and the
+      // people in a car were then not drawn until the scene was built again.
+      if (child instanceof SkinnedMesh) child.frustumCulled = false
     })
     holder.add(model)
     if (object.kind === "tree") holder.add(DecorSystem.trunkShadow(natural.heightM * scale))
@@ -2541,12 +2545,22 @@ for (int i = 0; i < ${count}; i++) {
     this.dispose(body)
     if (group instanceof TreeGroup) group.fitted()
     DecorSystem.adoptDoors(group, model, options.cabin)
+    const windscreen = options.cabin?.panes.find(pane => pane.side === "front")
+    model.updateMatrix()
+    if (windscreen) group.userData.roofEdge = DecorSystem.topOf(windscreen.center, windscreen.v, p => new Vector3(...p).applyMatrix4(model.matrix))
     // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), at the seat behind the wheel.
     const driverSeat = options.cabin?.eyes[DecorSystem.driverSeat(object)]
     model.updateMatrix()
     const driverEye = driverSeat ? new Vector3(...driverSeat).applyMatrix4(model.matrix) : undefined
     DecorSystem.fitLights(group, object, { widthM: natural.widthM * scale, heightM: natural.heightM * scale, lengthM: natural.lengthM * scale },
       driverEye && { x: driverEye.x, eyeY: driverEye.y, z: driverEye.z })
+  }
+
+  /** The top of a window `v` high either side of `center`, in the axes `placed` gives: where the roof starts (see RoofDodge). */
+  private static topOf(center: [number, number, number], v: [number, number, number], placed: (p: [number, number, number]) => Vector3): SidePoint {
+    const [a, b] = [-1, 1].map(way => placed([center[0] + way * v[0], center[1] + way * v[1], center[2] + way * v[2]]))
+    const top = a.y > b.y ? a : b
+    return { upM: top.y, aheadM: -top.z }
   }
 
   /**

@@ -38,6 +38,10 @@ HIP_DEG, KNEE_DEG, LEAN_BACK_DEG = 90, 88, 6
 # legs to the hips, the arms to the top of the back, the jaw and the eyes to the head. The root is named `hips`, by which the engine knows a figure
 # that sits.
 KEPT_BONES = ["root", "spine05", "spine04", "spine03", "spine02", "spine01", "neck01", "neck02", "neck03", "head"]
+# For those who lean forward in a car, whose hands stay where they are: each joint of the arms, what holds it, and the name the engine knows it by.
+ARMS = [joint for side in ("L", "R") for joint in (
+    ("upperarm01." + side, "spine01", "arm_" + side), ("lowerarm01." + side, "upperarm01." + side, "forearm_" + side),
+    ("wrist." + side, "lowerarm01." + side, "hand_" + side))]
 WOOD = (0.36, 0.25, 0.16)
 
 SEATED = [
@@ -74,8 +78,8 @@ WOMAN_50S = dict(gender=0.0, age=0.7, weight=0.45, muscle=0.4, heightM=1.68, ski
 WOMAN_60S = dict(gender=0.0, age=0.76, weight=0.75, muscle=0.35, heightM=1.58, skin="old_caucasian_female", clothes=["male_casualsuit01"],
                  shoes="shoes02", hair="short01", eyebrows="eyebrow004", eyelashes=None, greyHair=True, grey=dict(floor=0.55, shade=0.85))
 SEATED += [
-    dict(WOMAN_50S, id="seated-woman-50s-driving", name="Woman in her fifties driving", posture=dict(CAR, lean=12, wheel=REGAL_WHEEL), file="seated-woman-50s-at-wheel"),
-    dict(WOMAN_60S, id="seated-woman-60s-car", name="Grey-haired woman seated in a car", posture=CAR),
+    dict(WOMAN_50S, id="seated-woman-50s-driving", name="Woman in her fifties driving", posture=dict(CAR, lean=12, wheel=REGAL_WHEEL), arms=True, file="seated-woman-50s-at-wheel-arms"),
+    dict(WOMAN_60S, id="seated-woman-60s-car", name="Grey-haired woman seated in a car", posture=CAR, arms=True, file="seated-woman-60s-car-arms"),
     dict(WOMAN, id="seated-woman-car", name="Woman seated in a car", posture=CAR),
     dict(WOMAN, id="seated-woman-driving", name="Woman driving", posture=dict(CAR, wheel=True)),
     # 1.22 m is a boy of 7's middle height; MPFB's age macro is 0.1875 at 11 years and 0 at 1.
@@ -252,7 +256,7 @@ def merge_weights(obj, carrier, kept=KEPT_BONES):
             groups[bone].add([v.index], w, "REPLACE")
 
 
-def keep_bones(rig):
+def keep_bones(rig, arms=()):
     """Drops the other bones, and stands the kept ones upright: at rest their direction moves nothing, and a joint whose axes are the figure's own
     is turned by plain angles."""
     only(rig)
@@ -260,15 +264,17 @@ def keep_bones(rig):
     bones = rig.data.edit_bones
     for bone in bones:
         bone.use_connect = False
-    for bone in [b for b in bones if b.name not in KEPT_BONES]:
+    for bone in [b for b in bones if b.name not in KEPT_BONES + [name for name, _, _ in arms]]:
         bones.remove(bone)
-    for below, name in zip([None] + KEPT_BONES, KEPT_BONES):
+    for below, name in [*zip([None] + KEPT_BONES, KEPT_BONES), *[(below, name) for name, below, _ in arms]]:
         bone = bones[name]
         bone.parent = bones[below] if below else None
         bone.tail = bone.head + Vector((0, 0, 0.05))
         bone.roll = 0
         bone.use_deform = True
     bones["root"].name = "hips"
+    for name, _, known in arms:
+        bones[name].name = known
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -297,9 +303,11 @@ def build(spec, data, out_dir):
     for obj in [o for o in family if o.type == "MESH" and o.hide_viewport]:
         bpy.data.objects.remove(obj, do_unlink=True)
     seat_at_rest(meshes, rig)
-    carrier = {bone.name: carrier_of(bone) for bone in rig.data.bones}
+    arms = ARMS if spec.get("arms") else []
+    kept = KEPT_BONES + [name for name, _, _ in arms]
+    carrier = {bone.name: carrier_of(bone, kept) for bone in rig.data.bones}
     for obj in meshes:
-        merge_weights(obj, carrier)
+        merge_weights(obj, carrier, kept)
     # In metres, the soles at 0, every object's own transform none.
     low = min((o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices)
     scale = spec["heightM"] / standing
@@ -311,13 +319,12 @@ def build(spec, data, out_dir):
         obj.matrix_world = Matrix()
     eyes_at = (rig.data.bones["eye.L"].head_local + rig.data.bones["eye.R"].head_local) / 2
     hip_y, knee_y = rig.data.bones["upperleg01.L"].head_local.y, rig.data.bones["lowerleg01.L"].head_local.y
-    keep_bones(rig)
+    keep_bones(rig, arms)
     for obj in meshes:
         obj.modifiers.new("Armature", "ARMATURE").object = rig
         obj.parent = rig
         for group in obj.vertex_groups:
-            if group.name == "root":
-                group.name = "hips"
+            group.name = {"root": "hips", **{name: known for name, _, known in arms}}.get(group.name, group.name)
     everything = list(meshes)
     if "posture" not in spec:
         # The chair: under the thighs and behind the back of his clothes, since under a suit the skin is only a head and hands.

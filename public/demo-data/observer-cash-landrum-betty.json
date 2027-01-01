@@ -231,7 +231,7 @@
      "lng": -95.1109354,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -242,7 +242,7 @@
      "lng": -95.1109354,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -407,7 +407,7 @@
      "lng": -95.1109354,
      "elevationM": 0,
      "headingDeg": 181,
-     "pitchDeg": 14,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -418,7 +418,7 @@
      "lng": -95.1109354,
      "elevationM": 0,
      "headingDeg": 184,
-     "pitchDeg": 16,
+     "pitchDeg": 30,
      "fovDeg": 75
     }
    },
@@ -6010,6 +6010,7 @@
     "es": "Betty Cash, 51 años, al volante",
     "it": "Betty Cash, 51 anni, al volante"
    },
+   "sighting": "betty",
    "eastM": 0,
    "northM": 0,
    "aboard": {
@@ -6051,6 +6052,7 @@
     "es": "Vickie Landrum, 57 años, pasajera delantera",
     "it": "Vickie Landrum, 57 anni, passeggera anteriore"
    },
+   "sighting": "vickie",
    "eastM": -0.74,
    "northM": 0,
    "aboard": {
@@ -6092,6 +6094,7 @@
     "es": "Colby Landrum, 7 años, en el coche",
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
+   "sighting": "colby",
    "eastM": -0.37,
    "northM": 0.53,
    "aboard": {
@@ -6133,6 +6136,7 @@
     "es": "Colby Landrum, 7 años, en el coche",
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
+   "sighting": "colby",
    "eastM": -0.46,
    "northM": -0.29,
    "aboard": {

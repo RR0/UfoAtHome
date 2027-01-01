@@ -56,6 +56,24 @@ describe("WitnessLinks", () => {
     expect(WitnessLinks.apply(here, id => id === "anne" ? anne : undefined)).toBe(false)
   })
 
+  it("has a witness raise their head to the phenomenon in their view, standing or aboard a vehicle", () => {
+    const here = witness("2015-05-31T00:50:00", 0)
+    const anne = fromSightingJson({
+      version: 5, time: "2015-05-31T00:50:00", utcOffsetHours: 2, durationSeconds: 4, place: { locations: [{ lat: 49.0789, lng: 2.3273 }] },
+      timeline: { keyframes: [{ t: 0, shapes: [{ sourceId: "ufo", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#ffffff", angle: 0, selected: false, aim: { azimuthDeg: 20, altitudeDeg: 35 }, angular: { widthDeg: 10, heightDeg: 10 } } }] }] },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 49.0789, lng: 2.3273, elevationM: 0, headingDeg: 10, pitchDeg: 22, fovDeg: 60 } }] }
+    } as never)
+    here.decor = [
+      { id: "standing", kind: "observer", eastM: 0, northM: 0, sighting: "anne" },
+      { id: "car", kind: "vehicle", eastM: 3, northM: 0 },
+      { id: "seated", kind: "observer", eastM: 3, northM: 0, sighting: "anne", aboard: { id: "car" } }
+    ]
+    WitnessLinks.apply(here, () => anne)
+    for (const id of ["standing", "seated"]) expect(here.decor.find(object => object.id === id)!.track![0]).toMatchObject({ gazeAzimuthDeg: 20, gazeElevationDeg: 35 })
+    expect(here.decor[0].headingDeg).toBe(10)
+    expect(here.decor[2].headingDeg).toBeUndefined()
+  })
+
   it("leaves the professors of Lubbock facing the way their chairs do while they look up and over", () => {
     const robinson = fromSightingJson(robinsonJson as never)
     const professors: Record<string, Sighting> = { oberg: fromSightingJson(obergJson as never), ducker: fromSightingJson(duckerJson as never), george: fromSightingJson(georgeJson as never) }
