@@ -28,6 +28,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { SmoothPath } from "../../../../src/engine/movement/SmoothPath.js"
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "public", "demo-data")
 const DEG = Math.PI / 180
@@ -146,6 +147,17 @@ class Phenomenon {
     return { e: a.e + (b.e - a.e) * f, n: a.n + (b.n - a.n) * f, up: a.up + (b.up - a.up) * f }
   }
 
+  /** Where it is at `s` as it is played, braking and gathering speed (see SmoothPath). */
+  static played(s: number): { e: number, n: number, up: number } {
+    const way = Phenomenon.WAY
+    const index = way.findIndex(point => point.s > s) - 1
+    const { e, n, up } = Phenomenon.at(s)
+    const start = Math.max(0, index - 1)
+    const around = way.slice(start, index + 3)
+    const off = SmoothPath.offsetAt({ times: around.map(point => point.s * 1000), values: around.map(point => [point.e, point.n, point.up]) }, index - start, s * 1000)
+    return { e: e + (off?.[0] ?? 0), n: n + (off?.[1] ?? 0), up: up + (off?.[2] ?? 0) }
+  }
+
   static burns(s: number): boolean {
     return BURSTS.some(([from, to]) => s >= from && s < to)
   }
@@ -191,9 +203,9 @@ const BETTY: Witness = {
   walk: [
     { s: 33.6, at: Car.beside(33.6, -1.45, 0), headingDeg: 180, pitchDeg: 22 },
     { s: 35, at: Car.beside(35, -2.15, -0.75), headingDeg: 178, pitchDeg: 20 },
-    { s: 37.5, at: Car.beside(37.5, -2, 1.8), headingDeg: 180, pitchDeg: 25 },
-    { s: 41, at: Car.beside(41, -0.6, 5.2), headingDeg: 180, pitchDeg: 30 },
-    { s: 86, at: Car.beside(86, -0.6, 5.2), headingDeg: 180, pitchDeg: 30 },
+    { s: 37.5, at: Car.beside(37.5, -2, 1.8), headingDeg: 180, pitchDeg: 32 },
+    { s: 41, at: Car.beside(41, -0.6, 5.2), headingDeg: 180, pitchDeg: 38 },
+    { s: 86, at: Car.beside(86, -0.6, 5.2), headingDeg: 180, pitchDeg: 38 },
     { s: 87.2, at: Car.beside(87.2, -1, 4.4), headingDeg: 60, pitchDeg: 4 },
     { s: 89.4, at: Car.beside(89.4, -1.8, 1.8), headingDeg: 350, pitchDeg: -8 },
     { s: 91.2, at: Car.beside(91.2, -1.6, -0.45), headingDeg: 290, pitchDeg: -28 },
@@ -481,7 +493,9 @@ class CashLandrumCase {
         if (s === 0) continue
         at(s).flame = flame(s)
         // A flame's luminance is blended between keyframes: said again just before, so that it is lit or put out in a third of a second.
-        at(round(s - 0.3)).flame = flame(s - 0.3)
+        // It says where the craft is too: a keyframe that does not has it stay where the one before left it, and it then leapt to the next.
+        const before = Phenomenon.played(s - 0.3)
+        Object.assign(at(round(s - 0.3)), { ...this.local(before), altitudeAboveGroundM: round(before.up, 2), flame: flame(s - 0.3) })
       }
     }
     return {

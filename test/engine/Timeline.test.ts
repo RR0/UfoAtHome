@@ -379,6 +379,35 @@ describe("Timeline", () => {
  * shape left out of later keyframes stay frozen on screen rather than disappear. Pinned here
  * because a real case file got it wrong (Valensole's landing legs outlived the craft).
  */
+describe("what moves in the sky", () => {
+  const seen = (azimuthDeg: number, widthDeg: number): Shape =>
+    ({ ...shapeAt(0), aim: { azimuthDeg, altitudeDeg: 0 }, angular: { widthDeg, heightDeg: widthDeg } })
+  const azimuth = (timeline: Timeline, t: number) => (timeline.getInterpolatedShapeAt(t, "ufo")!.aim!.azimuthDeg + 180) % 360 - 180
+
+  it("slows down before it halts, through north as elsewhere, and grows no more either", () => {
+    const timeline = new Timeline()
+    for (const [t, way, width] of [[0, 350, 1], [8000, 10, 5], [12_000, 10, 5]]) timeline.addKeyframe(t, [{ sourceId: "ufo", shape: seen(way, width) }])
+    expect(azimuth(timeline, 8000)).toBeCloseTo(10, 9)
+    expect(azimuth(timeline, 10_000)).toBeCloseTo(10, 9)
+    expect(10 - azimuth(timeline, 7900)).toBeLessThan(0.02)
+    expect(5 - timeline.getInterpolatedShapeAt(7900, "ufo")!.angular!.widthDeg).toBeLessThan(0.01)
+    for (let t = 0, before = -11; t <= 8000; t += 100) {
+      const now = azimuth(timeline, t)
+      expect(now).toBeGreaterThan(before)
+      expect(now).toBeLessThanOrEqual(10 + 1e-9)
+      before = now
+    }
+  })
+
+  it("halts at its last keyframe when the recording goes on, and crosses at one speed when it ends there", () => {
+    const timeline = new Timeline()
+    for (const [t, way] of [[0, 90], [8000, 98]]) timeline.addKeyframe(t, [{ sourceId: "ufo", shape: seen(way, 1) }])
+    expect(azimuth(timeline, 7000)).toBeCloseTo(97, 6)
+    timeline.setSpan(20_000)
+    expect(98 - azimuth(timeline, 7900)).toBeLessThan(0.01)
+  })
+})
+
 describe("a source absent from a keyframe", () => {
   function shapeAt(x: number, transparency = 0): Shape {
     return { kind: "oval", bounds: { x, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency, haloScale: 0, selected: false }

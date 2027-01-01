@@ -25,6 +25,25 @@ describe("BodyPlacement", () => {
     expect(new BodyPlacement(drifting, slope, eyeAtOrigin(slope)).at(1000)!.upM).toBeCloseTo(6.5, 1)
   })
 
+  it("brakes before it stands, and sets off gradually, being where the track says at the instants it says", () => {
+    const placement = new BodyPlacement(craft([
+      { t: 0, eastM: 0, northM: 0, altitudeM: 50 }, { t: 10_000, eastM: 100, northM: 0, altitudeM: 50 }, { t: 20_000, eastM: 100, northM: 0, altitudeM: 50 },
+      { t: 24_000, eastM: 100, northM: 0, altitudeM: 90 }
+    ]), flat, eyeAtOrigin(flat))
+    const at = (t: number) => placement.at(t)!
+    expect([at(0).eastM, at(10_000).eastM, at(15_000).eastM]).toEqual([0, 100, 100])
+    expect(at(10_000).eastM - at(9900).eastM).toBeLessThan(0.1)
+    expect(at(20_100).upM - at(20_000).upM).toBeLessThan(0.1)
+    expect(at(24_000).upM).toBeCloseTo(90.5, 6)
+  })
+
+  it("leaves somebody walking at the pace of their steps", () => {
+    const walker = new BodyPlacement(craft([
+      { t: 0, eastM: 0, northM: 0, onGround: true }, { t: 4000, eastM: 5, northM: 0, onGround: true }, { t: 8000, eastM: 5, northM: 0, onGround: true }
+    ]), flat, eyeAtOrigin(flat))
+    expect(walker.at(3000)!.eastM).toBeCloseTo(3.75, 9)
+  })
+
   it("plays its model's movements where the track says: blended, held, and at nought before stated", () => {
     // Valensole's departure: the pivot drawn up, then the legs turning, the craft still on the ground.
     const placement = new BodyPlacement(craft([

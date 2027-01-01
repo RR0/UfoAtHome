@@ -70,7 +70,7 @@ ${sections}
       <tr><td><code>brightness</code></td><td>How dazzling: a veil, aperture spikes, a core clipped to white</td></tr>
       <tr><td><code>blur</code></td><td>How indistinct the witness said the edges looked</td></tr>
       <tr><td><code>angular</code></td><td>Its apparent size in degrees — see below</td></tr>
-      <tr><td><code>aim</code></td><td>Where it was in the witness's sky: the direction of its centre, <code>azimuthDeg</code> clockwise from true north and <code>altitudeDeg</code> above the horizon. Not the way the witness was facing, which is the pose's <code>headingDeg</code> and <code>pitchDeg</code> (see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>)</td></tr>
+      <tr><td><code>aim</code></td><td>Where it was in the witness's sky: the direction of its centre, <code>azimuthDeg</code> clockwise from true north and <code>altitudeDeg</code> above the horizon. Not the way the witness was facing, which is the pose's <code>headingDeg</code> and <code>pitchDeg</code> (see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>). From one keyframe to the next it moves as things do: slowing down before it stops and gathering speed after, and always where you say at the instants you say. Two keyframes less than a tenth of a second apart are a jump, and stay one.</td></tr>
     </table>
     </div>
     <p><strong><code>aim</code> places it, <code>angular</code> sizes it.</strong> <code>bounds</code>
@@ -127,7 +127,7 @@ ${sections}
       <tr><td><code>brightness</code></td><td>L'éblouissement : un voile, les aigrettes du diaphragme, un cœur saturé au blanc</td></tr>
       <tr><td><code>blur</code></td><td>À quel point le témoin a dit les contours indistincts</td></tr>
       <tr><td><code>angular</code></td><td>Sa taille apparente en degrés — voir plus bas</td></tr>
-      <tr><td><code>aim</code></td><td>Où il était dans le ciel du témoin : la direction de son centre, <code>azimuthDeg</code> dans le sens horaire depuis le nord vrai et <code>altitudeDeg</code> au-dessus de l'horizon. Pas la direction où regardait le témoin, donnée par le <code>headingDeg</code> et le <code>pitchDeg</code> de la pose (voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>)</td></tr>
+      <tr><td><code>aim</code></td><td>Où il était dans le ciel du témoin : la direction de son centre, <code>azimuthDeg</code> dans le sens horaire depuis le nord vrai et <code>altitudeDeg</code> au-dessus de l'horizon. Pas la direction où regardait le témoin, donnée par le <code>headingDeg</code> et le <code>pitchDeg</code> de la pose (voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>). D'une image clé à l'autre, il se déplace comme le font les choses : il ralentit avant de s'arrêter, prend de la vitesse en repartant, et se trouve toujours là où vous le dites aux instants que vous dites. Deux images clés à moins d'un dixième de seconde l'une de l'autre sont un saut, et le restent.</td></tr>
     </table>
     </div>
     <p><strong><code>aim</code> le place, <code>angular</code> le dimensionne.</strong>
@@ -185,7 +185,7 @@ ${sections}
       <tr><td><code>brightness</code></td><td>Cuánto deslumbra: un velo, las puntas del diafragma, un núcleo saturado a blanco</td></tr>
       <tr><td><code>blur</code></td><td>Lo difusos que el testigo dijo que se veían los bordes</td></tr>
       <tr><td><code>angular</code></td><td>Su tamaño aparente en grados — véase más abajo</td></tr>
-      <tr><td><code>aim</code></td><td>Dónde estaba en el cielo del testigo: la dirección de su centro, <code>azimuthDeg</code> en sentido horario desde el norte verdadero y <code>altitudeDeg</code> sobre el horizonte. No hacia dónde miraba el testigo, que es el <code>headingDeg</code> y el <code>pitchDeg</code> de la pose (véase <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>)</td></tr>
+      <tr><td><code>aim</code></td><td>Dónde estaba en el cielo del testigo: la dirección de su centro, <code>azimuthDeg</code> en sentido horario desde el norte verdadero y <code>altitudeDeg</code> sobre el horizonte. No hacia dónde miraba el testigo, que es el <code>headingDeg</code> y el <code>pitchDeg</code> de la pose (véase <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>). De un fotograma clave al siguiente se mueve como lo hacen las cosas: frena antes de detenerse, gana velocidad al partir y está siempre donde usted dice en los instantes que dice. Dos fotogramas clave a menos de una décima de segundo son un salto, y lo siguen siendo.</td></tr>
     </table>
     </div>
     <p><strong><code>aim</code> lo sitúa, <code>angular</code> lo dimensiona.</strong> <code>bounds</code>
@@ -242,7 +242,7 @@ ${sections}
       <tr><td><code>brightness</code></td><td>Quanto abbaglia: un velo, le punte del diaframma, un nucleo saturato al bianco</td></tr>
       <tr><td><code>blur</code></td><td>Quanto indistinti il testimone ha detto che apparivano i bordi</td></tr>
       <tr><td><code>angular</code></td><td>La sua dimensione apparente in gradi — vedi sotto</td></tr>
-      <tr><td><code>aim</code></td><td>Dove si trovava nel cielo del testimone: la direzione del suo centro, <code>azimuthDeg</code> in senso orario dal nord vero e <code>altitudeDeg</code> sopra l'orizzonte. Non la direzione in cui guardava il testimone, che è l'<code>headingDeg</code> e il <code>pitchDeg</code> della posa (vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>)</td></tr>
+      <tr><td><code>aim</code></td><td>Dove si trovava nel cielo del testimone: la direzione del suo centro, <code>azimuthDeg</code> in senso orario dal nord vero e <code>altitudeDeg</code> sopra l'orizzonte. Non la direzione in cui guardava il testimone, che è l'<code>headingDeg</code> e il <code>pitchDeg</code> della posa (vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>). Da un fotogramma chiave all'altro si muove come fanno le cose: rallenta prima di fermarsi, prende velocità ripartendo, ed è sempre dove dite voi negli istanti che dite. Due fotogrammi chiave a meno di un decimo di secondo sono un salto, e tale resta.</td></tr>
     </table>
     </div>
     <p><strong><code>aim</code> lo colloca, <code>angular</code> lo dimensiona.</strong> <code>bounds</code>

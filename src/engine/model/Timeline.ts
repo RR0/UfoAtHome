@@ -1,6 +1,7 @@
 import type { Keyframe, ShapeState } from "./Keyframe.js"
 import type { Shape } from "../shape/Shape.js"
 import { lerpShape, shapeContains } from "../shape/Shape.js"
+import { ShapePath } from "../shape/ShapePath.js"
 import { KeyframeCompletion } from "./KeyframeCompletion.js"
 import type { RecordingIssue } from "../persistence/RecordingIssue.js"
 import type { SaidText } from "./SaidText.js"
@@ -166,12 +167,17 @@ export class Timeline {
     const to = this.findShapeAtOrAfter(t, sourceId)
     if (!from) return to?.shape
     if (!to) return from.shape
-    return lerpShape(from.shape, to.shape, (t - from.t) / (to.t - from.t))
+    // It stands still before its first keyframe and after its last, while the recording goes on.
+    const before = this.findShapeAtOrBefore(from.t, sourceId, true)
+    const after = this.findShapeAtOrAfter(to.t, sourceId, true)
+    return ShapePath.eased(lerpShape(from.shape, to.shape, (t - from.t) / (to.t - from.t)), { before, from, to, after }, t,
+      from.t > 0, to.t < this.duration)
   }
 
-  private findShapeAtOrBefore(t: number, sourceId: string): { t: number; shape: Shape } | undefined {
+  /** @param strictly Not at `t` itself. */
+  private findShapeAtOrBefore(t: number, sourceId: string, strictly = false): { t: number; shape: Shape } | undefined {
     let index = this.findInsertIndex(t)
-    if (this.keyframes[index]?.t !== t) {
+    if (strictly || this.keyframes[index]?.t !== t) {
       index -= 1
     }
     for (; index >= 0; index--) {
@@ -181,8 +187,10 @@ export class Timeline {
     return undefined
   }
 
-  private findShapeAtOrAfter(t: number, sourceId: string): { t: number; shape: Shape } | undefined {
+  /** @param strictly Not at `t` itself. */
+  private findShapeAtOrAfter(t: number, sourceId: string, strictly = false): { t: number; shape: Shape } | undefined {
     for (let index = this.findInsertIndex(t); index < this.keyframes.length; index++) {
+      if (strictly && this.keyframes[index].t === t) continue
       const found = this.keyframes[index].shapes.find(s => s.sourceId === sourceId)
       if (found) return { t: this.keyframes[index].t, shape: found.shape }
     }

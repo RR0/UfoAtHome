@@ -12650,6 +12650,9 @@
      },
      {
       "t": 22700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 26.96,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12681,6 +12684,9 @@
      },
      {
       "t": 33700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12706,6 +12712,9 @@
      },
      {
       "t": 39700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 27.95,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12737,6 +12746,9 @@
      },
      {
       "t": 53700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12762,6 +12774,9 @@
      },
      {
       "t": 59700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 26.96,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12793,6 +12808,9 @@
      },
      {
       "t": 73700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12818,6 +12836,9 @@
      },
      {
       "t": 79700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 27.95,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12849,6 +12870,9 @@
      },
      {
       "t": 95700,
+      "eastM": -1.78,
+      "northM": -380.09,
+      "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,
@@ -12880,6 +12904,9 @@
      },
      {
       "t": 111700,
+      "eastM": -40.9,
+      "northM": -476.92,
+      "altitudeAboveGroundM": 78.85,
       "flame": {
        "lengthM": 17,
        "widthM": 3.2,

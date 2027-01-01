@@ -4,6 +4,7 @@ import type { Sighting } from "../model/Sighting.js"
 import { resolveObserverPoseAt } from "../model/Sighting.js"
 import { geoToLocalMeters } from "../../render3d/terrain/GeoProjection.js"
 import { Footpath, type FootState } from "../movement/Footpath.js"
+import { SmoothPath } from "../movement/SmoothPath.js"
 
 const DEG_TO_RAD = Math.PI / 180
 
@@ -277,27 +278,28 @@ export class BodyPlacement {
     const fraction = to === from || to.t === from.t ? 0 : Math.min(1, (t - from.t) / (to.t - from.t))
     // A body that goes with the observer is where their eye is NOW, plus its offsets blended.
     const eyeNow = this.body.withObserver && from.carried && to.carried ? this.eyeAt(t) : undefined
-    const eastM = eyeNow ? eyeNow.eastM + BodyPlacement.lerp(from.carried!.eastM, to.carried!.eastM, fraction) : BodyPlacement.lerp(from.eastM, to.eastM, fraction)
-    const northM = eyeNow ? eyeNow.northM + BodyPlacement.lerp(from.carried!.northM, to.carried!.northM, fraction) : BodyPlacement.lerp(from.northM, to.northM, fraction)
+    const off = to === from || !to.present ? BodyPlacement.ON_TRACK : this.offTrack(index, t, eyeNow !== undefined)
+    const eastM = off[0] + (eyeNow ? eyeNow.eastM + BodyPlacement.lerp(from.carried!.eastM, to.carried!.eastM, fraction) : BodyPlacement.lerp(from.eastM, to.eastM, fraction))
+    const northM = off[1] + (eyeNow ? eyeNow.northM + BodyPlacement.lerp(from.carried!.northM, to.carried!.northM, fraction) : BodyPlacement.lerp(from.northM, to.northM, fraction))
     const sizeM: BodySize = {
       widthM: BodyPlacement.lerp(from.sizeM.widthM, to.sizeM.widthM, fraction),
       lengthM: BodyPlacement.lerp(from.sizeM.lengthM, to.sizeM.lengthM, fraction),
       heightM: BodyPlacement.lerp(from.sizeM.heightM, to.sizeM.heightM, fraction)
     }
     const attitude = {
-      headingDeg: BodyPlacement.lerpAngle(from.attitude.headingDeg, to.attitude.headingDeg, fraction),
-      pitchDeg: BodyPlacement.lerp(from.attitude.pitchDeg, to.attitude.pitchDeg, fraction),
-      rollDeg: BodyPlacement.lerp(from.attitude.rollDeg, to.attitude.rollDeg, fraction)
+      headingDeg: (BodyPlacement.lerpAngle(from.attitude.headingDeg, to.attitude.headingDeg, fraction) + off[3] + 360) % 360,
+      pitchDeg: BodyPlacement.lerp(from.attitude.pitchDeg, to.attitude.pitchDeg, fraction) + off[4],
+      rollDeg: BodyPlacement.lerp(from.attitude.rollDeg, to.attitude.rollDeg, fraction) + off[5]
     }
     let upM: number
     if (eyeNow) {
-      upM = eyeNow.upM + BodyPlacement.lerp(from.carried!.upM, to.carried!.upM, fraction)
+      upM = eyeNow.upM + BodyPlacement.lerp(from.carried!.upM, to.carried!.upM, fraction) + off[2]
     } else if ("aboveGroundM" in from.vertical && "aboveGroundM" in to.vertical) {
       // Both on (or a set height over) the ground: the ground is followed, not cut through.
-      const aboveM = BodyPlacement.lerp(from.vertical.aboveGroundM, to.vertical.aboveGroundM, fraction)
+      const aboveM = BodyPlacement.lerp(from.vertical.aboveGroundM, to.vertical.aboveGroundM, fraction) + off[2]
       upM = this.groundUnderFootprint(eastM, northM, sizeM, attitude.headingDeg) + aboveM + sizeM.heightM / 2
     } else {
-      upM = BodyPlacement.lerp(this.centreUpOf(from), this.centreUpOf(to), fraction)
+      upM = BodyPlacement.lerp(this.centreUpOf(from), this.centreUpOf(to), fraction) + off[2]
     }
     return {
       id: this.body.id,
@@ -335,11 +337,47 @@ export class BodyPlacement {
     }
   }
 
+  private static readonly ON_TRACK: readonly number[] = [0, 0, 0, 0, 0, 0]
+
+  /**
+   * How far it is at `t`, after keyframe `index`, from where a constant speed to the next would have it (see SmoothPath): east, north, up, metres,
+   * then heading, pitch and roll, degrees. Somebody on their feet goes at the pace of their steps, which has its own way of setting off (see Footpath).
+   */
+  private offTrack(index: number, t: number, carried: boolean): readonly number[] {
+    const start = this.keys[index - 1]?.present ? index - 1 : index
+    const keys = this.keys.slice(start, this.keys[index + 2]?.present ? index + 3 : index + 2)
+    const at = index - start
+    const [from, to] = [keys[at], keys[at + 1]]
+    if (t <= from.t || t >= to.t) return BodyPlacement.ON_TRACK
+    const times = keys.map(key => key.t)
+    const headings: number[] = []
+    for (const key of keys) {
+      const last = headings[headings.length - 1]
+      headings.push(last === undefined ? key.attitude.headingDeg : last + ((((key.attitude.headingDeg - last) % 360) + 540) % 360) - 180)
+    }
+    const turned = SmoothPath.offsetAt({ times, values: keys.map((key, i) => [headings[i], key.attitude.pitchDeg, key.attitude.rollDeg]) }, at, t)
+    const onFeet = !carried && BodyPlacement.onFeet(from) && BodyPlacement.onFeet(to) && this.footpath !== undefined
+    const moved = onFeet ? undefined : SmoothPath.offsetAt({ times, values: this.pathOf(keys, carried) }, at, t)
+    return turned || moved ? [...moved ?? [0, 0, 0], ...turned ?? [0, 0, 0]] : BodyPlacement.ON_TRACK
+  }
+
+  /** Where each of `keys` has it, in one and the same frame: from the observer's eye, over the ground when it follows it, or in the world. */
+  private pathOf(keys: readonly PlacedKey[], carried: boolean): number[][] {
+    if (carried && keys.every(key => key.carried)) return keys.map(({ carried }) => [carried!.eastM, carried!.northM, carried!.upM])
+    const over = (key: PlacedKey) => "aboveGroundM" in key.vertical ? key.vertical.aboveGroundM : undefined
+    if (keys.every(key => over(key) !== undefined)) return keys.map(key => [key.eastM, key.northM, over(key)!])
+    return keys.map(key => [key.eastM, key.northM, this.centreUpOf(key)])
+  }
+
+  private static onFeet(key: PlacedKey): boolean {
+    return key.present && "aboveGroundM" in key.vertical && Math.abs(key.vertical.aboveGroundM) < BodyPlacement.ON_FEET_M
+  }
+
   /** The steps of a body along its track, wherever it is on the ground, or undefined when it never moves there: worked out once a track. */
   private get footpath(): Footpath | undefined {
     const known = BodyPlacement.footpaths.get(this.keys)
     if (known !== undefined) return known ?? undefined
-    const onFeet = (key: PlacedKey) => key.present && "aboveGroundM" in key.vertical && Math.abs(key.vertical.aboveGroundM) < BodyPlacement.ON_FEET_M
+    const onFeet = BodyPlacement.onFeet
     const points = this.keys.map((key, i) => ({
       t: key.t, eastM: key.eastM, northM: key.northM, aloft: !onFeet(key) || (i + 1 < this.keys.length && this.keys[i + 1].present && !onFeet(this.keys[i + 1]))
     }))
