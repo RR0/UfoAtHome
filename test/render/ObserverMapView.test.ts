@@ -96,4 +96,30 @@ describe("ObserverMapView", () => {
     expect(ObserverMapView.including(box, [{ lat: 49.26, lng: 2.3274 }])).toBe(box)
     expect(ObserverMapView.including(box, [])).toBe(box)
   })
+
+  it("shows more ground along the longer side of a map that is not square, and the whole fitted box still", () => {
+    const view = new ObserverMapView()
+    view.aspect = 2
+    const wide = view.boundsWithin(FITTED)
+    expect(wide.east - wide.west).toBeCloseTo(2 * (FITTED.east - FITTED.west), 9)
+    expect(wide.north).toBeCloseTo(FITTED.north, 9)
+    expect(wide.south).toBeCloseTo(FITTED.south, 9)
+    // The size of the map is not a change of what it looks at.
+    expect(view.changed).toBe(false)
+    const before = ObserverMapView.pointAt(wide, 0.9, 0.2)
+    view.zoomAt(0.9, 0.2, 3)
+    const after = ObserverMapView.pointAt(view.boundsWithin(FITTED), 0.9, 0.2)
+    expect(after.lng).toBeCloseTo(before.lng, 9)
+    expect(after.lat).toBeCloseTo(before.lat, 9)
+    const shown = view.boundsWithin(FITTED)
+    const refitted = ObserverMapView.expand(FITTED, 0.25)
+    view.refit(FITTED, refitted)
+    expect(view.boundsWithin(refitted).west).toBeCloseTo(shown.west, 9)
+    expect(view.boundsWithin(refitted).north).toBeCloseTo(shown.north, 9)
+    view.reset()
+    view.aspect = 0.5
+    const tall = view.boundsWithin(FITTED)
+    expect(tall.west).toBeCloseTo(FITTED.west, 9)
+    expect(tall.north).toBeGreaterThan(FITTED.north)
+  })
 })

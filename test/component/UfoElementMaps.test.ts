@@ -119,10 +119,13 @@ describe("the maps a recording brings", () => {
       const { element, at } = await placing()
       const placed = vi.fn()
       element.addEventListener("observerplace", placed)
+      const answered = () => new Promise(resolve => setTimeout(resolve, 320))
       at("click", 20, 20)
+      await answered()
       expect(placed).not.toHaveBeenCalled()
       element.placedMapPicture = undefined
       at("click", 20, 20)
+      await answered()
       expect(placed).toHaveBeenCalledOnce()
     })
   })

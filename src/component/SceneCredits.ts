@@ -44,8 +44,8 @@ export class SceneCredits {
     // licence, owed for a second use of the same service. Skipped when the terrain's line already
     // carries those words: the ground patch and the map are normally drawn from the same provider,
     // and a credits list that says one thing twice reads as a bug rather than as diligence.
-    const mapCredit = scene.ufoElement.observerMapCredit
-    if (mapCredit && !terrainAttribution?.includes(mapCredit)) {
+    for (const mapCredit of scene.ufoElement.observerMapCredits) {
+      if (terrainAttribution?.includes(mapCredit)) continue
       const url = scene.ufoElement.sighting.maps?.sources?.find(source => source.credit === mapCredit)?.creditUrl
       const item = document.createElement("li")
       item.append(url ? SceneCredits.link(url, mapCredit) : mapCredit)

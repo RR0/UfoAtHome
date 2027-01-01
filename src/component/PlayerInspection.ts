@@ -65,14 +65,15 @@ export class PlayerInspection {
 .inspecting.inspect-dragging canvas#canvas, .inspecting.inspect-dragging #canvas { cursor: grabbing; }
 /* Under the heading, clear of the bar the controls show in at the bottom. */
 .sfo-inspect { left: 50%; top: 40px; transform: translateX(-50%); color: #fff; }
-/* Under the title when there is one, and in the middle of the width the map leaves (its own width, see .observer-map-panel). */
+/* Under the title when there is one, and in the middle of the width the map leaves (its own width, see .observer-map-panel) until the
+   reader has placed it elsewhere (see MapPanelFrame). */
 .stage:has(.player-title:not([hidden])) .sfo-heading { top: 44px; }
 .stage:has(.player-title:not([hidden])) .sfo-inspect { top: 74px; }
-.stage:has(.observer-map-panel:not([hidden])) :is(.sfo-heading, .sfo-inspect) {
+.stage:has(.observer-map-panel:not([hidden], .placed)) :is(.sfo-heading, .sfo-inspect) {
   left: calc((100% - clamp(140px, 30%, 280px)) / 2); max-width: calc(100% - clamp(140px, 30%, 280px) - 24px);
   box-sizing: border-box; white-space: normal; text-align: center;
 }
-.stage:has(.observer-map-panel.on-the-left:not([hidden])) :is(.sfo-heading, .sfo-inspect) { left: calc((100% + clamp(140px, 30%, 280px)) / 2); }
+.stage:has(.observer-map-panel.on-the-left:not([hidden], .placed)) :is(.sfo-heading, .sfo-inspect) { left: calc((100% + clamp(140px, 30%, 280px)) / 2); }
 /* A narrow picture shows no map (see ufoTemplate) and has no room for a title over these. */
 @container (max-width: 420px) {
   .stage.inspecting .player-title { display: none; }

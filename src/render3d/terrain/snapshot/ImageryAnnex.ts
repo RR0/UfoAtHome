@@ -161,7 +161,8 @@ export class SnapshotImageryProvider implements ImageryProvider {
  *
  * The map asks for nothing else while it reads this. Its ground is the box the annex was taken of, whatever the reader then does with the map:
  * a zoom into it shows the same photograph larger, and the ground beyond it, zoomed out, is left blank. Asking live for a sharper or a wider one
- * would be the request to a third party that freezing exists to spare.
+ * would be the request to a third party that freezing exists to spare. Only a reader who inspects the scene and takes the map past it has the
+ * ground around it asked live, drawn under this one (see MapSurroundings).
  */
 export class SnapshotMapImagery {
   private picture?: Promise<ImageryTexture>

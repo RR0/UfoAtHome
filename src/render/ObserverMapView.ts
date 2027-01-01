@@ -52,6 +52,18 @@ export class ObserverMapView {
   private centerX = 0.5
   private centerY = 0.5
 
+  /** The map's width over its height. The fitted box is square: its side is the map's shorter one, and the longer shows more ground. */
+  aspect = 1
+
+  /** How much of the fitted box the view covers, across and down. */
+  private get spanX(): number {
+    return Math.max(1, this.aspect) / this.zoom
+  }
+
+  private get spanY(): number {
+    return Math.max(1, 1 / this.aspect) / this.zoom
+  }
+
   /** Whether the reader has changed anything — what decides whether "back to the fitted box" is
    * worth offering at all. */
   get changed(): boolean {
@@ -75,18 +87,18 @@ export class ObserverMapView {
   zoomAt(x: number, y: number, factor: number): void {
     const zoom = Math.min(ObserverMapView.MAX_ZOOM, Math.max(ObserverMapView.MIN_ZOOM, this.zoom * factor))
     // The fitted-box fraction under the pointer, before and after, must be the same point.
-    const pointX = this.centerX + (x - 0.5) / this.zoom
-    const pointY = this.centerY + (y - 0.5) / this.zoom
-    this.centerX = pointX - (x - 0.5) / zoom
-    this.centerY = pointY - (y - 0.5) / zoom
+    const pointX = this.centerX + (x - 0.5) * this.spanX
+    const pointY = this.centerY + (y - 0.5) * this.spanY
     this.zoom = zoom
+    this.centerX = pointX - (x - 0.5) * this.spanX
+    this.centerY = pointY - (y - 0.5) * this.spanY
   }
 
   /** Moves the ground by (dx, dy) fractions of the VIEW — a drag to the right brings in what was to
    * the west. */
   panBy(dx: number, dy: number): void {
-    this.centerX -= dx / this.zoom
-    this.centerY -= dy / this.zoom
+    this.centerX -= dx * this.spanX
+    this.centerY -= dy * this.spanY
   }
 
   /** Re-expresses the view against a new fitted box so it covers the same ground as it did against
@@ -98,7 +110,7 @@ export class ObserverMapView {
     const toSouth = ObserverMapView.mercatorY01(to.south)
     const viewNorth = ObserverMapView.mercatorY01(view.north)
     const viewSouth = ObserverMapView.mercatorY01(view.south)
-    this.zoom = (to.east - to.west) / (view.east - view.west)
+    this.zoom = Math.max(1, this.aspect) * (to.east - to.west) / (view.east - view.west)
     this.centerX = ((view.west + view.east) / 2 - to.west) / (to.east - to.west)
     this.centerY = ((viewNorth + viewSouth) / 2 - toNorth) / (toSouth - toNorth)
   }
@@ -127,16 +139,16 @@ export class ObserverMapView {
 
   /** The ground this view covers, inside the fitted box `fitted`. */
   boundsWithin(fitted: GeoBounds): GeoBounds {
-    if (!this.changed) return fitted
-    const half = 0.5 / this.zoom
+    if (!this.changed && this.aspect === 1) return fitted
+    const [halfX, halfY] = [this.spanX / 2, this.spanY / 2]
     const north = ObserverMapView.mercatorY01(fitted.north)
     const south = ObserverMapView.mercatorY01(fitted.south)
     const width = fitted.east - fitted.west
     return {
-      west: fitted.west + (this.centerX - half) * width,
-      east: fitted.west + (this.centerX + half) * width,
-      north: ObserverMapView.latitudeAt(north + (this.centerY - half) * (south - north)),
-      south: ObserverMapView.latitudeAt(north + (this.centerY + half) * (south - north))
+      west: fitted.west + (this.centerX - halfX) * width,
+      east: fitted.west + (this.centerX + halfX) * width,
+      north: ObserverMapView.latitudeAt(north + (this.centerY - halfY) * (south - north)),
+      south: ObserverMapView.latitudeAt(north + (this.centerY + halfY) * (south - north))
     }
   }
 

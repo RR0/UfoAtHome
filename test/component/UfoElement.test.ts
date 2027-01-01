@@ -9,6 +9,7 @@ import type { SightingRecordingJson } from "../../src/engine/persistence/sightin
 import { ObserverRide } from "../../src/engine/place/ObserverRide.js"
 import { ViewingPreferences } from "../../src/component/ViewingMenu.js"
 import { resolveObserverPoseAt } from "../../src/engine/model/Sighting.js"
+import { EsriWorldImageryProvider } from "../../src/modules/providers/terrain/EsriWorldImageryProvider.js"
 import type { GeoBounds } from "../../src/render3d/terrain/GeoBounds.js"
 import type { DecorObject } from "../../src/engine/model/Decor.js"
 
@@ -2338,6 +2339,9 @@ describe("the observer's own map", () => {
     let placed: { lat: number, lng: number } | undefined
     element.addEventListener("observerplace", event => { placed = (event as CustomEvent).detail })
     click(20, canvas.height - 20)
+    // Answered once it can no longer be the first half of a double click.
+    expect(placed).toBeUndefined()
+    await new Promise(resolve => setTimeout(resolve, 320))
     const shown = map.observerMapRenderer.toCanvas(map.observerMapViewBounds, placed!.lat, placed!.lng)
     expect(shown.x).toBeCloseTo(20, 3)
     expect(shown.y).toBeCloseTo(canvas.height - 20, 3)
@@ -2367,8 +2371,93 @@ describe("the observer's own map", () => {
     const last = renderer.targets.find(target => target.kind === "milestone" && target.t === 83000)!
 
     element.currentTime = 0
-    canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: last.x, clientY: last.y }))
+    const click = () => canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: last.x, clientY: last.y }))
+    const answered = () => new Promise(resolve => setTimeout(resolve, 320))
+    click()
+    await answered()
+    expect(element.currentTime).toBe(0) // not for who only watches
+    element.observerPlacing = true
+    click()
+    await answered()
     expect(element.currentTime).toBe(83000)
+  })
+
+  it("stays where a drag put it while inspecting, however far from the witness, and follows them again after", async () => {
+    const element = await mountWithMap(movingObserver())
+    const canvas = element.shadowRoot!.getElementById("observer-map-canvas") as HTMLCanvasElement
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: canvas.width, height: canvas.height }) as DOMRect
+    const map = element as unknown as { observerMapViewBounds: { west: number, east: number } }
+    const holds = (t: number) => {
+      const { lng } = resolveObserverPoseAt(element.sighting, t)!
+      return lng! > map.observerMapViewBounds.west && lng! < map.observerMapViewBounds.east
+    }
+    element.inspectionScene = {
+      setLookOffset: (yawDeg, pitchDeg) => element.setLookOffset(yawDeg, pitchDeg),
+      horizonPointAt: () => undefined,
+      directionAt: () => ({ x: 0, y: 0, z: -1 }),
+      compassPoint: () => "N",
+      setInspecting: () => {},
+      setUnclipped: () => {}
+    }
+    await element.toggleInspection()
+    expect(element.inspecting).toBe(true)
+    element.currentTime = 0
+    const at = (type: string, x: number) => canvas.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: 50 }))
+    at("pointerdown", 10)
+    at("pointermove", 10 + canvas.width * 3)
+    at("pointerup", 10 + canvas.width * 3)
+    const put = { ...map.observerMapViewBounds }
+    expect(holds(0)).toBe(false)
+    element.currentTime = 83000
+    expect(map.observerMapViewBounds).toEqual(put)
+
+    await element.toggleInspection()
+    element.currentTime = 0
+    expect(holds(0)).toBe(true)
+  })
+
+  it("asks live for the ground past the photograph the recording keeps, only for who inspects the scene", async () => {
+    const live = vi.spyOn(EsriWorldImageryProvider.prototype, "getImageryTexture").mockImplementation(async bounds =>
+      ({ source: document.createElement("canvas"), width: 1, height: 1, bounds }))
+    const element = await mountWithMap(movingObserver())
+    const inside = element as unknown as {
+      inspection?: object, observerMapBounds: GeoBounds, observerMapImagery?: { bounds: GeoBounds }, observerMapViewBounds: GeoBounds
+      observerMapView: { panBy(x: number, y: number): void }, observerMapViewChanged(): void, inspectionEnded(): void
+      observerMapSurroundings: { imagery?: { bounds: GeoBounds } }
+    }
+    const kept = { ...inside.observerMapBounds }
+    element.observerMapSnapshot = {
+      attribution: "Kept", getImagery: async () => ({ source: document.createElement("canvas"), width: 1, height: 1, bounds: kept })
+    } as never
+    await vi.waitFor(() => expect(inside.observerMapImagery?.bounds).toEqual(kept))
+    const settled = () => new Promise(resolve => setTimeout(resolve, 350))
+    // The players of the tests before may still have a request to send.
+    await settled()
+    live.mockClear()
+
+    inside.observerMapView.panBy(0.2, 0)
+    inside.observerMapViewChanged()
+    await settled()
+    expect(live).not.toHaveBeenCalled() // only watching
+
+    inside.inspection = { isActive: true, stop: () => undefined, refresh: () => undefined }
+    inside.observerMapView.panBy(2, 0)
+    inside.observerMapViewChanged()
+    await vi.waitFor(() => expect(inside.observerMapSurroundings.imagery).toBeDefined())
+    expect(live).toHaveBeenCalledTimes(1)
+    const got = inside.observerMapSurroundings.imagery!.bounds
+    expect(got.west).toBeLessThan(inside.observerMapViewBounds.west)
+    expect(got.east).toBeGreaterThan(inside.observerMapViewBounds.east)
+    expect(element.observerMapCredits).toHaveLength(2)
+    // The photograph kept is still the recording's own.
+    expect(inside.observerMapImagery?.bounds).toEqual(kept)
+    await settled()
+    expect(live).toHaveBeenCalledTimes(1)
+
+    inside.inspection = undefined
+    inside.inspectionEnded()
+    expect(element.observerMapCredits).toEqual(["Kept"])
+    live.mockRestore()
   })
 
   it("asks whoever owns the 3D to turn toward a place on it", async () => {
@@ -2384,8 +2473,48 @@ describe("the observer's own map", () => {
     const asked: Array<{ kind: string }> = []
     element.addEventListener("lookat", event => asked.push((event as CustomEvent).detail))
 
-    canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: observer.x, clientY: observer.y }))
+    const click = () => canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: observer.x, clientY: observer.y }))
+    const answered = () => new Promise(resolve => setTimeout(resolve, 320))
+    // To who only watches, the map shows and turns nobody.
+    click()
+    await answered()
+    expect(asked).toEqual([])
+    element.observerPlacing = true
+    click()
+    await answered()
     expect(asked).toEqual([expect.objectContaining({ kind: "observer" })])
+  })
+
+  it("is maximized by a double click and restored by another, which does nothing else, and moved by a drag while watching", async () => {
+    const element = await mountWithMap(movingObserver())
+    const { panel } = mapParts(element)
+    const canvas = element.shadowRoot!.getElementById("observer-map-canvas") as HTMLCanvasElement
+    panel.parentElement!.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 500 }) as DOMRect
+    panel.getBoundingClientRect = () => ({ left: 700, top: 0, width: 200, height: 200, right: 900, bottom: 200 }) as DOMRect
+    canvas.getBoundingClientRect = () => ({ left: 700, top: 0, width: 200, height: 200 }) as DOMRect
+    const at = (type: string, clientX: number, clientY: number) => canvas.dispatchEvent(new MouseEvent(type, { clientX, clientY, button: 0 }))
+    const double = () => { at("click", 705, 150); at("click", 705, 150) }
+    const placed = vi.fn()
+    element.addEventListener("observerplace", placed)
+
+    element.observerPlacing = true
+    panel.classList.add("on-the-left")
+    double()
+    expect(panel.classList.contains("maximized")).toBe(true)
+    double()
+    expect(panel.classList.contains("maximized")).toBe(false)
+    // In the corner it had stepped aside to.
+    expect(panel.classList.contains("on-the-left")).toBe(true)
+    await new Promise(resolve => setTimeout(resolve, 320))
+    expect(placed).not.toHaveBeenCalled()
+
+    const drag = () => { at("pointerdown", 705, 150); at("pointermove", 605, 200); at("pointerup", 605, 200); at("click", 605, 200) }
+    // An author's drag moves the ground.
+    drag()
+    expect(panel.style.left).toBe("")
+    element.observerPlacing = false
+    drag()
+    expect([panel.style.left, panel.style.top]).toEqual(["60%", "10%"])
   })
 
   it("asks to be looked at rather than closing, when a mark on it is clicked", async () => {

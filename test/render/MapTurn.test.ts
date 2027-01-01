@@ -24,4 +24,15 @@ describe("MapTurn", () => {
     expect(undone.x).toBeCloseTo(0.1, 9)
     expect(undone.y).toBeCloseTo(-0.2, 9)
   })
+
+  it("turns the ground and not its fractions on a map wider than it is high", () => {
+    const eastUp = new MapTurn(90, 2)
+    // A quarter of the height to the north, an eighth of the width: to the left once east is up, at the same distance.
+    const north = eastUp.shown(0.5, 0.25)
+    expect(north.x).toBeCloseTo(0.375, 9)
+    expect(north.y).toBeCloseTo(0.5, 9)
+    const back = new MapTurn(37, 2).stated(...Object.values(new MapTurn(37, 2).shown(0.1, 0.8)) as [number, number])
+    expect(back.x).toBeCloseTo(0.1, 9)
+    expect(back.y).toBeCloseTo(0.8, 9)
+  })
 })

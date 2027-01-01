@@ -127,6 +127,8 @@ export interface ObserverMapFrame {
    * them rather than stretched to fit (see ImageryTexture.bounds). Absent when the tiles could not
    * be fetched, which the map survives: the path is the point, the photograph is the context. */
   imagery?: ImageryTexture
+  /** The ground around that photograph, drawn under it (see MapSurroundings). */
+  surroundings?: ImageryTexture
   /** The pictures the recording lays over it, the first under the others. */
   pictures?: ReadonlyArray<ObserverMapPicture>
   /** The id of the one being placed by hand, outlined with the corner it is sized and turned by. */
@@ -286,7 +288,9 @@ export class ObserverMapRenderer {
     if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.targets = []
     this.sectors = []
-    if ((frame.upDeg ?? 0) !== this.turn.upDeg) this.turn = frame.upDeg ? new MapTurn(frame.upDeg) : MapTurn.NORTH_UP
+    const aspect = this.width / this.height
+    if (!frame.upDeg) this.turn = MapTurn.NORTH_UP
+    else if (frame.upDeg !== this.turn.upDeg || aspect !== this.turn.aspect) this.turn = new MapTurn(frame.upDeg, aspect)
     ctx.clearRect(0, 0, this.width, this.height)
     this.paintGround(frame)
     this.paintPictures(frame)
@@ -340,11 +344,15 @@ export class ObserverMapRenderer {
     const { ctx } = this
     ctx.fillStyle = "#1d2321"
     ctx.fillRect(0, 0, this.width, this.height)
-    const imagery = frame.imagery
-    if (!imagery) return
-    const from = fractionWithinBounds(frame.bounds, imagery.bounds.west, imagery.bounds.north)
-    const to = fractionWithinBounds(frame.bounds, imagery.bounds.east, imagery.bounds.south)
-    const draw = () => ctx.drawImage(imagery.source, from.x * this.width, from.y * this.height, (to.x - from.x) * this.width, (to.y - from.y) * this.height)
+    const grounds = [frame.surroundings, frame.imagery].filter(imagery => imagery !== undefined)
+    if (grounds.length === 0) return
+    const draw = () => {
+      for (const imagery of grounds) {
+        const from = fractionWithinBounds(frame.bounds, imagery.bounds.west, imagery.bounds.north)
+        const to = fractionWithinBounds(frame.bounds, imagery.bounds.east, imagery.bounds.south)
+        ctx.drawImage(imagery.source, from.x * this.width, from.y * this.height, (to.x - from.x) * this.width, (to.y - from.y) * this.height)
+      }
+    }
     if (this.turn.upDeg === 0) return draw()
     ctx.save()
     ctx.translate(this.width / 2, this.height / 2)
