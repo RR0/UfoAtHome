@@ -34,7 +34,9 @@ describe("Catalogue playback", () => {
     if (item.showObservation || !available.length) {
       expect(chosen).toBe(featured)
       expect(item.readingSrc).toBeUndefined()
-      if (!available.length) expect(["saint-lo", "chelyabinsk", "reentry", "csg2"]).toContain(item.id)
+      // A frozen account keeps the witness's own reading in its file (see CaseSession.separateWitnessReading), where the player finds it.
+      const kept = CaseSession.sealed(featured.event) && !!featured.recording!.witnessReading
+      if (!available.length && !kept) expect(["saint-lo", "chelyabinsk", "reentry", "csg2"]).toContain(item.id)
     } else {
       expect(available).toContain(chosen)
       const own = available.find(t => t.aside)
