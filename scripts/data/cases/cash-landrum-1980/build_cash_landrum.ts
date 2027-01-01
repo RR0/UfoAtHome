@@ -186,7 +186,7 @@ class Car {
 
 const BETTY: Witness = {
   key: "betty", id: "CashBetty", title: { en: "Betty Cash, 51, driving", fr: "Betty Cash, 51 ans, au volant", es: "Betty Cash, 51 años, al volante", it: "Betty Cash, 51 anni, al volante" },
-  seat: { rightM: -0.37, aheadM: -0.2, side: "front-left" }, outS: 32, inS: 95, helicopters: 23,
+  seat: { rightM: -0.37, aheadM: -0.09, side: "front-left" }, outS: 32, inS: 95, helicopters: 23,
   // Out by her door, round its edge, which she shuts, and ahead; back the same way, looking where she goes, then at the handle.
   walk: [
     { s: 33.6, at: Car.beside(33.6, -1.45, 0), headingDeg: 180, pitchDeg: 22 },
@@ -203,7 +203,7 @@ const BETTY: Witness = {
 }
 const VICKIE: Witness = {
   key: "vickie", id: "LandrumVickie", title: { en: "Vickie Landrum, 57, front passenger", fr: "Vickie Landrum, 57 ans, passagère avant", es: "Vickie Landrum, 57 años, pasajera delantera", it: "Vickie Landrum, 57 anni, passeggera anteriore" },
-  seat: { rightM: 0.37, aheadM: -0.2, side: "front-right" }, outS: 32, inS: 58, helicopters: 12,
+  seat: { rightM: 0.37, aheadM: -0.09, side: "front-right" }, outS: 32, inS: 58, helicopters: 12,
   walk: [
     { s: 33.6, at: Car.beside(33.6, 1.45, 0), headingDeg: 180, pitchDeg: 24 },
     { s: 56.2, at: Car.beside(56.2, 1.45, 0), headingDeg: 180, pitchDeg: 24 }
@@ -231,7 +231,7 @@ const postureAt = (s: number): Posture => POSTURES.findLast(([from]) => s >= fro
  * The seated model's figures are its own: how high its eyes are over its feet, and how far they are behind its middle.
  */
 const FIGURES: Record<string, { standing: string, heightM: number, seated: string, seatedM: number, eyeM: number, eyeAheadM: number, costumeColor: string }> = {
-  betty: { standing: "makehuman-walking-woman-50s", heightM: 1.68, seated: "makehuman-seated-woman-50s-driving", seatedM: 1.017, eyeM: 0.891, eyeAheadM: -0.355, costumeColor: "#a8784e" },
+  betty: { standing: "makehuman-walking-woman-50s", heightM: 1.68, seated: "makehuman-seated-woman-50s-driving", seatedM: 1.039, eyeM: 0.912, eyeAheadM: -0.31, costumeColor: "#a8784e" },
   vickie: { standing: "makehuman-walking-woman-60s", heightM: 1.58, seated: "makehuman-seated-woman-60s-car", seatedM: 0.961, eyeM: 0.841, eyeAheadM: -0.326, costumeColor: "#b9c4d6" }
 }
 
@@ -445,7 +445,9 @@ class CashLandrumCase {
     ] }
     const door = this.witness.seat.rightM > 0 ? 1 : -1
     return { keyframes: [
-      driving(0), driving(13, 8), driving(16, 10), driving(19, 14), driving(outS - 0.7, 14),
+      driving(0), driving(13, 8), driving(16, 10), driving(19, 14),
+      // The engine dies: the driver looks down at the instruments, her hands on the wheel. ASSUMED.
+      ...(this.witness.key === "betty" ? [driving(20, 14), driving(20.8, -22), driving(22.4, -22), driving(23.4, 14)] : []), driving(outS - 0.7, 14),
       // To the handle, then to the ground they step on, and up again.
       pose(outS, 180 + door * 75, -16, walk[0]!.at), pose(outS + 0.8, 180 + door * 55, -12, walk[0]!.at),
       ...walk.map(stand => pose(stand.s, stand.headingDeg, stand.pitchDeg, stand.at)),
@@ -603,9 +605,10 @@ class CashLandrumCase {
   private aboard() {
     const women = [BETTY, VICKIE].map(({ key, title, seat, outS, inS }) => ({
       id: `${key}-seated`, kind: "observer", title, ...this.local(Car.beside(0, seat.rightM, seat.aheadM)),
-      aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - FIGURES[key]!.eyeAheadM, 3), heightM: round(1.15 - FIGURES[key]!.eyeM, 3) },
+      aboard: { id: "car", acrossM: seat.rightM, forwardM: round(seat.aheadM - FIGURES[key]!.eyeAheadM, 3), heightM: round(1.14 - FIGURES[key]!.eyeM, 3) },
       sizeM: { heightM: FIGURES[key]!.seatedM }, model: { id: FIGURES[key]!.seated }, modelParameters: { costumeColor: FIGURES[key]!.costumeColor },
-      insideKeyframes: [{ t: 0, inside: true }, { t: (outS + 0.9) * 1000, inside: false }, { t: (inS - 0.9) * 1000, inside: true }]
+      // Her own body stays with her eye, which leaves the seat at once; the others see her there until she is through the door.
+      insideKeyframes: [0.9].map(s => key === this.witness.key ? 0 : s).flatMap(s => [{ t: 0, inside: true }, { t: (outS + s) * 1000, inside: false }, { t: (inS - s) * 1000, inside: true }])
     }))
     const [down, up] = [25000, 108000]
     const child = ([
@@ -615,7 +618,7 @@ class CashLandrumCase {
       id, kind: "observer", title: COLBY.title, ...this.local(Car.beside(0, at.acrossM, at.forwardM)), aboard: { id: "car", ...at },
       sizeM: { heightM: 0.688 }, model: { id: "makehuman-seated-boy-heels" }, modelParameters: { costumeColor: "#46536b" }, insideKeyframes
     }))
-    return [...women, ...child].filter(({ id }) => !id.startsWith(this.witness.key))
+    return [...women, ...child].filter(({ id }) => !id.startsWith("colby") || this.witness.key !== "colby")
   }
 
   /** The two women, seen by the others once they are out of the car: each where her own account has her. */

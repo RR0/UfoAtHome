@@ -108,6 +108,9 @@ is built by `build_walkers.py` (same setup and same command as above), under a `
 who come without a seat, to be set on a vehicle's with `aboard`: a woman, a woman driving, a boy of 7 on his heels. It prints where their eyes are, above
 the lowest point and from the middle of the box, to set them by the eye of the seat. Their ages, builds, clothes and postures are ASSUMED.
 
+A driver's hands are closed round the wheel of ONE car: its middle, radius and tilt are measured in that model, from the eye of its driver's seat
+(`REGAL_WHEEL`). For another car, measure its own and build another figure under another file name.
+
 ## The captain of flight AF 3532
 
 `build_pilot.py` builds `scripts/people/duboc-slumped-headset.glb` (kept here: it is the source of the file served, which has a head that turns, see below), Captain Jean-Charles Duboc seated at the left seat of an A320 flight deck, after the

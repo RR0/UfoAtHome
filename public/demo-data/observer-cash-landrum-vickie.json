@@ -150,7 +150,7 @@
    {
     "t": 0,
     "pose": {
-     "lat": 30.0950718,
+     "lat": 30.0950708,
      "lng": -95.1109043,
      "elevationM": 0,
      "headingDeg": 181,
@@ -161,7 +161,7 @@
    {
     "t": 13000,
     "pose": {
-     "lat": 30.0927263,
+     "lat": 30.0927253,
      "lng": -95.1109323,
      "elevationM": 0,
      "headingDeg": 181,
@@ -172,7 +172,7 @@
    {
     "t": 16000,
     "pose": {
-     "lat": 30.0922752,
+     "lat": 30.0922742,
      "lng": -95.1109409,
      "elevationM": 0,
      "headingDeg": 181,
@@ -183,7 +183,7 @@
    {
     "t": 19000,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
@@ -194,7 +194,7 @@
    {
     "t": 31300,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
@@ -271,7 +271,7 @@
    {
     "t": 58800,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
@@ -282,7 +282,7 @@
    {
     "t": 91600,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
@@ -293,7 +293,7 @@
    {
     "t": 92600,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 100,
@@ -304,7 +304,7 @@
    {
     "t": 96000,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 100,
@@ -315,7 +315,7 @@
    {
     "t": 97400,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 181,
@@ -326,7 +326,7 @@
    {
     "t": 103000,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 184,
@@ -337,7 +337,7 @@
    {
     "t": 106000,
     "pose": {
-     "lat": 30.0920046,
+     "lat": 30.0920036,
      "lng": -95.1109431,
      "elevationM": 0,
      "headingDeg": 184,
@@ -348,7 +348,7 @@
    {
     "t": 110000,
     "pose": {
-     "lat": 30.0917791,
+     "lat": 30.0917781,
      "lng": -95.1109438,
      "elevationM": 0,
      "headingDeg": 181,
@@ -359,7 +359,7 @@
    {
     "t": 115000,
     "pose": {
-     "lat": 30.0911025,
+     "lat": 30.0911015,
      "lng": -95.1109462,
      "elevationM": 0,
      "headingDeg": 181,
@@ -370,7 +370,7 @@
    {
     "t": 124000,
     "pose": {
-     "lat": 30.089641,
+     "lat": 30.08964,
      "lng": -95.1109511,
      "elevationM": 0,
      "headingDeg": 181,
@@ -381,7 +381,7 @@
    {
     "t": 129000,
     "pose": {
-     "lat": 30.0890096,
+     "lat": 30.0890086,
      "lng": -95.1109533,
      "elevationM": 0,
      "headingDeg": 181,
@@ -392,7 +392,7 @@
    {
     "t": 133000,
     "pose": {
-     "lat": 30.0888472,
+     "lat": 30.0888462,
      "lng": -95.1109538,
      "elevationM": 0,
      "headingDeg": 188,
@@ -403,7 +403,7 @@
    {
     "t": 137000,
     "pose": {
-     "lat": 30.0888472,
+     "lat": 30.0888462,
      "lng": -95.1109538,
      "elevationM": 0,
      "headingDeg": 196,
@@ -414,7 +414,7 @@
    {
     "t": 150000,
     "pose": {
-     "lat": 30.0888472,
+     "lat": 30.0888462,
      "lng": -95.1109538,
      "elevationM": 0,
      "headingDeg": 198,
@@ -596,8 +596,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 191.76,
-        "altitudeDeg": 13.79
+        "azimuthDeg": 191.77,
+        "altitudeDeg": 13.8
        },
        "angular": {
         "widthDeg": 1.86,
@@ -659,8 +659,8 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 191.76,
-        "altitudeDeg": 11.12
+        "azimuthDeg": 191.77,
+        "altitudeDeg": 11.13
        },
        "angular": {
         "widthDeg": 0.54,
@@ -719,7 +719,7 @@
        "blur": 0.12,
        "aim": {
         "azimuthDeg": 190.53,
-        "altitudeDeg": 15.78
+        "altitudeDeg": 15.79
        },
        "angular": {
         "widthDeg": 2.96,
@@ -782,11 +782,11 @@
        "blur": 0.35,
        "aim": {
         "azimuthDeg": 190.53,
-        "altitudeDeg": 11.53
+        "altitudeDeg": 11.54
        },
        "angular": {
         "widthDeg": 0.87,
-        "heightDeg": 4.52
+        "heightDeg": 4.53
        }
       }
      }
@@ -840,11 +840,11 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 184.97,
-        "altitudeDeg": 21.03
+        "azimuthDeg": 184.98,
+        "altitudeDeg": 21.06
        },
        "angular": {
-        "widthDeg": 6.49,
+        "widthDeg": 6.5,
         "heightDeg": 8.46
        }
       }
@@ -903,12 +903,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 184.97,
-        "altitudeDeg": 11.7
+        "azimuthDeg": 184.98,
+        "altitudeDeg": 11.72
        },
        "angular": {
         "widthDeg": 1.97,
-        "heightDeg": 10.2
+        "heightDeg": 10.21
        }
       }
      }
@@ -963,11 +963,11 @@
        "blur": 0.12,
        "aim": {
         "azimuthDeg": 178.2,
-        "altitudeDeg": 24.33
+        "altitudeDeg": 24.36
        },
        "angular": {
-        "widthDeg": 9.58,
-        "heightDeg": 12.17
+        "widthDeg": 9.59,
+        "heightDeg": 12.18
        }
       }
      },
@@ -1026,11 +1026,11 @@
        "blur": 0.35,
        "aim": {
         "azimuthDeg": 178.2,
-        "altitudeDeg": 10.47
+        "altitudeDeg": 10.49
        },
        "angular": {
-        "widthDeg": 2.99,
-        "heightDeg": 15.53
+        "widthDeg": 3,
+        "heightDeg": 15.56
        }
       }
      }
@@ -1085,8 +1085,8 @@
        "blur": 0.12,
        "aim": {
         "value": {
-         "azimuthDeg": 177.22,
-         "altitudeDeg": 35.68
+         "azimuthDeg": 177.21,
+         "altitudeDeg": 35.75
         },
         "basis": "derived",
         "rationale": {
@@ -1103,8 +1103,8 @@
        },
        "angular": {
         "value": {
-         "widthDeg": 12.68,
-         "heightDeg": 14.36
+         "widthDeg": 12.7,
+         "heightDeg": 14.38
         },
         "basis": "derived",
         "rationale": {
@@ -1175,12 +1175,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 17.68
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 17.73
        },
        "angular": {
-        "widthDeg": 4.32,
-        "heightDeg": 21.63
+        "widthDeg": 4.33,
+        "heightDeg": 21.67
        }
       }
      }
@@ -1234,12 +1234,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 39.24
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 39.32
        },
        "angular": {
-        "widthDeg": 12.09,
-        "heightDeg": 13.06
+        "widthDeg": 12.1,
+        "heightDeg": 13.07
        }
       }
      },
@@ -1297,12 +1297,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 22.56
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 22.61
        },
        "angular": {
-        "widthDeg": 4.18,
-        "heightDeg": 20.31
+        "widthDeg": 4.19,
+        "heightDeg": 20.35
        }
       }
      }
@@ -1356,12 +1356,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 33.77
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 33.84
        },
        "angular": {
-        "widthDeg": 12.98,
-        "heightDeg": 15.04
+        "widthDeg": 13,
+        "heightDeg": 15.06
        }
       }
      },
@@ -1419,12 +1419,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 15.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 15.19
        },
        "angular": {
-        "widthDeg": 4.38,
-        "heightDeg": 22.2
+        "widthDeg": 4.39,
+        "heightDeg": 22.25
        }
       }
      }
@@ -2332,12 +2332,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 37.5
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 37.58
        },
        "angular": {
-        "widthDeg": 12.38,
-        "heightDeg": 13.7
+        "widthDeg": 12.4,
+        "heightDeg": 13.71
        }
       }
      },
@@ -2395,12 +2395,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 20.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 20.2
        },
        "angular": {
-        "widthDeg": 4.25,
-        "heightDeg": 20.99
+        "widthDeg": 4.26,
+        "heightDeg": 21.03
        }
       }
      }
@@ -2454,12 +2454,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 39.24
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 39.32
        },
        "angular": {
-        "widthDeg": 12.09,
-        "heightDeg": 13.06
+        "widthDeg": 12.1,
+        "heightDeg": 13.07
        }
       }
      },
@@ -2517,12 +2517,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 22.56
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 22.61
        },
        "angular": {
-        "widthDeg": 4.18,
-        "heightDeg": 20.31
+        "widthDeg": 4.19,
+        "heightDeg": 20.35
        }
       }
      }
@@ -2576,12 +2576,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 33.77
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 33.84
        },
        "angular": {
-        "widthDeg": 12.98,
-        "heightDeg": 15.04
+        "widthDeg": 13,
+        "heightDeg": 15.06
        }
       }
      },
@@ -2639,12 +2639,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 15.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 15.19
        },
        "angular": {
-        "widthDeg": 4.38,
-        "heightDeg": 22.2
+        "widthDeg": 4.39,
+        "heightDeg": 22.25
        }
       }
      }
@@ -2698,12 +2698,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 33.77
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 33.84
        },
        "angular": {
-        "widthDeg": 12.98,
-        "heightDeg": 15.04
+        "widthDeg": 13,
+        "heightDeg": 15.06
        }
       }
      },
@@ -2761,12 +2761,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 15.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 15.19
        },
        "angular": {
-        "widthDeg": 4.38,
-        "heightDeg": 22.2
+        "widthDeg": 4.39,
+        "heightDeg": 22.25
        }
       }
      }
@@ -2820,12 +2820,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 40.08
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 40.16
        },
        "angular": {
-        "widthDeg": 11.94,
-        "heightDeg": 12.75
+        "widthDeg": 11.96,
+        "heightDeg": 12.76
        }
       }
      },
@@ -2883,12 +2883,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 23.73
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 23.78
        },
        "angular": {
-        "widthDeg": 4.14,
-        "heightDeg": 19.96
+        "widthDeg": 4.15,
+        "heightDeg": 19.99
        }
       }
      }
@@ -2942,12 +2942,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 33.77
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 33.84
        },
        "angular": {
-        "widthDeg": 12.98,
-        "heightDeg": 15.04
+        "widthDeg": 13,
+        "heightDeg": 15.06
        }
       }
      },
@@ -3005,12 +3005,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 15.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 15.19
        },
        "angular": {
-        "widthDeg": 4.38,
-        "heightDeg": 22.2
+        "widthDeg": 4.39,
+        "heightDeg": 22.25
        }
       }
      }
@@ -3064,12 +3064,12 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 33.77
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 33.84
        },
        "angular": {
-        "widthDeg": 12.98,
-        "heightDeg": 15.04
+        "widthDeg": 13,
+        "heightDeg": 15.06
        }
       }
      },
@@ -3127,12 +3127,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 177.22,
-        "altitudeDeg": 15.15
+        "azimuthDeg": 177.21,
+        "altitudeDeg": 15.19
        },
        "angular": {
-        "widthDeg": 4.38,
-        "heightDeg": 22.2
+        "widthDeg": 4.39,
+        "heightDeg": 22.25
        }
       }
      }
@@ -3186,11 +3186,11 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 185.39,
-        "altitudeDeg": 40.89
+        "azimuthDeg": 185.4,
+        "altitudeDeg": 40.94
        },
        "angular": {
-        "widthDeg": 8.1,
+        "widthDeg": 8.11,
         "heightDeg": 8.55
        }
       }
@@ -3249,12 +3249,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 185.39,
-        "altitudeDeg": 30.54
+        "azimuthDeg": 185.4,
+        "altitudeDeg": 30.59
        },
        "angular": {
         "widthDeg": 2.67,
-        "heightDeg": 12.15
+        "heightDeg": 12.16
        }
       }
      }
@@ -3308,8 +3308,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 189.95,
-        "altitudeDeg": 36.59
+        "azimuthDeg": 189.97,
+        "altitudeDeg": 36.62
        },
        "angular": {
         "widthDeg": 6.3,
@@ -3371,12 +3371,12 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 189.95,
-        "altitudeDeg": 28.41
+        "azimuthDeg": 189.97,
+        "altitudeDeg": 28.45
        },
        "angular": {
         "widthDeg": 1.99,
-        "heightDeg": 9.28
+        "heightDeg": 9.29
        }
       }
      }
@@ -3430,8 +3430,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 197.71,
-        "altitudeDeg": 37.49
+        "azimuthDeg": 197.72,
+        "altitudeDeg": 37.52
        },
        "angular": {
         "widthDeg": 4.98,
@@ -3493,8 +3493,8 @@
        "transparency": 0,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 197.71,
-        "altitudeDeg": 31.22
+        "azimuthDeg": 197.72,
+        "altitudeDeg": 31.24
        },
        "angular": {
         "widthDeg": 1.55,
@@ -3552,8 +3552,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 204.15,
-        "altitudeDeg": 42.08
+        "azimuthDeg": 204.18,
+        "altitudeDeg": 42.11
        },
        "angular": {
         "widthDeg": 4.93,
@@ -3615,12 +3615,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 204.15,
-        "altitudeDeg": 36.22
+        "azimuthDeg": 204.18,
+        "altitudeDeg": 36.25
        },
        "angular": {
         "widthDeg": 1.55,
-        "heightDeg": 6.61
+        "heightDeg": 6.62
        }
       }
      }
@@ -3674,8 +3674,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 210.48,
-        "altitudeDeg": 34.82
+        "azimuthDeg": 210.51,
+        "altitudeDeg": 34.83
        },
        "angular": {
         "widthDeg": 3.79,
@@ -3737,8 +3737,8 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 210.48,
-        "altitudeDeg": 30
+        "azimuthDeg": 210.51,
+        "altitudeDeg": 30.01
        },
        "angular": {
         "widthDeg": 1.15,
@@ -3796,8 +3796,8 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 217.79,
-        "altitudeDeg": 29.43
+        "azimuthDeg": 217.81,
+        "altitudeDeg": 29.44
        },
        "angular": {
         "widthDeg": 2.8,
@@ -3859,8 +3859,8 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 217.79,
-        "altitudeDeg": 25.72
+        "azimuthDeg": 217.81,
+        "altitudeDeg": 25.73
        },
        "angular": {
         "widthDeg": 0.84,
@@ -3918,7 +3918,7 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 219.95,
+        "azimuthDeg": 219.97,
         "altitudeDeg": 24.09
        },
        "angular": {
@@ -3981,12 +3981,12 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 219.95,
+        "azimuthDeg": 219.97,
         "altitudeDeg": 21.05
        },
        "angular": {
         "widthDeg": 0.65,
-        "heightDeg": 3.24
+        "heightDeg": 3.25
        }
       }
      }
@@ -4040,11 +4040,11 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 219.39,
+        "azimuthDeg": 219.4,
         "altitudeDeg": 19.11
        },
        "angular": {
-        "widthDeg": 1.68,
+        "widthDeg": 1.69,
         "heightDeg": 2.22
        }
       }
@@ -4103,8 +4103,8 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 219.39,
-        "altitudeDeg": 16.74
+        "azimuthDeg": 219.4,
+        "altitudeDeg": 16.75
        },
        "angular": {
         "widthDeg": 0.49,
@@ -4162,7 +4162,7 @@
        "brightness": 1,
        "blur": 0.12,
        "aim": {
-        "azimuthDeg": 216.16,
+        "azimuthDeg": 216.17,
         "altitudeDeg": 15.56
        },
        "angular": {
@@ -4225,8 +4225,8 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 216.16,
-        "altitudeDeg": 13.67
+        "azimuthDeg": 216.17,
+        "altitudeDeg": 13.68
        },
        "angular": {
         "widthDeg": 0.38,
@@ -4285,8 +4285,8 @@
        "blur": 0.12,
        "aim": {
         "value": {
-         "azimuthDeg": 214.48,
-         "altitudeDeg": 14.09
+         "azimuthDeg": 214.49,
+         "altitudeDeg": 14.1
         },
         "basis": "assumed",
         "rationale": {
@@ -4361,7 +4361,7 @@
        "transparency": 1,
        "blur": 0.35,
        "aim": {
-        "azimuthDeg": 214.48,
+        "azimuthDeg": 214.49,
         "altitudeDeg": 12.41
        },
        "angular": {
@@ -4695,7 +4695,7 @@
     "it": "Una Buick Regal del 1981, costruita sulla stessa piattaforma, fa le veci della sua Cutlass Supreme del 1980."
    },
    "eastM": 0.37,
-   "northM": -0.2,
+   "northM": -0.09,
    "headingDeg": 181,
    "lit": true,
    "headlights": "dipped",
@@ -4739,77 +4739,77 @@
     {
      "t": 0,
      "eastM": 0.37,
-     "northM": -0.2,
+     "northM": -0.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 13000,
      "eastM": -2.32,
-     "northM": -260.2,
+     "northM": -260.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 16000,
      "eastM": -3.16,
-     "northM": -310.2,
+     "northM": -310.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 19000,
      "eastM": -3.36,
-     "northM": -340.2,
+     "northM": -340.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 106000,
      "eastM": -3.36,
-     "northM": -340.2,
+     "northM": -340.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 110000,
      "eastM": -3.43,
-     "northM": -365.2,
+     "northM": -365.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 115000,
      "eastM": -3.66,
-     "northM": -440.2,
+     "northM": -440.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 124000,
      "eastM": -4.14,
-     "northM": -602.2,
+     "northM": -602.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 129000,
      "eastM": -4.34,
-     "northM": -672.2,
+     "northM": -672.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 133000,
      "eastM": -4.4,
-     "northM": -690.2,
+     "northM": -690.09,
      "altitudeM": 0,
      "headingDeg": 181
     },
     {
      "t": 150000,
      "eastM": -4.4,
-     "northM": -690.2,
+     "northM": -690.09,
      "altitudeM": 0,
      "headingDeg": 181
     }
@@ -4879,7 +4879,7 @@
     "it": "Nella fotografia del luogo scattata dagli inquirenti. La sua posizione lungo la strada è supposta."
    },
    "eastM": -7.29,
-   "northM": -300.2,
+   "northM": -300.09,
    "headingDeg": 0,
    "sign": {
     "face": "other",
@@ -4926,61 +4926,61 @@
     {
      "t": 33600,
      "eastM": -1.91,
-     "northM": -340.2,
+     "northM": -340.09,
      "headingDeg": 180
     },
     {
      "t": 35000,
      "eastM": -1.21,
-     "northM": -339.45,
+     "northM": -339.34,
      "headingDeg": 178
     },
     {
      "t": 37500,
      "eastM": -1.36,
-     "northM": -342,
+     "northM": -341.89,
      "headingDeg": 180
     },
     {
      "t": 41000,
      "eastM": -2.76,
-     "northM": -345.4,
+     "northM": -345.29,
      "headingDeg": 180
     },
     {
      "t": 86000,
      "eastM": -2.76,
-     "northM": -345.4,
+     "northM": -345.29,
      "headingDeg": 180
     },
     {
      "t": 87200,
      "eastM": -2.36,
-     "northM": -344.6,
+     "northM": -344.49,
      "headingDeg": 60
     },
     {
      "t": 89400,
      "eastM": -1.56,
-     "northM": -342,
+     "northM": -341.89,
      "headingDeg": 350
     },
     {
      "t": 91200,
      "eastM": -1.76,
-     "northM": -339.75,
+     "northM": -339.64,
      "headingDeg": 290
     },
     {
      "t": 92200,
      "eastM": -1.76,
-     "northM": -339.75,
+     "northM": -339.64,
      "headingDeg": 270
     },
     {
      "t": 93200,
      "eastM": -2.01,
-     "northM": -339.85,
+     "northM": -339.74,
      "headingDeg": 205
     }
    ]
@@ -4999,11 +4999,11 @@
    "aboard": {
     "id": "car",
     "acrossM": -0.37,
-    "forwardM": 0.155,
-    "heightM": 0.259
+    "forwardM": 0.22,
+    "heightM": 0.228
    },
    "sizeM": {
-    "heightM": 1.017
+    "heightM": 1.039
    },
    "model": {
     "id": "makehuman-seated-woman-50s-driving"
@@ -5027,6 +5027,47 @@
    ]
   },
   {
+   "id": "vickie-seated",
+   "kind": "observer",
+   "title": {
+    "en": "Vickie Landrum, 57, front passenger",
+    "fr": "Vickie Landrum, 57 ans, passagère avant",
+    "es": "Vickie Landrum, 57 años, pasajera delantera",
+    "it": "Vickie Landrum, 57 anni, passeggera anteriore"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "aboard": {
+    "id": "car",
+    "acrossM": 0.37,
+    "forwardM": 0.236,
+    "heightM": 0.299
+   },
+   "sizeM": {
+    "heightM": 0.961
+   },
+   "model": {
+    "id": "makehuman-seated-woman-60s-car"
+   },
+   "modelParameters": {
+    "costumeColor": "#b9c4d6"
+   },
+   "insideKeyframes": [
+    {
+     "t": 0,
+     "inside": true
+    },
+    {
+     "t": 32000,
+     "inside": false
+    },
+    {
+     "t": 58000,
+     "inside": true
+    }
+   ]
+  },
+  {
    "id": "colby-behind",
    "kind": "observer",
    "title": {
@@ -5036,7 +5077,7 @@
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
    "eastM": 0.37,
-   "northM": 0.42,
+   "northM": 0.53,
    "aboard": {
     "id": "car",
     "acrossM": 0,
@@ -5077,7 +5118,7 @@
     "it": "Colby Landrum, 7 anni, nell'auto"
    },
    "eastM": 0.28,
-   "northM": -0.4,
+   "northM": -0.29,
    "aboard": {
     "id": "car",
     "acrossM": 0.09,
@@ -5112,7 +5153,7 @@
    "id": "pine-w1-1",
    "kind": "tree",
    "eastM": -15.38,
-   "northM": 42.32,
+   "northM": 42.43,
    "headingDeg": 345,
    "sizeM": {
     "widthM": 11.5,
@@ -5127,7 +5168,7 @@
    "id": "pine-w1-2",
    "kind": "tree",
    "eastM": -14.42,
-   "northM": 37.29,
+   "northM": 37.4,
    "headingDeg": 118,
    "sizeM": {
     "widthM": 17.2,
@@ -5142,7 +5183,7 @@
    "id": "pine-w1-3",
    "kind": "tree",
    "eastM": -13.94,
-   "northM": 28.3,
+   "northM": 28.41,
    "headingDeg": 137,
    "sizeM": {
     "widthM": 10.6,
@@ -5157,7 +5198,7 @@
    "id": "pine-w1-4",
    "kind": "tree",
    "eastM": -13.96,
-   "northM": 18.2,
+   "northM": 18.31,
    "headingDeg": 339,
    "sizeM": {
     "widthM": 16,
@@ -5172,7 +5213,7 @@
    "id": "pine-w1-5",
    "kind": "tree",
    "eastM": -12.36,
-   "northM": 8.6,
+   "northM": 8.71,
    "headingDeg": 151,
    "sizeM": {
     "widthM": 13,
@@ -5187,7 +5228,7 @@
    "id": "pine-w1-6",
    "kind": "tree",
    "eastM": -12.88,
-   "northM": 1.29,
+   "northM": 1.4,
    "headingDeg": 12,
    "sizeM": {
     "widthM": 14.2,
@@ -5202,7 +5243,7 @@
    "id": "pine-w1-7",
    "kind": "tree",
    "eastM": -15.24,
-   "northM": -8.57,
+   "northM": -8.46,
    "headingDeg": 240,
    "sizeM": {
     "widthM": 17.4,
@@ -5217,7 +5258,7 @@
    "id": "pine-w1-8",
    "kind": "tree",
    "eastM": -15.66,
-   "northM": -17.84,
+   "northM": -17.73,
    "headingDeg": 143,
    "sizeM": {
     "widthM": 17,
@@ -5232,7 +5273,7 @@
    "id": "pine-w1-9",
    "kind": "tree",
    "eastM": -14.91,
-   "northM": -29.35,
+   "northM": -29.24,
    "headingDeg": 221,
    "sizeM": {
     "widthM": 13,
@@ -5247,7 +5288,7 @@
    "id": "pine-w1-10",
    "kind": "tree",
    "eastM": -15.24,
-   "northM": -35.36,
+   "northM": -35.25,
    "headingDeg": 94,
    "sizeM": {
     "widthM": 13.6,
@@ -5262,7 +5303,7 @@
    "id": "pine-w1-11",
    "kind": "tree",
    "eastM": -12.86,
-   "northM": -46.58,
+   "northM": -46.47,
    "headingDeg": 11,
    "sizeM": {
     "widthM": 14.4,
@@ -5277,7 +5318,7 @@
    "id": "pine-w1-12",
    "kind": "tree",
    "eastM": -16.12,
-   "northM": -55.98,
+   "northM": -55.87,
    "headingDeg": 115,
    "sizeM": {
     "widthM": 14.2,
@@ -5292,7 +5333,7 @@
    "id": "pine-w1-13",
    "kind": "tree",
    "eastM": -15.28,
-   "northM": -61,
+   "northM": -60.89,
    "headingDeg": 277,
    "sizeM": {
     "widthM": 15.2,
@@ -5307,7 +5348,7 @@
    "id": "pine-w1-14",
    "kind": "tree",
    "eastM": -14.11,
-   "northM": -71.7,
+   "northM": -71.59,
    "headingDeg": 327,
    "sizeM": {
     "widthM": 17.8,
@@ -5322,7 +5363,7 @@
    "id": "pine-w1-15",
    "kind": "tree",
    "eastM": -13.78,
-   "northM": -79.91,
+   "northM": -79.8,
    "headingDeg": 73,
    "sizeM": {
     "widthM": 19.4,
@@ -5337,7 +5378,7 @@
    "id": "pine-w1-16",
    "kind": "tree",
    "eastM": -13.35,
-   "northM": -88.02,
+   "northM": -87.91,
    "headingDeg": 232,
    "sizeM": {
     "widthM": 11.9,
@@ -5352,7 +5393,7 @@
    "id": "pine-w1-17",
    "kind": "tree",
    "eastM": -15.58,
-   "northM": -100.33,
+   "northM": -100.22,
    "headingDeg": 278,
    "sizeM": {
     "widthM": 17.5,
@@ -5367,7 +5408,7 @@
    "id": "pine-w1-18",
    "kind": "tree",
    "eastM": -16.77,
-   "northM": -106.66,
+   "northM": -106.55,
    "headingDeg": 50,
    "sizeM": {
     "widthM": 16.5,
@@ -5382,7 +5423,7 @@
    "id": "pine-w1-19",
    "kind": "tree",
    "eastM": -17.17,
-   "northM": -117.98,
+   "northM": -117.87,
    "headingDeg": 143,
    "sizeM": {
     "widthM": 16.7,
@@ -5397,7 +5438,7 @@
    "id": "pine-w1-20",
    "kind": "tree",
    "eastM": -16.45,
-   "northM": -127.74,
+   "northM": -127.63,
    "headingDeg": 240,
    "sizeM": {
     "widthM": 11.7,
@@ -5412,7 +5453,7 @@
    "id": "pine-w1-21",
    "kind": "tree",
    "eastM": -15.48,
-   "northM": -136.55,
+   "northM": -136.44,
    "headingDeg": 267,
    "sizeM": {
     "widthM": 13.1,
@@ -5427,7 +5468,7 @@
    "id": "pine-w1-22",
    "kind": "tree",
    "eastM": -14.54,
-   "northM": -143.11,
+   "northM": -143,
    "headingDeg": 314,
    "sizeM": {
     "widthM": 14.7,
@@ -5442,7 +5483,7 @@
    "id": "pine-w1-23",
    "kind": "tree",
    "eastM": -15.88,
-   "northM": -151.01,
+   "northM": -150.9,
    "headingDeg": 193,
    "sizeM": {
     "widthM": 11.9,
@@ -5457,7 +5498,7 @@
    "id": "pine-w1-24",
    "kind": "tree",
    "eastM": -15.12,
-   "northM": -161.06,
+   "northM": -160.95,
    "headingDeg": 328,
    "sizeM": {
     "widthM": 13.5,
@@ -5472,7 +5513,7 @@
    "id": "pine-w1-25",
    "kind": "tree",
    "eastM": -13.98,
-   "northM": -172.06,
+   "northM": -171.95,
    "headingDeg": 166,
    "sizeM": {
     "widthM": 18.3,
@@ -5487,7 +5528,7 @@
    "id": "pine-w1-26",
    "kind": "tree",
    "eastM": -14.46,
-   "northM": -207.96,
+   "northM": -207.85,
    "headingDeg": 151,
    "sizeM": {
     "widthM": 18.7,
@@ -5502,7 +5543,7 @@
    "id": "pine-w1-27",
    "kind": "tree",
    "eastM": -17.83,
-   "northM": -215.86,
+   "northM": -215.75,
    "headingDeg": 305,
    "sizeM": {
     "widthM": 13.3,
@@ -5517,7 +5558,7 @@
    "id": "pine-w1-28",
    "kind": "tree",
    "eastM": -18.27,
-   "northM": -225.81,
+   "northM": -225.7,
    "headingDeg": 131,
    "sizeM": {
     "widthM": 13.7,
@@ -5532,7 +5573,7 @@
    "id": "pine-w1-29",
    "kind": "tree",
    "eastM": -17.96,
-   "northM": -235.97,
+   "northM": -235.86,
    "headingDeg": 328,
    "sizeM": {
     "widthM": 14.3,
@@ -5547,7 +5588,7 @@
    "id": "pine-w1-30",
    "kind": "tree",
    "eastM": -17.72,
-   "northM": -241.25,
+   "northM": -241.14,
    "headingDeg": 86,
    "sizeM": {
     "widthM": 14.7,
@@ -5562,7 +5603,7 @@
    "id": "pine-w1-31",
    "kind": "tree",
    "eastM": -17.99,
-   "northM": -251.73,
+   "northM": -251.62,
    "headingDeg": 146,
    "sizeM": {
     "widthM": 12,
@@ -5577,7 +5618,7 @@
    "id": "pine-w1-32",
    "kind": "tree",
    "eastM": -18.42,
-   "northM": -261.33,
+   "northM": -261.22,
    "headingDeg": 31,
    "sizeM": {
     "widthM": 13.5,
@@ -5592,7 +5633,7 @@
    "id": "pine-w1-33",
    "kind": "tree",
    "eastM": -15.34,
-   "northM": -269.31,
+   "northM": -269.2,
    "headingDeg": 187,
    "sizeM": {
     "widthM": 13.4,
@@ -5607,7 +5648,7 @@
    "id": "pine-w1-34",
    "kind": "tree",
    "eastM": -15.48,
-   "northM": -280.51,
+   "northM": -280.4,
    "headingDeg": 176,
    "sizeM": {
     "widthM": 14.8,
@@ -5622,7 +5663,7 @@
    "id": "pine-w1-35",
    "kind": "tree",
    "eastM": -15.55,
-   "northM": -286.62,
+   "northM": -286.51,
    "headingDeg": 47,
    "sizeM": {
     "widthM": 13.9,
@@ -5637,7 +5678,7 @@
    "id": "pine-w1-36",
    "kind": "tree",
    "eastM": -18.9,
-   "northM": -295.34,
+   "northM": -295.23,
    "headingDeg": 107,
    "sizeM": {
     "widthM": 10.9,
@@ -5652,7 +5693,7 @@
    "id": "pine-w1-37",
    "kind": "tree",
    "eastM": -16.2,
-   "northM": -306.38,
+   "northM": -306.27,
    "headingDeg": 246,
    "sizeM": {
     "widthM": 13.7,
@@ -5667,7 +5708,7 @@
    "id": "pine-w1-38",
    "kind": "tree",
    "eastM": -19.71,
-   "northM": -317.7,
+   "northM": -317.59,
    "headingDeg": 182,
    "sizeM": {
     "widthM": 12.1,
@@ -5682,7 +5723,7 @@
    "id": "pine-w1-39",
    "kind": "tree",
    "eastM": -19.04,
-   "northM": -322.22,
+   "northM": -322.11,
    "headingDeg": 113,
    "sizeM": {
     "widthM": 13.2,
@@ -5697,7 +5738,7 @@
    "id": "pine-w1-40",
    "kind": "tree",
    "eastM": -19.59,
-   "northM": -333.53,
+   "northM": -333.42,
    "headingDeg": 12,
    "sizeM": {
     "widthM": 15.4,
@@ -5712,7 +5753,7 @@
    "id": "pine-w1-41",
    "kind": "tree",
    "eastM": -17.33,
-   "northM": -343.74,
+   "northM": -343.63,
    "headingDeg": 224,
    "sizeM": {
     "widthM": 15.8,
@@ -5727,7 +5768,7 @@
    "id": "pine-w1-42",
    "kind": "tree",
    "eastM": -16.06,
-   "northM": -352.89,
+   "northM": -352.78,
    "headingDeg": 178,
    "sizeM": {
     "widthM": 14.9,
@@ -5742,7 +5783,7 @@
    "id": "pine-w1-43",
    "kind": "tree",
    "eastM": -17.11,
-   "northM": -360.93,
+   "northM": -360.82,
    "headingDeg": 300,
    "sizeM": {
     "widthM": 16.2,
@@ -5757,7 +5798,7 @@
    "id": "pine-w1-44",
    "kind": "tree",
    "eastM": -16.1,
-   "northM": -370.53,
+   "northM": -370.42,
    "headingDeg": 92,
    "sizeM": {
     "widthM": 17.7,
@@ -5772,7 +5813,7 @@
    "id": "pine-w1-45",
    "kind": "tree",
    "eastM": -20.04,
-   "northM": -376.59,
+   "northM": -376.48,
    "headingDeg": 66,
    "sizeM": {
     "widthM": 11.5,
@@ -5787,7 +5828,7 @@
    "id": "pine-w1-46",
    "kind": "tree",
    "eastM": -16.86,
-   "northM": -385.53,
+   "northM": -385.42,
    "headingDeg": 107,
    "sizeM": {
     "widthM": 12.1,
@@ -5802,7 +5843,7 @@
    "id": "pine-w1-47",
    "kind": "tree",
    "eastM": -18.22,
-   "northM": -394.45,
+   "northM": -394.34,
    "headingDeg": 275,
    "sizeM": {
     "widthM": 11,
@@ -5817,7 +5858,7 @@
    "id": "pine-w1-48",
    "kind": "tree",
    "eastM": -19.26,
-   "northM": -406.59,
+   "northM": -406.48,
    "headingDeg": 249,
    "sizeM": {
     "widthM": 12.7,
@@ -5832,7 +5873,7 @@
    "id": "pine-w1-49",
    "kind": "tree",
    "eastM": -18.27,
-   "northM": -414.14,
+   "northM": -414.03,
    "headingDeg": 86,
    "sizeM": {
     "widthM": 15.4,
@@ -5847,7 +5888,7 @@
    "id": "pine-w1-50",
    "kind": "tree",
    "eastM": -19.67,
-   "northM": -424.01,
+   "northM": -423.9,
    "headingDeg": 274,
    "sizeM": {
     "widthM": 15.8,
@@ -5862,7 +5903,7 @@
    "id": "pine-w1-51",
    "kind": "tree",
    "eastM": -18.22,
-   "northM": -433.36,
+   "northM": -433.25,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 13.4,
@@ -5877,7 +5918,7 @@
    "id": "pine-w1-52",
    "kind": "tree",
    "eastM": -17.29,
-   "northM": -442.61,
+   "northM": -442.5,
    "headingDeg": 68,
    "sizeM": {
     "widthM": 18.5,
@@ -5892,7 +5933,7 @@
    "id": "pine-w1-53",
    "kind": "tree",
    "eastM": -17.27,
-   "northM": -450.79,
+   "northM": -450.68,
    "headingDeg": 56,
    "sizeM": {
     "widthM": 16.5,
@@ -5907,7 +5948,7 @@
    "id": "pine-w1-54",
    "kind": "tree",
    "eastM": -19.88,
-   "northM": -458.76,
+   "northM": -458.65,
    "headingDeg": 230,
    "sizeM": {
     "widthM": 16.5,
@@ -5922,7 +5963,7 @@
    "id": "pine-w1-55",
    "kind": "tree",
    "eastM": -19.69,
-   "northM": -467.55,
+   "northM": -467.44,
    "headingDeg": 98,
    "sizeM": {
     "widthM": 17.8,
@@ -5937,7 +5978,7 @@
    "id": "pine-w1-56",
    "kind": "tree",
    "eastM": -19.54,
-   "northM": -478.72,
+   "northM": -478.61,
    "headingDeg": 245,
    "sizeM": {
     "widthM": 11.8,
@@ -5952,7 +5993,7 @@
    "id": "pine-w1-57",
    "kind": "tree",
    "eastM": -18.95,
-   "northM": -488.38,
+   "northM": -488.27,
    "headingDeg": 110,
    "sizeM": {
     "widthM": 18.7,
@@ -5967,7 +6008,7 @@
    "id": "pine-w1-58",
    "kind": "tree",
    "eastM": -19.27,
-   "northM": -493.7,
+   "northM": -493.59,
    "headingDeg": 25,
    "sizeM": {
     "widthM": 11.8,
@@ -5982,7 +6023,7 @@
    "id": "pine-w1-59",
    "kind": "tree",
    "eastM": -17.33,
-   "northM": -502.68,
+   "northM": -502.57,
    "headingDeg": 143,
    "sizeM": {
     "widthM": 17.5,
@@ -5997,7 +6038,7 @@
    "id": "pine-w1-60",
    "kind": "tree",
    "eastM": -20,
-   "northM": -511.24,
+   "northM": -511.13,
    "headingDeg": 243,
    "sizeM": {
     "widthM": 15.6,
@@ -6012,7 +6053,7 @@
    "id": "pine-w1-61",
    "kind": "tree",
    "eastM": -19.28,
-   "northM": -862.17,
+   "northM": -862.06,
    "headingDeg": 212,
    "sizeM": {
     "widthM": 13.8,
@@ -6027,7 +6068,7 @@
    "id": "pine-w1-62",
    "kind": "tree",
    "eastM": -19.42,
-   "northM": -873.11,
+   "northM": -873,
    "headingDeg": 81,
    "sizeM": {
     "widthM": 15.6,
@@ -6042,7 +6083,7 @@
    "id": "pine-w1-63",
    "kind": "tree",
    "eastM": -19.28,
-   "northM": -883.86,
+   "northM": -883.75,
    "headingDeg": 315,
    "sizeM": {
     "widthM": 16.7,
@@ -6057,7 +6098,7 @@
    "id": "pine-w1-64",
    "kind": "tree",
    "eastM": -19.48,
-   "northM": -893.07,
+   "northM": -892.96,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 11.9,
@@ -6072,7 +6113,7 @@
    "id": "pine-w1-65",
    "kind": "tree",
    "eastM": -18.36,
-   "northM": -901.47,
+   "northM": -901.36,
    "headingDeg": 91,
    "sizeM": {
     "widthM": 15.6,
@@ -6087,7 +6128,7 @@
    "id": "pine-w1-66",
    "kind": "tree",
    "eastM": -18.42,
-   "northM": -909.25,
+   "northM": -909.14,
    "headingDeg": 116,
    "sizeM": {
     "widthM": 17.7,
@@ -6102,7 +6143,7 @@
    "id": "pine-w1-67",
    "kind": "tree",
    "eastM": -20.11,
-   "northM": -918.06,
+   "northM": -917.95,
    "headingDeg": 73,
    "sizeM": {
     "widthM": 13.3,
@@ -6117,7 +6158,7 @@
    "id": "pine-w1-68",
    "kind": "tree",
    "eastM": -19.8,
-   "northM": -927.58,
+   "northM": -927.47,
    "headingDeg": 274,
    "sizeM": {
     "widthM": 11.6,
@@ -6132,7 +6173,7 @@
    "id": "pine-w1-69",
    "kind": "tree",
    "eastM": -18.94,
-   "northM": -938.6,
+   "northM": -938.49,
    "headingDeg": 282,
    "sizeM": {
     "widthM": 13.1,
@@ -6147,7 +6188,7 @@
    "id": "pine-w1-70",
    "kind": "tree",
    "eastM": -19.79,
-   "northM": -946.39,
+   "northM": -946.28,
    "headingDeg": 160,
    "sizeM": {
     "widthM": 13.1,
@@ -6162,7 +6203,7 @@
    "id": "pine-w2-71",
    "kind": "tree",
    "eastM": -21.78,
-   "northM": 37.84,
+   "northM": 37.95,
    "headingDeg": 82,
    "sizeM": {
     "widthM": 16.1,
@@ -6177,7 +6218,7 @@
    "id": "pine-w2-72",
    "kind": "tree",
    "eastM": -23.3,
-   "northM": 23.56,
+   "northM": 23.67,
    "headingDeg": 251,
    "sizeM": {
     "widthM": 11.9,
@@ -6192,7 +6233,7 @@
    "id": "pine-w2-73",
    "kind": "tree",
    "eastM": -23.23,
-   "northM": 9.86,
+   "northM": 9.97,
    "headingDeg": 275,
    "sizeM": {
     "widthM": 13.4,
@@ -6207,7 +6248,7 @@
    "id": "pine-w2-74",
    "kind": "tree",
    "eastM": -22.65,
-   "northM": -8.78,
+   "northM": -8.67,
    "headingDeg": 298,
    "sizeM": {
     "widthM": 13.9,
@@ -6222,7 +6263,7 @@
    "id": "pine-w2-75",
    "kind": "tree",
    "eastM": -22.58,
-   "northM": -24.96,
+   "northM": -24.85,
    "headingDeg": 149,
    "sizeM": {
     "widthM": 13.5,
@@ -6237,7 +6278,7 @@
    "id": "pine-w2-76",
    "kind": "tree",
    "eastM": -23.46,
-   "northM": -39.14,
+   "northM": -39.03,
    "headingDeg": 28,
    "sizeM": {
     "widthM": 14.2,
@@ -6252,7 +6293,7 @@
    "id": "pine-w2-77",
    "kind": "tree",
    "eastM": -21.55,
-   "northM": -54.91,
+   "northM": -54.8,
    "headingDeg": 307,
    "sizeM": {
     "widthM": 14.6,
@@ -6267,7 +6308,7 @@
    "id": "pine-w2-78",
    "kind": "tree",
    "eastM": -21.13,
-   "northM": -74,
+   "northM": -73.89,
    "headingDeg": 177,
    "sizeM": {
     "widthM": 14.4,
@@ -6282,7 +6323,7 @@
    "id": "pine-w2-79",
    "kind": "tree",
    "eastM": -20.66,
-   "northM": -87.1,
+   "northM": -86.99,
    "headingDeg": 206,
    "sizeM": {
     "widthM": 12.8,
@@ -6297,7 +6338,7 @@
    "id": "pine-w2-80",
    "kind": "tree",
    "eastM": -21.05,
-   "northM": -104.74,
+   "northM": -104.63,
    "headingDeg": 225,
    "sizeM": {
     "widthM": 9.6,
@@ -6312,7 +6353,7 @@
    "id": "pine-w2-81",
    "kind": "tree",
    "eastM": -21.35,
-   "northM": -118.77,
+   "northM": -118.66,
    "headingDeg": 346,
    "sizeM": {
     "widthM": 12.8,
@@ -6327,7 +6368,7 @@
    "id": "pine-w2-82",
    "kind": "tree",
    "eastM": -21.04,
-   "northM": -137.2,
+   "northM": -137.09,
    "headingDeg": 79,
    "sizeM": {
     "widthM": 17.9,
@@ -6342,7 +6383,7 @@
    "id": "pine-w2-83",
    "kind": "tree",
    "eastM": -23.86,
-   "northM": -150.33,
+   "northM": -150.22,
    "headingDeg": 17,
    "sizeM": {
     "widthM": 12.6,
@@ -6357,7 +6398,7 @@
    "id": "pine-w2-84",
    "kind": "tree",
    "eastM": -23.08,
-   "northM": -166.84,
+   "northM": -166.73,
    "headingDeg": 124,
    "sizeM": {
     "widthM": 13.2,
@@ -6372,7 +6413,7 @@
    "id": "pine-w2-85",
    "kind": "tree",
    "eastM": -21.92,
-   "northM": -216.24,
+   "northM": -216.13,
    "headingDeg": 210,
    "sizeM": {
     "widthM": 15,
@@ -6387,7 +6428,7 @@
    "id": "pine-w2-86",
    "kind": "tree",
    "eastM": -25.15,
-   "northM": -232.53,
+   "northM": -232.42,
    "headingDeg": 315,
    "sizeM": {
     "widthM": 16.3,
@@ -6402,7 +6443,7 @@
    "id": "pine-w2-87",
    "kind": "tree",
    "eastM": -24.61,
-   "northM": -246.14,
+   "northM": -246.03,
    "headingDeg": 102,
    "sizeM": {
     "widthM": 10.1,
@@ -6417,7 +6458,7 @@
    "id": "pine-w2-88",
    "kind": "tree",
    "eastM": -23.11,
-   "northM": -265.74,
+   "northM": -265.63,
    "headingDeg": 314,
    "sizeM": {
     "widthM": 16.2,
@@ -6432,7 +6473,7 @@
    "id": "pine-w2-89",
    "kind": "tree",
    "eastM": -26,
-   "northM": -277.27,
+   "northM": -277.16,
    "headingDeg": 241,
    "sizeM": {
     "widthM": 12.7,
@@ -6447,7 +6488,7 @@
    "id": "pine-w2-90",
    "kind": "tree",
    "eastM": -23.79,
-   "northM": -296.51,
+   "northM": -296.4,
    "headingDeg": 314,
    "sizeM": {
     "widthM": 14.4,
@@ -6462,7 +6503,7 @@
    "id": "pine-w2-91",
    "kind": "tree",
    "eastM": -26.88,
-   "northM": -311.14,
+   "northM": -311.03,
    "headingDeg": 148,
    "sizeM": {
     "widthM": 14.9,
@@ -6477,7 +6518,7 @@
    "id": "pine-w2-92",
    "kind": "tree",
    "eastM": -26.96,
-   "northM": -327.29,
+   "northM": -327.18,
    "headingDeg": 295,
    "sizeM": {
     "widthM": 16.1,
@@ -6492,7 +6533,7 @@
    "id": "pine-w2-93",
    "kind": "tree",
    "eastM": -25.13,
-   "northM": -345.04,
+   "northM": -344.93,
    "headingDeg": 169,
    "sizeM": {
     "widthM": 14.1,
@@ -6507,7 +6548,7 @@
    "id": "pine-w2-94",
    "kind": "tree",
    "eastM": -27.17,
-   "northM": -358.42,
+   "northM": -358.31,
    "headingDeg": 40,
    "sizeM": {
     "widthM": 16.2,
@@ -6522,7 +6563,7 @@
    "id": "pine-w2-95",
    "kind": "tree",
    "eastM": -27.35,
-   "northM": -377.1,
+   "northM": -376.99,
    "headingDeg": 221,
    "sizeM": {
     "widthM": 14.2,
@@ -6537,7 +6578,7 @@
    "id": "pine-w2-96",
    "kind": "tree",
    "eastM": -26.51,
-   "northM": -389.52,
+   "northM": -389.41,
    "headingDeg": 12,
    "sizeM": {
     "widthM": 14.8,
@@ -6552,7 +6593,7 @@
    "id": "pine-w2-97",
    "kind": "tree",
    "eastM": -24.82,
-   "northM": -409.31,
+   "northM": -409.2,
    "headingDeg": 76,
    "sizeM": {
     "widthM": 13.9,
@@ -6567,7 +6608,7 @@
    "id": "pine-w2-98",
    "kind": "tree",
    "eastM": -23.72,
-   "northM": -424.58,
+   "northM": -424.47,
    "headingDeg": 354,
    "sizeM": {
     "widthM": 11.3,
@@ -6582,7 +6623,7 @@
    "id": "pine-w2-99",
    "kind": "tree",
    "eastM": -25.66,
-   "northM": -441.23,
+   "northM": -441.12,
    "headingDeg": 151,
    "sizeM": {
     "widthM": 12.9,
@@ -6597,7 +6638,7 @@
    "id": "pine-w2-100",
    "kind": "tree",
    "eastM": -25.55,
-   "northM": -458.01,
+   "northM": -457.9,
    "headingDeg": 123,
    "sizeM": {
     "widthM": 16.5,
@@ -6612,7 +6653,7 @@
    "id": "pine-w2-101",
    "kind": "tree",
    "eastM": -24.55,
-   "northM": -470.69,
+   "northM": -470.58,
    "headingDeg": 103,
    "sizeM": {
     "widthM": 14.3,
@@ -6627,7 +6668,7 @@
    "id": "pine-w2-102",
    "kind": "tree",
    "eastM": -24.04,
-   "northM": -487.16,
+   "northM": -487.05,
    "headingDeg": 359,
    "sizeM": {
     "widthM": 15.1,
@@ -6642,7 +6683,7 @@
    "id": "pine-w2-103",
    "kind": "tree",
    "eastM": -25.14,
-   "northM": -501.47,
+   "northM": -501.36,
    "headingDeg": 125,
    "sizeM": {
     "widthM": 13.2,
@@ -6657,7 +6698,7 @@
    "id": "pine-w2-104",
    "kind": "tree",
    "eastM": -25.33,
-   "northM": -520.87,
+   "northM": -520.76,
    "headingDeg": 299,
    "sizeM": {
     "widthM": 10.6,
@@ -6672,7 +6713,7 @@
    "id": "pine-w2-105",
    "kind": "tree",
    "eastM": -26.25,
-   "northM": -869.73,
+   "northM": -869.62,
    "headingDeg": 312,
    "sizeM": {
     "widthM": 13.9,
@@ -6687,7 +6728,7 @@
    "id": "pine-w2-106",
    "kind": "tree",
    "eastM": -28.33,
-   "northM": -886.53,
+   "northM": -886.42,
    "headingDeg": 343,
    "sizeM": {
     "widthM": 14.5,
@@ -6702,7 +6743,7 @@
    "id": "pine-w2-107",
    "kind": "tree",
    "eastM": -27.22,
-   "northM": -906.1,
+   "northM": -905.99,
    "headingDeg": 8,
    "sizeM": {
     "widthM": 15.2,
@@ -6717,7 +6758,7 @@
    "id": "pine-w2-108",
    "kind": "tree",
    "eastM": -27.59,
-   "northM": -919.06,
+   "northM": -918.95,
    "headingDeg": 210,
    "sizeM": {
     "widthM": 13.9,
@@ -6732,7 +6773,7 @@
    "id": "pine-w2-109",
    "kind": "tree",
    "eastM": -25.83,
-   "northM": -937.33,
+   "northM": -937.22,
    "headingDeg": 46,
    "sizeM": {
     "widthM": 18.9,
@@ -6747,7 +6788,7 @@
    "id": "pine-w2-110",
    "kind": "tree",
    "eastM": -26.24,
-   "northM": -951.3,
+   "northM": -951.19,
    "headingDeg": 238,
    "sizeM": {
     "widthM": 17.2,
@@ -6762,7 +6803,7 @@
    "id": "pine-e1-111",
    "kind": "tree",
    "eastM": 20.49,
-   "northM": 44.83,
+   "northM": 44.94,
    "headingDeg": 304,
    "sizeM": {
     "widthM": 13.4,
@@ -6777,7 +6818,7 @@
    "id": "pine-e1-112",
    "kind": "tree",
    "eastM": 18.03,
-   "northM": 38.09,
+   "northM": 38.2,
    "headingDeg": 26,
    "sizeM": {
     "widthM": 14.6,
@@ -6792,7 +6833,7 @@
    "id": "pine-e1-113",
    "kind": "tree",
    "eastM": 19.95,
-   "northM": 24.78,
+   "northM": 24.89,
    "headingDeg": 112,
    "sizeM": {
     "widthM": 10.5,
@@ -6807,7 +6848,7 @@
    "id": "pine-e1-114",
    "kind": "tree",
    "eastM": 17.12,
-   "northM": 16.73,
+   "northM": 16.84,
    "headingDeg": 337,
    "sizeM": {
     "widthM": 17.3,
@@ -6822,7 +6863,7 @@
    "id": "pine-e1-115",
    "kind": "tree",
    "eastM": 19.32,
-   "northM": 6.75,
+   "northM": 6.86,
    "headingDeg": 213,
    "sizeM": {
     "widthM": 17,
@@ -6837,7 +6878,7 @@
    "id": "pine-e1-116",
    "kind": "tree",
    "eastM": 17.61,
-   "northM": -0.36,
+   "northM": -0.25,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 16.9,
@@ -6852,7 +6893,7 @@
    "id": "pine-e1-117",
    "kind": "tree",
    "eastM": 16.57,
-   "northM": -10.52,
+   "northM": -10.41,
    "headingDeg": 167,
    "sizeM": {
     "widthM": 10.5,
@@ -6867,7 +6908,7 @@
    "id": "pine-e1-118",
    "kind": "tree",
    "eastM": 19.03,
-   "northM": -19.3,
+   "northM": -19.19,
    "headingDeg": 330,
    "sizeM": {
     "widthM": 14.7,
@@ -6882,7 +6923,7 @@
    "id": "pine-e1-119",
    "kind": "tree",
    "eastM": 19.74,
-   "northM": -29.03,
+   "northM": -28.92,
    "headingDeg": 280,
    "sizeM": {
     "widthM": 17.9,
@@ -6897,7 +6938,7 @@
    "id": "pine-e1-120",
    "kind": "tree",
    "eastM": 16.15,
-   "northM": -38.28,
+   "northM": -38.17,
    "headingDeg": 211,
    "sizeM": {
     "widthM": 10.3,
@@ -6912,7 +6953,7 @@
    "id": "pine-e1-121",
    "kind": "tree",
    "eastM": 17.77,
-   "northM": -43.95,
+   "northM": -43.84,
    "headingDeg": 316,
    "sizeM": {
     "widthM": 12.2,
@@ -6927,7 +6968,7 @@
    "id": "pine-e1-122",
    "kind": "tree",
    "eastM": 18.24,
-   "northM": -52.2,
+   "northM": -52.09,
    "headingDeg": 53,
    "sizeM": {
     "widthM": 10.2,
@@ -6942,7 +6983,7 @@
    "id": "pine-e1-123",
    "kind": "tree",
    "eastM": 15.95,
-   "northM": -60.76,
+   "northM": -60.65,
    "headingDeg": 291,
    "sizeM": {
     "widthM": 16.5,
@@ -6957,7 +6998,7 @@
    "id": "pine-e1-124",
    "kind": "tree",
    "eastM": 19.7,
-   "northM": -73.25,
+   "northM": -73.14,
    "headingDeg": 180,
    "sizeM": {
     "widthM": 17.4,
@@ -6972,7 +7013,7 @@
    "id": "pine-e1-125",
    "kind": "tree",
    "eastM": 18.94,
-   "northM": -81.94,
+   "northM": -81.83,
    "headingDeg": 111,
    "sizeM": {
     "widthM": 14.1,
@@ -6987,7 +7028,7 @@
    "id": "pine-e1-126",
    "kind": "tree",
    "eastM": 17.62,
-   "northM": -89.2,
+   "northM": -89.09,
    "headingDeg": 239,
    "sizeM": {
     "widthM": 14.7,
@@ -7002,7 +7043,7 @@
    "id": "pine-e1-127",
    "kind": "tree",
    "eastM": 16.59,
-   "northM": -101.62,
+   "northM": -101.51,
    "headingDeg": 295,
    "sizeM": {
     "widthM": 12.1,
@@ -7017,7 +7058,7 @@
    "id": "pine-e1-128",
    "kind": "tree",
    "eastM": 18.96,
-   "northM": -109.66,
+   "northM": -109.55,
    "headingDeg": 333,
    "sizeM": {
     "widthM": 13.1,
@@ -7032,7 +7073,7 @@
    "id": "pine-e1-129",
    "kind": "tree",
    "eastM": 16.74,
-   "northM": -115.48,
+   "northM": -115.37,
    "headingDeg": 356,
    "sizeM": {
     "widthM": 15.1,
@@ -7047,7 +7088,7 @@
    "id": "pine-e1-130",
    "kind": "tree",
    "eastM": 15.75,
-   "northM": -124.61,
+   "northM": -124.5,
    "headingDeg": 154,
    "sizeM": {
     "widthM": 10.7,
@@ -7062,7 +7103,7 @@
    "id": "pine-e1-131",
    "kind": "tree",
    "eastM": 18.68,
-   "northM": -136.96,
+   "northM": -136.85,
    "headingDeg": 142,
    "sizeM": {
     "widthM": 14.2,
@@ -7077,7 +7118,7 @@
    "id": "pine-e1-132",
    "kind": "tree",
    "eastM": 16.94,
-   "northM": -142.94,
+   "northM": -142.83,
    "headingDeg": 40,
    "sizeM": {
     "widthM": 11.8,
@@ -7092,7 +7133,7 @@
    "id": "pine-e1-133",
    "kind": "tree",
    "eastM": 18.11,
-   "northM": -154.57,
+   "northM": -154.46,
    "headingDeg": 179,
    "sizeM": {
     "widthM": 15.2,
@@ -7107,7 +7148,7 @@
    "id": "pine-e1-134",
    "kind": "tree",
    "eastM": 16.9,
-   "northM": -162.72,
+   "northM": -162.61,
    "headingDeg": 17,
    "sizeM": {
     "widthM": 15.3,
@@ -7122,7 +7163,7 @@
    "id": "pine-e1-135",
    "kind": "tree",
    "eastM": 18,
-   "northM": -173.62,
+   "northM": -173.51,
    "headingDeg": 14,
    "sizeM": {
     "widthM": 14.9,
@@ -7137,7 +7178,7 @@
    "id": "pine-e1-136",
    "kind": "tree",
    "eastM": 15.75,
-   "northM": -178.58,
+   "northM": -178.47,
    "headingDeg": 207,
    "sizeM": {
     "widthM": 13.7,
@@ -7152,7 +7193,7 @@
    "id": "pine-e1-137",
    "kind": "tree",
    "eastM": 15.34,
-   "northM": -207.51,
+   "northM": -207.4,
    "headingDeg": 243,
    "sizeM": {
     "widthM": 15.9,
@@ -7167,7 +7208,7 @@
    "id": "pine-e1-138",
    "kind": "tree",
    "eastM": 15.27,
-   "northM": -217.44,
+   "northM": -217.33,
    "headingDeg": 15,
    "sizeM": {
     "widthM": 13.2,
@@ -7182,7 +7223,7 @@
    "id": "pine-e1-139",
    "kind": "tree",
    "eastM": 16.13,
-   "northM": -227.29,
+   "northM": -227.18,
    "headingDeg": 80,
    "sizeM": {
     "widthM": 13.8,
@@ -7197,7 +7238,7 @@
    "id": "pine-e1-140",
    "kind": "tree",
    "eastM": 18.12,
-   "northM": -233.79,
+   "northM": -233.68,
    "headingDeg": 36,
    "sizeM": {
     "widthM": 11.7,
@@ -7212,7 +7253,7 @@
    "id": "pine-e1-141",
    "kind": "tree",
    "eastM": 15.85,
-   "northM": -244.3,
+   "northM": -244.19,
    "headingDeg": 143,
    "sizeM": {
     "widthM": 18,
@@ -7227,7 +7268,7 @@
    "id": "pine-e1-142",
    "kind": "tree",
    "eastM": 15.85,
-   "northM": -250.23,
+   "northM": -250.12,
    "headingDeg": 164,
    "sizeM": {
     "widthM": 14.8,
@@ -7242,7 +7283,7 @@
    "id": "pine-e1-143",
    "kind": "tree",
    "eastM": 14.94,
-   "northM": -260.08,
+   "northM": -259.97,
    "headingDeg": 282,
    "sizeM": {
     "widthM": 13,
@@ -7257,7 +7298,7 @@
    "id": "pine-e1-144",
    "kind": "tree",
    "eastM": 15.3,
-   "northM": -268,
+   "northM": -267.89,
    "headingDeg": 80,
    "sizeM": {
     "widthM": 12.1,
@@ -7272,7 +7313,7 @@
    "id": "pine-e1-145",
    "kind": "tree",
    "eastM": 15.5,
-   "northM": -278.29,
+   "northM": -278.18,
    "headingDeg": 149,
    "sizeM": {
     "widthM": 12.8,
@@ -7287,7 +7328,7 @@
    "id": "pine-e1-146",
    "kind": "tree",
    "eastM": 14.85,
-   "northM": -288.81,
+   "northM": -288.7,
    "headingDeg": 277,
    "sizeM": {
     "widthM": 13.7,
@@ -7302,7 +7343,7 @@
    "id": "pine-e1-147",
    "kind": "tree",
    "eastM": 16.25,
-   "northM": -299.39,
+   "northM": -299.28,
    "headingDeg": 14,
    "sizeM": {
     "widthM": 12.1,
@@ -7317,7 +7358,7 @@
    "id": "pine-e1-148",
    "kind": "tree",
    "eastM": 13.11,
-   "northM": -304.29,
+   "northM": -304.18,
    "headingDeg": 214,
    "sizeM": {
     "widthM": 13.1,
@@ -7332,7 +7373,7 @@
    "id": "pine-e1-149",
    "kind": "tree",
    "eastM": 15.58,
-   "northM": -313.13,
+   "northM": -313.02,
    "headingDeg": 320,
    "sizeM": {
     "widthM": 12.7,
@@ -7347,7 +7388,7 @@
    "id": "pine-e1-150",
    "kind": "tree",
    "eastM": 12.76,
-   "northM": -321.7,
+   "northM": -321.59,
    "headingDeg": 30,
    "sizeM": {
     "widthM": 12.1,
@@ -7362,7 +7403,7 @@
    "id": "pine-e1-151",
    "kind": "tree",
    "eastM": 12.96,
-   "northM": -335.62,
+   "northM": -335.51,
    "headingDeg": 26,
    "sizeM": {
     "widthM": 14,
@@ -7377,7 +7418,7 @@
    "id": "pine-e1-152",
    "kind": "tree",
    "eastM": 12.63,
-   "northM": -344.58,
+   "northM": -344.47,
    "headingDeg": 147,
    "sizeM": {
     "widthM": 18.6,
@@ -7392,7 +7433,7 @@
    "id": "pine-e1-153",
    "kind": "tree",
    "eastM": 13.82,
-   "northM": -351.27,
+   "northM": -351.16,
    "headingDeg": 328,
    "sizeM": {
     "widthM": 13,
@@ -7407,7 +7448,7 @@
    "id": "pine-e1-154",
    "kind": "tree",
    "eastM": 14.35,
-   "northM": -360.51,
+   "northM": -360.4,
    "headingDeg": 23,
    "sizeM": {
     "widthM": 14,
@@ -7422,7 +7463,7 @@
    "id": "pine-e1-155",
    "kind": "tree",
    "eastM": 13.93,
-   "northM": -368.87,
+   "northM": -368.76,
    "headingDeg": 324,
    "sizeM": {
     "widthM": 15.3,
@@ -7437,7 +7478,7 @@
    "id": "pine-e1-156",
    "kind": "tree",
    "eastM": 15.22,
-   "northM": -377.08,
+   "northM": -376.97,
    "headingDeg": 263,
    "sizeM": {
     "widthM": 12.6,
@@ -7452,7 +7493,7 @@
    "id": "pine-e1-157",
    "kind": "tree",
    "eastM": 13.77,
-   "northM": -389.48,
+   "northM": -389.37,
    "headingDeg": 27,
    "sizeM": {
     "widthM": 18.4,
@@ -7467,7 +7508,7 @@
    "id": "pine-e1-158",
    "kind": "tree",
    "eastM": 16.13,
-   "northM": -395.7,
+   "northM": -395.59,
    "headingDeg": 187,
    "sizeM": {
     "widthM": 12.2,
@@ -7482,7 +7523,7 @@
    "id": "pine-e1-159",
    "kind": "tree",
    "eastM": 13.35,
-   "northM": -403.06,
+   "northM": -402.95,
    "headingDeg": 342,
    "sizeM": {
     "widthM": 12.1,
@@ -7497,7 +7538,7 @@
    "id": "pine-e1-160",
    "kind": "tree",
    "eastM": 12.54,
-   "northM": -411.93,
+   "northM": -411.82,
    "headingDeg": 271,
    "sizeM": {
     "widthM": 16.2,
@@ -7512,7 +7553,7 @@
    "id": "pine-e1-161",
    "kind": "tree",
    "eastM": 15.66,
-   "northM": -424.01,
+   "northM": -423.9,
    "headingDeg": 132,
    "sizeM": {
     "widthM": 12.6,
@@ -7527,7 +7568,7 @@
    "id": "pine-e1-162",
    "kind": "tree",
    "eastM": 12.87,
-   "northM": -434.49,
+   "northM": -434.38,
    "headingDeg": 296,
    "sizeM": {
     "widthM": 14.4,
@@ -7542,7 +7583,7 @@
    "id": "pine-e1-163",
    "kind": "tree",
    "eastM": 15.77,
-   "northM": -439.77,
+   "northM": -439.66,
    "headingDeg": 306,
    "sizeM": {
     "widthM": 16.1,
@@ -7557,7 +7598,7 @@
    "id": "pine-e1-164",
    "kind": "tree",
    "eastM": 14.01,
-   "northM": -448.96,
+   "northM": -448.85,
    "headingDeg": 306,
    "sizeM": {
     "widthM": 16.4,
@@ -7572,7 +7613,7 @@
    "id": "pine-e1-165",
    "kind": "tree",
    "eastM": 13.32,
-   "northM": -460.56,
+   "northM": -460.45,
    "headingDeg": 133,
    "sizeM": {
     "widthM": 16.4,
@@ -7587,7 +7628,7 @@
    "id": "pine-e1-166",
    "kind": "tree",
    "eastM": 15.85,
-   "northM": -466.03,
+   "northM": -465.92,
    "headingDeg": 39,
    "sizeM": {
     "widthM": 16.2,
@@ -7602,7 +7643,7 @@
    "id": "pine-e1-167",
    "kind": "tree",
    "eastM": 15.56,
-   "northM": -476.65,
+   "northM": -476.54,
    "headingDeg": 198,
    "sizeM": {
     "widthM": 15.3,
@@ -7617,7 +7658,7 @@
    "id": "pine-e1-168",
    "kind": "tree",
    "eastM": 14.87,
-   "northM": -487.68,
+   "northM": -487.57,
    "headingDeg": 168,
    "sizeM": {
     "widthM": 12.9,
@@ -7632,7 +7673,7 @@
    "id": "pine-e1-169",
    "kind": "tree",
    "eastM": 14.55,
-   "northM": -493.78,
+   "northM": -493.67,
    "headingDeg": 278,
    "sizeM": {
     "widthM": 12.8,
@@ -7647,7 +7688,7 @@
    "id": "pine-e1-170",
    "kind": "tree",
    "eastM": 12.79,
-   "northM": -503.7,
+   "northM": -503.59,
    "headingDeg": 116,
    "sizeM": {
     "widthM": 12,
@@ -7662,7 +7703,7 @@
    "id": "pine-e1-171",
    "kind": "tree",
    "eastM": 15.9,
-   "northM": -515.65,
+   "northM": -515.54,
    "headingDeg": 258,
    "sizeM": {
     "widthM": 15.6,
@@ -7677,7 +7718,7 @@
    "id": "pine-e1-172",
    "kind": "tree",
    "eastM": 13.79,
-   "northM": -524.42,
+   "northM": -524.31,
    "headingDeg": 282,
    "sizeM": {
     "widthM": 13.4,
@@ -7692,7 +7733,7 @@
    "id": "pine-e1-173",
    "kind": "tree",
    "eastM": 12.61,
-   "northM": -531.6,
+   "northM": -531.49,
    "headingDeg": 74,
    "sizeM": {
     "widthM": 12.5,
@@ -7707,7 +7748,7 @@
    "id": "pine-e1-174",
    "kind": "tree",
    "eastM": 13.07,
-   "northM": -539.58,
+   "northM": -539.47,
    "headingDeg": 17,
    "sizeM": {
     "widthM": 11.7,
@@ -7722,7 +7763,7 @@
    "id": "pine-e1-175",
    "kind": "tree",
    "eastM": 15.06,
-   "northM": -550.87,
+   "northM": -550.76,
    "headingDeg": 179,
    "sizeM": {
     "widthM": 16.2,
@@ -7737,7 +7778,7 @@
    "id": "pine-e1-176",
    "kind": "tree",
    "eastM": 15.59,
-   "northM": -556.67,
+   "northM": -556.56,
    "headingDeg": 83,
    "sizeM": {
     "widthM": 17,
@@ -7752,7 +7793,7 @@
    "id": "pine-e1-177",
    "kind": "tree",
    "eastM": 13.22,
-   "northM": -569.14,
+   "northM": -569.03,
    "headingDeg": 130,
    "sizeM": {
     "widthM": 13.2,
@@ -7767,7 +7808,7 @@
    "id": "pine-e1-178",
    "kind": "tree",
    "eastM": 14.1,
-   "northM": -576.17,
+   "northM": -576.06,
    "headingDeg": 57,
    "sizeM": {
     "widthM": 13.5,
@@ -7782,7 +7823,7 @@
    "id": "pine-e1-179",
    "kind": "tree",
    "eastM": 15.83,
-   "northM": -586.11,
+   "northM": -586,
    "headingDeg": 193,
    "sizeM": {
     "widthM": 16.2,
@@ -7797,7 +7838,7 @@
    "id": "pine-e1-180",
    "kind": "tree",
    "eastM": 15.32,
-   "northM": -594.63,
+   "northM": -594.52,
    "headingDeg": 284,
    "sizeM": {
     "widthM": 14.1,
@@ -7812,7 +7853,7 @@
    "id": "pine-e1-181",
    "kind": "tree",
    "eastM": 12.6,
-   "northM": -602.38,
+   "northM": -602.27,
    "headingDeg": 166,
    "sizeM": {
     "widthM": 14.2,
@@ -7827,7 +7868,7 @@
    "id": "pine-e1-182",
    "kind": "tree",
    "eastM": 13.07,
-   "northM": -610.29,
+   "northM": -610.18,
    "headingDeg": 111,
    "sizeM": {
     "widthM": 10,
@@ -7842,7 +7883,7 @@
    "id": "pine-e1-183",
    "kind": "tree",
    "eastM": 14.3,
-   "northM": -622.07,
+   "northM": -621.96,
    "headingDeg": 128,
    "sizeM": {
     "widthM": 15.7,
@@ -7857,7 +7898,7 @@
    "id": "pine-e1-184",
    "kind": "tree",
    "eastM": 15.62,
-   "northM": -629.94,
+   "northM": -629.83,
    "headingDeg": 43,
    "sizeM": {
     "widthM": 14.6,
@@ -7872,7 +7913,7 @@
    "id": "pine-e1-185",
    "kind": "tree",
    "eastM": 14.82,
-   "northM": -641.5,
+   "northM": -641.39,
    "headingDeg": 8,
    "sizeM": {
     "widthM": 13.4,
@@ -7887,7 +7928,7 @@
    "id": "pine-e1-186",
    "kind": "tree",
    "eastM": 11.8,
-   "northM": -649.08,
+   "northM": -648.97,
    "headingDeg": 65,
    "sizeM": {
     "widthM": 13.2,
@@ -7902,7 +7943,7 @@
    "id": "pine-e1-187",
    "kind": "tree",
    "eastM": 11.86,
-   "northM": -658.34,
+   "northM": -658.23,
    "headingDeg": 1,
    "sizeM": {
     "widthM": 14.8,
@@ -7917,7 +7958,7 @@
    "id": "pine-e1-188",
    "kind": "tree",
    "eastM": 13.2,
-   "northM": -666.55,
+   "northM": -666.44,
    "headingDeg": 176,
    "sizeM": {
     "widthM": 14.6,
@@ -7932,7 +7973,7 @@
    "id": "pine-e1-189",
    "kind": "tree",
    "eastM": 12.51,
-   "northM": -673.84,
+   "northM": -673.73,
    "headingDeg": 328,
    "sizeM": {
     "widthM": 14.2,
@@ -7947,7 +7988,7 @@
    "id": "pine-e1-190",
    "kind": "tree",
    "eastM": 14.99,
-   "northM": -683.31,
+   "northM": -683.2,
    "headingDeg": 217,
    "sizeM": {
     "widthM": 15.5,
@@ -7962,7 +8003,7 @@
    "id": "pine-e1-191",
    "kind": "tree",
    "eastM": 14.41,
-   "northM": -694.96,
+   "northM": -694.85,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 12.7,
@@ -7977,7 +8018,7 @@
    "id": "pine-e1-192",
    "kind": "tree",
    "eastM": 14.71,
-   "northM": -703.87,
+   "northM": -703.76,
    "headingDeg": 192,
    "sizeM": {
     "widthM": 15.5,
@@ -7992,7 +8033,7 @@
    "id": "pine-e1-193",
    "kind": "tree",
    "eastM": 14.62,
-   "northM": -711.68,
+   "northM": -711.57,
    "headingDeg": 273,
    "sizeM": {
     "widthM": 16,
@@ -8007,7 +8048,7 @@
    "id": "pine-e1-194",
    "kind": "tree",
    "eastM": 13.62,
-   "northM": -717.78,
+   "northM": -717.67,
    "headingDeg": 155,
    "sizeM": {
     "widthM": 16,
@@ -8022,7 +8063,7 @@
    "id": "pine-e1-195",
    "kind": "tree",
    "eastM": 14.9,
-   "northM": -728.74,
+   "northM": -728.63,
    "headingDeg": 324,
    "sizeM": {
     "widthM": 15.5,
@@ -8037,7 +8078,7 @@
    "id": "pine-e1-196",
    "kind": "tree",
    "eastM": 13.77,
-   "northM": -736.99,
+   "northM": -736.88,
    "headingDeg": 290,
    "sizeM": {
     "widthM": 18.4,
@@ -8052,7 +8093,7 @@
    "id": "pine-e1-197",
    "kind": "tree",
    "eastM": 13.61,
-   "northM": -749.57,
+   "northM": -749.46,
    "headingDeg": 231,
    "sizeM": {
     "widthM": 16.1,
@@ -8067,7 +8108,7 @@
    "id": "pine-e1-198",
    "kind": "tree",
    "eastM": 13.61,
-   "northM": -753.99,
+   "northM": -753.88,
    "headingDeg": 104,
    "sizeM": {
     "widthM": 14.3,
@@ -8082,7 +8123,7 @@
    "id": "pine-e1-199",
    "kind": "tree",
    "eastM": 15,
-   "northM": -764.23,
+   "northM": -764.12,
    "headingDeg": 124,
    "sizeM": {
     "widthM": 16.7,
@@ -8097,7 +8138,7 @@
    "id": "pine-e1-200",
    "kind": "tree",
    "eastM": 13.21,
-   "northM": -774.21,
+   "northM": -774.1,
    "headingDeg": 55,
    "sizeM": {
     "widthM": 17.5,
@@ -8112,7 +8153,7 @@
    "id": "pine-e1-201",
    "kind": "tree",
    "eastM": 11.8,
-   "northM": -781.47,
+   "northM": -781.36,
    "headingDeg": 41,
    "sizeM": {
     "widthM": 14.8,
@@ -8127,7 +8168,7 @@
    "id": "pine-e1-202",
    "kind": "tree",
    "eastM": 13.78,
-   "northM": -789.91,
+   "northM": -789.8,
    "headingDeg": 28,
    "sizeM": {
     "widthM": 18.9,
@@ -8142,7 +8183,7 @@
    "id": "pine-e1-203",
    "kind": "tree",
    "eastM": 14.18,
-   "northM": -799.42,
+   "northM": -799.31,
    "headingDeg": 195,
    "sizeM": {
     "widthM": 18.8,
@@ -8157,7 +8198,7 @@
    "id": "pine-e1-204",
    "kind": "tree",
    "eastM": 12.74,
-   "northM": -811.65,
+   "northM": -811.54,
    "headingDeg": 325,
    "sizeM": {
     "widthM": 16.1,
@@ -8172,7 +8213,7 @@
    "id": "pine-e1-205",
    "kind": "tree",
    "eastM": 14.94,
-   "northM": -817.44,
+   "northM": -817.33,
    "headingDeg": 186,
    "sizeM": {
     "widthM": 12.9,
@@ -8187,7 +8228,7 @@
    "id": "pine-e1-206",
    "kind": "tree",
    "eastM": 13.02,
-   "northM": -827,
+   "northM": -826.89,
    "headingDeg": 120,
    "sizeM": {
     "widthM": 12.6,
@@ -8202,7 +8243,7 @@
    "id": "pine-e1-207",
    "kind": "tree",
    "eastM": 13.87,
-   "northM": -836.07,
+   "northM": -835.96,
    "headingDeg": 77,
    "sizeM": {
     "widthM": 13.5,
@@ -8217,7 +8258,7 @@
    "id": "pine-e1-208",
    "kind": "tree",
    "eastM": 13.73,
-   "northM": -845.13,
+   "northM": -845.02,
    "headingDeg": 310,
    "sizeM": {
     "widthM": 12.1,
@@ -8232,7 +8273,7 @@
    "id": "pine-e1-209",
    "kind": "tree",
    "eastM": 13.22,
-   "northM": -855.19,
+   "northM": -855.08,
    "headingDeg": 223,
    "sizeM": {
     "widthM": 12.2,
@@ -8247,7 +8288,7 @@
    "id": "pine-e1-210",
    "kind": "tree",
    "eastM": 14.82,
-   "northM": -864.41,
+   "northM": -864.3,
    "headingDeg": 131,
    "sizeM": {
     "widthM": 12.5,
@@ -8262,7 +8303,7 @@
    "id": "pine-e1-211",
    "kind": "tree",
    "eastM": 13.12,
-   "northM": -874.8,
+   "northM": -874.69,
    "headingDeg": 73,
    "sizeM": {
     "widthM": 14.2,
@@ -8277,7 +8318,7 @@
    "id": "pine-e1-212",
    "kind": "tree",
    "eastM": 13.2,
-   "northM": -884.18,
+   "northM": -884.07,
    "headingDeg": 43,
    "sizeM": {
     "widthM": 11,
@@ -8292,7 +8333,7 @@
    "id": "pine-e1-213",
    "kind": "tree",
    "eastM": 13.19,
-   "northM": -891.13,
+   "northM": -891.02,
    "headingDeg": 211,
    "sizeM": {
     "widthM": 15.7,
@@ -8307,7 +8348,7 @@
    "id": "pine-e1-214",
    "kind": "tree",
    "eastM": 12.66,
-   "northM": -900.34,
+   "northM": -900.23,
    "headingDeg": 84,
    "sizeM": {
     "widthM": 14.7,
@@ -8322,7 +8363,7 @@
    "id": "pine-e1-215",
    "kind": "tree",
    "eastM": 14.98,
-   "northM": -909.77,
+   "northM": -909.66,
    "headingDeg": 120,
    "sizeM": {
     "widthM": 14.6,
@@ -8337,7 +8378,7 @@
    "id": "pine-e1-216",
    "kind": "tree",
    "eastM": 15.07,
-   "northM": -918.29,
+   "northM": -918.18,
    "headingDeg": 247,
    "sizeM": {
     "widthM": 9.6,
@@ -8352,7 +8393,7 @@
    "id": "pine-e1-217",
    "kind": "tree",
    "eastM": 13.19,
-   "northM": -926.26,
+   "northM": -926.15,
    "headingDeg": 79,
    "sizeM": {
     "widthM": 15.5,
@@ -8367,7 +8408,7 @@
    "id": "pine-e1-218",
    "kind": "tree",
    "eastM": 13.22,
-   "northM": -935.62,
+   "northM": -935.51,
    "headingDeg": 191,
    "sizeM": {
     "widthM": 17,
@@ -8382,7 +8423,7 @@
    "id": "pine-e1-219",
    "kind": "tree",
    "eastM": 12.85,
-   "northM": -943.17,
+   "northM": -943.06,
    "headingDeg": 204,
    "sizeM": {
     "widthM": 14.5,
@@ -8397,7 +8438,7 @@
    "id": "pine-e2-220",
    "kind": "tree",
    "eastM": 27.9,
-   "northM": 39.21,
+   "northM": 39.32,
    "headingDeg": 328,
    "sizeM": {
     "widthM": 13.1,
@@ -8412,7 +8453,7 @@
    "id": "pine-e2-221",
    "kind": "tree",
    "eastM": 26.96,
-   "northM": 25.82,
+   "northM": 25.93,
    "headingDeg": 197,
    "sizeM": {
     "widthM": 10,
@@ -8427,7 +8468,7 @@
    "id": "pine-e2-222",
    "kind": "tree",
    "eastM": 25.2,
-   "northM": 6.06,
+   "northM": 6.17,
    "headingDeg": 346,
    "sizeM": {
     "widthM": 14.3,
@@ -8442,7 +8483,7 @@
    "id": "pine-e2-223",
    "kind": "tree",
    "eastM": 24.23,
-   "northM": -5.76,
+   "northM": -5.65,
    "headingDeg": 181,
    "sizeM": {
     "widthM": 13.7,
@@ -8457,7 +8498,7 @@
    "id": "pine-e2-224",
    "kind": "tree",
    "eastM": 26.02,
-   "northM": -25.44,
+   "northM": -25.33,
    "headingDeg": 267,
    "sizeM": {
     "widthM": 13.6,
@@ -8472,7 +8513,7 @@
    "id": "pine-e2-225",
    "kind": "tree",
    "eastM": 25.3,
-   "northM": -39.26,
+   "northM": -39.15,
    "headingDeg": 257,
    "sizeM": {
     "widthM": 16.1,
@@ -8487,7 +8528,7 @@
    "id": "pine-e2-226",
    "kind": "tree",
    "eastM": 25.3,
-   "northM": -54.81,
+   "northM": -54.7,
    "headingDeg": 275,
    "sizeM": {
     "widthM": 10.5,
@@ -8502,7 +8543,7 @@
    "id": "pine-e2-227",
    "kind": "tree",
    "eastM": 24.11,
-   "northM": -72.73,
+   "northM": -72.62,
    "headingDeg": 57,
    "sizeM": {
     "widthM": 14.6,
@@ -8517,7 +8558,7 @@
    "id": "pine-e2-228",
    "kind": "tree",
    "eastM": 24.26,
-   "northM": -88.25,
+   "northM": -88.14,
    "headingDeg": 282,
    "sizeM": {
     "widthM": 11.7,
@@ -8532,7 +8573,7 @@
    "id": "pine-e2-229",
    "kind": "tree",
    "eastM": 24.2,
-   "northM": -102.59,
+   "northM": -102.48,
    "headingDeg": 61,
    "sizeM": {
     "widthM": 16.2,
@@ -8547,7 +8588,7 @@
    "id": "pine-e2-230",
    "kind": "tree",
    "eastM": 26.81,
-   "northM": -121.7,
+   "northM": -121.59,
    "headingDeg": 325,
    "sizeM": {
     "widthM": 13.8,
@@ -8562,7 +8603,7 @@
    "id": "pine-e2-231",
    "kind": "tree",
    "eastM": 26.21,
-   "northM": -137.15,
+   "northM": -137.04,
    "headingDeg": 29,
    "sizeM": {
     "widthM": 11.6,
@@ -8577,7 +8618,7 @@
    "id": "pine-e2-232",
    "kind": "tree",
    "eastM": 24.61,
-   "northM": -149.42,
+   "northM": -149.31,
    "headingDeg": 59,
    "sizeM": {
     "widthM": 13.5,
@@ -8592,7 +8633,7 @@
    "id": "pine-e2-233",
    "kind": "tree",
    "eastM": 24.02,
-   "northM": -165.5,
+   "northM": -165.39,
    "headingDeg": 72,
    "sizeM": {
     "widthM": 15.9,
@@ -8607,7 +8648,7 @@
    "id": "pine-e2-234",
    "kind": "tree",
    "eastM": 23.93,
-   "northM": -214.78,
+   "northM": -214.67,
    "headingDeg": 100,
    "sizeM": {
     "widthM": 11.9,
@@ -8622,7 +8663,7 @@
    "id": "pine-e2-235",
    "kind": "tree",
    "eastM": 25.03,
-   "northM": -229.23,
+   "northM": -229.12,
    "headingDeg": 40,
    "sizeM": {
     "widthM": 11.8,
@@ -8637,7 +8678,7 @@
    "id": "pine-e2-236",
    "kind": "tree",
    "eastM": 23.34,
-   "northM": -247.09,
+   "northM": -246.98,
    "headingDeg": 42,
    "sizeM": {
     "widthM": 14.1,
@@ -8652,7 +8693,7 @@
    "id": "pine-e2-237",
    "kind": "tree",
    "eastM": 24.6,
-   "northM": -264.96,
+   "northM": -264.85,
    "headingDeg": 93,
    "sizeM": {
     "widthM": 16.2,
@@ -8667,7 +8708,7 @@
    "id": "pine-e2-238",
    "kind": "tree",
    "eastM": 21.15,
-   "northM": -277.81,
+   "northM": -277.7,
    "headingDeg": 356,
    "sizeM": {
     "widthM": 10,
@@ -8682,7 +8723,7 @@
    "id": "pine-e2-239",
    "kind": "tree",
    "eastM": 23.39,
-   "northM": -293.27,
+   "northM": -293.16,
    "headingDeg": 10,
    "sizeM": {
     "widthM": 16.3,
@@ -8697,7 +8738,7 @@
    "id": "pine-e2-240",
    "kind": "tree",
    "eastM": 22.02,
-   "northM": -310.43,
+   "northM": -310.32,
    "headingDeg": 337,
    "sizeM": {
     "widthM": 13.4,
@@ -8712,7 +8753,7 @@
    "id": "pine-e2-241",
    "kind": "tree",
    "eastM": 20.31,
-   "northM": -325.91,
+   "northM": -325.8,
    "headingDeg": 245,
    "sizeM": {
     "widthM": 15.3,
@@ -8727,7 +8768,7 @@
    "id": "pine-e2-242",
    "kind": "tree",
    "eastM": 22.37,
-   "northM": -345.77,
+   "northM": -345.66,
    "headingDeg": 80,
    "sizeM": {
     "widthM": 13.1,
@@ -8742,7 +8783,7 @@
    "id": "pine-e2-243",
    "kind": "tree",
    "eastM": 23.01,
-   "northM": -357.67,
+   "northM": -357.56,
    "headingDeg": 79,
    "sizeM": {
     "widthM": 13.1,
@@ -8757,7 +8798,7 @@
    "id": "pine-e2-244",
    "kind": "tree",
    "eastM": 20.06,
-   "northM": -376.63,
+   "northM": -376.52,
    "headingDeg": 11,
    "sizeM": {
     "widthM": 16.8,
@@ -8772,7 +8813,7 @@
    "id": "pine-e2-245",
    "kind": "tree",
    "eastM": 21.66,
-   "northM": -389.44,
+   "northM": -389.33,
    "headingDeg": 205,
    "sizeM": {
     "widthM": 12.5,
@@ -8787,7 +8828,7 @@
    "id": "pine-e2-246",
    "kind": "tree",
    "eastM": 21.96,
-   "northM": -408.74,
+   "northM": -408.63,
    "headingDeg": 70,
    "sizeM": {
     "widthM": 14.1,
@@ -8802,7 +8843,7 @@
    "id": "pine-e2-247",
    "kind": "tree",
    "eastM": 22.96,
-   "northM": -423.48,
+   "northM": -423.37,
    "headingDeg": 265,
    "sizeM": {
     "widthM": 17.6,
@@ -8817,7 +8858,7 @@
    "id": "pine-e2-248",
    "kind": "tree",
    "eastM": 22.18,
-   "northM": -439.77,
+   "northM": -439.66,
    "headingDeg": 54,
    "sizeM": {
     "widthM": 11.9,
@@ -8832,7 +8873,7 @@
    "id": "pine-e2-249",
    "kind": "tree",
    "eastM": 20.24,
-   "northM": -454.55,
+   "northM": -454.44,
    "headingDeg": 54,
    "sizeM": {
     "widthM": 10.7,
@@ -8847,7 +8888,7 @@
    "id": "pine-e2-250",
    "kind": "tree",
    "eastM": 23.02,
-   "northM": -471.56,
+   "northM": -471.45,
    "headingDeg": 132,
    "sizeM": {
     "widthM": 11.9,
@@ -8862,7 +8903,7 @@
    "id": "pine-e2-251",
    "kind": "tree",
    "eastM": 21.91,
-   "northM": -489.12,
+   "northM": -489.01,
    "headingDeg": 256,
    "sizeM": {
     "widthM": 15,
@@ -8877,7 +8918,7 @@
    "id": "pine-e2-252",
    "kind": "tree",
    "eastM": 20.37,
-   "northM": -504.96,
+   "northM": -504.85,
    "headingDeg": 353,
    "sizeM": {
     "widthM": 14.3,
@@ -8892,7 +8933,7 @@
    "id": "pine-e2-253",
    "kind": "tree",
    "eastM": 23.3,
-   "northM": -518.64,
+   "northM": -518.53,
    "headingDeg": 88,
    "sizeM": {
     "widthM": 15.4,
@@ -8907,7 +8948,7 @@
    "id": "pine-e2-254",
    "kind": "tree",
    "eastM": 22.91,
-   "northM": -534.99,
+   "northM": -534.88,
    "headingDeg": 142,
    "sizeM": {
     "widthM": 17.1,
@@ -8922,7 +8963,7 @@
    "id": "pine-e2-255",
    "kind": "tree",
    "eastM": 20.3,
-   "northM": -551.73,
+   "northM": -551.62,
    "headingDeg": 125,
    "sizeM": {
     "widthM": 13.1,
@@ -8937,7 +8978,7 @@
    "id": "pine-e2-256",
    "kind": "tree",
    "eastM": 20.26,
-   "northM": -568.06,
+   "northM": -567.95,
    "headingDeg": 0,
    "sizeM": {
     "widthM": 13.6,
@@ -8952,7 +8993,7 @@
    "id": "pine-e2-257",
    "kind": "tree",
    "eastM": 20.32,
-   "northM": -583.72,
+   "northM": -583.61,
    "headingDeg": 326,
    "sizeM": {
     "widthM": 12.2,
@@ -8967,7 +9008,7 @@
    "id": "pine-e2-258",
    "kind": "tree",
    "eastM": 20.07,
-   "northM": -601.57,
+   "northM": -601.46,
    "headingDeg": 141,
    "sizeM": {
     "widthM": 14.2,
@@ -8982,7 +9023,7 @@
    "id": "pine-e2-259",
    "kind": "tree",
    "eastM": 22.91,
-   "northM": -615.79,
+   "northM": -615.68,
    "headingDeg": 248,
    "sizeM": {
     "widthM": 16.8,
@@ -8997,7 +9038,7 @@
    "id": "pine-e2-260",
    "kind": "tree",
    "eastM": 22.89,
-   "northM": -630.12,
+   "northM": -630.01,
    "headingDeg": 230,
    "sizeM": {
     "widthM": 14.6,
@@ -9012,7 +9053,7 @@
    "id": "pine-e2-261",
    "kind": "tree",
    "eastM": 19.57,
-   "northM": -649.86,
+   "northM": -649.75,
    "headingDeg": 303,
    "sizeM": {
     "widthM": 11.8,
@@ -9027,7 +9068,7 @@
    "id": "pine-e2-262",
    "kind": "tree",
    "eastM": 20.65,
-   "northM": -666.11,
+   "northM": -666,
    "headingDeg": 184,
    "sizeM": {
     "widthM": 13.6,
@@ -9042,7 +9083,7 @@
    "id": "pine-e2-263",
    "kind": "tree",
    "eastM": 23.09,
-   "northM": -678.83,
+   "northM": -678.72,
    "headingDeg": 72,
    "sizeM": {
     "widthM": 16.9,
@@ -9057,7 +9098,7 @@
    "id": "pine-e2-264",
    "kind": "tree",
    "eastM": 22.06,
-   "northM": -696.48,
+   "northM": -696.37,
    "headingDeg": 277,
    "sizeM": {
     "widthM": 14.6,
@@ -9072,7 +9113,7 @@
    "id": "pine-e2-265",
    "kind": "tree",
    "eastM": 21.94,
-   "northM": -710.77,
+   "northM": -710.66,
    "headingDeg": 242,
    "sizeM": {
     "widthM": 15.1,
@@ -9087,7 +9128,7 @@
    "id": "pine-e2-266",
    "kind": "tree",
    "eastM": 20.35,
-   "northM": -725.9,
+   "northM": -725.79,
    "headingDeg": 299,
    "sizeM": {
     "widthM": 14.8,
@@ -9102,7 +9143,7 @@
    "id": "pine-e2-267",
    "kind": "tree",
    "eastM": 20.13,
-   "northM": -744.37,
+   "northM": -744.26,
    "headingDeg": 70,
    "sizeM": {
     "widthM": 13.7,
@@ -9117,7 +9158,7 @@
    "id": "pine-e2-268",
    "kind": "tree",
    "eastM": 20.76,
-   "northM": -760.58,
+   "northM": -760.47,
    "headingDeg": 181,
    "sizeM": {
     "widthM": 15.8,
@@ -9132,7 +9173,7 @@
    "id": "pine-e2-269",
    "kind": "tree",
    "eastM": 19.94,
-   "northM": -776.55,
+   "northM": -776.44,
    "headingDeg": 353,
    "sizeM": {
     "widthM": 18.7,
@@ -9147,7 +9188,7 @@
    "id": "pine-e2-270",
    "kind": "tree",
    "eastM": 21.49,
-   "northM": -790.61,
+   "northM": -790.5,
    "headingDeg": 199,
    "sizeM": {
     "widthM": 11.6,
@@ -9162,7 +9203,7 @@
    "id": "pine-e2-271",
    "kind": "tree",
    "eastM": 21.98,
-   "northM": -807.08,
+   "northM": -806.97,
    "headingDeg": 12,
    "sizeM": {
     "widthM": 17.6,
@@ -9177,7 +9218,7 @@
    "id": "pine-e2-272",
    "kind": "tree",
    "eastM": 18.95,
-   "northM": -822.43,
+   "northM": -822.32,
    "headingDeg": 107,
    "sizeM": {
     "widthM": 18.4,
@@ -9192,7 +9233,7 @@
    "id": "pine-e2-273",
    "kind": "tree",
    "eastM": 22.07,
-   "northM": -838.71,
+   "northM": -838.6,
    "headingDeg": 70,
    "sizeM": {
     "widthM": 13.9,
@@ -9207,7 +9248,7 @@
    "id": "pine-e2-274",
    "kind": "tree",
    "eastM": 21.57,
-   "northM": -856.87,
+   "northM": -856.76,
    "headingDeg": 187,
    "sizeM": {
     "widthM": 15.8,
@@ -9222,7 +9263,7 @@
    "id": "pine-e2-275",
    "kind": "tree",
    "eastM": 21.29,
-   "northM": -870.05,
+   "northM": -869.94,
    "headingDeg": 58,
    "sizeM": {
     "widthM": 15,
@@ -9237,7 +9278,7 @@
    "id": "pine-e2-276",
    "kind": "tree",
    "eastM": 20.65,
-   "northM": -886.81,
+   "northM": -886.7,
    "headingDeg": 132,
    "sizeM": {
     "widthM": 14.2,
@@ -9252,7 +9293,7 @@
    "id": "pine-e2-277",
    "kind": "tree",
    "eastM": 22.48,
-   "northM": -902.27,
+   "northM": -902.16,
    "headingDeg": 95,
    "sizeM": {
     "widthM": 14.5,
@@ -9267,7 +9308,7 @@
    "id": "pine-e2-278",
    "kind": "tree",
    "eastM": 20.69,
-   "northM": -917.51,
+   "northM": -917.4,
    "headingDeg": 13,
    "sizeM": {
     "widthM": 13.7,
@@ -9282,7 +9323,7 @@
    "id": "pine-e2-279",
    "kind": "tree",
    "eastM": 20.28,
-   "northM": -934.32,
+   "northM": -934.21,
    "headingDeg": 339,
    "sizeM": {
     "widthM": 14.4,
@@ -9297,7 +9338,7 @@
    "id": "pine-e2-280",
    "kind": "tree",
    "eastM": 19.83,
-   "northM": -951.08,
+   "northM": -950.97,
    "headingDeg": 152,
    "sizeM": {
     "widthM": 17.2,
@@ -9312,7 +9353,7 @@
    "id": "pine-s-1",
    "kind": "tree",
    "eastM": 31.39,
-   "northM": -722.94,
+   "northM": -722.83,
    "headingDeg": 292,
    "sizeM": {
     "widthM": 14.6,
@@ -9327,7 +9368,7 @@
    "id": "pine-s-2",
    "kind": "tree",
    "eastM": 40.06,
-   "northM": -722.11,
+   "northM": -722,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 13.5,
@@ -9342,7 +9383,7 @@
    "id": "pine-s-3",
    "kind": "tree",
    "eastM": 30.16,
-   "northM": -734.91,
+   "northM": -734.8,
    "headingDeg": 315,
    "sizeM": {
     "widthM": 11,
@@ -9357,7 +9398,7 @@
    "id": "pine-s-4",
    "kind": "tree",
    "eastM": 52.04,
-   "northM": -723.29,
+   "northM": -723.18,
    "headingDeg": 166,
    "sizeM": {
     "widthM": 13.6,
@@ -9372,7 +9413,7 @@
    "id": "pine-s-5",
    "kind": "tree",
    "eastM": 31.26,
-   "northM": -749.98,
+   "northM": -749.87,
    "headingDeg": 312,
    "sizeM": {
     "widthM": 11.3,
@@ -9387,7 +9428,7 @@
    "id": "pine-s-6",
    "kind": "tree",
    "eastM": 44.2,
-   "northM": -744.43,
+   "northM": -744.32,
    "headingDeg": 114,
    "sizeM": {
     "widthM": 16.5,
@@ -9402,7 +9443,7 @@
    "id": "pine-s-7",
    "kind": "tree",
    "eastM": 58.79,
-   "northM": -652.78,
+   "northM": -652.67,
    "headingDeg": 249,
    "sizeM": {
     "widthM": 14.4,
@@ -9417,7 +9458,7 @@
    "id": "pine-s-8",
    "kind": "tree",
    "eastM": 32.92,
-   "northM": -626.29,
+   "northM": -626.18,
    "headingDeg": 259,
    "sizeM": {
     "widthM": 11.9,
@@ -9432,7 +9473,7 @@
    "id": "pine-s-9",
    "kind": "tree",
    "eastM": 64.89,
-   "northM": -720.55,
+   "northM": -720.44,
    "headingDeg": 5,
    "sizeM": {
     "widthM": 14.9,
@@ -9447,7 +9488,7 @@
    "id": "pine-s-10",
    "kind": "tree",
    "eastM": 30.56,
-   "northM": -757.68,
+   "northM": -757.57,
    "headingDeg": 44,
    "sizeM": {
     "widthM": 14.5,
@@ -9462,7 +9503,7 @@
    "id": "pine-s-11",
    "kind": "tree",
    "eastM": 44.42,
-   "northM": -628.72,
+   "northM": -628.61,
    "headingDeg": 111,
    "sizeM": {
     "widthM": 17,
@@ -9477,7 +9518,7 @@
    "id": "pine-s-12",
    "kind": "tree",
    "eastM": 68.79,
-   "northM": -658.72,
+   "northM": -658.61,
    "headingDeg": 194,
    "sizeM": {
     "widthM": 15.1,
@@ -9492,7 +9533,7 @@
    "id": "pine-s-13",
    "kind": "tree",
    "eastM": 33.16,
-   "northM": -617.09,
+   "northM": -616.98,
    "headingDeg": 323,
    "sizeM": {
     "widthM": 13.3,
@@ -9507,7 +9548,7 @@
    "id": "pine-s-14",
    "kind": "tree",
    "eastM": 72.74,
-   "northM": -728.4,
+   "northM": -728.29,
    "headingDeg": 78,
    "sizeM": {
     "widthM": 12.7,
@@ -9522,7 +9563,7 @@
    "id": "pine-s-15",
    "kind": "tree",
    "eastM": 51.91,
-   "northM": -625.16,
+   "northM": -625.05,
    "headingDeg": 207,
    "sizeM": {
     "widthM": 17.8,
@@ -9537,7 +9578,7 @@
    "id": "pine-s-16",
    "kind": "tree",
    "eastM": 42.97,
-   "northM": -762.5,
+   "northM": -762.39,
    "headingDeg": 307,
    "sizeM": {
     "widthM": 10.2,
@@ -9552,7 +9593,7 @@
    "id": "pine-s-17",
    "kind": "tree",
    "eastM": 59.48,
-   "northM": -631.42,
+   "northM": -631.31,
    "headingDeg": 130,
    "sizeM": {
     "widthM": 12.7,
@@ -9567,7 +9608,7 @@
    "id": "pine-s-18",
    "kind": "tree",
    "eastM": 44.89,
-   "northM": -617.28,
+   "northM": -617.17,
    "headingDeg": 205,
    "sizeM": {
     "widthM": 13.8,
@@ -9582,7 +9623,7 @@
    "id": "pine-s-19",
    "kind": "tree",
    "eastM": 31.18,
-   "northM": -770.76,
+   "northM": -770.65,
    "headingDeg": 192,
    "sizeM": {
     "widthM": 13.1,
@@ -9597,7 +9638,7 @@
    "id": "pine-s-20",
    "kind": "tree",
    "eastM": 88.46,
-   "northM": -700.68,
+   "northM": -700.57,
    "headingDeg": 163,
    "sizeM": {
     "widthM": 15,
@@ -9612,7 +9653,7 @@
    "id": "pine-s-21",
    "kind": "tree",
    "eastM": 29.33,
-   "northM": -777.32,
+   "northM": -777.21,
    "headingDeg": 69,
    "sizeM": {
     "widthM": 13.2,
@@ -9627,7 +9668,7 @@
    "id": "pine-s-22",
    "kind": "tree",
    "eastM": 86.79,
-   "northM": -715.76,
+   "northM": -715.65,
    "headingDeg": 292,
    "sizeM": {
     "widthM": 14.2,
@@ -9642,7 +9683,7 @@
    "id": "pine-s-23",
    "kind": "tree",
    "eastM": 30.84,
-   "northM": -601.85,
+   "northM": -601.74,
    "headingDeg": 289,
    "sizeM": {
     "widthM": 15.2,
@@ -9657,7 +9698,7 @@
    "id": "pine-s-24",
    "kind": "tree",
    "eastM": 61.7,
-   "northM": -619.36,
+   "northM": -619.25,
    "headingDeg": 14,
    "sizeM": {
     "widthM": 14.5,
@@ -9672,7 +9713,7 @@
    "id": "pine-s-25",
    "kind": "tree",
    "eastM": 87.01,
-   "northM": -724.56,
+   "northM": -724.45,
    "headingDeg": 274,
    "sizeM": {
     "widthM": 14.3,
@@ -9687,7 +9728,7 @@
    "id": "pine-s-26",
    "kind": "tree",
    "eastM": 94.51,
-   "northM": -692.24,
+   "northM": -692.13,
    "headingDeg": 355,
    "sizeM": {
     "widthM": 13.3,
@@ -9702,7 +9743,7 @@
    "id": "pine-s-27",
    "kind": "tree",
    "eastM": 78.53,
-   "northM": -635.77,
+   "northM": -635.66,
    "headingDeg": 278,
    "sizeM": {
     "widthM": 12.9,
@@ -9717,7 +9758,7 @@
    "id": "pine-s-28",
    "kind": "tree",
    "eastM": 86.74,
-   "northM": -646.44,
+   "northM": -646.33,
    "headingDeg": 213,
    "sizeM": {
     "widthM": 18.2,
@@ -9732,7 +9773,7 @@
    "id": "pine-s-29",
    "kind": "tree",
    "eastM": 73.03,
-   "northM": -625.25,
+   "northM": -625.14,
    "headingDeg": 26,
    "sizeM": {
     "widthM": 14.1,
@@ -9747,7 +9788,7 @@
    "id": "pine-s-30",
    "kind": "tree",
    "eastM": 96.72,
-   "northM": -708.71,
+   "northM": -708.6,
    "headingDeg": 206,
    "sizeM": {
     "widthM": 14.8,
@@ -9762,7 +9803,7 @@
    "id": "pine-s-31",
    "kind": "tree",
    "eastM": 38.39,
-   "northM": -597.63,
+   "northM": -597.52,
    "headingDeg": 209,
    "sizeM": {
     "widthM": 17.1,
@@ -9777,7 +9818,7 @@
    "id": "pine-s-32",
    "kind": "tree",
    "eastM": 79.64,
-   "northM": -629.04,
+   "northM": -628.93,
    "headingDeg": 305,
    "sizeM": {
     "widthM": 11.7,
@@ -9792,7 +9833,7 @@
    "id": "pine-s-33",
    "kind": "tree",
    "eastM": 94.93,
-   "northM": -723.04,
+   "northM": -722.93,
    "headingDeg": 193,
    "sizeM": {
     "widthM": 14.9,
@@ -9807,7 +9848,7 @@
    "id": "pine-s-34",
    "kind": "tree",
    "eastM": 95.88,
-   "northM": -656.92,
+   "northM": -656.81,
    "headingDeg": 270,
    "sizeM": {
     "widthM": 15,
@@ -9822,7 +9863,7 @@
    "id": "pine-s-35",
    "kind": "tree",
    "eastM": 28.82,
-   "northM": -588.99,
+   "northM": -588.88,
    "headingDeg": 151,
    "sizeM": {
     "widthM": 12.9,
@@ -9837,7 +9878,7 @@
    "id": "pine-s-36",
    "kind": "tree",
    "eastM": 102.06,
-   "northM": -714.6,
+   "northM": -714.49,
    "headingDeg": 111,
    "sizeM": {
     "widthM": 13.2,
@@ -9852,7 +9893,7 @@
    "id": "pine-s-37",
    "kind": "tree",
    "eastM": 59.8,
-   "northM": -601.39,
+   "northM": -601.28,
    "headingDeg": 247,
    "sizeM": {
     "widthM": 16.2,
@@ -9867,7 +9908,7 @@
    "id": "pine-s-38",
    "kind": "tree",
    "eastM": 99.17,
-   "northM": -650.48,
+   "northM": -650.37,
    "headingDeg": 176,
    "sizeM": {
     "widthM": 11.2,
@@ -9882,7 +9923,7 @@
    "id": "pine-s-39",
    "kind": "tree",
    "eastM": 32.13,
-   "northM": -797.44,
+   "northM": -797.33,
    "headingDeg": 99,
    "sizeM": {
     "widthM": 14.8,
@@ -9897,7 +9938,7 @@
    "id": "pine-s-40",
    "kind": "tree",
    "eastM": 108.2,
-   "northM": -660.41,
+   "northM": -660.3,
    "headingDeg": 306,
    "sizeM": {
     "widthM": 10.1,
@@ -9912,7 +9953,7 @@
    "id": "pine-s-41",
    "kind": "tree",
    "eastM": 81.1,
-   "northM": -604.1,
+   "northM": -603.99,
    "headingDeg": 79,
    "sizeM": {
     "widthM": 13.8,
@@ -9927,7 +9968,7 @@
    "id": "pine-s-42",
    "kind": "tree",
    "eastM": 30.76,
-   "northM": -807.79,
+   "northM": -807.68,
    "headingDeg": 323,
    "sizeM": {
     "widthM": 13.1,
@@ -9942,7 +9983,7 @@
    "id": "pine-s-43",
    "kind": "tree",
    "eastM": 109.82,
-   "northM": -630.29,
+   "northM": -630.18,
    "headingDeg": 239,
    "sizeM": {
     "widthM": 10.5,
@@ -9957,7 +9998,7 @@
    "id": "pine-s-44",
    "kind": "tree",
    "eastM": 100.36,
-   "northM": -608.79,
+   "northM": -608.68,
    "headingDeg": 178,
    "sizeM": {
     "widthM": 13,
@@ -9972,7 +10013,7 @@
    "id": "pine-s-45",
    "kind": "tree",
    "eastM": 135.18,
-   "northM": -701.38,
+   "northM": -701.27,
    "headingDeg": 27,
    "sizeM": {
     "widthM": 12.4,
@@ -9987,7 +10028,7 @@
    "id": "pine-s-46",
    "kind": "tree",
    "eastM": 31.56,
-   "northM": -827.3,
+   "northM": -827.19,
    "headingDeg": 4,
    "sizeM": {
     "widthM": 13.1,
@@ -10002,7 +10043,7 @@
    "id": "pine-s-47",
    "kind": "tree",
    "eastM": 150.24,
-   "northM": -688.08,
+   "northM": -687.97,
    "headingDeg": 110,
    "sizeM": {
     "widthM": 16.2,
@@ -10017,7 +10058,7 @@
    "id": "pine-s-48",
    "kind": "tree",
    "eastM": 150.24,
-   "northM": -680.5,
+   "northM": -680.39,
    "headingDeg": 229,
    "sizeM": {
     "widthM": 12.4,
@@ -10032,7 +10073,7 @@
    "id": "pine-s-49",
    "kind": "tree",
    "eastM": 147.95,
-   "northM": -658.88,
+   "northM": -658.77,
    "headingDeg": 174,
    "sizeM": {
     "widthM": 11.1,
@@ -10047,7 +10088,7 @@
    "id": "pine-s-50",
    "kind": "tree",
    "eastM": 151.24,
-   "northM": -673.76,
+   "northM": -673.65,
    "headingDeg": 127,
    "sizeM": {
     "widthM": 9.9,
@@ -10062,7 +10103,7 @@
    "id": "pine-s-51",
    "kind": "tree",
    "eastM": 116.5,
-   "northM": -790.27,
+   "northM": -790.16,
    "headingDeg": 234,
    "sizeM": {
     "widthM": 15,
@@ -10077,7 +10118,7 @@
    "id": "pine-s-52",
    "kind": "tree",
    "eastM": 151.75,
-   "northM": -713.41,
+   "northM": -713.3,
    "headingDeg": 275,
    "sizeM": {
     "widthM": 19.5,
@@ -10092,7 +10133,7 @@
    "id": "pine-s-53",
    "kind": "tree",
    "eastM": 152.57,
-   "northM": -664.74,
+   "northM": -664.63,
    "headingDeg": 62,
    "sizeM": {
     "widthM": 13,
@@ -10107,7 +10148,7 @@
    "id": "pine-s-54",
    "kind": "tree",
    "eastM": 30.76,
-   "northM": -848.57,
+   "northM": -848.46,
    "headingDeg": 34,
    "sizeM": {
     "widthM": 12.8,
@@ -10122,7 +10163,7 @@
    "id": "pine-s-55",
    "kind": "tree",
    "eastM": -165.39,
-   "northM": -640.55,
+   "northM": -640.44,
    "headingDeg": 66,
    "sizeM": {
     "widthM": 11.5,
@@ -10137,7 +10178,7 @@
    "id": "pine-s-56",
    "kind": "tree",
    "eastM": -172.1,
-   "northM": -673.59,
+   "northM": -673.48,
    "headingDeg": 217,
    "sizeM": {
     "widthM": 14.7,
@@ -10152,7 +10193,7 @@
    "id": "pine-s-57",
    "kind": "tree",
    "eastM": -149.14,
-   "northM": -777.2,
+   "northM": -777.09,
    "headingDeg": 121,
    "sizeM": {
     "widthM": 13.8,
@@ -10167,7 +10208,7 @@
    "id": "pine-s-58",
    "kind": "tree",
    "eastM": -156.57,
-   "northM": -763.66,
+   "northM": -763.55,
    "headingDeg": 310,
    "sizeM": {
     "widthM": 13.8,
@@ -10182,7 +10223,7 @@
    "id": "pine-s-59",
    "kind": "tree",
    "eastM": -173.12,
-   "northM": -680.82,
+   "northM": -680.71,
    "headingDeg": 278,
    "sizeM": {
     "widthM": 10.4,
@@ -10197,7 +10238,7 @@
    "id": "pine-s-60",
    "kind": "tree",
    "eastM": -55.09,
-   "northM": -852.88,
+   "northM": -852.77,
    "headingDeg": 26,
    "sizeM": {
     "widthM": 16,
@@ -10212,7 +10253,7 @@
    "id": "pine-s-61",
    "kind": "tree",
    "eastM": -172.18,
-   "northM": -713.27,
+   "northM": -713.16,
    "headingDeg": 308,
    "sizeM": {
     "widthM": 10.9,
@@ -10227,7 +10268,7 @@
    "id": "pine-s-62",
    "kind": "tree",
    "eastM": -124.05,
-   "northM": -811.08,
+   "northM": -810.97,
    "headingDeg": 157,
    "sizeM": {
     "widthM": 12.7,
@@ -10242,7 +10283,7 @@
    "id": "pine-s-63",
    "kind": "tree",
    "eastM": -130.19,
-   "northM": -575.73,
+   "northM": -575.62,
    "headingDeg": 312,
    "sizeM": {
     "widthM": 17.8,
@@ -10257,7 +10298,7 @@
    "id": "pine-s-64",
    "kind": "tree",
    "eastM": -173.34,
-   "northM": -705.85,
+   "northM": -705.74,
    "headingDeg": 273,
    "sizeM": {
     "widthM": 13.5,
@@ -10272,7 +10313,7 @@
    "id": "pine-s-65",
    "kind": "tree",
    "eastM": -163.27,
-   "northM": -630.18,
+   "northM": -630.07,
    "headingDeg": 24,
    "sizeM": {
     "widthM": 14.2,
@@ -10287,7 +10328,7 @@
    "id": "pine-s-66",
    "kind": "tree",
    "eastM": -155.34,
-   "northM": -612.01,
+   "northM": -611.9,
    "headingDeg": 105,
    "sizeM": {
     "widthM": 17.6,
@@ -10302,7 +10343,7 @@
    "id": "pine-s-67",
    "kind": "tree",
    "eastM": -170.45,
-   "northM": -654.54,
+   "northM": -654.43,
    "headingDeg": 74,
    "sizeM": {
     "widthM": 15.2,
@@ -10317,7 +10358,7 @@
    "id": "pine-s-68",
    "kind": "tree",
    "eastM": -150.34,
-   "northM": -602.71,
+   "northM": -602.6,
    "headingDeg": 117,
    "sizeM": {
     "widthM": 13.5,
@@ -10332,7 +10373,7 @@
    "id": "pine-s-69",
    "kind": "tree",
    "eastM": -106.3,
-   "northM": -827.24,
+   "northM": -827.13,
    "headingDeg": 168,
    "sizeM": {
     "widthM": 13.9,
@@ -10347,7 +10388,7 @@
    "id": "pine-s-70",
    "kind": "tree",
    "eastM": -46.88,
-   "northM": -856.49,
+   "northM": -856.38,
    "headingDeg": 24,
    "sizeM": {
     "widthM": 11.5,
@@ -10362,7 +10403,7 @@
    "id": "pine-s-71",
    "kind": "tree",
    "eastM": -137.39,
-   "northM": -797.97,
+   "northM": -797.86,
    "headingDeg": 350,
    "sizeM": {
     "widthM": 12.2,
@@ -10377,7 +10418,7 @@
    "id": "pine-s-72",
    "kind": "tree",
    "eastM": -142.1,
-   "northM": -791.82,
+   "northM": -791.71,
    "headingDeg": 288,
    "sizeM": {
     "widthM": 10.5,
@@ -10392,7 +10433,7 @@
    "id": "pine-s-73",
    "kind": "tree",
    "eastM": -173.27,
-   "northM": -663.91,
+   "northM": -663.8,
    "headingDeg": 137,
    "sizeM": {
     "widthM": 16,
@@ -10407,7 +10448,7 @@
    "id": "pine-s-74",
    "kind": "tree",
    "eastM": -159.95,
-   "northM": -618.91,
+   "northM": -618.8,
    "headingDeg": 278,
    "sizeM": {
     "widthM": 14.9,
@@ -10422,7 +10463,7 @@
    "id": "pine-s-75",
    "kind": "tree",
    "eastM": -71.98,
-   "northM": -848.36,
+   "northM": -848.25,
    "headingDeg": 346,
    "sizeM": {
     "widthM": 11.8,
@@ -10437,7 +10478,7 @@
    "id": "pine-s-76",
    "kind": "tree",
    "eastM": -137.24,
-   "northM": -581.7,
+   "northM": -581.59,
    "headingDeg": 234,
    "sizeM": {
     "widthM": 13.9,
@@ -10452,7 +10493,7 @@
    "id": "pine-s-77",
    "kind": "tree",
    "eastM": -82.63,
-   "northM": -843.51,
+   "northM": -843.4,
    "headingDeg": 230,
    "sizeM": {
     "widthM": 16.2,
@@ -10467,7 +10508,7 @@
    "id": "pine-s-78",
    "kind": "tree",
    "eastM": -170.88,
-   "northM": -730.94,
+   "northM": -730.83,
    "headingDeg": 34,
    "sizeM": {
     "widthM": 9.9,
@@ -10482,7 +10523,7 @@
    "id": "pine-s-79",
    "kind": "tree",
    "eastM": -162.56,
-   "northM": -756.67,
+   "northM": -756.56,
    "headingDeg": 186,
    "sizeM": {
     "widthM": 12.6,
@@ -10497,7 +10538,7 @@
    "id": "pine-s-80",
    "kind": "tree",
    "eastM": -131.68,
-   "northM": -805.92,
+   "northM": -805.81,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 16,
@@ -10512,7 +10553,7 @@
    "id": "pine-s-81",
    "kind": "tree",
    "eastM": -117.72,
-   "northM": -819.91,
+   "northM": -819.8,
    "headingDeg": 81,
    "sizeM": {
     "widthM": 14.1,
@@ -10527,7 +10568,7 @@
    "id": "pine-s-82",
    "kind": "tree",
    "eastM": -176.23,
-   "northM": -692.56,
+   "northM": -692.45,
    "headingDeg": 353,
    "sizeM": {
     "widthM": 17.3,
@@ -10542,7 +10583,7 @@
    "id": "pine-s-83",
    "kind": "tree",
    "eastM": -143.62,
-   "northM": -588.44,
+   "northM": -588.33,
    "headingDeg": 357,
    "sizeM": {
     "widthM": 15,
@@ -10557,7 +10598,7 @@
    "id": "pine-s-84",
    "kind": "tree",
    "eastM": -155.68,
-   "northM": -772.77,
+   "northM": -772.66,
    "headingDeg": 17,
    "sizeM": {
     "widthM": 10.9,
@@ -10572,7 +10613,7 @@
    "id": "pine-s-85",
    "kind": "tree",
    "eastM": -176.53,
-   "northM": -699.59,
+   "northM": -699.48,
    "headingDeg": 282,
    "sizeM": {
     "widthM": 11.7,
@@ -10587,7 +10628,7 @@
    "id": "pine-s-86",
    "kind": "tree",
    "eastM": -36.97,
-   "northM": -861.41,
+   "northM": -861.3,
    "headingDeg": 195,
    "sizeM": {
     "widthM": 15.3,
@@ -10602,7 +10643,7 @@
    "id": "pine-s-87",
    "kind": "tree",
    "eastM": -149.72,
-   "northM": -595.36,
+   "northM": -595.25,
    "headingDeg": 300,
    "sizeM": {
     "widthM": 13.1,
@@ -10617,7 +10658,7 @@
    "id": "pine-s-88",
    "kind": "tree",
    "eastM": -172.89,
-   "northM": -645.32,
+   "northM": -645.21,
    "headingDeg": 280,
    "sizeM": {
     "widthM": 11.8,
@@ -10632,7 +10673,7 @@
    "id": "pine-s-89",
    "kind": "tree",
    "eastM": -150.23,
-   "northM": -786.34,
+   "northM": -786.23,
    "headingDeg": 212,
    "sizeM": {
     "widthM": 11.5,
@@ -10647,7 +10688,7 @@
    "id": "pine-s-90",
    "kind": "tree",
    "eastM": -179.08,
-   "northM": -686.36,
+   "northM": -686.25,
    "headingDeg": 303,
    "sizeM": {
     "widthM": 13.7,
@@ -10662,7 +10703,7 @@
    "id": "pine-s-91",
    "kind": "tree",
    "eastM": -104.02,
-   "northM": -834.92,
+   "northM": -834.81,
    "headingDeg": 253,
    "sizeM": {
     "widthM": 13,
@@ -10677,7 +10718,7 @@
    "id": "pine-s-92",
    "kind": "tree",
    "eastM": -94.38,
-   "northM": -842.18,
+   "northM": -842.07,
    "headingDeg": 353,
    "sizeM": {
     "widthM": 18.7,
@@ -10692,7 +10733,7 @@
    "id": "pine-s-93",
    "kind": "tree",
    "eastM": -52.35,
-   "northM": -861.35,
+   "northM": -861.24,
    "headingDeg": 52,
    "sizeM": {
     "widthM": 14.4,
@@ -10707,7 +10748,7 @@
    "id": "pine-s-94",
    "kind": "tree",
    "eastM": -173.8,
-   "northM": -743.04,
+   "northM": -742.93,
    "headingDeg": 95,
    "sizeM": {
     "widthM": 15,
@@ -10722,7 +10763,7 @@
    "id": "pine-s-95",
    "kind": "tree",
    "eastM": -144.84,
-   "northM": -580.98,
+   "northM": -580.87,
    "headingDeg": 270,
    "sizeM": {
     "widthM": 14.7,
@@ -10737,7 +10778,7 @@
    "id": "pine-s-96",
    "kind": "tree",
    "eastM": -67.24,
-   "northM": -857.48,
+   "northM": -857.37,
    "headingDeg": 35,
    "sizeM": {
     "widthM": 15.6,
@@ -10752,7 +10793,7 @@
    "id": "pine-s-97",
    "kind": "tree",
    "eastM": -117.25,
-   "northM": -828.96,
+   "northM": -828.85,
    "headingDeg": 167,
    "sizeM": {
     "widthM": 12.2,
@@ -10767,7 +10808,7 @@
    "id": "pine-s-98",
    "kind": "tree",
    "eastM": -179.82,
-   "northM": -657.01,
+   "northM": -656.9,
    "headingDeg": 349,
    "sizeM": {
     "widthM": 15.3,
@@ -10782,7 +10823,7 @@
    "id": "pine-s-99",
    "kind": "tree",
    "eastM": -165.57,
-   "northM": -612.66,
+   "northM": -612.55,
    "headingDeg": 25,
    "sizeM": {
     "widthM": 16.6,
@@ -10797,7 +10838,7 @@
    "id": "pine-s-100",
    "kind": "tree",
    "eastM": 176.3,
-   "northM": -667.24,
+   "northM": -667.13,
    "headingDeg": 291,
    "sizeM": {
     "widthM": 14.6,
@@ -10812,7 +10853,7 @@
    "id": "pine-s-101",
    "kind": "tree",
    "eastM": -152.36,
-   "northM": -588.57,
+   "northM": -588.46,
    "headingDeg": 103,
    "sizeM": {
     "widthM": 14.1,
@@ -10827,7 +10868,7 @@
    "id": "pine-s-102",
    "kind": "tree",
    "eastM": -61.37,
-   "northM": -861.36,
+   "northM": -861.25,
    "headingDeg": 172,
    "sizeM": {
     "widthM": 17.2,
@@ -10842,7 +10883,7 @@
    "id": "pine-s-103",
    "kind": "tree",
    "eastM": -151.56,
-   "northM": -793.19,
+   "northM": -793.08,
    "headingDeg": 152,
    "sizeM": {
     "widthM": 16.9,
@@ -10857,7 +10898,7 @@
    "id": "pine-s-104",
    "kind": "tree",
    "eastM": -163.45,
-   "northM": -602.96,
+   "northM": -602.85,
    "headingDeg": 185,
    "sizeM": {
     "widthM": 12.5,
@@ -10872,7 +10913,7 @@
    "id": "pine-s-105",
    "kind": "tree",
    "eastM": -185.25,
-   "northM": -667.28,
+   "northM": -667.17,
    "headingDeg": 312,
    "sizeM": {
     "widthM": 14.5,
@@ -10887,7 +10928,7 @@
    "id": "pine-s-106",
    "kind": "tree",
    "eastM": -173.89,
-   "northM": -622.41,
+   "northM": -622.3,
    "headingDeg": 71,
    "sizeM": {
     "widthM": 14.5,
@@ -10902,7 +10943,7 @@
    "id": "pine-s-107",
    "kind": "tree",
    "eastM": -127.84,
-   "northM": -826.45,
+   "northM": -826.34,
    "headingDeg": 89,
    "sizeM": {
     "widthM": 12.9,
@@ -10917,7 +10958,7 @@
    "id": "pine-s-108",
    "kind": "tree",
    "eastM": -82.34,
-   "northM": -857.59,
+   "northM": -857.48,
    "headingDeg": 233,
    "sizeM": {
     "widthM": 13.5,
@@ -10932,7 +10973,7 @@
    "id": "pine-s-109",
    "kind": "tree",
    "eastM": -47.18,
-   "northM": -870.43,
+   "northM": -870.32,
    "headingDeg": 346,
    "sizeM": {
     "widthM": 11.3,
@@ -10947,7 +10988,7 @@
    "id": "pine-s-110",
    "kind": "tree",
    "eastM": -176.82,
-   "northM": -755.94,
+   "northM": -755.83,
    "headingDeg": 19,
    "sizeM": {
     "widthM": 15.1,
@@ -10962,7 +11003,7 @@
    "id": "pine-s-111",
    "kind": "tree",
    "eastM": -185.02,
-   "northM": -728.8,
+   "northM": -728.69,
    "headingDeg": 275,
    "sizeM": {
     "widthM": 12.9,
@@ -10977,7 +11018,7 @@
    "id": "pine-s-112",
    "kind": "tree",
    "eastM": -92.75,
-   "northM": -853.49,
+   "northM": -853.38,
    "headingDeg": 102,
    "sizeM": {
     "widthM": 11.1,
@@ -10992,7 +11033,7 @@
    "id": "pine-s-113",
    "kind": "tree",
    "eastM": -187.33,
-   "northM": -720.63,
+   "northM": -720.52,
    "headingDeg": 266,
    "sizeM": {
     "widthM": 15.4,
@@ -11007,7 +11048,7 @@
    "id": "pine-s-114",
    "kind": "tree",
    "eastM": -138.73,
-   "northM": -819.55,
+   "northM": -819.44,
    "headingDeg": 68,
    "sizeM": {
     "widthM": 10.5,
@@ -11022,7 +11063,7 @@
    "id": "pine-s-115",
    "kind": "tree",
    "eastM": -108.75,
-   "northM": -847.66,
+   "northM": -847.55,
    "headingDeg": 170,
    "sizeM": {
     "widthM": 13.3,
@@ -11037,7 +11078,7 @@
    "id": "pine-s-116",
    "kind": "tree",
    "eastM": -44.2,
-   "northM": -876.77,
+   "northM": -876.66,
    "headingDeg": 284,
    "sizeM": {
     "widthM": 16.3,
@@ -11052,7 +11093,7 @@
    "id": "pine-s-117",
    "kind": "tree",
    "eastM": -194.16,
-   "northM": -675.29,
+   "northM": -675.18,
    "headingDeg": 29,
    "sizeM": {
     "widthM": 12.5,
@@ -11067,7 +11108,7 @@
    "id": "pine-s-118",
    "kind": "tree",
    "eastM": -179.33,
-   "northM": -769.05,
+   "northM": -768.94,
    "headingDeg": 23,
    "sizeM": {
     "widthM": 10.8,
@@ -11082,7 +11123,7 @@
    "id": "pine-s-119",
    "kind": "tree",
    "eastM": 186.68,
-   "northM": -646.06,
+   "northM": -645.95,
    "headingDeg": 53,
    "sizeM": {
     "widthM": 16.1,
@@ -11097,7 +11138,7 @@
    "id": "pine-s-120",
    "kind": "tree",
    "eastM": -190.4,
-   "northM": -741.21,
+   "northM": -741.1,
    "headingDeg": 341,
    "sizeM": {
     "widthM": 13.2,
@@ -11112,7 +11153,7 @@
    "id": "pine-s-121",
    "kind": "tree",
    "eastM": -186.24,
-   "northM": -754.94,
+   "northM": -754.83,
    "headingDeg": 117,
    "sizeM": {
     "widthM": 14.5,
@@ -11127,7 +11168,7 @@
    "id": "pine-s-122",
    "kind": "tree",
    "eastM": -109.38,
-   "northM": -854.85,
+   "northM": -854.74,
    "headingDeg": 226,
    "sizeM": {
     "widthM": 11.6,
@@ -11142,7 +11183,7 @@
    "id": "pine-s-123",
    "kind": "tree",
    "eastM": -177.86,
-   "northM": -778.65,
+   "northM": -778.54,
    "headingDeg": 89,
    "sizeM": {
     "widthM": 10,
@@ -11157,7 +11198,7 @@
    "id": "pine-s-124",
    "kind": "tree",
    "eastM": 185.5,
-   "northM": -633.17,
+   "northM": -633.06,
    "headingDeg": 222,
    "sizeM": {
     "widthM": 12.7,
@@ -11172,7 +11213,7 @@
    "id": "pine-s-125",
    "kind": "tree",
    "eastM": -197.54,
-   "northM": -643.95,
+   "northM": -643.84,
    "headingDeg": 54,
    "sizeM": {
     "widthM": 13.6,
@@ -11187,7 +11228,7 @@
    "id": "pine-s-126",
    "kind": "tree",
    "eastM": -194.39,
-   "northM": -624.14,
+   "northM": -624.03,
    "headingDeg": 291,
    "sizeM": {
     "widthM": 11.8,
@@ -11202,7 +11243,7 @@
    "id": "pine-s-127",
    "kind": "tree",
    "eastM": -207.81,
-   "northM": -713.51,
+   "northM": -713.4,
    "headingDeg": 258,
    "sizeM": {
     "widthM": 14.9,
@@ -11217,7 +11258,7 @@
    "id": "pine-s-128",
    "kind": "tree",
    "eastM": -131.35,
-   "northM": -852.88,
+   "northM": -852.77,
    "headingDeg": 207,
    "sizeM": {
     "widthM": 14.7,
@@ -11232,7 +11273,7 @@
    "id": "pine-s-129",
    "kind": "tree",
    "eastM": -183.54,
-   "northM": -587.53,
+   "northM": -587.42,
    "headingDeg": 220,
    "sizeM": {
     "widthM": 14.7,
@@ -11247,7 +11288,7 @@
    "id": "pine-s-130",
    "kind": "tree",
    "eastM": -200.1,
-   "northM": -756.27,
+   "northM": -756.16,
    "headingDeg": 53,
    "sizeM": {
     "widthM": 14.7,
@@ -11262,7 +11303,7 @@
    "id": "pine-s-131",
    "kind": "tree",
    "eastM": -208.98,
-   "northM": -730.05,
+   "northM": -729.94,
    "headingDeg": 136,
    "sizeM": {
     "widthM": 15.1,
@@ -11277,7 +11318,7 @@
    "id": "pine-s-132",
    "kind": "tree",
    "eastM": -165.1,
-   "northM": -825.36,
+   "northM": -825.25,
    "headingDeg": 357,
    "sizeM": {
     "widthM": 16.2,
@@ -11292,7 +11333,7 @@
    "id": "pine-s-133",
    "kind": "tree",
    "eastM": -36.4,
-   "northM": -899.17,
+   "northM": -899.06,
    "headingDeg": 298,
    "sizeM": {
     "widthM": 15.7,
@@ -11307,7 +11348,7 @@
    "id": "pine-s-134",
    "kind": "tree",
    "eastM": -128.7,
-   "northM": -863.78,
+   "northM": -863.67,
    "headingDeg": 323,
    "sizeM": {
     "widthM": 13,
@@ -11322,7 +11363,7 @@
    "id": "pine-s-135",
    "kind": "tree",
    "eastM": -142.25,
-   "northM": -853.17,
+   "northM": -853.06,
    "headingDeg": 344,
    "sizeM": {
     "widthM": 17.3,
@@ -11337,7 +11378,7 @@
    "id": "pine-s-136",
    "kind": "tree",
    "eastM": -209.15,
-   "northM": -631.53,
+   "northM": -631.42,
    "headingDeg": 67,
    "sizeM": {
     "widthM": 19.5,
@@ -11352,7 +11393,7 @@
    "id": "pine-s-137",
    "kind": "tree",
    "eastM": -185.32,
-   "northM": -804.45,
+   "northM": -804.34,
    "headingDeg": 105,
    "sizeM": {
     "widthM": 12.3,
@@ -11367,7 +11408,7 @@
    "id": "pine-s-138",
    "kind": "tree",
    "eastM": -192.67,
-   "northM": -798.51,
+   "northM": -798.4,
    "headingDeg": 164,
    "sizeM": {
     "widthM": 13.2,
@@ -11382,7 +11423,7 @@
    "id": "pine-s-139",
    "kind": "tree",
    "eastM": 32.12,
-   "northM": -906.42,
+   "northM": -906.31,
    "headingDeg": 77,
    "sizeM": {
     "widthM": 17.5,
@@ -11397,7 +11438,7 @@
    "id": "pine-s-140",
    "kind": "tree",
    "eastM": -222.31,
-   "northM": -705.95,
+   "northM": -705.84,
    "headingDeg": 101,
    "sizeM": {
     "widthM": 14,
@@ -11412,7 +11453,7 @@
    "id": "pine-s-141",
    "kind": "tree",
    "eastM": -156.04,
-   "northM": -849.05,
+   "northM": -848.94,
    "headingDeg": 41,
    "sizeM": {
     "widthM": 12.5,
@@ -11427,7 +11468,7 @@
    "id": "pine-s-142",
    "kind": "tree",
    "eastM": -34.14,
-   "northM": -909.94,
+   "northM": -909.83,
    "headingDeg": 2,
    "sizeM": {
     "widthM": 13.5,
@@ -11442,7 +11483,7 @@
    "id": "pine-s-143",
    "kind": "tree",
    "eastM": -101.87,
-   "northM": -889,
+   "northM": -888.89,
    "headingDeg": 40,
    "sizeM": {
     "widthM": 16.6,
@@ -11457,7 +11498,7 @@
    "id": "pine-s-144",
    "kind": "tree",
    "eastM": -207.55,
-   "northM": -602.8,
+   "northM": -602.69,
    "headingDeg": 213,
    "sizeM": {
     "widthM": 14.2,
@@ -11472,7 +11513,7 @@
    "id": "pine-s-145",
    "kind": "tree",
    "eastM": -180.36,
-   "northM": -824.81,
+   "northM": -824.7,
    "headingDeg": 357,
    "sizeM": {
     "widthM": 15.8,
@@ -11487,7 +11528,7 @@
    "id": "pine-s-146",
    "kind": "tree",
    "eastM": -171.74,
-   "northM": -836.56,
+   "northM": -836.45,
    "headingDeg": 315,
    "sizeM": {
     "widthM": 15.3,
@@ -11502,7 +11543,7 @@
    "id": "pine-s-147",
    "kind": "tree",
    "eastM": 38.74,
-   "northM": -910.57,
+   "northM": -910.46,
    "headingDeg": 189,
    "sizeM": {
     "widthM": 18.8,
@@ -11517,7 +11558,7 @@
    "id": "pine-s-148",
    "kind": "tree",
    "eastM": -121.87,
-   "northM": -896.84,
+   "northM": -896.73,
    "headingDeg": 135,
    "sizeM": {
     "widthM": 12.6,
@@ -11532,7 +11573,7 @@
    "id": "pine-s-149",
    "kind": "tree",
    "eastM": -93.91,
-   "northM": -911.48,
+   "northM": -911.37,
    "headingDeg": 124,
    "sizeM": {
     "widthM": 12.8,
@@ -11547,7 +11588,7 @@
    "id": "pine-s-150",
    "kind": "tree",
    "eastM": -45.19,
-   "northM": -926.79,
+   "northM": -926.68,
    "headingDeg": 220,
    "sizeM": {
     "widthM": 14.6,
@@ -11562,7 +11603,7 @@
    "id": "pine-s-151",
    "kind": "tree",
    "eastM": 30.43,
-   "northM": -934.68,
+   "northM": -934.57,
    "headingDeg": 344,
    "sizeM": {
     "widthM": 15.3,
@@ -11577,7 +11618,7 @@
    "id": "pine-s-152",
    "kind": "tree",
    "eastM": -88.35,
-   "northM": -925.72,
+   "northM": -925.61,
    "headingDeg": 205,
    "sizeM": {
     "widthM": 9.6,
@@ -11592,7 +11633,7 @@
    "id": "pine-s-153",
    "kind": "tree",
    "eastM": -263.12,
-   "northM": -699.23,
+   "northM": -699.12,
    "headingDeg": 329,
    "sizeM": {
     "widthM": 15.2,
@@ -11607,7 +11648,7 @@
    "id": "pine-s-154",
    "kind": "tree",
    "eastM": 31.55,
-   "northM": -969.65,
+   "northM": -969.54,
    "headingDeg": 183,
    "sizeM": {
     "widthM": 11.2,
@@ -11622,7 +11663,7 @@
    "id": "pine-s-155",
    "kind": "tree",
    "eastM": -40.08,
-   "northM": -981.37,
+   "northM": -981.26,
    "headingDeg": 20,
    "sizeM": {
     "widthM": 16.3,
@@ -11637,7 +11678,7 @@
    "id": "pine-s-156",
    "kind": "tree",
    "eastM": -37.29,
-   "northM": -996.2,
+   "northM": -996.09,
    "headingDeg": 310,
    "sizeM": {
     "widthM": 15.4,
@@ -11652,7 +11693,7 @@
    "id": "pine-s-157",
    "kind": "tree",
    "eastM": 29.83,
-   "northM": -1007.71,
+   "northM": -1007.6,
    "headingDeg": 255,
    "sizeM": {
     "widthM": 13.6,
@@ -11667,7 +11708,7 @@
    "id": "pine-s-158",
    "kind": "tree",
    "eastM": -38.4,
-   "northM": -1044.16,
+   "northM": -1044.05,
    "headingDeg": 163,
    "sizeM": {
     "widthM": 12.3,
@@ -11682,7 +11723,7 @@
    "id": "pine-s-159",
    "kind": "tree",
    "eastM": 28.95,
-   "northM": -1045.17,
+   "northM": -1045.06,
    "headingDeg": 355,
    "sizeM": {
     "widthM": 11.8,
@@ -11697,7 +11738,7 @@
    "id": "pine-s-160",
    "kind": "tree",
    "eastM": -37.58,
-   "northM": -1076.94,
+   "northM": -1076.83,
    "headingDeg": 67,
    "sizeM": {
     "widthM": 14.8,
@@ -11712,7 +11753,7 @@
    "id": "pine-s-161",
    "kind": "tree",
    "eastM": -37.88,
-   "northM": -1134.98,
+   "northM": -1134.87,
    "headingDeg": 248,
    "sizeM": {
     "widthM": 10.9,
@@ -11739,7 +11780,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": 237.56,
-   "northM": 5213.99,
+   "northM": 5214.1,
    "headingDeg": 182.4,
    "sizeM": {
     "widthM": 18.3,
@@ -11754,35 +11795,35 @@
     {
      "t": 0,
      "eastM": 237.56,
-     "northM": 5213.99,
+     "northM": 5214.1,
      "altitudeM": 223.8,
      "headingDeg": 182.4
     },
     {
      "t": 96000,
      "eastM": 60.17,
-     "northM": 1067.78,
+     "northM": 1067.89,
      "altitudeM": 223.8,
      "headingDeg": 186.5
     },
     {
      "t": 120000,
      "eastM": -116.88,
-     "northM": -487.05,
+     "northM": -486.94,
      "altitudeM": 138.8,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -292.95,
-     "northM": -922.83,
+     "northM": -922.72,
      "altitudeM": 158.8,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -517.71,
-     "northM": -1479.14,
+     "northM": -1479.03,
      "altitudeM": 223.8,
      "headingDeg": 202
     }
@@ -11804,7 +11845,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": 3263.35,
-   "northM": 4249.71,
+   "northM": 4249.82,
    "headingDeg": 215.2,
    "sizeM": {
     "widthM": 18.3,
@@ -11819,35 +11860,35 @@
     {
      "t": 0,
      "eastM": 3263.35,
-     "northM": 4249.71,
+     "northM": 4249.82,
      "altitudeM": 256.5,
      "headingDeg": 215.2
     },
     {
      "t": 96000,
      "eastM": 871.6,
-     "northM": 858.24,
+     "northM": 858.35,
      "altitudeM": 256.5,
      "headingDeg": 212.4
     },
     {
      "t": 120000,
      "eastM": 27.58,
-     "northM": -469.25,
+     "northM": -469.14,
      "altitudeM": 171.5,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -148.49,
-     "northM": -905.03,
+     "northM": -904.92,
      "altitudeM": 191.5,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -373.25,
-     "northM": -1461.34,
+     "northM": -1461.23,
      "altitudeM": 256.5,
      "headingDeg": 202
     }
@@ -11869,7 +11910,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": 5026.77,
-   "northM": 2229.05,
+   "northM": 2229.16,
    "headingDeg": 242.6,
    "sizeM": {
     "widthM": 18.3,
@@ -11884,35 +11925,35 @@
     {
      "t": 0,
      "eastM": 5026.77,
-     "northM": 2229.05,
+     "northM": 2229.16,
      "altitudeM": 177.1,
      "headingDeg": 242.6
     },
     {
      "t": 96000,
      "eastM": 1343.14,
-     "northM": 317.66,
+     "northM": 317.77,
      "altitudeM": 177.1,
      "headingDeg": 234.4
     },
     {
      "t": 120000,
      "eastM": 109.99,
-     "northM": -564.03,
+     "northM": -563.92,
      "altitudeM": 92.1,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -66.07,
-     "northM": -999.8,
+     "northM": -999.69,
      "altitudeM": 112.1,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -290.84,
-     "northM": -1556.12,
+     "northM": -1556.01,
      "altitudeM": 177.1,
      "headingDeg": 202
     }
@@ -11934,7 +11975,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": 5503.28,
-   "northM": -1255.18,
+   "northM": -1255.07,
    "headingDeg": 279,
    "sizeM": {
     "widthM": 18.3,
@@ -11949,35 +11990,35 @@
     {
      "t": 0,
      "eastM": 5503.28,
-     "northM": -1255.18,
+     "northM": -1255.07,
      "altitudeM": 213.5,
      "headingDeg": 279
     },
     {
      "t": 96000,
      "eastM": 1404.72,
-     "northM": -603.75,
+     "northM": -603.64,
      "altitudeM": 213.5,
      "headingDeg": 265.4
     },
     {
      "t": 120000,
      "eastM": 46.6,
-     "northM": -713.51,
+     "northM": -713.4,
      "altitudeM": 128.5,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -129.46,
-     "northM": -1149.28,
+     "northM": -1149.17,
      "altitudeM": 148.5,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -354.23,
-     "northM": -1705.6,
+     "northM": -1705.49,
      "altitudeM": 213.5,
      "headingDeg": 202
     }
@@ -11999,7 +12040,7 @@
     "it": "Il suo tipo non è noto: disegnato come un Bell UH-1, il più diffuso nelle forze americane di allora. Il suo percorso è supposto."
    },
    "eastM": 4874.23,
-   "northM": -3288.78,
+   "northM": -3288.67,
    "headingDeg": 300.8,
    "sizeM": {
     "widthM": 13.41,
@@ -12014,35 +12055,35 @@
     {
      "t": 0,
      "eastM": 4874.23,
-     "northM": -3288.78,
+     "northM": -3288.67,
      "altitudeM": 183.6,
      "headingDeg": 300.8
     },
     {
      "t": 96000,
      "eastM": 1310.16,
-     "northM": -1162.78,
+     "northM": -1162.67,
      "altitudeM": 183.6,
      "headingDeg": 285.6
     },
     {
      "t": 120000,
      "eastM": 113.02,
-     "northM": -828.39,
+     "northM": -828.28,
      "altitudeM": 98.6,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -63.04,
-     "northM": -1264.17,
+     "northM": -1264.06,
      "altitudeM": 118.6,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -287.81,
-     "northM": -1820.48,
+     "northM": -1820.37,
      "altitudeM": 183.6,
      "headingDeg": 202
     }
@@ -12064,7 +12105,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": 2584.88,
-   "northM": -5317.4,
+   "northM": -5317.29,
    "headingDeg": 332.3,
    "sizeM": {
     "widthM": 18.3,
@@ -12079,35 +12120,35 @@
     {
      "t": 0,
      "eastM": 2584.88,
-     "northM": -5317.4,
+     "northM": -5317.29,
      "altitudeM": 236,
      "headingDeg": 332.3
     },
     {
      "t": 96000,
      "eastM": 658.95,
-     "northM": -1641.35,
+     "northM": -1641.24,
      "altitudeM": 236,
      "headingDeg": 318.7
     },
     {
      "t": 120000,
      "eastM": -44.76,
-     "northM": -840.08,
+     "northM": -839.97,
      "altitudeM": 151,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -220.83,
-     "northM": -1275.86,
+     "northM": -1275.75,
      "altitudeM": 171,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -445.59,
-     "northM": -1832.17,
+     "northM": -1832.06,
      "altitudeM": 236,
      "headingDeg": 202
     }
@@ -12129,7 +12170,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": -244.74,
-   "northM": -5912.59,
+   "northM": -5912.48,
    "headingDeg": 2.5,
    "sizeM": {
     "widthM": 18.3,
@@ -12144,35 +12185,35 @@
     {
      "t": 0,
      "eastM": -244.74,
-     "northM": -5912.59,
+     "northM": -5912.48,
      "altitudeM": 204.6,
      "headingDeg": 2.5
     },
     {
      "t": 96000,
      "eastM": -62.66,
-     "northM": -1766.58,
+     "northM": -1766.47,
      "altitudeM": 204.6,
      "headingDeg": 355.8
     },
     {
      "t": 120000,
      "eastM": -131.44,
-     "northM": -823.76,
+     "northM": -823.65,
      "altitudeM": 119.6,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -307.51,
-     "northM": -1259.54,
+     "northM": -1259.43,
      "altitudeM": 139.6,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -532.27,
-     "northM": -1815.85,
+     "northM": -1815.74,
      "altitudeM": 204.6,
      "headingDeg": 202
     }
@@ -12194,7 +12235,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": -3251.78,
-   "northM": -5044.58,
+   "northM": -5044.47,
    "headingDeg": 34.9,
    "sizeM": {
     "widthM": 18.3,
@@ -12209,35 +12250,35 @@
     {
      "t": 0,
      "eastM": -3251.78,
-     "northM": -5044.58,
+     "northM": -5044.47,
      "altitudeM": 266.5,
      "headingDeg": 34.9
     },
     {
      "t": 96000,
      "eastM": -879.3,
-     "northM": -1639.61,
+     "northM": -1639.5,
      "altitudeM": 266.5,
      "headingDeg": 39.4
     },
     {
      "t": 120000,
      "eastM": -288.32,
-     "northM": -919.99,
+     "northM": -919.88,
      "altitudeM": 181.5,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -464.38,
-     "northM": -1355.76,
+     "northM": -1355.65,
      "altitudeM": 201.5,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -689.14,
-     "northM": -1912.07,
+     "northM": -1911.96,
      "altitudeM": 266.5,
      "headingDeg": 202
     }
@@ -12259,7 +12300,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": -5171.66,
-   "northM": -2561.32,
+   "northM": -2561.21,
    "headingDeg": 67.1,
    "sizeM": {
     "widthM": 18.3,
@@ -12274,35 +12315,35 @@
     {
      "t": 0,
      "eastM": -5171.66,
-     "northM": -2561.32,
+     "northM": -2561.21,
      "altitudeM": 249.9,
      "headingDeg": 67.1
     },
     {
      "t": 96000,
      "eastM": -1348.02,
-     "northM": -948.16,
+     "northM": -948.05,
      "altitudeM": 249.9,
      "headingDeg": 80.1
     },
     {
      "t": 120000,
      "eastM": -319.94,
-     "northM": -768.25,
+     "northM": -768.14,
      "altitudeM": 164.9,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -496.01,
-     "northM": -1204.02,
+     "northM": -1203.91,
      "altitudeM": 184.9,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -720.77,
-     "northM": -1760.33,
+     "northM": -1760.22,
      "altitudeM": 249.9,
      "headingDeg": 202
     }
@@ -12324,7 +12365,7 @@
     "it": "Il suo tipo non è noto: disegnato come un Bell UH-1, il più diffuso nelle forze americane di allora. Il suo percorso è supposto."
    },
    "eastM": -5541.44,
-   "northM": -133.52,
+   "northM": -133.41,
    "headingDeg": 92.5,
    "sizeM": {
     "widthM": 13.41,
@@ -12339,35 +12380,35 @@
     {
      "t": 0,
      "eastM": -5541.44,
-     "northM": -133.52,
+     "northM": -133.41,
      "altitudeM": 193.1,
      "headingDeg": 92.5
     },
     {
      "t": 96000,
      "eastM": -1395.54,
-     "northM": -318.14,
+     "northM": -318.03,
      "altitudeM": 193.1,
      "headingDeg": 107.8
     },
     {
      "t": 120000,
      "eastM": -270.4,
-     "northM": -679.71,
+     "northM": -679.6,
      "altitudeM": 108.1,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -446.47,
-     "northM": -1115.49,
+     "northM": -1115.38,
      "altitudeM": 128.1,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -671.23,
-     "northM": -1671.8,
+     "northM": -1671.69,
      "altitudeM": 193.1,
      "headingDeg": 202
     }
@@ -12389,7 +12430,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": -4412.43,
-   "northM": 3138.23,
+   "northM": 3138.34,
    "headingDeg": 128.6,
    "sizeM": {
     "widthM": 18.3,
@@ -12404,35 +12445,35 @@
     {
      "t": 0,
      "eastM": -4412.43,
-     "northM": 3138.23,
+     "northM": 3138.34,
      "altitudeM": 218.5,
      "headingDeg": 128.6
     },
     {
      "t": 96000,
      "eastM": -1168.21,
-     "northM": 550.28,
+     "northM": 550.39,
      "altitudeM": 218.5,
      "headingDeg": 141.8
     },
     {
      "t": 120000,
      "eastM": -314.65,
-     "northM": -535.2,
+     "northM": -535.09,
      "altitudeM": 133.5,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -490.72,
-     "northM": -970.98,
+     "northM": -970.87,
      "altitudeM": 153.5,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -715.48,
-     "northM": -1527.29,
+     "northM": -1527.18,
      "altitudeM": 218.5,
      "headingDeg": 202
     }
@@ -12454,7 +12495,7 @@
     "it": "Il suo tipo non è stabilito: disegnato alle dimensioni di un CH-47. Il suo percorso è supposto."
    },
    "eastM": -2502.98,
-   "northM": 4579.68,
+   "northM": 4579.79,
    "headingDeg": 153.2,
    "sizeM": {
     "widthM": 18.3,
@@ -12469,35 +12510,35 @@
     {
      "t": 0,
      "eastM": -2502.98,
-     "northM": 4579.68,
+     "northM": 4579.79,
      "altitudeM": 260.3,
      "headingDeg": 153.2
     },
     {
      "t": 96000,
      "eastM": -634.35,
-     "northM": 874.18,
+     "northM": 874.29,
      "altitudeM": 260.3,
      "headingDeg": 162.8
     },
     {
      "t": 120000,
      "eastM": -195.13,
-     "northM": -547.9,
+     "northM": -547.79,
      "altitudeM": 175.3,
      "headingDeg": 202
     },
     {
      "t": 135000,
      "eastM": -371.19,
-     "northM": -983.68,
+     "northM": -983.57,
      "altitudeM": 195.3,
      "headingDeg": 202
     },
     {
      "t": 150000,
      "eastM": -595.96,
-     "northM": -1539.99,
+     "northM": -1539.88,
      "altitudeM": 260.3,
      "headingDeg": 202
     }
@@ -12532,7 +12573,7 @@
      {
       "t": 0,
       "eastM": -213.83,
-      "northM": -962.81,
+      "northM": -962.7,
       "altitudeAboveGroundM": 230,
       "sizeM": {
        "widthM": 11.1,
@@ -12572,13 +12613,13 @@
      {
       "t": 10000,
       "eastM": -69.4,
-      "northM": -525.21,
+      "northM": -525.1,
       "altitudeAboveGroundM": 75
      },
      {
       "t": 17000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21
      },
      {
@@ -12595,7 +12636,7 @@
      {
       "t": 23000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 27,
       "flame": {
        "lengthM": 17,
@@ -12609,7 +12650,7 @@
      {
       "t": 29000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21
      },
      {
@@ -12626,7 +12667,7 @@
      {
       "t": 34000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
@@ -12651,7 +12692,7 @@
      {
       "t": 40000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 28,
       "flame": {
        "lengthM": 17,
@@ -12665,7 +12706,7 @@
      {
       "t": 47000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21
      },
      {
@@ -12682,7 +12723,7 @@
      {
       "t": 54000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
@@ -12707,7 +12748,7 @@
      {
       "t": 60000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 27,
       "flame": {
        "lengthM": 17,
@@ -12721,7 +12762,7 @@
      {
       "t": 67000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21
      },
      {
@@ -12738,7 +12779,7 @@
      {
       "t": 74000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
@@ -12763,7 +12804,7 @@
      {
       "t": 80000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 28,
       "flame": {
        "lengthM": 17,
@@ -12777,7 +12818,7 @@
      {
       "t": 87000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21
      },
      {
@@ -12794,7 +12835,7 @@
      {
       "t": 96000,
       "eastM": -1.78,
-      "northM": -380.2,
+      "northM": -380.09,
       "altitudeAboveGroundM": 21,
       "flame": {
        "lengthM": 17,
@@ -12808,7 +12849,7 @@
      {
       "t": 104000,
       "eastM": -9.27,
-      "northM": -398.74,
+      "northM": -398.63,
       "altitudeAboveGroundM": 45
      },
      {
@@ -12825,7 +12866,7 @@
      {
       "t": 112000,
       "eastM": -42.99,
-      "northM": -482.19,
+      "northM": -482.08,
       "altitudeAboveGroundM": 80,
       "flame": {
        "lengthM": 17,
@@ -12839,19 +12880,19 @@
      {
       "t": 120000,
       "eastM": -125.4,
-      "northM": -686.17,
+      "northM": -686.06,
       "altitudeAboveGroundM": 105
      },
      {
       "t": 135000,
       "eastM": -301.46,
-      "northM": -1121.95,
+      "northM": -1121.84,
       "altitudeAboveGroundM": 125
      },
      {
       "t": 150000,
       "eastM": -526.23,
-      "northM": -1678.26,
+      "northM": -1678.15,
       "altitudeAboveGroundM": 190
      }
     ]

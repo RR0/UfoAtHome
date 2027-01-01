@@ -1286,12 +1286,12 @@
         "entity"
       ],
       "name": "Woman in her fifties driving, short dark hair, jacket and jeans, no seat (realistic, MakeHuman)",
-      "file": "makehuman-people/seated-woman-50s-driving.glb",
+      "file": "makehuman-people/seated-woman-50s-at-wheel.glb",
       "headingOffsetDeg": 180,
       "sizeM": {
-        "widthM": 0.488,
-        "lengthM": 1.075,
-        "heightM": 1.017
+        "widthM": 0.615,
+        "lengthM": 1.02,
+        "heightM": 1.039
       },
       "parameters": {
         "parameters": [
@@ -5839,12 +5839,12 @@
           "front-left": [
             -0.37,
             1.14,
-            0.2
+            0.09
           ],
           "front-right": [
             0.37,
             1.14,
-            0.2
+            0.09
           ],
           "behind-left": [
             -0.37,

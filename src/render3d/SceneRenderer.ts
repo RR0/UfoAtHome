@@ -191,6 +191,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { Boarding } from "../engine/place/Boarding.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { FigureGaze } from "./FigureGaze.js"
+import { OwnFigure } from "./OwnFigure.js"
 import { FigureSitting } from "./FigureSitting.js"
 import { FigureWalk } from "./FigureWalk.js"
 import { isDecorAwayAt, resolveDecorGazeAt, resolveDecorGazeElevationAt, resolveDecorBodyAzimuthAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
@@ -4460,6 +4461,12 @@ export class SceneRenderer {
     for (const object of this.decorObjects) {
       const group = object.aboard && this.decorGroups.get(object.id)
       if (group) this.carryAboard(object, group)
+    }
+    // And the witness's own body, without the head they look out of: once it is in the seat the eye is in.
+    const ownEye = inhabited && seatEyeY !== undefined ? new Vector3(0, (this.decorGroups.get(inhabited.id)?.position.y ?? 0) + seatEyeY, 0) : undefined
+    for (const object of this.decorObjects) {
+      const group = object.aboard && object.kind === "observer" ? this.decorGroups.get(object.id) : undefined
+      if (group) OwnFigure.behead(group, object.aboard!.id === inhabited?.id ? ownEye : undefined)
     }
     // Then whoever gets in or out, between the ground and that seat.
     for (const object of this.decorObjects) {
@@ -9881,7 +9888,9 @@ export class SceneRenderer {
 
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {
     this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)
-    const entries = [...this.decorGroups.entries()]
+    // Not who is away for now (see DecorObject.insideKeyframes): undrawn, the driver standing beside her car answered for the one at its wheel.
+    const away = new Set(this.decorObjects.filter(object => object.insideKeyframes && !this.decorGroups.get(object.id)?.visible).map(object => object.id))
+    const entries = [...this.decorGroups.entries()].filter(([id]) => !away.has(id))
     const intersection = SceneRenderer.firstSolid(this.raycaster.intersectObjects(
       entries.map(([, group]) => group),
       true

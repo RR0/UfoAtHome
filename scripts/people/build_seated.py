@@ -58,6 +58,10 @@ SEATED = [
 # In a low car: the back leaning on the seat's, the knees a little higher than the hips, the feet ahead. ASSUMED, from the room between the seat and
 # the floor of a sedan of the 1980s.
 CAR = dict(hip=104, knee=56, lean=20)
+# The steering wheel a driver holds, from their eyes, in metres: `down` and `ahead` to its middle, its radius to the middle of the rim, how thick the rim
+# is, how far its top leans ahead, and how high on it the hands are, over its middle: ten past ten. Measured in the model of the car they sit in, here
+# hasslehaas-buick-regal-1981, whose seat puts the eyes 1.14 m over the ground (see its `cabin.eyes` in public/models/index.json).
+REGAL_WHEEL = dict(down=0.383, ahead=0.437, radius=0.189, thick=0.026, tilt=19.6, hands=25)
 # On his heels, on the floor of the car, his hands on his thighs.
 HEELS = dict(hip=90, knee=165, lean=0)
 WOMAN = dict(gender=0.0, age=0.6, weight=0.5, muscle=0.4, heightM=1.65, skin="middleage_caucasian_female", clothes=["female_countrysuit01"],
@@ -70,7 +74,7 @@ WOMAN_50S = dict(gender=0.0, age=0.7, weight=0.45, muscle=0.4, heightM=1.68, ski
 WOMAN_60S = dict(gender=0.0, age=0.76, weight=0.75, muscle=0.35, heightM=1.58, skin="old_caucasian_female", clothes=["male_casualsuit01"],
                  shoes="shoes02", hair="short01", eyebrows="eyebrow004", eyelashes=None, greyHair=True, grey=dict(floor=0.55, shade=0.85))
 SEATED += [
-    dict(WOMAN_50S, id="seated-woman-50s-driving", name="Woman in her fifties driving", posture=dict(CAR, wheel=True)),
+    dict(WOMAN_50S, id="seated-woman-50s-driving", name="Woman in her fifties driving", posture=dict(CAR, lean=12, wheel=REGAL_WHEEL), file="seated-woman-50s-at-wheel"),
     dict(WOMAN_60S, id="seated-woman-60s-car", name="Grey-haired woman seated in a car", posture=CAR),
     dict(WOMAN, id="seated-woman-car", name="Woman seated in a car", posture=CAR),
     dict(WOMAN, id="seated-woman-driving", name="Woman driving", posture=dict(CAR, wheel=True)),
@@ -80,7 +84,60 @@ SEATED += [
 ]
 
 
-def sit(rig, posture):
+def turned_to(pose_bone, was, wanted):
+    """Turns a pose bone about its head so that the frame `was`, a pair of directions, comes to `wanted`: the first exactly, the second as near as can be."""
+    def frame(first, second):
+        first = first.normalized()
+        second = (second - first * second.dot(first)).normalized()
+        return Matrix((first, second, first.cross(second))).transposed()
+    head = pose_bone.head.copy()
+    rotation = (frame(*wanted) @ frame(*was).transposed()).to_4x4()
+    pose_bone.matrix = Matrix.Translation(head) @ rotation @ Matrix.Translation(-head) @ pose_bone.matrix
+    bpy.context.view_layer.update()
+
+
+def hold_wheel(rig, side, sign, wheel, scale):
+    """The hand of `side` round the rim of the wheel: the palm on its outer edge, the fingers closed ahead of it, the thumb along it on the driver's
+    side. The character faces -Y, and `scale` is the metres of a unit of the rig."""
+    bones = rig.pose.bones
+    eyes = (bones["eye.L"].head + bones["eye.R"].head) / 2
+    tilt, at = math.radians(wheel["tilt"]), math.radians(wheel["hands"])
+    up = Vector((0, -math.sin(tilt), math.cos(tilt)))
+    to_driver = Vector((0, math.cos(tilt), math.sin(tilt)))
+    outward = Vector((sign * math.cos(at), 0, 0)) + up * math.sin(at)
+    along = Vector((-sign * math.sin(at), 0, 0)) + up * math.cos(at)
+    rim = eyes + (Vector((0, -wheel["ahead"], -wheel["down"])) + outward * wheel["radius"]) / scale
+    fingers = (along * 0.45 - to_driver * 0.85 - outward * 0.2).normalized()
+    wrist_at = rim + (outward * (wheel["thick"] / 2 - 0.01) - fingers * 0.122) / scale
+    # The shoulder comes forward with the arm held out.
+    pilot.world_rotate(bones["clavicle." + side], "Z", -sign * 12)
+    print("FROM EYE", [round(v * scale, 3) for v in bones["upperarm01." + side].head - eyes], "WRIST", [round(v * scale, 3) for v in wrist_at - eyes])
+    print("REACH", side, [round(v, 3) for v in pilot.reach(rig, side, wrist_at, Vector((sign * 1.0, 0.5, -0.9)))])
+
+    def hand():
+        wrist = bones["wrist." + side].head
+        return bones["finger3-1." + side].head - wrist, bones["finger2-1." + side].head - bones["finger5-1." + side].head
+
+    # Most of the turn of the palm is made by the forearm, which twists, and not by the wrist, which does not.
+    fore = bones["lowerarm02." + side]
+    axis = (bones["wrist." + side].head - fore.head).normalized()
+    flat = [(v - axis * v.dot(axis)).normalized() for v in (hand()[1], along)]
+    twist = math.degrees(math.atan2(axis.dot(flat[0].cross(flat[1])), flat[0].dot(flat[1])))
+    print("TWIST", side, round(twist))
+    pilot.world_rotate(fore, axis, twist * 0.6)
+    turned_to(bones["wrist." + side], hand(), (fingers, along))
+    # Closed about the rim: towards the middle of the wheel.
+    closing = fingers.cross(-outward).normalized()
+    for finger in "2345":
+        for joint, degrees in (("1", 52), ("2", 68), ("3", 42)):
+            pilot.world_rotate(bones["finger%s-%s.%s" % (finger, joint, side)], closing, degrees)
+    thumb = along * 0.85 - outward * 0.35 + to_driver * 0.1
+    for joint in ("2", "3"):
+        bone = bones["finger1-%s.%s" % (joint, side)]
+        pilot.aim(rig, bone, bone.head + thumb)
+
+
+def sit(rig, posture, scale=1.0):
     """Seated: the character faces -Y in Blender, so the thighs swing forward by a turn about X of -HIP_DEG and the shins come back down by
     KNEE_DEG; the forearms rest on the thighs, the hands near the knees."""
     bpy.context.view_layer.objects.active = rig
@@ -102,7 +159,10 @@ def sit(rig, posture):
         if posture.get("wheel"):
             # On the rim of the steering wheel, a little under its middle, above the knees.
             wrist_at = Vector((sign * 0.17, knee.y - 0.05, knee.z + 0.22))
-        pilot.reach(rig, side, wrist_at, Vector((sign * 1.0, 0.6, -0.3)))
+        if isinstance(posture.get("wheel"), dict):
+            hold_wheel(rig, side, sign, posture["wheel"], scale)
+        else:
+            pilot.reach(rig, side, wrist_at, Vector((sign * 1.0, 0.6, -0.3)))
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -228,7 +288,7 @@ def build(spec, data, out_dir):
     basemesh, rig = people.create_person(spec, data)
     family = [basemesh] + [o for o in set(basemesh.children_recursive) | set(rig.children_recursive) if o is not basemesh]
     standing = standing_height([basemesh] if "posture" not in spec else [o for o in family if o.type == "MESH" and not o.hide_viewport])
-    sit(rig, spec.get("posture", {}))
+    sit(rig, spec.get("posture", {}), spec["heightM"] / standing)
     people.make_opaque()
     if spec.get("greyHair"):
         grey_hair(**spec.get("grey", {}))
@@ -275,7 +335,7 @@ def build(spec, data, out_dir):
     for obj in everything + [rig]:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    path = os.path.join(out_dir, spec["id"] + ".glb")
+    path = os.path.join(out_dir, spec.get("file", spec["id"]) + ".glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=False, export_yup=True,
                               export_image_format="JPEG", export_jpeg_quality=85, export_skins=True, export_def_bones=False, export_animations=False)
     return {"file": os.path.basename(path), "bytes": os.path.getsize(path),

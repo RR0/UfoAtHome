@@ -769,7 +769,8 @@ export interface DecorObject {
   /**
    * Kinds "lamp" and "observer" only: the vehicle that carries it, by its `id`, and where it is in it, metres from the middle of the vehicle on the
    * ground: `acrossM` to the right of someone facing forward, `forwardM` ahead, `heightM` up. A car's dome light, a reading lamp, a phone's screen:
-   * it goes where the vehicle goes, and lights its cabin. A person on one of its seats (the middle of their figure, and its lowest point). Its own
+   * it goes where the vehicle goes, and lights its cabin. A person on one of its seats (the middle of their figure, and its lowest point); the one whose head the
+   * witness's eye is in is the witness, who sees their own body and not its head. Its own
    * `eastM`/`northM` and `track` are then not read.
    */
   aboard?: { id: string, acrossM?: number, forwardM?: number, heightM?: number }

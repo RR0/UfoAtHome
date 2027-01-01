@@ -4448,7 +4448,7 @@
    },
    "sighting": "betty",
    "eastM": 0.37,
-   "northM": 0.15,
+   "northM": 0.04,
    "headingDeg": 180,
    "sizeM": {
     "heightM": 1.68
@@ -4547,7 +4547,7 @@
    },
    "sighting": "vickie",
    "eastM": -0.37,
-   "northM": 0.15,
+   "northM": 0.04,
    "headingDeg": 180,
    "sizeM": {
     "heightM": 1.58
@@ -4597,15 +4597,15 @@
     "it": "Betty Cash, 51 anni, al volante"
    },
    "eastM": 0.37,
-   "northM": 0.15,
+   "northM": 0.04,
    "aboard": {
     "id": "car",
     "acrossM": -0.37,
-    "forwardM": 0.155,
-    "heightM": 0.259
+    "forwardM": 0.22,
+    "heightM": 0.228
    },
    "sizeM": {
-    "heightM": 1.017
+    "heightM": 1.039
    },
    "model": {
     "id": "makehuman-seated-woman-50s-driving"
@@ -4638,12 +4638,12 @@
     "it": "Vickie Landrum, 57 anni, passeggera anteriore"
    },
    "eastM": -0.37,
-   "northM": 0.15,
+   "northM": 0.04,
    "aboard": {
     "id": "car",
     "acrossM": 0.37,
-    "forwardM": 0.126,
-    "heightM": 0.309
+    "forwardM": 0.236,
+    "heightM": 0.299
    },
    "sizeM": {
     "heightM": 0.961
