@@ -1,3 +1,4 @@
+import { LongPress } from "./LongPress.js"
 import type { MissingDecor } from "../render3d/terrain/LiveScenery.js"
 import { DecorRoads } from "../engine/model/DecorRoads.js"
 import type { StatedRoad } from "../engine/model/Road.js"
@@ -557,19 +558,24 @@ export class SceneElement extends HTMLElement {
     })
   }
 
-  /** A right click on a witness of the case standing in the picture: what the tooltip names there, and nothing under the cover. */
-  private askWitnessMenu(event: MouseEvent): void {
+  /** The account of the witness of the case standing under the pointer: what the tooltip names there, and nothing under the cover. */
+  private witnessAt(event: MouseEvent): string | undefined {
     const witnesses = this.ufoElement.caseWitnesses
-    if (!witnesses || this.holding || this.poster.up) return
+    if (!witnesses || this.holding || this.poster.up) return undefined
     const canvas = this.ufoElement.canvasElement
     const rect = canvas.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
+    if (rect.width === 0 || rect.height === 0) return undefined
     const [x, y] = [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height]
-    if (this.ufoElement.hasVisibleShapeAt(x * canvas.width, y * canvas.height)) return
+    if (this.ufoElement.hasVisibleShapeAt(x * canvas.width, y * canvas.height)) return undefined
     const pick = this.pickAt(x * 2 - 1, 1 - y * 2)
     const figure = pick?.kind === "decor" ? this.ufoElement.sighting.decor.find(object => object.id === pick.id) : undefined
-    this.ufoElement.askWitnessMenu(event, figure && witnesses.accountOf(figure)?.key)
-    if (event.defaultPrevented) this.hoverTooltip.hidden = true
+    return figure && witnesses.accountOf(figure)?.key
+  }
+
+  private askWitnessMenu(event: MouseEvent, key: string | undefined): boolean {
+    const answered = this.ufoElement.askWitnessMenu(event, key)
+    if (answered) this.hoverTooltip.hidden = true
+    return answered
   }
 
   /** Since when the picture, read, has not shown the ghost under the still pointer while playing, if it has not (see ghostStillUnder). */
@@ -1662,7 +1668,8 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.addEventListener("referenceview", event => this.applyReferenceView((event as CustomEvent<ReferenceViewDetail>).detail))
     this.ufoElement.addEventListener("traceview", event => this.sceneRenderer.setTracesShown((event as CustomEvent<{ shown: boolean }>).detail.shown))
     this.ufoElement.canvasElement.addEventListener("pointermove", this.handlePointerMove)
-    this.ufoElement.canvasElement.addEventListener("contextmenu", event => this.askWitnessMenu(event))
+    this.ufoElement.canvasElement.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.witnessAt(event)))
+    new LongPress(this.ufoElement.canvasElement, event => this.witnessAt(event), (event, key) => this.askWitnessMenu(event, key))
     this.ufoElement.shapeDetail = (hit, title) => this.shapeDetail(hit.sourceId, hit.shape, title)
     this.ufoElement.canvasElement.addEventListener("pointerleave", this.handlePointerLeave)
     // On the element itself and while capturing, so any press inside it counts: the play button

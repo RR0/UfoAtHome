@@ -1,6 +1,6 @@
 import { PointMenu } from "./PointMenu.js"
 
-/** Asked by the picture or the map when a witness on it is right-clicked: cancelled by whoever opens a menu on them, in place of the browser's. */
+/** Asked by the picture or the map when a witness on it is right-clicked, or held under a finger: cancelled by whoever opens a menu on them, in place of the browser's. */
 export const WITNESS_MENU_EVENT = "witnessmenu"
 /** Fired by `<rr0-sighting>` before it shows what was picked in that menu: cancelled by a case that already shows it beside. */
 export const WITNESS_OPEN_EVENT = "witnessopen"
@@ -24,7 +24,7 @@ export interface WitnessMenuItem {
   open: () => void
 }
 
-/** What a right click on a witness offers of theirs, where it was clicked. */
+/** What a right click or a long press on a witness offers of theirs, where it was clicked. */
 export class WitnessMenu {
   static readonly CSS = `${PointMenu.CSS}
 .witness-menu {
@@ -38,6 +38,7 @@ export class WitnessMenu {
 .witness-menu button { padding: .45em .9em; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .witness-menu button:hover:not(:disabled), .witness-menu button:focus-visible { background: light-dark(#eef, #3a3d46); outline: none; }
 .witness-menu button:disabled { opacity: .45; cursor: default; }
+@media (pointer: coarse) { .witness-menu button { min-height: 44px; } }
 `
   private readonly menu = document.createElement("div")
   private readonly point = document.createElement("span")

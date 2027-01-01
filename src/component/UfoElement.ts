@@ -63,6 +63,7 @@ import type { UfoMessages } from "./messages/UfoMessages.js"
 import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
 import { CaseWitnesses } from "../engine/model/CaseWitnesses.js"
 import { WitnessInitials } from "./WitnessInitials.js"
+import { LongPress } from "./LongPress.js"
 import { WITNESS_MENU_EVENT, type WitnessMenuDetail } from "./WitnessMenu.js"
 
 /**
@@ -1048,6 +1049,7 @@ export class UfoElement extends HTMLElement {
     this.observerMapCanvas.addEventListener("pointerleave", this.handlePointerLeave)
     this.observerMapCanvas.addEventListener("click", this.handleObserverMapClick)
     this.observerMapCanvas.addEventListener("contextmenu", event => this.askWitnessMenu(event, this.observerMapTargetFrom(event)?.account))
+    new LongPress(this.observerMapCanvas, event => this.observerMapTargetFrom(event)?.account, (event, key) => this.askWitnessMenu(event, key))
     this.observerMapCanvas.addEventListener("pointerdown", this.handleObserverMapPointerDown)
     this.observerMapCanvas.addEventListener("pointerup", this.handleObserverMapPointerUp)
     this.observerMapCanvas.addEventListener("pointercancel", this.handleObserverMapPointerUp)
@@ -1286,13 +1288,16 @@ export class UfoElement extends HTMLElement {
     return this.witnesses
   }
 
-  /** Asks whoever holds the accounts for a menu on the witness of `key`, right-clicked; the browser's own is kept when nobody has one. */
-  askWitnessMenu(event: MouseEvent, key: string | undefined): void {
-    if (key === undefined) return
+  /** Asks whoever holds the accounts for a menu on the witness of `key`, right-clicked or held under a finger; false when nobody has one. */
+  askWitnessMenu(event: MouseEvent, key: string | undefined): boolean {
+    if (key === undefined) return false
     const detail: WitnessMenuDetail = { key, clientX: event.clientX, clientY: event.clientY }
-    if (this.dispatchEvent(new CustomEvent(WITNESS_MENU_EVENT, { detail, bubbles: true, composed: true, cancelable: true }))) return
+    if (this.dispatchEvent(new CustomEvent(WITNESS_MENU_EVENT, { detail, bubbles: true, composed: true, cancelable: true }))) return false
     event.preventDefault()
     this.tooltip.hidden = true
+    // The touch held for the menu ends in no click, which is what forgets that it brought the controls back.
+    this.tapRevealedOnly = false
+    return true
   }
 
   /** See caseObservations. */

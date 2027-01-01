@@ -236,6 +236,10 @@ export const css = `${EditorTheme.CHOICE_LABELS}
   aspect-ratio: var(--frame-aspect, 640 / 360);
 }
 canvas {
+  /* A finger held on the picture or the map asks for a menu there (see LongPress), not for the text beside them. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   display: block;
   width: 100%;
   height: 100%;
