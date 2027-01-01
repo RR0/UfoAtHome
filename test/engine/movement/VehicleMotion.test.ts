@@ -44,6 +44,16 @@ describe("VehicleMotion", () => {
     expect(VehicleMotion.pitchDegAt(stopping, 30_800)).toBeGreaterThan(0.5)
   })
 
+  test("does not rock while it is driven, whatever speed it changes to", () => {
+    const driven = going([
+      { t: 0, eastM: 0, northM: 0 }, { t: 10_000, eastM: 0, northM: 200 }, { t: 16_000, eastM: 0, northM: 290 }, { t: 30_000, eastM: 0, northM: 500 }
+    ])
+    // It only slows down: its nose is never lifted, and dips once.
+    const pitches = Array.from({ length: 1600 }, (_, i) => VehicleMotion.pitchDegAt(driven, i * 10))
+    expect(Math.max(...pitches)).toBeLessThan(0.1)
+    expect(Math.min(...pitches)).toBeGreaterThan(-0.8)
+  })
+
   test("lifts its nose as it brakes backing up", () => {
     const backing = going(stopping.track!.map(keyframe => ({ ...keyframe, headingDeg: 180 })))
     expect(VehicleMotion.pitchDegAt(backing, 12_800)).toBeCloseTo(-VehicleMotion.pitchDegAt(going(stopping.track!.map(k => ({ ...k, headingDeg: 0 }))), 12_800), 6)

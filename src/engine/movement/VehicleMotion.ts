@@ -21,10 +21,20 @@ interface SpeedRamp {
 export class VehicleMotion {
 
   /** How fast a driver in no hurry changes speed, m/s²: a change is spread over the time this asks for, or half the stretch when that is shorter. */
-  private static readonly EASY_MPS2 = 2.5
+  private static readonly EASY_MPS2 = 1.5
   /** How often a car's body rocks nose to tail on its springs, Hz, and how much of that its dampers take off (1 would let none through). */
   private static readonly ROCK_HZ = 1.2
   private static readonly DAMPING = 0.25
+  /**
+   * How long a foot takes to press a pedal or to ease off it, seconds: two swings of the body or more in ordinary driving, one when it brakes hard.
+   * The body then follows without rocking, as it does on the road whenever the speed changes. Only the wheels stopping take the braking away at once,
+   * and leave the body to swing back.
+   */
+  private static readonly PEDAL_S = 2.5
+  private static readonly HARD_PEDAL_S = 0.85
+  /** A change of acceleration made gently up to the first, and as fast as a foot goes from the second on, m/s². */
+  private static readonly GENTLE_MPS2 = 2
+  private static readonly HARD_MPS2 = 5
   /** How far the body pitches, degrees per m/s²: some 3.5° for a deceleration of 1 g, a softly sprung car's. */
   private static readonly PITCH_DEG_PER_MPS2 = 0.35
   /** No tyre holds more than this, m/s²: a track that asks for more says its instants roughly. */
@@ -32,7 +42,7 @@ export class VehicleMotion {
   /** How far those inside are carried forward on their seat, metres per m/s². */
   private static readonly SWAY_M_PER_MPS2 = 0.006
   /** After this the body has stopped rocking, ms. */
-  private static readonly ROCKS_MS = 4000
+  private static readonly ROCKS_MS = 6000
 
   /** What share of the way from keyframe `index` to the next is covered at `t`. */
   static shareAt(track: readonly DecorPlacementKeyframe[], index: number, t: number): number {
@@ -70,8 +80,9 @@ export class VehicleMotion {
     let felt = 0
     let before = 0
     let known = false
-    const step = (atMs: number, acceleration: number) => {
-      felt += (acceleration - before) * (known ? VehicleMotion.answer((t - atMs) / 1000) : 1)
+    const step = (atMs: number, acceleration: number, pressedS: number) => {
+      const s = (t - atMs) / 1000
+      felt += (acceleration - before) * (!known ? 1 : VehicleMotion.easedAnswer(s, pressedS))
       before = acceleration
       known = true
     }
@@ -79,13 +90,18 @@ export class VehicleMotion {
       if (track[index + 1].t < t - VehicleMotion.ROCKS_MS) continue
       // In the air, it has no wheels on the ground to brake with.
       const grounded = !track[index].altitudeM && !track[index + 1].altitudeM
+      const stands = VehicleMotion.standsFrom(track, index)
+      const stopsNext = VehicleMotion.standsFrom(track, index + 1)
       const ahead = grounded ? VehicleMotion.aheadness(decor, track[index], track[index + 1]) : 0
       for (const ramp of VehicleMotion.rampsOf(track, index)) {
         if (ramp.startMs >= t) break
-        step(ramp.startMs, ahead * Math.max(-VehicleMotion.GRIP_MPS2, Math.min(VehicleMotion.GRIP_MPS2, ramp.accelerationMps2)))
+        const acceleration = ahead * Math.max(-VehicleMotion.GRIP_MPS2, Math.min(VehicleMotion.GRIP_MPS2, ramp.accelerationMps2))
+        // Standing, nothing brakes it any more; and the pedal it stops with is down before it has.
+        const pressedS = stands ? 0 : Math.min(VehicleMotion.pedalS(acceleration - before), stopsNext ? (track[index + 1].t - ramp.startMs) / 1000 : Infinity)
+        step(ramp.startMs, acceleration, pressedS)
       }
     }
-    if (known && t > track[track.length - 1].t) step(track[track.length - 1].t, 0)
+    if (known && t > track[track.length - 1].t) step(track[track.length - 1].t, 0, VehicleMotion.pedalS(before))
     return felt
   }
 
@@ -104,6 +120,33 @@ export class VehicleMotion {
     const rate = 2 * Math.PI * VehicleMotion.ROCK_HZ
     const swing = Math.sqrt(1 - VehicleMotion.DAMPING ** 2)
     return 1 - Math.exp(-VehicleMotion.DAMPING * rate * s) * (Math.cos(rate * swing * s) + VehicleMotion.DAMPING / swing * Math.sin(rate * swing * s))
+  }
+
+  /** The same, of a change spread evenly over `pressedS`: the mean of the answers to all the small steps it is made of. */
+  private static easedAnswer(s: number, pressedS: number): number {
+    if (pressedS < 1e-3) return VehicleMotion.answer(s)
+    return (VehicleMotion.answered(s) - VehicleMotion.answered(Math.max(0, s - pressedS))) / pressedS
+  }
+
+  /** How long a change of acceleration is spread over, seconds (see PEDAL_S). */
+  private static pedalS(change: number): number {
+    const hard = Math.min(1, Math.max(0, (Math.abs(change) - VehicleMotion.GENTLE_MPS2) / (VehicleMotion.HARD_MPS2 - VehicleMotion.GENTLE_MPS2)))
+    return VehicleMotion.PEDAL_S + (VehicleMotion.HARD_PEDAL_S - VehicleMotion.PEDAL_S) * hard
+  }
+
+  /** Whether it stands from keyframe `index` to the next. */
+  private static standsFrom(track: readonly DecorPlacementKeyframe[], index: number): boolean {
+    return index + 1 < track.length && VehicleMotion.distance(track[index], track[index + 1]) === 0
+  }
+
+  /** The integral of `answer` from 0 to `s`. */
+  private static answered(s: number): number {
+    const rate = 2 * Math.PI * VehicleMotion.ROCK_HZ
+    const decay = VehicleMotion.DAMPING * rate
+    const turn = rate * Math.sqrt(1 - VehicleMotion.DAMPING ** 2)
+    const left = Math.exp(-decay * s)
+    const [cos, sin] = [Math.cos(turn * s), Math.sin(turn * s)]
+    return s - (left * (turn * sin - decay * cos) + decay + decay / turn * (turn - left * (decay * sin + turn * cos))) / rate ** 2
   }
 
   /** The stretch from keyframe `index` to the next, as its changes of speed and what it holds between them. */
