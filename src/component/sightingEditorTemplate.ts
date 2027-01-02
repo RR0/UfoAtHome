@@ -13,6 +13,7 @@ import { WindowClose } from "./WindowClose.js"
 import { SectionFolds } from "./SectionFolds.js"
 import { ColumnResize } from "./ColumnResize.js"
 import { TimelineTracks } from "./TimelineTracks.js"
+import { CitedMarks } from "./CitedMarks.js"
 import { UncertainConditionsForm } from "./UncertainConditionsForm.js"
 import { EventsPanel } from "./EventsPanel.js"
 import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
@@ -960,7 +961,7 @@ export const html = `
 </div>
 `
 
-export const css = `${FieldQualifier.CSS}${PointMenu.CSS}${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
+export const css = `${FieldQualifier.CSS}${PointMenu.CSS}${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${CitedMarks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
 :host {
   color-scheme: light dark;
   display: block;

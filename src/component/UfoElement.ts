@@ -16,7 +16,8 @@ import { CanvasRenderer } from "../render/CanvasRenderer.js"
 import { LiveAudioOutput } from "../audio/AudioUnlock.js"
 import { SightingAudio } from "../audio/SightingAudio.js"
 import { PlayerIcons } from "./PlayerIcons.js"
-import { Icons } from "./Icons.js"
+import { CitedMarks } from "./CitedMarks.js"
+import type { CitedMoment } from "./CitedMarks.js"
 import type { SceneFilmer, VideoButton } from "./VideoButton.js"
 import type { FilmChromeAt, FilmOptions } from "./FilmChrome.js"
 import { fromSightingJson, toSightingJson } from "../engine/persistence/sightingJson.js"
@@ -207,9 +208,9 @@ export class UfoElement extends HTMLElement {
   private readonly seekInput: HTMLInputElement
   private readonly playbackFlash: HTMLElement
   private readonly milestoneMarks: HTMLElement
-  private readonly citedMarks: HTMLElement
+  private readonly citedMarks: CitedMarks
   /** With what shows the passage that cites it, when its host can (the interview opened beside): pressed, the mark goes there too. */
-  private cited: { at: number, quote?: string, open?: () => void }[] = []
+  private cited: CitedMoment[] = []
   private readonly milestoneCaption: HTMLElement
   private readonly timeStartLabel: HTMLElement
   private readonly timeEndLabel: HTMLElement
@@ -992,7 +993,10 @@ export class UfoElement extends HTMLElement {
     this.seekInput = this.shadow.getElementById("seek") as HTMLInputElement
     this.playbackFlash = this.shadow.getElementById("playback-flash")!
     this.milestoneMarks = this.shadow.getElementById("milestone-marks")!
-    this.citedMarks = this.shadow.getElementById("cited-marks")!
+    this.citedMarks = new CitedMarks(this.shadow.getElementById("cited-marks")!, moment => {
+      this.player.seek(moment.at * 1000)
+      moment.open?.()
+    })
     this.milestoneCaption = this.shadow.getElementById("milestone-caption")!
     this.timeStartLabel = this.shadow.getElementById("time-start")!
     this.timeEndLabel = this.shadow.getElementById("time-end")!
@@ -1767,32 +1771,17 @@ export class UfoElement extends HTMLElement {
    * The moments of this observation that something outside it points at: a passage of an interview, say. Marked on the bar, each a way
    * to the instant it names. The recording says nothing of them — they are the case's doing, and go when the case says so.
    */
-  set citedMoments(moments: ReadonlyArray<{ at: number, quote?: string, open?: () => void }>) {
+  set citedMoments(moments: readonly CitedMoment[]) {
     this.cited = [...moments]
     this.refreshCitedMarks()
   }
 
   private refreshCitedMarks(): void {
-    const duration = this.player.seekableDuration
-    this.citedMarks.replaceChildren(...(duration > 0 ? this.cited : []).map(moment => {
-      const mark = document.createElement("button")
-      mark.type = "button"
-      mark.className = "cited-mark"
-      // What points at it is an interview: its icon, the one the case gives interviews everywhere else, not a keyframe's diamond.
-      mark.innerHTML = Icons.INTERVIEW
-      mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
-      // Named by the moment it tells of, when the recording names one there ("B · « … »"), as the moment's own tick is.
-      const named = this.milestonesOnShow.find(milestone => Math.abs(milestone.t - moment.at * 1000) < 50)
-      const label = named ? this.said.read(named.label) : undefined
-      const name = [label, moment.quote].filter(Boolean).join(" · ")
-      mark.title = name
-      mark.setAttribute("aria-label", name)
-      mark.addEventListener("click", () => {
-        this.player.seek(moment.at * 1000)
-        moment.open?.()
-      })
-      return mark
-    }))
+    // Named by the moment it tells of, when the recording names one there, as the moment's own tick is.
+    this.citedMarks.show(this.cited, this.player.seekableDuration, at => {
+      const named = this.milestonesOnShow.find(milestone => Math.abs(milestone.t - at * 1000) < 50)
+      return named ? this.said.read(named.label) : undefined
+    })
   }
 
   /**

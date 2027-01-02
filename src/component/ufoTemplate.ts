@@ -1,4 +1,5 @@
 import { ActionMenu } from "./ActionMenu.js"
+import { CitedMarks } from "./CitedMarks.js"
 import { EditorTheme } from "./EditorTheme.js"
 export const html = `
 <div class="stage" id="stage">
@@ -150,7 +151,7 @@ export const html = `
 </div>
 `
 
-export const css = `${ActionMenu.CSS}${EditorTheme.CHOICE_LABELS}
+export const css = `${ActionMenu.CSS}${CitedMarks.CSS}${EditorTheme.CHOICE_LABELS}
 :host {
   display: block;
   font-family: sans-serif;

@@ -16,6 +16,7 @@ export const caseMessages_en: CaseMessages = {
   searchEvents: "Search the items",
   noEventFound: "No item matches",
   groupReadings: "Group readings and interviews by sighting",
+  colon: ": ",
   resizeColumns: "Resize the history column (double-click: back to its width)",
   alsoAbout: "Also about",
   foldReadings: "Fold its readings and interviews away",

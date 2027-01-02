@@ -1,3 +1,4 @@
+import type { CitedMoment } from "./CitedMarks.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
 import { SnapshotTerrain } from "../render3d/terrain/snapshot/SnapshotTerrain.js"
@@ -752,7 +753,7 @@ export class SightingElement extends HTMLElement {
   }
 
   /** The moments of the observation on show that something outside it points at (see UfoElement.citedMoments). */
-  set citedMoments(moments: ReadonlyArray<{ at: number, quote?: string, open?: () => void }>) {
+  set citedMoments(moments: readonly CitedMoment[]) {
     this.sceneElement.ufoElement.citedMoments = moments
   }
 

@@ -16,6 +16,7 @@ export const caseMessages_fr: CaseMessages = {
   searchEvents: "Rechercher dans les éléments du dossier",
   noEventFound: "Aucun élément ne correspond",
   groupReadings: "Regrouper les lectures et les interviews par observation",
+  colon: "\u00a0: ",
   resizeColumns: "Redimensionner la colonne de l'historique (double-clic : largeur par défaut)",
   alsoAbout: "Porte aussi sur",
   foldReadings: "Replier ses lectures et interviews",

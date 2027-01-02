@@ -140,6 +140,17 @@ export interface InterviewAttachment {
   type?: string
 }
 
+/** A passage as it is quoted away from its interview (see InterviewFile.cited). */
+export interface InterviewCitation {
+  quote: string
+  /** Who said it, in which interview, and when in it, when its turns are timed. */
+  source: string
+  /** The language it was said in. */
+  language?: string
+  /** Told in substance by who wrote the interview down (a speaker whose role is "note"), and not the speaker's own words. */
+  reported?: boolean
+}
+
 /**
  * Whether a participant has approved the transcript as it is published.
  * `pending`: not asked or not answered. `approved`: read and approved. `covered`: approved through a FULLER version, since a file that holds
@@ -297,6 +308,28 @@ export class InterviewFile {
       }
     })
     return passages.sort((a, b) => a.at - b.at || a.index - b.index)
+  }
+
+  /** What a passage quotes: the part of its turn that tells of the moment when the reference says which, else the whole turn. */
+  static quoted(passage: InterviewPassage): string {
+    const text = passage.text ?? ""
+    return passage.range ? text.slice(passage.range[0], passage.range[1]) : text
+  }
+
+  /** A passage as it is quoted away from its interview; `read` picks a speaker's title in the reader's language, `interview` is
+   * what the interview is called there, and `colon` a colon as that language writes one. */
+  static cited(json: InterviewJson, passage: InterviewPassage, read: (title: SaidText | undefined) => string | undefined,
+               interview: string, colon: string): InterviewCitation {
+    const speaker = json.speakers?.[passage.speaker]
+    const by = read(speaker?.title) || InterviewFile.speakerName(json, passage.speaker)
+    const start = json.segments[passage.index]?.start
+    const where = [interview, start === undefined ? "" : InterviewFile.clock(Math.floor(start))].filter(part => part !== "").join(", ")
+    return {
+      quote: InterviewFile.quoted(passage),
+      source: where === "" ? by : `${by}${colon}${where}`,
+      ...(json.language ? { language: json.language } : {}),
+      ...(speaker?.role === "note" ? { reported: true } : {})
+    }
   }
 
   /**

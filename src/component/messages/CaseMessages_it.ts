@@ -16,6 +16,7 @@ export const caseMessages_it: CaseMessages = {
   searchEvents: "Cerca negli elementi",
   noEventFound: "Nessun elemento corrisponde",
   groupReadings: "Raggruppa le letture e le interviste per osservazione",
+  colon: ": ",
   resizeColumns: "Ridimensiona la colonna della cronologia (doppio clic: larghezza predefinita)",
   alsoAbout: "Riguarda anche",
   foldReadings: "Chiudi le sue letture e interviste",

@@ -1460,11 +1460,13 @@ export class CaseEditorElement extends HTMLElement {
     const items = this.items(session) as { interview?: InterviewEvent }[]
     this.editor.passages = found.sort((a, b) => a.passage.at - b.passage.at).map(({ interview, json, passage }) => {
       const where = `${this.messages.passagesHeading} ${this.optionLabel({ interview }, items.findIndex(candidate => candidate.interview === interview))}`
-      const said = passage.text === undefined ? "" : passage.range ? passage.text.slice(passage.range[0], passage.range[1]) : passage.text
+      const said = InterviewFile.quoted(passage)
       return {
         at: passage.at,
         clock: InterviewFile.clock(passage.at, true),
         said: said === "" ? where : `${InterviewFile.speakerName(json, passage.speaker)}${this.messages.colon}${this.messages.quoted.replace("{text}", said.length > 120 ? `${said.slice(0, 117)}…` : said)}`,
+        cited: InterviewFile.cited(json, passage, title => this.said.read(title),
+          this.said.read(interview.title as never) || this.said.read(json.title) || this.interviewName(session, interview), this.messages.colon),
         where,
         open: () => void this.showInterview(interview).then(() => this.interviewElement.revealSegment(passage.index, passage.range))
       }

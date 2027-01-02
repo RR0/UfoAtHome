@@ -26,6 +26,9 @@ import { PoherAnswers, PoherMatrix } from "../engine/witness/PoherMatrix.js"
 import type { PoherFacts } from "../engine/witness/PoherMatrix.js"
 import { BodyConfrontation } from "../engine/interpretation/BodyConfrontation.js"
 import { TimelineTracks } from "./TimelineTracks.js"
+import { CitedMarks } from "./CitedMarks.js"
+import type { CitedMoment } from "./CitedMarks.js"
+import type { InterviewCitation } from "../engine/persistence/interviewJson.js"
 import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
 import type { TimelineSpan, TimelineTrack } from "./TimelineTracks.js"
 import { AroundPanel } from "./AroundPanel.js"
@@ -484,6 +487,8 @@ export interface MomentPassage {
   /** The quotation, as it reads; and where it is from ("Reported in Interview of Q. B."). */
   said: string
   where: string
+  /** The words alone, in full, and who said them: what the mark on the bar shows (see CitedMarks). */
+  cited: InterviewCitation
   /** Opens the passage in its interview. */
   open: () => void
 }
@@ -1635,6 +1640,8 @@ export class SightingEditorElement extends HTMLElement {
         this.refreshCandidatesSoon()
       }
     })
+    // Its passage, in the interview: what the mark is the sign of (a seek alone showed nothing new, the playhead being there already).
+    this.citedMarks = new CitedMarks(this.shadow.getElementById("cited-marks")!, moment => moment.open?.())
     this.timelineTracks = new TimelineTracks(this.shadow.getElementById("timeline-tracks")!, t => this.goToMark(t), this.messages)
     this.tracksToggle = this.shadow.getElementById("toggle-tracks") as HTMLButtonElement
     this.tracksToggle.addEventListener("click", () => this.setTracksShown(this.tracksToggle.getAttribute("aria-expanded") !== "true"))
@@ -9025,30 +9032,16 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** The moments the case's interviews tell of (see passages), marked on the bar. */
-  private cited: { at: number, quote: string, open: () => void }[] = []
-  private citedDrawn = ""
+  private cited: CitedMoment[] = []
+  private readonly citedMarks: CitedMarks
 
-  /** Marks `cited` on the bar, each going to its instant when pressed: drawn again when the recording's length is known or changes. */
+  /** Marks `cited` on the bar: drawn again when the recording's length is known or changes. */
   private refreshCitedMarks(): void {
-    const layer = this.shadow.getElementById("cited-marks")
-    if (!layer) return
-    const duration = this.ufoElement.seekableDuration
-    // Called with the bar's other marks, often: drawn again only when what it shows has changed.
-    const drawn = `${duration}|${this.cited.map(moment => `${moment.at}:${moment.quote}`).join("|")}`
-    if (drawn === this.citedDrawn) return
-    this.citedDrawn = drawn
-    layer.replaceChildren(...(duration > 0 ? this.cited : []).map(moment => {
-      const mark = document.createElement("button")
-      mark.type = "button"
-      mark.className = "cited-mark"
-      mark.innerHTML = Icons.INTERVIEW
-      mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
-      mark.title = moment.quote
-      mark.setAttribute("aria-label", moment.quote)
-      // Its passage, in the interview: what the mark is the sign of (a seek alone showed nothing new, the playhead being there already).
-      mark.addEventListener("click", () => moment.open())
-      return mark
-    }))
+    // Named by the moment it tells of, when the recording names one there, as the moment's own tick is.
+    this.citedMarks.show(this.cited, this.ufoElement.seekableDuration, at => {
+      const moment = this.ufoElement.sighting.milestones.find(milestone => Math.abs(milestone.t - at * 1000) < 50)
+      return moment ? this.said.read(moment.label) : undefined
+    })
   }
 
   private refreshTimelineMarks(): void {
@@ -9117,13 +9110,7 @@ export class SightingEditorElement extends HTMLElement {
    * none, and the links were found only by opening the Moments.
    */
   set passages(passages: MomentPassage[] | undefined) {
-    // Each named by the moment it tells of, when the recording names one there ("B · Q. B.: « … »"), as the moment's own tick is.
-    const momentAt = (at: number) => this.ufoElement.sighting.milestones.find(milestone => Math.abs(milestone.t - at * 1000) < 50)
-    this.cited = (passages ?? []).map(passage => {
-      const moment = momentAt(passage.at)
-      const name = moment ? this.said.read(moment.label) : undefined
-      return { at: passage.at, quote: name ? `${name} · ${passage.said}` : passage.said, open: passage.open }
-    })
+    this.cited = (passages ?? []).map(passage => ({ at: passage.at, ...passage.cited, open: passage.open }))
     this.refreshCitedMarks()
     const list = this.shadow.getElementById("moment-passages")!
     list.replaceChildren(...(passages ?? []).map(passage => {

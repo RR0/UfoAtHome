@@ -1,3 +1,4 @@
+import type { CitedMoment } from "./CitedMarks.js"
 import { CaseSession } from "./CaseSession.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import type { ComparedReading } from "./ReadingsComparisonElement.js"
@@ -877,7 +878,7 @@ export class CaseElement extends HTMLElement {
       const player = block.querySelector(SIGHTING_ELEMENT_NAME) as SightingElement | null
       if (!entry || !player) continue
       const id = entry.event.id
-      const moments: { at: number, quote?: string, open?: () => void }[] = []
+      const moments: CitedMoment[] = []
       if (id !== undefined) interviews.forEach((interview, at) => {
         const json = transcripts[at]
         if (!json || !Array.isArray(json.segments)) return
@@ -894,7 +895,7 @@ export class CaseElement extends HTMLElement {
             // Its transcript may still be on its way: followed again once it has come.
             for (const after of [300, 1200]) window.setTimeout(() => this.followReplay(), after)
           })()
-          moments.push({ at: passage.at, quote: passage.text ?? "", open })
+          moments.push({ at: passage.at, ...InterviewFile.cited(held, passage, title => this.said.read(title), interview.title, this.messages?.colon ?? ": "), open })
         }
       })
       player.citedMoments = moments.sort((a, b) => a.at - b.at)
